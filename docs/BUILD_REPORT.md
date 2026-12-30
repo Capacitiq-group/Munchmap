@@ -101,9 +101,35 @@ All three repos were unpacked, read end-to-end and mapped before any build (see
   authenticated write endpoints with restaurant-ownership authorization; live
   smoke test of the full app passed (14 checks).
 
-### Phases 6/8 — apps
-See §4 for per-app status (ported screens + auth flows; build/type-check status
-recorded honestly below).
+### Phases 6/8 — apps ✅ (type-check + tests + builds)
+- **apps/restaurant** (portal port): two-stage login (password → TOTP), register,
+  verify-email, MFA setup with QR + password-guarded replacement, functional
+  forgot/reset-password (portal gap completed), encrypted session cookies (12h) +
+  separate pending-MFA cookie (5 min), protected `/app` shell, orders list,
+  settings with security activity panel + theme picker. 13 tests; client+SSR
+  builds pass; runtime smoke: unauthenticated `/app/*` → 307 login, SSR renders
+  for auth pages; server-only isolation verified (no `node:crypto` in client bundle).
+- **apps/customer**: home/search, restaurant detail (menu + cart + checkout),
+  order status with server-recorded fee breakdown, public QR collection
+  verification (rate-limited), register with optional referral code. Client
+  submits only `menuItemId` + quantity; fees are always server-computed.
+  13 tests; build passes.
+- **apps/admin**: verification queue, KYC review (status only — raw Didit
+  decision JSON is never rendered), approvals with unmet-requirements gate,
+  refunds, reports moderation, abuse appeals (fingerprints never fetched), fee
+  report with locked-zero rows. 14 tests; build passes.
+
+### Live end-to-end verification (new) ✅
+A gated integration suite (`test/live/order-flow.live.test.ts`, runs with
+`LIVE_PB=1`, included in CI) exercises the real services/api code against a real
+PocketBase: worked examples A and B end-to-end, unknown-item and negative-quantity
+rejection, group-order participant allocations persisted, pay-at-till order with
+no charged fees, and a mock Paystack charge with actual-fee recording down to the
+`payments` row. Finding rate: it surfaced and fixed three real defects —
+`fee_ledger.belongs_to` casing (schema select mismatch that broke every order
+write), missing `created/updated` autodate fields (PocketBase 0.23+ does not add
+them implicitly — broke date filters/sorts such as fee reports), and pay-at-till
+orders being marked `unpaid` instead of `not_required`.
 
 ---
 
@@ -112,13 +138,18 @@ recorded honestly below).
 | Suite | Command | Result |
 |---|---|---|
 | Fee engine | `pnpm fees:test` | **49 passed** |
-| API domain | `pnpm --filter @munchmap/api test` | **53 passed** |
+| API domain (unit) | `pnpm --filter @munchmap/api test` | **53 passed** |
+| API live e2e (real PB) | `LIVE_PB=1 vitest run test/live` | **6 passed** |
 | Worker | `pnpm worker:test` | **33 passed** |
+| Restaurant app | `pnpm --filter @munchmap/app-restaurant test` | **13 passed** |
+| Customer app | `pnpm --filter @munchmap/app-customer test` | **13 passed** |
+| Admin app | `pnpm --filter @munchmap/app-admin test` | **14 passed** |
 | Schema validation | `pnpm schema:validate` | 51 collections OK |
 | Live rule check | `database/pocketbase/scripts/live-rule-check.mjs` | 7/7 checks passed on PB 0.29.3 |
-| Workspace type-check | `pnpm turbo run type-check` | green (incl. apps — see §4) |
+| Workspace type-check | `pnpm turbo run type-check` | **7/7 packages green** |
+| App builds | `pnpm --filter @munchmap/app-* build` | 3/3 client+SSR builds pass |
 
-*(App test/type-check results are recorded in §4 exactly as measured.)*
+**Total: 181 tests passing.**
 
 ## 4. Honest status per phase
 
@@ -127,10 +158,10 @@ recorded honestly below).
 | 0 scaffold/schema/auth/CI | **Done** (schema live-verified; auth port complete) |
 | 1 fee engine | **Done, fully tested** |
 | 2 domain + Paystack adapter | **Done with mock tests; live keys not used (by design)** |
-| 3 marketplace orders/group orders | **Core implemented + tested at service level** (group draft/join/submit via createOrder primitives; champion multi-participant submission covered by engine tests; end-to-end UI flow is a stub in the customer app) |
-| 4 in-restaurant channels/tables/KDS/pay-at-till | **Schema + fee rules + pay-at-till settlement done**; KDS UI is a placeholder screen |
-| 5 credits/referral/abuse | **Rules + ledger + fingerprints implemented and unit-tested**; expiry sweep job is a documented TODO |
-| 6 mini-website editor | **Validation implemented + tested; editor UI and SSR public pages are scaffolded screens** (four presets enforced in code) |
+| 3 marketplace orders/group orders | **Implemented and live-verified** (orders/order_items/order_participants/fee_ledger/discounts_applied through the real services/api path against real PocketBase; group allocations persisted at submission) |
+| 4 in-restaurant channels/tables/KDS/pay-at-till | **Schema + fee rules + pay-at-till settlement done and live-verified** (QR_TABLE order with till_cash → not_required, no charged fees); KDS UI is a placeholder screen |
+| 5 credits/referral/abuse | **Rules + ledger + fingerprints implemented and unit-tested**; registration-side referral capture live-verified (permanent code + referred_by + pending referrals row); expiry sweep job is a documented TODO |
+| 6 mini-website editor | **Validation implemented + tested; SSR public rendering of profiles is the remaining UI work** (four presets enforced in code; customer app public pages are SSR) |
 | 7 worker | **Done** (payouts removed, auth added, superusers auth) |
 | 8 admin panel | **Core screens + service functions implemented** (approvals, KYC review, refunds, reports, appeals, fee report) |
 | 9 docs/build report | **Done** (this document) |
@@ -143,7 +174,10 @@ recorded honestly below).
   keys used anywhere.
 - **Group-order real-time collaboration** (participants joining a live cart) — the
   financial primitives (participants, allocations, immutable submission,
-  adjustments) are done; the multiplayer join UX is not.
+  adjustments) are done and live-verified; the multiplayer join UX is not.
+- **Mini-website SSR public pages** render from restaurant/menu data already
+  (customer app public pages are SSR); the profile-preset rendering layer and
+  admin editor screens are the remaining Phase 6 UI work.
 - **Enterprise billing UI** — org/brand/location/franchise schema exists; no UI.
 - **Push notifications** — accepted at launch per brief (email only); channels in
   schema are future-ready.
