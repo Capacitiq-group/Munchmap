@@ -1,0 +1,559 @@
+/**
+ * Order domain service — reimplements the official repo's order flow over
+ * PocketBase with every known bug fixed by construction:
+ *
+ *  - UNKNOWN MENU ITEMS: cart items are resolved against the server-side
+ *    menu (single query). Any unknown/unavailable menu_item id rejects the
+ *    order (official repo priced them at R0).
+ *  - QUANTITIES: must be positive integers; no parseInt coercion.
+ *  - PRICES: taken ONLY from menu_items.price_cents; the client never
+ *    submits names or prices.
+ *  - FEES: computed by @munchmap/fees on the server; client amounts ignored.
+ *  - COMMISSION: RESTAURANT_COMMISSION is locked at 0 by the engine —
+ *    nothing (including delivery) is ever commissioned.
+ *  - MASS-ASSIGNMENT: records are created by this service with explicit
+ *    field mapping; clients have no create/update rules on orders at all.
+ *  - STATUS: only superusers/services change status; owners self-activate
+ *    restaurants is impossible (schema rule lock).
+ *  - IMMUTABILITY: submitted orders are financial records. Changes create
+ *    order_adjustments rows; stored fee lines are never mutated.
+ *
+ * Delivery pricing: the customer pays the restaurant's listed delivery price
+ * (delivery_price_cents). For Uber Direct orders MunchMap collects that in
+ * its share and pays Uber separately from delivery_jobs.quote_cents — never
+ * deducted from restaurant settlement.
+ */
+
+import { PB_COLLECTIONS, type PublicRestaurantDto } from "@munchmap/types";
+import {
+  computeOrderFees,
+  computeSettlement,
+  toFeeLedgerRecord,
+  isInRestaurantChannel,
+  type Channel,
+  type FeeLine,
+  type TillMethod,
+} from "@munchmap/fees";
+
+/** Fees-engine enums are UPPERCASE; schema select values are lowercase. */
+type EngineDeliveryMode = "UBER_DIRECT" | "RESTAURANT_COURIER" | "COLLECTION";
+type SchemaDeliveryMode = "uber_direct" | "restaurant_courier" | "collection" | "none";
+type SchemaPaymentCollectedBy = "munchmap_paystack" | "restaurant_counter";
+import type PocketBase from "pocketbase";
+
+export class OrderValidationError extends Error {
+  constructor(
+    public readonly code: string,
+    public readonly fieldErrors?: Record<string, string>,
+  ) {
+    super(code);
+  }
+}
+
+const ORDER_REFERENCE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function randomRef(length: number): string {
+  // crypto-random, unbiased (alphabet length divides 256)
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
+  let out = "";
+  for (const b of bytes) out += ORDER_REFERENCE_ALPHABET[b % ORDER_REFERENCE_ALPHABET.length];
+  return out;
+}
+
+export function generateOrderReference(): string {
+  return `MM-${randomRef(8)}`;
+}
+
+export function generateCollectionReference(): string {
+  return randomRef(10);
+}
+
+// ---------------------------------------------------------------------------
+// input validation
+// ---------------------------------------------------------------------------
+
+export interface CartItemInput {
+  menuItemId: string;
+  quantity: number;
+  notes?: string;
+}
+
+export interface ParticipantInput {
+  userId?: string;
+  displayName: string;
+  items: CartItemInput[];
+}
+
+export interface CreateOrderInput {
+  restaurantId: string;
+  channel: Channel;
+  isGroupOrder: boolean;
+  participants: ParticipantInput[];
+  discountCode?: string;
+  deliveryMode: SchemaDeliveryMode;
+  delivery?: {
+    contactName: string;
+    contactPhone: string;
+    addressLine1: string;
+    suburb?: string;
+    city: string;
+    notes?: string;
+  };
+  creditsToApplyCents?: number;
+  tillMethod?: TillMethod;
+}
+
+function validateQuantity(quantity: unknown, index: string): number {
+  if (!Number.isInteger(quantity) || (quantity as number) < 1 || (quantity as number) > 99) {
+    throw new OrderValidationError("invalid_quantity", {
+      [`participants.${index}.quantity`]: "Quantity must be a whole number from 1 to 99.",
+    });
+  }
+  return quantity as number;
+}
+
+// ---------------------------------------------------------------------------
+// server-side price resolution
+// ---------------------------------------------------------------------------
+
+export interface ResolvedItem {
+  id: string;
+  name: string;
+  priceCents: number;
+  menuItemRecordId: string;
+  isAvailable: boolean;
+}
+
+export async function resolveMenuItems(
+  pb: PocketBase,
+  restaurantId: string,
+  requestedItemIds: string[],
+): Promise<Map<string, ResolvedItem>> {
+  const unique = [...new Set(requestedItemIds)];
+  if (unique.length === 0) throw new OrderValidationError("empty_cart");
+  const filter = unique.map((id) => `id = "${id}"`).join(" || ");
+  const records = await pb
+    .collection(PB_COLLECTIONS.menuItems)
+    .getFullList({ filter: `${filter} && restaurant = "${restaurantId}"`, requestKey: null });
+
+  const map = new Map<string, ResolvedItem>();
+  for (const r of records) {
+    map.set(r.id, {
+      id: r.id,
+      name: String(r.name),
+      priceCents: Number(r.price_cents),
+      menuItemRecordId: r.id,
+      isAvailable: r.is_available !== false,
+    });
+  }
+  // Fix (c): unknown items reject the order instead of pricing at R0.
+  for (const id of unique) {
+    const item = map.get(id);
+    if (!item) {
+      throw new OrderValidationError("unknown_menu_item", { menuItemId: id });
+    }
+    if (!item.isAvailable) {
+      throw new OrderValidationError("item_unavailable", { menuItemId: id });
+    }
+  }
+  return map;
+}
+
+// ---------------------------------------------------------------------------
+// discount codes (restaurant-funded, restaurant-specific, one per order)
+// ---------------------------------------------------------------------------
+
+export interface AppliedPromotion {
+  recordId: string;
+  code: string;
+  totalDiscountCents: number;
+  restaurantFunded: true;
+}
+
+export async function resolveDiscount(
+  pb: PocketBase,
+  restaurantId: string,
+  code: string | undefined,
+  foodSubtotalPreDiscountCents: number,
+): Promise<AppliedPromotion | null> {
+  if (!code) return null;
+  const records = await pb
+    .collection(PB_COLLECTIONS.promotions)
+    .getList(1, 1, {
+      filter: `restaurant = "${restaurantId}" && code = "${code.toUpperCase()}" && status = "active"`,
+      requestKey: null,
+    });
+  const promo = records.items[0];
+  if (!promo) throw new OrderValidationError("invalid_discount_code");
+
+  const now = Date.now();
+  if (promo.starts_at && new Date(String(promo.starts_at)).getTime() > now) {
+    throw new OrderValidationError("discount_not_active");
+  }
+  if (promo.ends_at && new Date(String(promo.ends_at)).getTime() < now) {
+    throw new OrderValidationError("discount_expired");
+  }
+  const minSubtotal = Number(promo.min_food_subtotal_cents ?? 0);
+  if (foodSubtotalPreDiscountCents < minSubtotal) {
+    throw new OrderValidationError("discount_minimum_not_met");
+  }
+  const usageLimit = Number(promo.usage_limit ?? 0);
+  if (usageLimit > 0 && Number(promo.redemption_count ?? 0) >= usageLimit) {
+    throw new OrderValidationError("discount_exhausted");
+  }
+
+  let discount: number;
+  if (promo.discount_type === "percentage") {
+    discount = Math.floor((foodSubtotalPreDiscountCents * Number(promo.percentage_bps ?? 0)) / 10000);
+    const cap = Number(promo.max_discount_amount_cents ?? 0);
+    if (cap > 0) discount = Math.min(discount, cap);
+  } else {
+    discount = Number(promo.fixed_amount_cents ?? 0);
+  }
+  // A discount may never exceed the food subtotal (delivery excluded).
+  discount = Math.min(discount, foodSubtotalPreDiscountCents);
+  if (discount <= 0) throw new OrderValidationError("invalid_discount_code");
+
+  return {
+    recordId: promo.id,
+    code: String(promo.code),
+    totalDiscountCents: discount,
+    restaurantFunded: true,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// busy mode
+// ---------------------------------------------------------------------------
+
+export function isRestaurantBusy(restaurant: Record<string, unknown>, now = Date.now()): boolean {
+  if (!restaurant.is_busy) return false;
+  const until = restaurant.busy_until ? new Date(String(restaurant.busy_until)).getTime() : NaN;
+  return !Number.isFinite(until) || until > now;
+}
+
+// ---------------------------------------------------------------------------
+// create order
+// ---------------------------------------------------------------------------
+
+export interface CreateOrderResult {
+  orderId: string;
+  orderReference: string;
+  collectionReference?: string;
+  totals: {
+    foodSubtotalPreDiscountCents: number;
+    discountTotalCents: number;
+    foodSubtotalPostDiscountCents: number;
+    deliveryCents: number;
+    lowOrderFeeCents: number;
+    coordinationFeeTotalCents: number;
+    feesTotalCents: number;
+    creditsAppliedCents: number;
+    orderTotalCents: number;
+  };
+  paystackSplit: {
+    subaccountAmountCents: number;
+    mainAccountAmountCents: number;
+    chargeCents: number;
+  } | null;
+  feeLines: FeeLine[];
+}
+
+export async function createOrder(
+  pb: PocketBase,
+  actorUserId: string | null,
+  input: CreateOrderInput,
+): Promise<CreateOrderResult> {
+  const channels: Channel[] = [
+    "MARKETPLACE_DELIVERY",
+    "MARKETPLACE_COLLECTION",
+    "QR_TABLE",
+    "DINE_IN",
+    "COUNTER",
+    "WAITER",
+    "CATERING",
+  ];
+  if (!channels.includes(input.channel)) throw new OrderValidationError("invalid_channel");
+  if (!input.participants?.length) throw new OrderValidationError("empty_cart");
+
+  const restaurant = await pb
+    .collection(PB_COLLECTIONS.restaurants)
+    .getOne(input.restaurantId, { requestKey: null })
+    .catch(() => null);
+  if (!restaurant) throw new OrderValidationError("restaurant_not_found");
+  if (restaurant.status !== "active") throw new OrderValidationError("restaurant_not_live");
+  if (isRestaurantBusy(restaurant)) throw new OrderValidationError("restaurant_busy");
+
+  const inRestaurant = isInRestaurantChannel(input.channel);
+  const paymentCollectedBy: SchemaPaymentCollectedBy = inRestaurant
+    ? (input.tillMethod ? "restaurant_counter" : "munchmap_paystack")
+    : "munchmap_paystack";
+  const engineCollectedBy = paymentCollectedBy === "restaurant_counter" ? "RESTAURANT_COUNTER" : "MUNCHMAP_PAYSTACK";
+
+  // Pay-at-till flags are per restaurant and channel-gated.
+  if (paymentCollectedBy === "restaurant_counter") {
+    if (!inRestaurant) throw new OrderValidationError("pay_at_till_not_allowed");
+    if (!restaurant.pay_at_till_enabled) throw new OrderValidationError("pay_at_till_disabled");
+    if (input.tillMethod === "till_cash" && !restaurant.cash_at_till_enabled) {
+      throw new OrderValidationError("till_cash_disabled");
+    }
+  }
+
+  // Delivery validation.
+  let deliveryCents = 0;
+  let engineDeliveryMode: EngineDeliveryMode = "COLLECTION";
+  let storedDeliveryMode: SchemaDeliveryMode = "collection";
+  if (input.channel === "MARKETPLACE_DELIVERY") {
+    if (input.deliveryMode !== "uber_direct" && input.deliveryMode !== "restaurant_courier") {
+      throw new OrderValidationError("delivery_mode_invalid");
+    }
+    if (!input.delivery?.addressLine1 || !input.delivery.contactName || !input.delivery.contactPhone) {
+      throw new OrderValidationError("delivery_details_required");
+    }
+    engineDeliveryMode = input.deliveryMode === "uber_direct" ? "UBER_DIRECT" : "RESTAURANT_COURIER";
+    storedDeliveryMode = input.deliveryMode;
+    deliveryCents = Number(restaurant.delivery_price_cents ?? 0);
+  } else if (input.channel === "MARKETPLACE_COLLECTION") {
+    engineDeliveryMode = "COLLECTION";
+    storedDeliveryMode = "collection";
+    deliveryCents = 0;
+  } else {
+    // In-restaurant and reserved channels never deliver through MunchMap.
+    engineDeliveryMode = "COLLECTION";
+    storedDeliveryMode = "none";
+    deliveryCents = 0;
+  }
+
+  // Resolve every participant's items against the server menu.
+  const requestedIds = input.participants.flatMap((p) => p.items.map((i) => i.menuItemId));
+  const menu = await resolveMenuItems(pb, input.restaurantId, requestedIds);
+
+  const participantData = input.participants.map((p, idx) => {
+    if (!p.displayName || p.displayName.length > 120) {
+      throw new OrderValidationError("invalid_input", { [`participants.${idx}.displayName`]: "Name required (max 120 chars)." });
+    }
+    if (!p.items.length) throw new OrderValidationError("empty_cart");
+    const lines = p.items.map((item) => {
+      const quantity = validateQuantity(item.quantity, String(idx));
+      const resolved = menu.get(item.menuItemId)!;
+      return {
+        menuItemRecordId: resolved.menuItemRecordId,
+        name: resolved.name,
+        unitPriceCents: resolved.priceCents,
+        quantity,
+        lineTotalCents: resolved.priceCents * quantity,
+        notes: (item.notes ?? "").slice(0, 300),
+      };
+    });
+    return {
+      participantInput: p,
+      lines,
+      preDiscountFoodSubtotalCents: lines.reduce((sum, l) => sum + l.lineTotalCents, 0),
+    };
+  });
+
+  const foodSubtotalPreDiscountCents = participantData.reduce((sum, p) => sum + p.preDiscountFoodSubtotalCents, 0);
+  if (foodSubtotalPreDiscountCents <= 0) throw new OrderValidationError("empty_cart");
+
+  // One discount per order; restaurant-funded.
+  const promo = await resolveDiscount(pb, input.restaurantId, input.discountCode, foodSubtotalPreDiscountCents);
+
+  // Fees — server-side engine, never the client.
+  const fees = computeOrderFees({
+    channel: input.channel,
+    isGroupOrder: input.isGroupOrder,
+    participants: participantData.map((p) => ({
+      participantId: `participant-${participantData.indexOf(p)}`,
+      preDiscountFoodSubtotalCents: p.preDiscountFoodSubtotalCents,
+    })),
+    orderDiscountCents: promo?.totalDiscountCents ?? 0,
+    deliveryCents,
+  });
+
+  // Credits are a payment tender, not a discount.
+  const creditsAppliedCents = Math.max(0, Math.floor(input.creditsToApplyCents ?? 0));
+
+  const settlement = computeSettlement({
+    fees,
+    deliveryMode: engineDeliveryMode,
+    paymentCollectedBy: engineCollectedBy,
+    creditsAppliedCents,
+    tillMethod: paymentCollectedBy === "restaurant_counter" ? input.tillMethod : undefined,
+  });
+
+  // ---- write financial records (superuser client; clients have no rules) ----
+  const orderReference = generateOrderReference();
+  const collectionReference =
+    input.channel === "MARKETPLACE_COLLECTION" ? generateCollectionReference() : undefined;
+
+  const paymentMethod = paymentCollectedBy === "restaurant_counter"
+    ? input.tillMethod!
+    : creditsAppliedCents > 0 && settlement.paystackSplit
+      ? "credits_plus_card"
+      : creditsAppliedCents > 0
+        ? "munch_credits"
+        : "card";
+
+  const order = await pb.collection(PB_COLLECTIONS.orders).create({
+    restaurant: input.restaurantId,
+    champion_user: actorUserId,
+    order_reference: orderReference,
+    channel: input.channel,
+    status: "submitted",
+    payment_status: settlement.customerPayableCents === 0 ? "not_required" : "unpaid",
+    payment_collected_by: paymentCollectedBy,
+    payment_method: paymentMethod,
+    delivery_mode: storedDeliveryMode,
+    is_group_order: input.isGroupOrder,
+    promotion: promo?.recordId ?? "",
+    food_subtotal_pre_discount_cents: fees.totals.foodSubtotalPreDiscountCents,
+    discount_total_cents: fees.totals.discountTotalCents,
+    food_subtotal_post_discount_cents: fees.totals.foodSubtotalPostDiscountCents,
+    delivery_cents: fees.totals.deliveryCents,
+    low_order_fee_cents: fees.totals.lowOrderFeeCents,
+    coordination_fee_total_cents: fees.totals.coordinationFeeTotalCents,
+    fees_total_cents: fees.totals.feesTotalCents,
+    credits_applied_cents: creditsAppliedCents,
+    order_total_cents: fees.totals.orderTotalCents,
+    currency: "ZAR",
+    delivery_contact_name: input.delivery?.contactName ?? "",
+    delivery_contact_phone: input.delivery?.contactPhone ?? "",
+    delivery_address_line1: input.delivery?.addressLine1 ?? "",
+    delivery_suburb: input.delivery?.suburb ?? "",
+    delivery_city: input.delivery?.city ?? "",
+    delivery_notes: (input.delivery?.notes ?? "").slice(0, 300),
+    collection_reference: collectionReference ?? "",
+    submitted_at: new Date().toISOString(),
+  });
+
+  // order_items with server-side snapshots
+  const participantIds: string[] = [];
+  for (let idx = 0; idx < participantData.length; idx++) {
+    const p = participantData[idx]!;
+    const feeSummary = fees.participantFees[idx]!;
+    const participant = await pb.collection(PB_COLLECTIONS.orderParticipants).create({
+      order: order.id,
+      restaurant: input.restaurantId,
+      user: p.participantInput.userId ?? (idx === 0 ? actorUserId ?? "" : ""),
+      display_name: p.participantInput.displayName,
+      pre_discount_food_subtotal_cents: feeSummary.preDiscountFoodSubtotalCents,
+      discount_allocation_cents: feeSummary.discountAllocationCents,
+      post_discount_food_subtotal_cents: feeSummary.postDiscountFoodSubtotalCents,
+      coordination_fee_cents: feeSummary.coordinationFeeCents,
+      participant_total_cents:
+        feeSummary.postDiscountFoodSubtotalCents + feeSummary.coordinationFeeCents,
+    });
+    participantIds.push(participant.id);
+    for (const line of p.lines) {
+      await pb.collection(PB_COLLECTIONS.orderItems).create({
+        order: order.id,
+        restaurant: input.restaurantId,
+        menu_item: line.menuItemRecordId,
+        participant: participant.id,
+        name: line.name,
+        unit_price_cents: line.unitPriceCents,
+        quantity: line.quantity,
+        line_total_cents: line.lineTotalCents,
+        notes: line.notes,
+      });
+    }
+  }
+
+  // fee_ledger lines (explicit zero audit lines included)
+  for (const line of fees.feeLines) {
+    const record = toFeeLedgerRecord(line, order.id);
+    if (line.participantId) {
+      const idx = Number(line.participantId.replace("participant-", ""));
+      record.participant = participantIds[idx] ?? "";
+    }
+    record.restaurant = input.restaurantId;
+    await pb.collection(PB_COLLECTIONS.feeLedger).create(record);
+  }
+
+  // discounts_applied (one per order, restaurant-funded)
+  if (promo) {
+    await pb.collection(PB_COLLECTIONS.discountsApplied).create({
+      order: order.id,
+      restaurant: input.restaurantId,
+      promotion: promo.recordId,
+      code_snapshot: promo.code,
+      total_discount_cents: promo.totalDiscountCents,
+      participant_allocations: fees.participantFees.map((f) => ({
+        participantId: f.participantId,
+        discountAllocationCents: f.discountAllocationCents,
+      })),
+      restaurant_funded: true,
+    });
+    // Attribution counters (restaurant analytics)
+    await pb.collection(PB_COLLECTIONS.promotions).update(promo.recordId, {
+      redemption_count: Number((await pb.collection(PB_COLLECTIONS.promotions).getOne(promo.recordId, { requestKey: null })).redemption_count ?? 0) + 1,
+      attributed_orders_count: Number((await pb.collection(PB_COLLECTIONS.promotions).getOne(promo.recordId, { requestKey: null })).attributed_orders_count ?? 0) + 1,
+      attributed_revenue_cents: Number((await pb.collection(PB_COLLECTIONS.promotions).getOne(promo.recordId, { requestKey: null })).attributed_revenue_cents ?? 0) + fees.totals.orderTotalCents,
+    });
+  }
+
+  return {
+    orderId: order.id,
+    orderReference,
+    collectionReference,
+    totals: {
+      foodSubtotalPreDiscountCents: fees.totals.foodSubtotalPreDiscountCents,
+      discountTotalCents: fees.totals.discountTotalCents,
+      foodSubtotalPostDiscountCents: fees.totals.foodSubtotalPostDiscountCents,
+      deliveryCents: fees.totals.deliveryCents,
+      lowOrderFeeCents: fees.totals.lowOrderFeeCents,
+      coordinationFeeTotalCents: fees.totals.coordinationFeeTotalCents,
+      feesTotalCents: fees.totals.feesTotalCents,
+      creditsAppliedCents,
+      orderTotalCents: fees.totals.orderTotalCents,
+    },
+    paystackSplit: settlement.paystackSplit
+      ? {
+          subaccountAmountCents: settlement.paystackSplit.subaccountAmountCents,
+          mainAccountAmountCents: settlement.paystackSplit.mainAccountAmountCents,
+          chargeCents: settlement.paystackSplit.chargeCents,
+        }
+      : null,
+    feeLines: fees.feeLines,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// public projection (fixes the official repo's full-record leak)
+// ---------------------------------------------------------------------------
+
+/**
+ * Maps a restaurant record to the PUBLIC projection. Bank details, KYC,
+ * documents, owner data, Paystack codes and internal statuses are
+ * structurally absent — public endpoints only ever return this shape.
+ */
+export function toPublicRestaurant(
+  record: Record<string, unknown>,
+  opts: { cuisineNames?: string[]; now?: number } = {},
+): PublicRestaurantDto {
+  const now = opts.now ?? Date.now();
+  const busyUntil = record.busy_until ? new Date(String(record.busy_until)).getTime() : NaN;
+  const isOpen =
+    record.status === "active" &&
+    (!record.is_busy || (Number.isFinite(busyUntil) && busyUntil <= now));
+  return {
+    id: String(record.id),
+    name: String(record.name),
+    slug: String(record.slug),
+    description: String(record.description ?? ""),
+    city: String(record.delivery_city ?? record.city ?? ""),
+    cuisines: opts.cuisineNames ?? [],
+    logoUrl: record.logo ? String(record.logo) : undefined,
+    coverImageUrl: record.cover_image ? String(record.cover_image) : undefined,
+    averageRating: Number(record.average_rating ?? 0),
+    reviewCount: Number(record.review_count ?? 0),
+    isOpen,
+    deliveryMode: String(record.delivery_mode ?? "collection") as PublicRestaurantDto["deliveryMode"],
+    deliveryPriceCents: Number(record.delivery_price_cents ?? 0),
+    estimatedPreparationMinutes: Number(record.estimated_preparation_minutes ?? 0),
+    dineInEnabled: Boolean(record.dine_in_enabled),
+    payAtTillEnabled: Boolean(record.pay_at_till_enabled),
+    cashAtTillEnabled: Boolean(record.cash_at_till_enabled),
+  };
+}

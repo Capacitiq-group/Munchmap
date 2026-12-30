@@ -1,0 +1,62 @@
+/**
+ * PocketBase collection name constants. Single source of truth shared by
+ * apps, services/api and services/worker — the portal bug (rules referencing
+ * a `members` collection that was actually named `restaurant_members`) is
+ * the kind of drift these constants prevent.
+ */
+
+export const PB_COLLECTIONS = {
+  users: "users",
+  organisations: "organisations",
+  brands: "brands",
+  locations: "locations",
+  franchiseAgreements: "franchise_agreements",
+  restaurantMembers: "restaurant_members",
+  restaurantMfa: "restaurant_mfa",
+  authLoginEvents: "auth_login_events",
+  restaurants: "restaurants",
+  restaurantPayoutAccounts: "restaurant_payout_accounts",
+  kycVerifications: "kyc_verifications",
+  cuisines: "cuisines",
+  restaurantCuisines: "restaurant_cuisines",
+  menuCategories: "menu_categories",
+  menuItems: "menu_items",
+  ingredients: "ingredients",
+  ingredientCostHistory: "ingredient_cost_history",
+  recipes: "recipes",
+  recipeVersions: "recipe_versions",
+  recipeIngredients: "recipe_ingredients",
+  tables: "tables",
+  tableSessions: "table_sessions",
+  tableSessionParticipants: "table_session_participants",
+  kitchenTickets: "kitchen_tickets",
+  orders: "orders",
+  orderItems: "order_items",
+  orderParticipants: "order_participants",
+  feeLedger: "fee_ledger",
+  orderAdjustments: "order_adjustments",
+  payments: "payments",
+  paymentBreakdowns: "payment_breakdowns",
+  refunds: "refunds",
+  chargebacks: "chargebacks",
+  championCreditLedger: "champion_credit_ledger",
+  creditsLedger: "credits_ledger",
+  referrals: "referrals",
+  welcomeCreditEligibility: "welcome_credit_eligibility",
+  abuseChecks: "abuse_checks",
+  promotions: "promotions",
+  vouchers: "vouchers",
+  discountsApplied: "discounts_applied",
+  restaurantProfiles: "restaurant_profiles",
+  profileVersions: "profile_versions",
+  mediaAssets: "media_assets",
+  contentReports: "content_reports",
+  seoProfiles: "seo_profiles",
+  subscriptions: "subscriptions",
+  deliveryJobs: "delivery_jobs",
+  shortLinks: "short_links",
+  qrCodes: "qr_codes",
+  templateLinks: "template_links",
+} as const;
+
+export type PbCollectionName = (typeof PB_COLLECTIONS)[keyof typeof PB_COLLECTIONS];
