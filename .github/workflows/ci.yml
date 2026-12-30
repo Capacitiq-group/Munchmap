@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile=false
+
+      - name: Type-check (all workspace packages)
+        run: pnpm turbo run type-check
+
+      - name: Lint (tsc-based)
+        run: pnpm turbo run lint
+
+      - name: Fee engine tests (locked commercial rules)
+        run: pnpm fees:test
+
+      - name: API domain tests
+        run: pnpm --filter @munchmap/api test
+
+      - name: PocketBase schema validation
+        run: pnpm schema:validate
+
+      - name: PocketBase schema import against live binary
+        run: |
+          curl -sL -o pb.zip https://github.com/pocketbase/pocketbase/releases/download/v0.29.3/pocketbase_0.29.3_linux_amd64.zip
+          unzip -q -o pb.zip
+          chmod +x pocketbase
+          ./pocketbase serve --http=127.0.0.1:8099 --dir=/tmp/pb_data &
+          sleep 3
+          ./pocketbase superuser create ci@example.com ci-supersecret --dir=/tmp/pb_data
+          cd database/pocketbase
+          PB_URL=http://127.0.0.1:8099 PB_SUPERUSER_EMAIL=ci@example.com PB_SUPERUSER_PASSWORD=ci-supersecret node scripts/import-schema.mjs
+          PB_URL=http://127.0.0.1:8099 PB_SUPERUSER_EMAIL=ci@example.com PB_SUPERUSER_PASSWORD=ci-supersecret node scripts/live-rule-check.mjs
+
+  worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install worker deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r services/worker/requirements.txt
+      - name: Compile check
+        run: cd services/worker && python3 -m compileall -q app
+      - name: Worker tests
+        run: cd services/worker && python3 -m pytest tests -q
