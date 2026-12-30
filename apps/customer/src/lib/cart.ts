@@ -1,0 +1,138 @@
+/**
+ * Per-restaurant cart, keyed in sessionStorage (ported from the source
+ * system's pattern — no global store; switching restaurants switches carts).
+ *
+ * DATA RULES:
+ *  - Item prices shown in the cart come from menu_items.price_cents and are
+ *    DISPLAY ONLY. The server re-resolves every price via services/api
+ *    createOrder; the client submits only menuItemId + quantity.
+ *  - The client NEVER computes fees. The only "fee-ish" value it shows is
+ *    the restaurant's listed delivery price, and only when the fulfilment
+ *    toggle is Delivery. Low-order/coordination fees are never computed
+ *    here — checkout totals come back from the server.
+ */
+
+export interface CartLine {
+  menuItemId: string;
+  name: string;
+  priceCents: number;
+  quantity: number;
+  notes?: string;
+}
+
+export type Fulfillment = "delivery" | "collection";
+
+/** sessionStorage key is per restaurant so carts never mix. */
+export function makeCartKey(restaurantId: string): string {
+  return `munchmap-cart:${restaurantId}`;
+}
+
+function sanitizeLines(raw: unknown): CartLine[] {
+  if (!Array.isArray(raw)) return [];
+  const lines: CartLine[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const rec = item as Record<string, unknown>;
+    const menuItemId = typeof rec.menuItemId === "string" ? rec.menuItemId : "";
+    const name = typeof rec.name === "string" ? rec.name : "";
+    const priceCents = Number(rec.priceCents);
+    const quantity = Number(rec.quantity);
+    if (!menuItemId || !Number.isInteger(priceCents) || priceCents < 0) continue;
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) continue;
+    lines.push({
+      menuItemId,
+      name,
+      priceCents,
+      quantity,
+      ...(typeof rec.notes === "string" && rec.notes ? { notes: rec.notes } : {}),
+    });
+  }
+  return lines;
+}
+
+/** Reads (and cleans) a cart from the given storage. Missing keys -> []. */
+export function loadCart(storage: Storage, restaurantId: string): CartLine[] {
+  const key = makeCartKey(restaurantId);
+  const raw = storage.getItem(key);
+  if (!raw) return [];
+  try {
+    return sanitizeLines(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+export function saveCart(storage: Storage, restaurantId: string, lines: CartLine[]): void {
+  const key = makeCartKey(restaurantId);
+  if (lines.length === 0) {
+    storage.removeItem(key);
+    return;
+  }
+  storage.setItem(key, JSON.stringify(sanitizeLines(lines)));
+}
+
+export function addOrIncrementLine(lines: CartLine[], line: Omit<CartLine, "quantity">, quantity = 1): CartLine[] {
+  const existing = lines.find((l) => l.menuItemId === line.menuItemId);
+  if (!existing) {
+    return [...lines, { ...line, quantity: Math.max(1, Math.min(99, quantity)) }];
+  }
+  return lines.map((l) =>
+    l.menuItemId === line.menuItemId ? { ...l, quantity: Math.min(99, l.quantity + quantity) } : l,
+  );
+}
+
+export function setLineQuantity(lines: CartLine[], menuItemId: string, quantity: number): CartLine[] {
+  if (quantity < 1) return lines.filter((l) => l.menuItemId !== menuItemId);
+  return lines.map((l) => (l.menuItemId === menuItemId ? { ...l, quantity: Math.min(99, quantity) } : l));
+}
+
+export function removeLine(lines: CartLine[], menuItemId: string): CartLine[] {
+  return lines.filter((l) => l.menuItemId !== menuItemId);
+}
+
+/**
+ * Display-only food subtotal (sum of item prices). The authoritative
+ * subtotal is recomputed server-side at checkout.
+ */
+export function foodSubtotalCents(lines: CartLine[]): number {
+  return lines.reduce((sum, l) => sum + l.priceCents * l.quantity, 0);
+}
+
+export function cartItemCount(lines: CartLine[]): number {
+  return lines.reduce((sum, l) => sum + l.quantity, 0);
+}
+
+/**
+ * Delivery-fee gating helper — the ONLY fee-adjacent value the client
+ * shows. Collection costs nothing; delivery shows the restaurant's own
+ * listed delivery price. Everything else (low-order fee below R70,
+ * coordination fees) is computed server-side and appears only after
+ * checkout.
+ */
+export function deliveryFeeCents(fulfillment: Fulfillment, restaurantDeliveryPriceCents: number): number {
+  if (fulfillment !== "delivery") return 0;
+  const price = Number(restaurantDeliveryPriceCents);
+  if (!Number.isFinite(price) || price < 0) return 0;
+  return Math.floor(price);
+}
+
+/** Neutral fee note shown pre-checkout (never a computed value). */
+export const FEE_NOTE =
+  "Low-order fee (R6 below R70) and coordination fees apply at checkout — computed server-side.";
+
+/** Delivery requires these address fields before checkout is possible. */
+export interface DeliveryDetails {
+  contactName: string;
+  contactPhone: string;
+  addressLine1: string;
+  city: string;
+}
+
+export function isDeliveryDetailsComplete(details: DeliveryDetails): boolean {
+  return Boolean(
+    details.contactName.trim() &&
+      details.contactPhone.trim() &&
+      details.addressLine1.trim() &&
+      details.city.trim(),
+  );
+}

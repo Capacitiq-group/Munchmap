@@ -24,14 +24,16 @@ export interface FeeLine {
   source: "order_submission" | "adjustment";
 }
 
-/** Serialises a fee line for the fee_ledger PocketBase collection. */
+/** Serialises a fee line for the fee_ledger PocketBase collection.
+ *  `belongs_to` is stored lowercase to match the schema select values
+ *  ("munchmap" | "restaurant"); the in-engine type stays uppercase. */
 export function toFeeLedgerRecord(line: FeeLine, orderRef: string): Record<string, unknown> {
   return {
     order: orderRef,
     fee_identifier: line.identifier,
     amount_cents: line.amountCents,
     charged: line.charged,
-    belongs_to: line.belongsTo,
+    belongs_to: line.belongsTo.toLowerCase(),
     basis: line.basis,
     participant: line.participantId ?? "",
     refundable: line.refundable,

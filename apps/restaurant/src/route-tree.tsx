@@ -1,0 +1,356 @@
+/**
+ * Code-based route tree (TanStack Router, no file-based codegen).
+ *
+ * Guards are loader/beforeLoad functions that call portalStatusFn and throw
+ * router redirects according to the portal status machine:
+ *   unauthenticated → /auth/login
+ *   unverified      → /auth/verify-email
+ *   mfa_setup_required → /auth/mfa-setup
+ *   no_restaurant_access → only /app/onboarding
+ *   suspended → /app (shell shows the suspended screen)
+ *   active → anywhere under /app
+ */
+
+import { createRootRoute, createRoute, HeadContent, Outlet, redirect, Scripts } from "@tanstack/react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
+import appCss from "./styles.css?url";
+import {
+  ordersFn,
+  portalStatusFn,
+  securityOverviewFn,
+  signOutFn,
+  verifyEmailFn,
+} from "./server/api.js";
+import type { ApiResult, OrdersListDto, PortalStatus, SecurityOverviewDto } from "./lib/api-types.js";
+import type { PortalSessionState } from "@munchmap/api";
+import { LoginScreen } from "./screens/auth/login.js";
+import { RegisterScreen } from "./screens/auth/register.js";
+import { VerifyEmailScreen } from "./screens/auth/verify-email.js";
+import { MfaSetupScreen } from "./screens/auth/mfa-setup.js";
+import { ForgotPasswordScreen } from "./screens/auth/forgot-password.js";
+import { ResetPasswordScreen } from "./screens/auth/reset-password.js";
+import { AppShell, SuspendedScreen } from "./screens/app/app-shell.js";
+import { DashboardScreen } from "./screens/app/dashboard.js";
+import { OnboardingScreen } from "./screens/app/onboarding.js";
+import { MenuScreen } from "./screens/app/menu.js";
+import { OrdersScreen } from "./screens/app/orders.js";
+import { ReviewsScreen } from "./screens/app/reviews.js";
+import { BillingScreen } from "./screens/app/billing.js";
+import { SettingsScreen } from "./screens/app/settings.js";
+
+// ---------------------------------------------------------------------------
+// guards
+// ---------------------------------------------------------------------------
+
+async function redirectForStatus(status: PortalStatus): Promise<never> {
+  if (status === "active") throw redirect({ to: "/app/dashboard" });
+  if (status === "suspended") throw redirect({ to: "/app/dashboard" });
+  if (status === "no_restaurant_access") throw redirect({ to: "/app/onboarding" });
+  if (status === "mfa_setup_required") throw redirect({ to: "/auth/mfa-setup" });
+  if (status === "unverified") throw redirect({ to: "/auth/verify-email" });
+  throw redirect({ to: "/auth/login" });
+}
+
+/** Redirects already-signed-in users away from the auth screens. */
+async function guardAuthPage(): Promise<void> {
+  const res = await portalStatusFn();
+  if (!res.ok) return; // let the page render; submit-time errors surface there
+  await redirectForStatus(res.data.status);
+}
+
+/** Layout gate: allows active, no_restaurant_access and suspended. */
+async function guardAppLayout(): Promise<PortalSessionState> {
+  const res = await portalStatusFn();
+  if (!res.ok) throw redirect({ to: "/auth/login" });
+  const { status } = res.data;
+  if (status === "active" || status === "no_restaurant_access" || status === "suspended") {
+    return res.data;
+  }
+  if (status === "mfa_setup_required") throw redirect({ to: "/auth/mfa-setup" });
+  if (status === "unverified") throw redirect({ to: "/auth/verify-email" });
+  throw redirect({ to: "/auth/login" });
+}
+
+/** Per-page gate: onboarding tolerates no_restaurant_access; others need active. */
+async function guardAppChild(kind: "onboarding" | "page"): Promise<PortalSessionState> {
+  const res = await portalStatusFn();
+  if (!res.ok) throw redirect({ to: "/auth/login" });
+  const { status } = res.data;
+  if (status === "active") return res.data;
+  if (status === "suspended") return res.data; // layout renders the suspended screen
+  if (status === "no_restaurant_access" && kind === "onboarding") return res.data;
+  if (status === "no_restaurant_access" && kind === "page") throw redirect({ to: "/app/onboarding" });
+  if (status === "mfa_setup_required") throw redirect({ to: "/auth/mfa-setup" });
+  if (status === "unverified") throw redirect({ to: "/auth/verify-email" });
+  throw redirect({ to: "/auth/login" });
+}
+
+// ---------------------------------------------------------------------------
+// root + document shell
+// ---------------------------------------------------------------------------
+
+function NotFoundScreen() {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-stone-100 p-4 dark:bg-stone-950">
+      <div className="text-center">
+        <p className="text-sm uppercase tracking-wide text-stone-400">404</p>
+        <h1 className="mt-2 text-xl font-semibold text-stone-900 dark:text-stone-100">Page not found</h1>
+        <a href="/" className="mt-4 inline-block text-sm font-medium text-brand dark:text-emerald-300">
+          Back to the portal
+        </a>
+      </div>
+    </main>
+  );
+}
+
+function RootDocument() {
+  const [queryClient] = useState(() => new QueryClient());
+  return (
+    <QueryClientProvider client={queryClient}>
+      <html lang="en">
+        <head>
+          <HeadContent />
+        </head>
+        <body className="min-h-screen bg-stone-100 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
+          <Outlet />
+          <Scripts />
+        </body>
+      </html>
+    </QueryClientProvider>
+  );
+}
+
+export const rootRoute = createRootRoute({
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: "MunchMap — Restaurant Portal" },
+      {
+        name: "description",
+        content: "MunchMap restaurant portal: manage your menu, orders and account.",
+      },
+    ],
+    links: [{ rel: "stylesheet", href: appCss }],
+  }),
+  component: RootDocument,
+  notFoundComponent: NotFoundScreen,
+});
+
+export const indexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/",
+  beforeLoad: async () => {
+    const res = await portalStatusFn();
+    const status = res.ok ? res.data.status : "unauthenticated";
+    await redirectForStatus(status);
+  },
+});
+
+// ---------------------------------------------------------------------------
+// /auth
+// ---------------------------------------------------------------------------
+
+function AuthLayout() {
+  return <Outlet />;
+}
+
+export const authLayoutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/auth",
+  component: AuthLayout,
+});
+
+export const loginRoute = createRoute({
+  getParentRoute: () => authLayoutRoute,
+  path: "login",
+  beforeLoad: guardAuthPage,
+  component: LoginScreen,
+});
+
+export const registerRoute = createRoute({
+  getParentRoute: () => authLayoutRoute,
+  path: "register",
+  component: RegisterScreen,
+});
+
+export const verifyEmailRoute = createRoute({
+  getParentRoute: () => authLayoutRoute,
+  path: "verify-email",
+  validateSearch: (search: Record<string, unknown>): { token?: string } => ({
+    token: typeof search.token === "string" && search.token.length > 0 ? search.token : undefined,
+  }),
+  loader: async ({ location }): Promise<{ token: string | null; result: ApiResult<{ verified: true }> | null }> => {
+    // Loader context exposes `location` (not `search`) in this router version;
+    // narrow the parsed search ourselves.
+    const search = (location.search ?? {}) as Record<string, unknown>;
+    const token = typeof search.token === "string" && search.token.length > 0 ? search.token : null;
+    if (!token) return { token: null, result: null };
+    const result = await verifyEmailFn({ data: { token } });
+    return { token, result };
+  },
+  component: function VerifyEmailRoute() {
+    const data = verifyEmailRoute.useLoaderData();
+    return <VerifyEmailScreen token={data.token} result={data.result} />;
+  },
+});
+
+export const mfaSetupRoute = createRoute({
+  getParentRoute: () => authLayoutRoute,
+  path: "mfa-setup",
+  beforeLoad: async () => {
+    const res = await portalStatusFn();
+    if (!res.ok) throw redirect({ to: "/auth/login" });
+    const { status } = res.data;
+    if (status === "active" || status === "mfa_setup_required") return;
+    if (status === "unverified") throw redirect({ to: "/auth/verify-email" });
+    throw redirect({ to: "/auth/login" });
+  },
+  component: MfaSetupScreen,
+});
+
+export const forgotPasswordRoute = createRoute({
+  getParentRoute: () => authLayoutRoute,
+  path: "forgot-password",
+  component: ForgotPasswordScreen,
+});
+
+export const resetPasswordRoute = createRoute({
+  getParentRoute: () => authLayoutRoute,
+  path: "reset-password",
+  validateSearch: (search: Record<string, unknown>): { token?: string } => ({
+    token: typeof search.token === "string" && search.token.length > 0 ? search.token : undefined,
+  }),
+  beforeLoad: async ({ search }) => {
+    if (!search.token) throw redirect({ to: "/auth/forgot-password" });
+  },
+  component: function ResetPasswordRoute() {
+    const { token } = resetPasswordRoute.useSearch();
+    return <ResetPasswordScreen token={token as string} />;
+  },
+});
+
+// ---------------------------------------------------------------------------
+// /app (protected)
+// ---------------------------------------------------------------------------
+
+function AppLayoutRouteComponent() {
+  const portal = appLayoutRoute.useLoaderData();
+  if (portal.status === "suspended") {
+    return <SuspendedScreen onSignOut={() => signOutFn().then(() => undefined)} />;
+  }
+  return (
+    <AppShell
+      user={portal.user}
+      restaurant={portal.restaurant ?? null}
+    >
+      <Outlet />
+    </AppShell>
+  );
+}
+
+export const appLayoutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/app",
+  loader: guardAppLayout,
+  component: AppLayoutRouteComponent,
+});
+
+function OnboardingRouteComponent() {
+  const portal = onboardingRoute.useLoaderData();
+  return <OnboardingScreen restaurant={portal.restaurant ?? null} />;
+}
+
+export const onboardingRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "onboarding",
+  loader: () => guardAppChild("onboarding"),
+  component: OnboardingRouteComponent,
+});
+
+export const dashboardRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "dashboard",
+  loader: () => guardAppChild("page"),
+  component: function DashboardRoute() {
+    const portal = dashboardRoute.useLoaderData();
+    return <DashboardScreen user={portal.user} restaurant={portal.restaurant ?? null} />;
+  },
+});
+
+export const menuRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "menu",
+  loader: () => guardAppChild("page"),
+  component: MenuScreen,
+});
+
+export const ordersRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "orders",
+  loader: async (): Promise<{ portal: PortalSessionState; orders: OrdersListDto }> => {
+    const portal = await guardAppChild("page");
+    const res = await ordersFn();
+    return { portal, orders: res.ok ? res.data : { orders: [], restaurantName: null } };
+  },
+  component: function OrdersRoute() {
+    const data = ordersRoute.useLoaderData();
+    return <OrdersScreen data={data.orders} />;
+  },
+});
+
+export const reviewsRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "reviews",
+  loader: () => guardAppChild("page"),
+  component: ReviewsScreen,
+});
+
+export const billingRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "billing",
+  loader: () => guardAppChild("page"),
+  component: BillingScreen,
+});
+
+function SettingsRouteComponent() {
+  const data = settingsRoute.useLoaderData();
+  return <SettingsScreen initialSecurity={data.security} />;
+}
+
+export const settingsRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "settings",
+  loader: async (): Promise<{ portal: PortalSessionState; security: SecurityOverviewDto | null }> => {
+    const portal = await guardAppChild("page");
+    const res = await securityOverviewFn();
+    return { portal, security: res.ok ? res.data : null };
+  },
+  component: SettingsRouteComponent,
+});
+
+// ---------------------------------------------------------------------------
+// tree
+// ---------------------------------------------------------------------------
+
+export const routeTree = rootRoute.addChildren([
+  indexRoute,
+  authLayoutRoute.addChildren([
+    loginRoute,
+    registerRoute,
+    verifyEmailRoute,
+    mfaSetupRoute,
+    forgotPasswordRoute,
+    resetPasswordRoute,
+  ]),
+  appLayoutRoute.addChildren([
+    dashboardRoute,
+    onboardingRoute,
+    menuRoute,
+    ordersRoute,
+    reviewsRoute,
+    billingRoute,
+    settingsRoute,
+  ]),
+]);

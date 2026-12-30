@@ -51,6 +51,17 @@
         "collectionId": "_pb_users_auth_",
         "maxSelect": 1,
         "cascadeDelete": false
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -108,6 +119,17 @@
           "active",
           "suspended"
         ]
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -144,6 +166,17 @@
         "required": true,
         "max": 160,
         "pattern": "^[a-z0-9-]+$"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -241,6 +274,17 @@
       {
         "type": "editor",
         "name": "hours_note"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -310,6 +354,17 @@
       {
         "type": "editor",
         "name": "commercial_terms"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "id": "3fm9megsaob9o9l"
@@ -359,6 +414,17 @@
           "revoked"
         ],
         "required": true
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -403,6 +469,17 @@
         "type": "text",
         "name": "last_used_at",
         "max": 40
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -466,6 +543,17 @@
       {
         "type": "bool",
         "name": "unfamiliar"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -666,6 +754,17 @@
           "approved",
           "rejected"
         ]
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -721,6 +820,17 @@
       {
         "type": "date",
         "name": "verified_at"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -850,6 +960,17 @@
       {
         "type": "date",
         "name": "submitted_at"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -882,6 +1003,17 @@
       {
         "type": "bool",
         "name": "is_active"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -913,6 +1045,17 @@
         "maxSelect": 1,
         "cascadeDelete": true,
         "required": true
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -952,6 +1095,17 @@
       {
         "type": "bool",
         "name": "is_active"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -1032,6 +1186,17 @@
           "image/png",
           "image/webp"
         ]
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -1078,6 +1243,17 @@
         "type": "text",
         "name": "supplier",
         "max": 160
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -1119,6 +1295,17 @@
       {
         "type": "date",
         "name": "effective_from"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -1165,6 +1352,17 @@
       {
         "type": "editor",
         "name": "instructions"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "id": "78rrfg33bswguep"
@@ -1210,6 +1408,17 @@
         "collectionId": "_pb_users_auth_",
         "maxSelect": 1,
         "cascadeDelete": false
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "id": "nylenv0j0igvapj"
@@ -1256,6 +1465,17 @@
         "type": "text",
         "name": "unit",
         "max": 24
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "id": "in0rstt4tpjlo2j"
@@ -1300,6 +1520,17 @@
       {
         "type": "bool",
         "name": "is_active"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -1350,6 +1581,17 @@
       {
         "type": "date",
         "name": "closed_at"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -1397,6 +1639,17 @@
       {
         "type": "date",
         "name": "joined_at"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "id": "fwpl3u9zv9cq8js"
@@ -1446,6 +1699,17 @@
       {
         "type": "date",
         "name": "printed_at"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -1691,6 +1955,17 @@
       {
         "type": "date",
         "name": "submitted_at"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -1771,6 +2046,17 @@
         "type": "text",
         "name": "notes",
         "max": 300
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -1844,6 +2130,17 @@
         "name": "participant_total_cents",
         "onlyInt": true,
         "min": 0
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -1933,6 +2230,17 @@
           "adjustment"
         ],
         "required": true
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -1998,6 +2306,17 @@
         "collectionId": "_pb_users_auth_",
         "maxSelect": 1,
         "cascadeDelete": false
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -2102,6 +2421,17 @@
         "type": "text",
         "name": "failure_reason",
         "max": 300
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -2174,6 +2504,17 @@
         "type": "text",
         "name": "note",
         "max": 300
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -2256,6 +2597,17 @@
       {
         "type": "date",
         "name": "processed_at"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -2339,6 +2691,17 @@
         "type": "text",
         "name": "resolution_note",
         "max": 500
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -2397,6 +2760,17 @@
         "type": "text",
         "name": "note",
         "max": 200
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -2468,6 +2842,17 @@
         "type": "text",
         "name": "note",
         "max": 200
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -2543,6 +2928,17 @@
         "type": "text",
         "name": "void_reason",
         "max": 200
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -2603,6 +2999,17 @@
         "type": "text",
         "name": "reason_code",
         "max": 64
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -2707,6 +3114,17 @@
         "collectionId": "_pb_users_auth_",
         "maxSelect": 1,
         "cascadeDelete": false
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -2828,6 +3246,17 @@
         "name": "attributed_revenue_cents",
         "onlyInt": true,
         "min": 0
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -2881,6 +3310,17 @@
       {
         "type": "date",
         "name": "expires_at"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -2939,6 +3379,17 @@
       {
         "type": "bool",
         "name": "restaurant_funded"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -3017,6 +3468,17 @@
           "published"
         ],
         "required": true
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -3061,6 +3523,17 @@
         "collectionId": "_pb_users_auth_",
         "maxSelect": 1,
         "cascadeDelete": false
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -3127,6 +3600,17 @@
         "name": "size_bytes",
         "onlyInt": true,
         "min": 0
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -3207,6 +3691,17 @@
         "type": "text",
         "name": "note",
         "max": 500
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -3270,6 +3765,17 @@
       {
         "type": "bool",
         "name": "sitemap_include"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -3370,6 +3876,17 @@
         "name": "paystack_subscription_code",
         "hidden": true,
         "max": 64
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -3473,6 +3990,17 @@
         "type": "text",
         "name": "failure_reason",
         "max": 300
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -3531,6 +4059,17 @@
         "name": "click_count",
         "onlyInt": true,
         "min": 0
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -3583,6 +4122,17 @@
         "collectionId": "m9jhgiucdxbxifi",
         "maxSelect": 1,
         "cascadeDelete": true
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "indexes": [
@@ -3630,6 +4180,17 @@
         "type": "text",
         "name": "language",
         "max": 8
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
       }
     ],
     "id": "ekchy2uoin1pl27"

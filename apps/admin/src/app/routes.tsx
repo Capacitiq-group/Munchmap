@@ -1,0 +1,122 @@
+/**
+ * CODE-BASED route tree for the staff console (no file-routing codegen in
+ * the data path). All privileged data flows through server functions that
+ * re-verify the staff role; loaders are not used for authed data — pages
+ * fetch client-side with the staff token.
+ */
+import { createRootRoute, createRoute, Link, Outlet, Scripts } from "@tanstack/react-router";
+import { Card } from "@munchmap/ui";
+import { SiteHeader } from "../components/site-header";
+import { LoginPage } from "../pages/login";
+import { DashboardPage } from "../pages/dashboard";
+import { RestaurantReviewPage } from "../pages/restaurant-review";
+import { RefundsPage } from "../pages/refunds";
+import { ReportsPage } from "../pages/reports";
+import { AbuseAppealsPage } from "../pages/abuse-appeals";
+import { FeeReportPage } from "../pages/fee-report";
+
+function RouteError({ error }: { error: unknown }) {
+  const message = error instanceof Error ? error.message : String(error ?? "Unknown error");
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-10">
+      <Card className="border-red-200">
+        <h1 className="font-semibold text-red-700">Something went wrong</h1>
+        <p className="mt-2 text-sm text-stone-600">{message}</p>
+        <Link to="/" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">
+          Back to queue
+        </Link>
+      </Card>
+    </main>
+  );
+}
+
+function RootDocument() {
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>MunchMap Staff Console</title>
+      </head>
+      <body className="min-h-screen bg-stone-50 text-stone-900">
+        <SiteHeader />
+        <Outlet />
+        <footer className="border-t border-stone-200 py-6 text-center text-xs text-stone-400">
+          MunchMap staff console — every operation is re-authorised server-side.
+        </footer>
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export const rootRoute = createRootRoute({
+  component: RootDocument,
+  errorComponent: RouteError,
+  notFoundComponent: () => (
+    <main className="mx-auto max-w-2xl px-4 py-10">
+      <Card>
+        <h1 className="font-semibold text-stone-800">Page not found</h1>
+        <Link to="/" className="mt-2 inline-block text-sm font-medium text-brand hover:underline">
+          Back to queue
+        </Link>
+      </Card>
+    </main>
+  ),
+});
+
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/login",
+  component: LoginPage,
+});
+
+const indexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/",
+  component: DashboardPage,
+});
+
+const restaurantReviewRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/restaurants/$id",
+  component: function RestaurantReview() {
+    const { id } = restaurantReviewRoute.useParams();
+    return <RestaurantReviewPage restaurantId={id} />;
+  },
+  errorComponent: RouteError,
+});
+
+const refundsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/refunds",
+  component: RefundsPage,
+});
+
+const reportsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/reports",
+  component: ReportsPage,
+});
+
+const abuseAppealsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/abuse-appeals",
+  component: AbuseAppealsPage,
+});
+
+const feeReportRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/fee-report",
+  component: FeeReportPage,
+});
+
+export const routeTree = rootRoute.addChildren([
+  loginRoute,
+  indexRoute,
+  restaurantReviewRoute,
+  refundsRoute,
+  reportsRoute,
+  abuseAppealsRoute,
+  feeReportRoute,
+]);

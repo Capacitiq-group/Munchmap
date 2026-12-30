@@ -87,6 +87,18 @@ const built = [];
 for (const c of collections) {
   const out = resolveRefs(c, c.name);
   out.id = idByName.get(c.name);
+  // PocketBase 0.23+ does NOT add created/updated implicitly: inject autodate
+  // fields for every collection that doesn't define them, so server-side
+  // date filters/sorts (e.g. fee reports) work everywhere.
+  const fieldNames = new Set((out.fields ?? []).map((f) => f.name));
+  for (const auto of [
+    { type: "autodate", name: "created", onCreate: true },
+    { type: "autodate", name: "updated", onCreate: true, onUpdate: true },
+  ]) {
+    if (!fieldNames.has(auto.name) && !["view"].includes(out.type)) {
+      out.fields.push(auto);
+    }
+  }
   // Normalize rule emptiness: undefined rules behave like null in PB import,
   // but keep them explicit.
   for (const rule of ["listRule", "viewRule", "createRule", "updateRule", "deleteRule"]) {

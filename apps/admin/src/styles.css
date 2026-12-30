@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #0c453c;
+  --color-brand-dark: #0a3a31;
+  --color-brand-soft: #e7f0ee;
+}
+
+html,
+body {
+  margin: 0;
+  background: #fafaf9;
+  color: #1c1917;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}

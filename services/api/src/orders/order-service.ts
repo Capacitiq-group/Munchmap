@@ -401,7 +401,12 @@ export async function createOrder(
     order_reference: orderReference,
     channel: input.channel,
     status: "submitted",
-    payment_status: settlement.customerPayableCents === 0 ? "not_required" : "unpaid",
+    // Pay-at-till orders require no MunchMap-side payment; fully credits-paid
+    // orders likewise have nothing left to charge.
+    payment_status:
+      paymentCollectedBy === "restaurant_counter" || settlement.customerPayableCents === 0
+        ? "not_required"
+        : "unpaid",
     payment_collected_by: paymentCollectedBy,
     payment_method: paymentMethod,
     delivery_mode: storedDeliveryMode,
