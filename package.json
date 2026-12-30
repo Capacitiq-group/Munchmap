@@ -1,0 +1,27 @@
+{
+  "name": "munchmap",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "type-check": "turbo run type-check",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "fees:test": "pnpm --filter @munchmap/fees test",
+    "worker:test": "cd services/worker && python3 -m pytest tests -q",
+    "schema:validate": "node database/pocketbase/scripts/validate-schema.mjs",
+    "worker:type-check": "cd services/worker && python3 -m compileall -q app tests"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  }
+}
