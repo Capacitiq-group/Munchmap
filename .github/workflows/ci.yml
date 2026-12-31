@@ -21,7 +21,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile=false
+        run: pnpm install --frozen-lockfile
 
       - name: Type-check (all workspace packages)
         run: pnpm turbo run type-check
@@ -43,6 +43,7 @@ jobs:
           curl -sL -o pb.zip https://github.com/pocketbase/pocketbase/releases/download/v0.29.3/pocketbase_0.29.3_linux_amd64.zip
           unzip -q -o pb.zip
           chmod +x pocketbase
+          mkdir -p /tmp/pb_hooks && cp database/pocketbase/pb_hooks/*.pb.js /tmp/pb_hooks/
           ./pocketbase serve --http=127.0.0.1:8099 --dir=/tmp/pb_data &
           sleep 3
           ./pocketbase superuser create ci@example.com ci-supersecret --dir=/tmp/pb_data

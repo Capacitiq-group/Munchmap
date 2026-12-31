@@ -33,6 +33,10 @@ const items = (await list.json()).items ?? [];
 let migrated = 0;
 for (const r of items) {
   const mode = String(r.delivery_mode ?? "");
+  // Already migrated (route-only mode, empty when delivery is off): leave the
+  // row untouched — re-deriving from an empty mode would CLEAR
+  // collection_enabled on idempotent re-runs.
+  if (mode === "") continue;
   const deliveryEnabled = ["uber_direct", "restaurant_courier", "both"].includes(mode);
   const collectionEnabled = ["collection", "both"].includes(mode);
   const route = deliveryEnabled ? mode : "";

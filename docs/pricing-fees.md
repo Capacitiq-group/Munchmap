@@ -128,6 +128,18 @@ Coordination: each < R80 → R3 × 3 = R9. Fees total R15.
 - No catering service fee; catering orders carry no platform fee.
 - Canva template library is links only. Do **not** add `CATERING_SERVICE_FEE`.
 
+## Reward cost control (iteration 2/3)
+
+Monthly credit issuance is capped at a configurable percentage of MRR
+(default **5%**, R200 floor in launch months). When the cap is hit, new
+issuances pause; existing credits remain spendable and pending credits vest.
+
+**Risk note:** at the 5-referrals/month cap a single referrer can draw
+R150 of credits (6 × R25 incl. their own) ≈ **38% of a R399 Starter
+subscription**; with welcome credits in the mix the exposure is higher.
+The budget cap is the binding control — monitor `credits_ledger` issuance
+against MRR monthly (admin dashboard: /credits-dashboard).
+
 ## Enforcement
 
 - `packages/fees` is pure and deterministic; identical inputs produce identical output,

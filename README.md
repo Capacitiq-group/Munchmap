@@ -20,7 +20,7 @@ zero-commission commercial model.
 ## Quick start
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile   # pnpm-lock.yaml is committed; CI uses the same
 
 # fee engine tests (locked commercial rules)
 pnpm fees:test
