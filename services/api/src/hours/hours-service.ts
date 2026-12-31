@@ -109,6 +109,18 @@ export async function loadHours(pb: PocketBase, restaurantId: string): Promise<{
   };
 }
 
+/**
+ * Pre-start #4 (iteration 5): "no hours configured = open" is the pilot
+ * default, but it must be VISIBLE. True when the restaurant has at least one
+ * operating_hours row — onboarding surfaces a warning when false.
+ */
+export async function hasConfiguredHours(pb: PocketBase, restaurantId: string): Promise<boolean> {
+  const rows = await pb
+    .collection(PB_COLLECTIONS.operatingHours)
+    .getList(1, 1, { filter: `restaurant = "${restaurantId}"`, requestKey: null });
+  return rows.totalItems > 0;
+}
+
 export async function isCurrentlyOpen(pb: PocketBase, restaurantId: string, now: Date = new Date()): Promise<boolean> {
   const { hours, specialDays } = await loadHours(pb, restaurantId);
   return computeIsCurrentlyOpen(hours, specialDays, now).open;

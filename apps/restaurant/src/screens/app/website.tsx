@@ -719,6 +719,15 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
         <Button variant="secondary" className="mt-3" onClick={() => void saveHours()} disabled={busy}>
           Save hours
         </Button>
+        {/* Pre-start #4 (iteration 5): the pilot default treats a restaurant
+            with NO hours configured as always open — visible warning so it is
+            a conscious choice, never an accident. */}
+        {!(data.operatingHours.length > 0) && (
+          <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
+            <strong>Warning:</strong> no trading hours configured. Until hours are set, MunchMap treats this
+            restaurant as always open. Set your weekly hours above and save.
+          </div>
+        )}
       </Card>
 
       {/* contact + socials */}

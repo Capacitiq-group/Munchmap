@@ -148,6 +148,17 @@ if (feeLedger) {
   }
 }
 
+// Pilot promotion types (iteration-5 pre-start #3): BOGO / free-item are NOT
+// implemented — the schema must only allow percentage | fixed.
+const promotions = collections.find((c) => c.name === "promotions");
+if (promotions) {
+  const typeField = promotions.fields.find((f) => f.name === "discount_type");
+  const allowed = ["percentage", "fixed"];
+  if (!typeField || JSON.stringify([...(typeField.values ?? [])].sort()) !== JSON.stringify(allowed.sort())) {
+    errors.push(`promotions.discount_type must be exactly ${JSON.stringify(allowed)} (BOGO/free-item are not implemented for pilot)`);
+  }
+}
+
 const orders = collections.find((c) => c.name === "orders");
 if (orders) {
   for (const [field, required] of [
