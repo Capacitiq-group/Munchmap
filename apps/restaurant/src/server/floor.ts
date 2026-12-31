@@ -68,7 +68,7 @@ export const orderDetailFn = createServerFn({ method: "GET" })
       const order = await guard.userPb
         .collection(PB_COLLECTIONS.orders)
         .getFirstListItem(`id = "${data.orderId}" && restaurant = "${guard.restaurantId}"`, {
-          expand: "delivery_job",
+          expand: "delivery_job,table_session,table_session.table",
           requestKey: null,
         });
       const record = order as unknown as Record<string, unknown>;
@@ -111,6 +111,19 @@ export const orderDetailFn = createServerFn({ method: "GET" })
       const deliveryMode = str(record, "delivery_mode");
       const hasDeliveryDetails = deliveryMode === "uber_direct" || deliveryMode === "restaurant_courier";
 
+      // Waiter/QR flow: display the linked table session (the link itself is
+      // written by createTillOrder when an open session exists for the table).
+      const sessionRecord = (order.expand?.table_session ?? null) as Record<string, unknown> | null;
+      const sessionExpand = (sessionRecord?.expand ?? null) as Record<string, unknown> | null;
+      const sessionTable = (sessionExpand?.table ?? null) as Record<string, unknown> | null;
+      const tableSession = sessionRecord
+        ? {
+            id: String(sessionRecord.id ?? ""),
+            tableLabel: sessionTable ? str(sessionTable, "label") : "Unknown table",
+            status: str(sessionRecord, "status"),
+          }
+        : null;
+
       return fnOk({
         id: order.id,
         orderReference: str(record, "order_reference"),
@@ -136,6 +149,7 @@ export const orderDetailFn = createServerFn({ method: "GET" })
         },
         submittedAt: record.submitted_at ? String(record.submitted_at) : null,
         collectionReference: str(record, "collection_reference") || null,
+        tableSession,
         delivery: hasDeliveryDetails
           ? {
               contactName: str(record, "delivery_contact_name"),

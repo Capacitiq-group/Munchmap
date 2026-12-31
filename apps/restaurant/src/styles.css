@@ -7,3 +7,34 @@
 
 /* Class-based dark mode (the theme hook toggles .dark on <html>). */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Printable receipt (iteration 6): when the order drawer's "Print receipt"
+ * button calls window.print(), the ONLY visible content is the .receipt-print
+ * block inside the drawer — chrome, sidebar and drawer shell are hidden.
+ * Everything stays on-screen exactly as before; print output only changes.
+ */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .receipt-print,
+  .receipt-print * {
+    visibility: visible !important;
+    color: #000 !important;
+    background: transparent !important;
+  }
+  .receipt-print {
+    position: absolute !important;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 16px;
+  }
+  /* Dark-mode surfaces print as white paper. */
+  html,
+  body {
+    background: #fff !important;
+  }
+}
+

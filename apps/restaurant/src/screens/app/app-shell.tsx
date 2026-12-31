@@ -26,7 +26,9 @@ const NAV_ITEMS = [
   { to: "/app/kds", label: "Kitchen" },
   { to: "/app/menu", label: "Menu" },
   { to: "/app/website", label: "Website" },
+  { to: "/app/promotions", label: "Promotions" },
   { to: "/app/reviews", label: "Reviews" },
+  { to: "/app/staff", label: "Staff" },
   { to: "/app/billing", label: "Billing" },
   { to: "/app/settings", label: "Settings" },
 ] as const;

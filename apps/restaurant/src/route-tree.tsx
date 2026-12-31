@@ -27,6 +27,8 @@ import { menuAdminFn } from "./server/menu.js";
 import { billingOverviewFn } from "./server/billing.js";
 import { reviewsListFn } from "./server/reviews.js";
 import { websiteDataFn } from "./server/website.js";
+import { promotionsListFn } from "./server/promotions.js";
+import { staffListFn } from "./server/staff.js";
 import type {
   ApiResult,
   BillingOverviewDto,
@@ -35,8 +37,10 @@ import type {
   OrderingMenuDto,
   OrdersListDto,
   PortalStatus,
+  PromotionsListDto,
   ReviewsListDto,
   SecurityOverviewDto,
+  StaffListDto,
   TablesOverviewDto,
   WebsiteDataDto,
 } from "./lib/api-types.js";
@@ -60,6 +64,10 @@ import { WebsiteScreen } from "./screens/app/website.js";
 import { ReviewsScreen } from "./screens/app/reviews.js";
 import { BillingScreen } from "./screens/app/billing.js";
 import { SettingsScreen } from "./screens/app/settings.js";
+import { StaffScreen } from "./screens/app/staff.js";
+import { PromotionsScreen } from "./screens/app/promotions.js";
+import { KdsSkeleton, MenuSkeleton, OrdersSkeleton } from "./screens/app/skeletons.js";
+import { buildReturnTo, notFoundCopy, parseReturnTo } from "./lib/routing.js";
 
 // ---------------------------------------------------------------------------
 // guards
@@ -82,22 +90,30 @@ async function guardAuthPage(): Promise<void> {
 }
 
 /** Layout gate: allows active, no_restaurant_access and suspended. */
-async function guardAppLayout(): Promise<PortalSessionState> {
+async function guardAppLayout({ location }: { location: { pathname: string; href: string } }): Promise<PortalSessionState> {
   const res = await portalStatusFn();
-  if (!res.ok) throw redirect({ to: "/auth/login" });
+  if (!res.ok) throw redirect({ to: "/auth/login", search: { returnTo: buildReturnTo(location.pathname) } });
   const { status } = res.data;
   if (status === "active" || status === "no_restaurant_access" || status === "suspended") {
     return res.data;
   }
   if (status === "mfa_setup_required") throw redirect({ to: "/auth/mfa-setup" });
   if (status === "unverified") throw redirect({ to: "/auth/verify-email" });
-  throw redirect({ to: "/auth/login" });
+  throw redirect({ to: "/auth/login", search: { returnTo: buildReturnTo(location.pathname) } });
 }
 
 /** Per-page gate: onboarding tolerates no_restaurant_access; others need active. */
-async function guardAppChild(kind: "onboarding" | "page"): Promise<PortalSessionState> {
+async function guardAppChild(
+  kind: "onboarding" | "page",
+  location?: { pathname: string },
+): Promise<PortalSessionState> {
   const res = await portalStatusFn();
-  if (!res.ok) throw redirect({ to: "/auth/login" });
+  if (!res.ok) {
+    throw redirect({
+      to: "/auth/login",
+      search: { returnTo: buildReturnTo(location?.pathname ?? "/app/dashboard") },
+    });
+  }
   const { status } = res.data;
   if (status === "active") return res.data;
   if (status === "suspended") return res.data; // layout renders the suspended screen
@@ -105,7 +121,10 @@ async function guardAppChild(kind: "onboarding" | "page"): Promise<PortalSession
   if (status === "no_restaurant_access" && kind === "page") throw redirect({ to: "/app/onboarding" });
   if (status === "mfa_setup_required") throw redirect({ to: "/auth/mfa-setup" });
   if (status === "unverified") throw redirect({ to: "/auth/verify-email" });
-  throw redirect({ to: "/auth/login" });
+  throw redirect({
+    to: "/auth/login",
+    search: { returnTo: buildReturnTo(location?.pathname ?? "/app/dashboard") },
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -113,13 +132,20 @@ async function guardAppChild(kind: "onboarding" | "page"): Promise<PortalSession
 // ---------------------------------------------------------------------------
 
 function NotFoundScreen() {
+  // Friendly 404 (iteration 6): one shared copy helper, back to the dashboard
+  // (which itself redirects to the right place for signed-out visitors).
+  const copy = notFoundCopy();
   return (
     <main className="flex min-h-screen items-center justify-center bg-stone-100 p-4 dark:bg-stone-950">
-      <div className="text-center">
-        <p className="text-sm uppercase tracking-wide text-stone-400">404</p>
-        <h1 className="mt-2 text-xl font-semibold text-stone-900 dark:text-stone-100">Page not found</h1>
-        <a href="/" className="mt-4 inline-block text-sm font-medium text-brand dark:text-emerald-300">
-          Back to the portal
+      <div className="w-full max-w-md rounded-xl border border-stone-200 bg-white p-8 text-center shadow-sm dark:border-stone-800 dark:bg-stone-900">
+        <p className="text-sm font-bold uppercase tracking-widest text-stone-400">{copy.code}</p>
+        <h1 className="mt-2 text-xl font-semibold text-stone-900 dark:text-stone-100">{copy.title}</h1>
+        <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">{copy.message}</p>
+        <a
+          href="/app/dashboard"
+          className="mt-5 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark dark:bg-emerald-600 dark:hover:bg-emerald-500"
+        >
+          Back to dashboard
         </a>
       </div>
     </main>
@@ -187,8 +213,14 @@ export const authLayoutRoute = createRoute({
 export const loginRoute = createRoute({
   getParentRoute: () => authLayoutRoute,
   path: "login",
+  validateSearch: (search: Record<string, unknown>): { returnTo?: string } => ({
+    returnTo: typeof search.returnTo === "string" && search.returnTo.length > 0 ? search.returnTo : undefined,
+  }),
   beforeLoad: guardAuthPage,
-  component: LoginScreen,
+  component: function LoginRoute() {
+    const { returnTo } = loginRoute.useSearch();
+    return <LoginScreen returnTo={parseReturnTo(returnTo)} />;
+  },
 });
 
 export const registerRoute = createRoute({
@@ -287,14 +319,14 @@ function OnboardingRouteComponent() {
 export const onboardingRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "onboarding",
-  loader: () => guardAppChild("onboarding"),
+  loader: ({ location }: { location: { pathname: string } }) => guardAppChild("onboarding", location),
   component: OnboardingRouteComponent,
 });
 
 export const dashboardRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "dashboard",
-  loader: () => guardAppChild("page"),
+  loader: ({ location }: { location: { pathname: string } }) => guardAppChild("page", location),
   component: function DashboardRoute() {
     const portal = dashboardRoute.useLoaderData();
     return <DashboardScreen user={portal.user} restaurant={portal.restaurant ?? null} />;
@@ -304,8 +336,9 @@ export const dashboardRoute = createRoute({
 export const menuRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "menu",
-  loader: async (): Promise<{ menu: MenuAdminDto | null }> => {
-    await guardAppChild("page");
+  pendingComponent: MenuSkeleton,
+  loader: async ({ location }): Promise<{ menu: MenuAdminDto | null }> => {
+    await guardAppChild("page", location);
     const res = await menuAdminFn();
     return { menu: res.ok ? res.data : null };
   },
@@ -318,8 +351,9 @@ export const menuRoute = createRoute({
 export const ordersRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "orders",
-  loader: async (): Promise<{ portal: PortalSessionState; orders: OrdersListDto }> => {
-    const portal = await guardAppChild("page");
+  pendingComponent: OrdersSkeleton,
+  loader: async ({ location }): Promise<{ portal: PortalSessionState; orders: OrdersListDto }> => {
+    const portal = await guardAppChild("page", location);
     const res = await ordersFn();
     return { portal, orders: res.ok ? res.data : { orders: [], restaurantName: null } };
   },
@@ -332,8 +366,8 @@ export const ordersRoute = createRoute({
 export const counterRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "counter",
-  loader: async (): Promise<{ menu: OrderingMenuDto | null }> => {
-    await guardAppChild("page");
+  loader: async ({ location }): Promise<{ menu: OrderingMenuDto | null }> => {
+    await guardAppChild("page", location);
     const res = await orderingMenuFn();
     return { menu: res.ok ? res.data : null };
   },
@@ -346,8 +380,8 @@ export const counterRoute = createRoute({
 export const waiterRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "waiter",
-  loader: async (): Promise<{ menu: OrderingMenuDto | null; tables: TablesOverviewDto | null }> => {
-    await guardAppChild("page");
+  loader: async ({ location }): Promise<{ menu: OrderingMenuDto | null; tables: TablesOverviewDto | null }> => {
+    await guardAppChild("page", location);
     const [menuRes, tablesRes] = await Promise.all([orderingMenuFn(), tablesOverviewFn()]);
     return {
       menu: menuRes.ok ? menuRes.data : null,
@@ -363,8 +397,8 @@ export const waiterRoute = createRoute({
 export const tablesRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "tables",
-  loader: async (): Promise<{ tables: TablesOverviewDto | null }> => {
-    await guardAppChild("page");
+  loader: async ({ location }): Promise<{ tables: TablesOverviewDto | null }> => {
+    await guardAppChild("page", location);
     const res = await tablesOverviewFn();
     return { tables: res.ok ? res.data : null };
   },
@@ -377,8 +411,9 @@ export const tablesRoute = createRoute({
 export const kdsRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "kds",
-  loader: async (): Promise<{ bootstrap: KdsBootstrapDto | null }> => {
-    await guardAppChild("page");
+  pendingComponent: KdsSkeleton,
+  loader: async ({ location }): Promise<{ bootstrap: KdsBootstrapDto | null }> => {
+    await guardAppChild("page", location);
     const res = await kdsBootstrapFn();
     return { bootstrap: res.ok ? res.data : null };
   },
@@ -391,8 +426,8 @@ export const kdsRoute = createRoute({
 export const websiteRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "website",
-  loader: async (): Promise<{ website: WebsiteDataDto | null }> => {
-    await guardAppChild("page");
+  loader: async ({ location }): Promise<{ website: WebsiteDataDto | null }> => {
+    await guardAppChild("page", location);
     const res = await websiteDataFn();
     return { website: res.ok ? res.data : null };
   },
@@ -405,8 +440,8 @@ export const websiteRoute = createRoute({
 export const reviewsRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "reviews",
-  loader: async (): Promise<{ reviews: ReviewsListDto | null }> => {
-    await guardAppChild("page");
+  loader: async ({ location }): Promise<{ reviews: ReviewsListDto | null }> => {
+    await guardAppChild("page", location);
     const res = await reviewsListFn();
     return { reviews: res.ok ? res.data : null };
   },
@@ -419,8 +454,8 @@ export const reviewsRoute = createRoute({
 export const billingRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "billing",
-  loader: async (): Promise<{ overview: BillingOverviewDto | null }> => {
-    await guardAppChild("page");
+  loader: async ({ location }): Promise<{ overview: BillingOverviewDto | null }> => {
+    await guardAppChild("page", location);
     const res = await billingOverviewFn();
     return { overview: res.ok ? res.data : null };
   },
@@ -435,11 +470,40 @@ function SettingsRouteComponent() {
   return <SettingsScreen initialSecurity={data.security} />;
 }
 
+// iteration 6: staff management + promotions
+export const staffRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "staff",
+  loader: async ({ location }): Promise<{ staff: StaffListDto | null }> => {
+    await guardAppChild("page", location);
+    const res = await staffListFn();
+    return { staff: res.ok ? res.data : null };
+  },
+  component: function StaffRoute() {
+    const data = staffRoute.useLoaderData();
+    return <StaffScreen initial={data.staff} />;
+  },
+});
+
+export const promotionsRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "promotions",
+  loader: async ({ location }): Promise<{ promotions: PromotionsListDto | null }> => {
+    await guardAppChild("page", location);
+    const res = await promotionsListFn();
+    return { promotions: res.ok ? res.data : null };
+  },
+  component: function PromotionsRoute() {
+    const data = promotionsRoute.useLoaderData();
+    return <PromotionsScreen initial={data.promotions} />;
+  },
+});
+
 export const settingsRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "settings",
-  loader: async (): Promise<{ portal: PortalSessionState; security: SecurityOverviewDto | null }> => {
-    const portal = await guardAppChild("page");
+  loader: async ({ location }): Promise<{ portal: PortalSessionState; security: SecurityOverviewDto | null }> => {
+    const portal = await guardAppChild("page", location);
     const res = await securityOverviewFn();
     return { portal, security: res.ok ? res.data : null };
   },
@@ -473,5 +537,7 @@ export const routeTree = rootRoute.addChildren([
     reviewsRoute,
     billingRoute,
     settingsRoute,
+    staffRoute,
+    promotionsRoute,
   ]),
 ]);

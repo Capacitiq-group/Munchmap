@@ -35,7 +35,7 @@ export const billingOverviewFn = createServerFn({ method: "GET" }).handler(
       const r = restaurant as unknown as Record<string, unknown>;
       const organisationId = str(r, "organisation");
       if (!organisationId) {
-        return fnOk({ organisationName: null, subscription: null, paymentMethod: null });
+        return fnOk({ organisationName: null, role: guard.membership.role, subscription: null, paymentMethod: null });
       }
 
       const organisation = await guard.suPb
@@ -50,6 +50,9 @@ export const billingOverviewFn = createServerFn({ method: "GET" }).handler(
 
       return fnOk({
         organisationName: organisation ? str(organisation as unknown as Record<string, unknown>, "name") : null,
+        // The signed-in member's role — drives the owner-only "Renew manually
+        // (test)" button on the billing screen.
+        role: guard.membership.role,
         subscription: sub
           ? {
               planId: str(sub, "plan_id"),
@@ -122,3 +125,32 @@ export const billingPlansFn = createServerFn({ method: "GET" }).handler(async ()
   // Pure constants — safe to return as-is.
   return SUBSCRIPTION_PLANS;
 });
+
+/**
+ * Manual renewal (iteration 6): PILOT WAIVER — no subscription rows are
+ * created for pilot restaurants, so there is nothing to renew here. The
+ * button on the billing screen is owner-only and disabled; this function
+ * exists so the state surfaces honestly end-to-end:
+ *  - non-owners get "forbidden" (owner-only action);
+ *  - owners get the explicit "admin_only" error — the REAL manual renewal
+ *    action lives in the admin app (admin_audit_log.subscription_paid /
+ *    subscription_waiver); this portal only surfaces that state.
+ * No billing mutation happens on this path at all.
+ */
+export const requestManualRenewalFn = createServerFn({ method: "POST" }).handler(
+  async (): Promise<FnResult<{ acknowledged: false; action: "admin_app" }>> => {
+    try {
+      const guard = await requireMembership();
+      if (guard.membership.role !== "owner") {
+        return fnError("forbidden", { renewal: "Only owners can request a manual renewal." });
+      }
+      return fnError("admin_only", {
+        renewal:
+          "Admin-only during the pilot — the pilot waiver means no subscription billing runs. Renewals are performed in the MunchMap admin app.",
+      });
+    } catch (error) {
+      if (error instanceof GuardError) return fnError(error.code, error.details);
+      return await toFnError(error);
+    }
+  },
+);

@@ -1,12 +1,24 @@
 /**
- * QR table sessions (iteration 3): read-only view of the floor — tables plus
- * their table sessions (open/closed/expired) and the session participants.
- * Session creation is deferred to a later iteration; everything here reads
- * with the user's own token (member-guarded rules).
+ * Tables + QR sessions (iteration 6): full floor management — create/edit
+ * tables (label, seats), the QR target URL per table (/table/<id>, text +
+ * link; the QR IMAGE is deferred) and session control: staff opens a session
+ * per table and closes it when the party leaves. Open sessions list their
+ * participants AND the orders linked to the session with their items.
+ *
+ * Writes: saveTableFn (create is a superuser write after the membership
+ * guard because tables.createRule is null; edit keeps the owner-guarded user
+ * token), openTableSessionFn / closeTableSessionFn (table_sessions rows are
+ * also created/updated server-side after the guard). Everything reads with
+ * the user's own token (member-guarded rules).
  */
 
-import { Card } from "@munchmap/ui";
-import type { TablesOverviewDto } from "../../lib/api-types.js";
+import { useRouter } from "@tanstack/react-router";
+import { useState } from "react";
+import { Button, Card } from "@munchmap/ui";
+import { closeTableSessionFn, openTableSessionFn, saveTableFn, tablesOverviewFn } from "../../server/ops.js";
+import { tableUrl } from "../../lib/table-sessions.js";
+import { describeError } from "./orders.js";
+import type { FnResult, SaveTableDto, SessionOrderDto, TablesOverviewDto } from "../../lib/api-types.js";
 
 function formatUtc(value: string | null): string {
   return value ? `${value.slice(0, 10)} ${value.slice(11, 16)} UTC` : "—";
@@ -18,7 +30,75 @@ const STATUS_STYLES: Record<string, string> = {
   expired: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200",
 };
 
+function QrLink({ table }: { table: TablesOverviewDto["tables"][number] }) {
+  // The customer-app origin may not be configured — fall back to the
+  // relative path so the target is still copyable/displayable.
+  const href = table.qrTargetUrl ?? tableUrl("", table.id);
+  return (
+    <div className="mt-2 rounded-lg bg-stone-50 px-2 py-1.5 dark:bg-stone-800/60">
+      <p className="text-[10px] font-medium uppercase tracking-wide text-stone-400">QR target (QR image deferred)</p>
+      <a
+        href={href}
+        className="mt-0.5 block truncate font-mono text-xs text-brand underline decoration-dotted hover:text-brand-dark dark:text-emerald-300"
+        title={href}
+      >
+        {href}
+      </a>
+    </div>
+  );
+}
+
+function SessionOrders({ orders }: { orders: SessionOrderDto[] }) {
+  if (orders.length === 0) {
+    return <p className="mt-2 text-xs text-stone-400">No orders on this session yet.</p>;
+  }
+  return (
+    <ul className="mt-2 flex flex-col gap-2">
+      {orders.map((order) => (
+        <li key={order.id} className="rounded-lg border border-stone-200 px-2 py-1.5 dark:border-stone-700">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-xs text-stone-600 dark:text-stone-300">{order.orderReference}</span>
+            <span className="text-[10px] uppercase tracking-wide text-stone-400">{order.status.replace(/_/g, " ")}</span>
+          </div>
+          {order.items.length === 0 ? (
+            <p className="mt-1 text-xs text-stone-400">No item lines.</p>
+          ) : (
+            <ul className="mt-1 flex flex-col">
+              {order.items.map((item, index) => (
+                <li key={`${order.id}-${index}`} className="text-xs text-stone-600 dark:text-stone-300">
+                  <span className="font-medium">
+                    {item.quantity}× {item.name}
+                  </span>
+                  {item.participantName ? <span className="text-stone-400"> · {item.participantName}</span> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+interface TableFormState {
+  tableId: string | null;
+  label: string;
+  seats: string;
+}
+
+const EMPTY_FORM: TableFormState = { tableId: null, label: "", seats: "4" };
+
 export function TablesScreen({ data }: { data: TablesOverviewDto | null }) {
+  const router = useRouter();
+  const refresh = () => void router.invalidate();
+
+  const [form, setForm] = useState<TableFormState>(EMPTY_FORM);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [formNotice, setFormNotice] = useState<string | null>(null);
+  const [savingTable, setSavingTable] = useState(false);
+  const [busySessionId, setBusySessionId] = useState<string | null>(null);
+  const [sessionError, setSessionError] = useState<string | null>(null);
+
   if (!data) {
     return (
       <section>
@@ -33,18 +113,127 @@ export function TablesScreen({ data }: { data: TablesOverviewDto | null }) {
   const openSessions = data.sessions.filter((session) => session.status === "open");
   const pastSessions = data.sessions.filter((session) => session.status !== "open");
 
+  async function handleSaveTable(event: React.FormEvent) {
+    event.preventDefault();
+    setFormError(null);
+    setFormNotice(null);
+    setSavingTable(true);
+    const result: FnResult<SaveTableDto> = await saveTableFn({
+      data: {
+        ...(form.tableId ? { tableId: form.tableId } : {}),
+        label: form.label,
+        seats: Number(form.seats),
+      },
+    });
+    setSavingTable(false);
+    if (!result.ok) {
+      setFormError(describeError(result.error));
+      return;
+    }
+    setForm(EMPTY_FORM);
+    setFormNotice(`Table "${result.data.label}" saved — QR target ${result.data.qrTargetUrl ?? `table/${result.data.tableId}`}`);
+    refresh();
+  }
+
+  function startEdit(table: TablesOverviewDto["tables"][number]) {
+    setForm({ tableId: table.id, label: table.label, seats: String(table.seats || 4) });
+    setFormError(null);
+    setFormNotice(null);
+  }
+
+  async function handleOpenSession(table: TablesOverviewDto["tables"][number]) {
+    setSessionError(null);
+    setBusySessionId(table.id);
+    const result = await openTableSessionFn({ data: { tableId: table.id } });
+    setBusySessionId(null);
+    if (!result.ok) {
+      setSessionError(describeError(result.error));
+      return;
+    }
+    refresh();
+  }
+
+  async function handleCloseSession(sessionId: string) {
+    setSessionError(null);
+    setBusySessionId(sessionId);
+    const result = await closeTableSessionFn({ data: { sessionId } });
+    setBusySessionId(null);
+    if (!result.ok) {
+      setSessionError(describeError(result.error));
+      return;
+    }
+    refresh();
+  }
+
   return (
     <section>
       <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Tables</h1>
       <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-        Read-only floor view — tables and their QR sessions. Session creation arrives in a later build.
+        Floor manager — set up tables, open a QR session when a party sits down and close it when they leave.
       </p>
 
+      {formError ? (
+        <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
+          {formError}
+        </p>
+      ) : null}
+      {formNotice ? (
+        <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200">
+          {formNotice}
+        </p>
+      ) : null}
+      {sessionError ? (
+        <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
+          {sessionError}
+        </p>
+      ) : null}
+
+      {/* create / edit form */}
+      <Card className="mt-6 dark:border-stone-800 dark:bg-stone-900">
+        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
+          {form.tableId ? `Edit table ${form.label || ""}` : "Add a table"}
+        </h2>
+        <form onSubmit={(event) => void handleSaveTable(event)} className="mt-3 flex flex-wrap items-end gap-3">
+          <label className="text-sm">
+            <span className="mb-1 block font-medium text-stone-600 dark:text-stone-300">Table name</span>
+            <input
+              value={form.label}
+              maxLength={40}
+              onChange={(event) => setForm((current) => ({ ...current, label: event.target.value }))}
+              placeholder="e.g. Table 1, Window booth"
+              className="w-48 rounded-lg border border-stone-300 px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800"
+            />
+          </label>
+          <label className="text-sm">
+            <span className="mb-1 block font-medium text-stone-600 dark:text-stone-300">Seats</span>
+            <input
+              value={form.seats}
+              inputMode="numeric"
+              onChange={(event) => setForm((current) => ({ ...current, seats: event.target.value.replace(/\D/g, "") }))}
+              className="w-24 rounded-lg border border-stone-300 px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800"
+            />
+          </label>
+          <Button type="submit" disabled={savingTable}>
+            {savingTable ? "Saving…" : form.tableId ? "Save table" : "Add table"}
+          </Button>
+          {form.tableId ? (
+            <Button variant="secondary" onClick={() => setForm(EMPTY_FORM)}>
+              Cancel edit
+            </Button>
+          ) : null}
+        </form>
+        <p className="mt-2 text-xs text-stone-400">
+          Each table gets a QR target at /table/&lt;id&gt; — customers scan it to join the table's session. The printed
+          QR image is deferred; the link below is ready for your QR generator.
+        </p>
+      </Card>
+
+      {/* floor */}
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {data.tables.length === 0 ? (
           <Card className="dark:border-stone-800 dark:bg-stone-900 sm:col-span-2 lg:col-span-3">
             <p className="py-6 text-center text-sm text-stone-500 dark:text-stone-400">
-              No tables yet — table setup arrives with the QR session flow.
+              No tables yet — add your first table above.
             </p>
           </Card>
         ) : (
@@ -54,20 +243,30 @@ export function TablesScreen({ data }: { data: TablesOverviewDto | null }) {
               <Card key={table.id} className="dark:border-stone-800 dark:bg-stone-900">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">{table.label}</p>
-                  <span className="text-xs text-stone-400">
-                    {table.seats > 0 ? `${table.seats} seats` : ""}
-                  </span>
+                  <span className="text-xs text-stone-400">{table.seats > 0 ? `${table.seats} seats` : ""}</span>
                 </div>
                 <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
                   {table.isActive ? "Active" : "Inactive"}
                   {openHere.length > 0 ? ` · ${openHere.length} open session${openHere.length === 1 ? "" : "s"}` : ""}
                 </p>
+                <QrLink table={table} />
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button variant="secondary" onClick={() => startEdit(table)}>
+                    Edit
+                  </Button>
+                  {openHere.length === 0 ? (
+                    <Button variant="primary" disabled={busySessionId !== null} onClick={() => void handleOpenSession(table)}>
+                      {busySessionId === table.id ? "Opening…" : "Open session"}
+                    </Button>
+                  ) : null}
+                </div>
               </Card>
             );
           })
         )}
       </div>
 
+      {/* open sessions */}
       <h2 className="mt-8 text-base font-semibold text-stone-900 dark:text-stone-100">Open sessions</h2>
       {openSessions.length === 0 ? (
         <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">No open sessions right now.</p>
@@ -84,7 +283,8 @@ export function TablesScreen({ data }: { data: TablesOverviewDto | null }) {
                 </span>
               </div>
               <p className="mt-1 text-xs text-stone-400">Opened {formatUtc(session.openedAt)}</p>
-              <p className="mt-2 text-xs font-medium uppercase tracking-wide text-stone-400">
+
+              <p className="mt-3 text-xs font-medium uppercase tracking-wide text-stone-400">
                 Participants ({session.participants.length})
               </p>
               {session.participants.length === 0 ? (
@@ -99,6 +299,17 @@ export function TablesScreen({ data }: { data: TablesOverviewDto | null }) {
                   ))}
                 </ul>
               )}
+
+              <p className="mt-3 text-xs font-medium uppercase tracking-wide text-stone-400">
+                Orders on this session ({session.orders.length})
+              </p>
+              <SessionOrders orders={session.orders} />
+
+              <div className="mt-3">
+                <Button variant="danger" disabled={busySessionId !== null} onClick={() => void handleCloseSession(session.id)}>
+                  {busySessionId === session.id ? "Closing…" : "Close session"}
+                </Button>
+              </div>
             </Card>
           ))}
         </div>

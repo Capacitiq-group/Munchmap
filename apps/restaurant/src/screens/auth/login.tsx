@@ -1,6 +1,10 @@
 /**
  * Two-stage sign-in: password first, then the mandatory TOTP challenge (the
  * pending state rides in its own short-lived cookie between stages).
+ *
+ * Iteration 6: return-after-login — protected routes redirect here with
+ * ?returnTo=<path>; after a successful sign-in the user continues to that
+ * path (parseReturnTo guards against external/protocol-relative targets).
  */
 
 import { useNavigate } from "@tanstack/react-router";
@@ -9,10 +13,11 @@ import { Button, Field, Input } from "@munchmap/ui";
 import { loginFn, verifyMfaFn } from "../../server/api.js";
 import { authErrorMessage } from "../../lib/messages.js";
 import { validateEmail } from "../../lib/validation.js";
+import { DEFAULT_RETURN_TO, parseReturnTo } from "../../lib/routing.js";
 import type { LoginOutcome } from "../../lib/api-types.js";
 import { AuthShell, ErrorBanner, FormActions } from "./auth-shell.js";
 
-export function LoginScreen() {
+export function LoginScreen({ returnTo }: { returnTo?: string }) {
   const navigate = useNavigate();
   const [stage, setStage] = useState<"password" | "totp">("password");
   const [email, setEmail] = useState("");
@@ -20,6 +25,8 @@ export function LoginScreen() {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Parsed once at mount — the validated internal path (never an external URL).
+  const target = parseReturnTo(returnTo);
 
   function handleOutcome(outcome: LoginOutcome) {
     if (outcome.next === "mfa_required") {
@@ -28,7 +35,11 @@ export function LoginScreen() {
       return;
     }
     const status = outcome.status ?? "unauthenticated";
-    if (status === "active" || status === "suspended") void navigate({ to: "/app/dashboard" });
+    if (status === "active") {
+      // Return-after-login: continue to where the user was heading; a
+      // non-/app target falls back to the dashboard.
+      void navigate({ to: target.startsWith("/app") ? target : DEFAULT_RETURN_TO });
+    } else if (status === "suspended") void navigate({ to: "/app/dashboard" });
     else if (status === "no_restaurant_access") void navigate({ to: "/app/onboarding" });
     else if (status === "mfa_setup_required") void navigate({ to: "/auth/mfa-setup" });
     else if (status === "unverified") void navigate({ to: "/auth/verify-email" });

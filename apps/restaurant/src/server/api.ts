@@ -294,65 +294,100 @@ export const securityOverviewFn = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** Order list for the signed-in user's restaurant (user token; rules decide read access). */
-export const ordersFn = createServerFn({ method: "GET" }).handler(async (): Promise<ApiResult<OrdersListDto>> => {
-  try {
-    const deps = await loadDeps();
-    const session = await deps.session.readPortalSession();
-    if (!session) {
-      return errorPayload("invalid_credentials");
-    }
-    const { PB_COLLECTIONS } = await import("@munchmap/types");
-    const suPb = await deps.pb.superuserPb();
-    const membership = await deps.api.loadMembership(suPb, session.userId);
-    if (!membership) {
-      return { ok: true, data: { orders: [], restaurantName: null } };
-    }
-    // Query orders with the USER's token — collection rules decide read access.
-    const pb = deps.pb.userPb(session.token);
-    const list = await pb.collection(PB_COLLECTIONS.orders).getList(1, 50, {
-      filter: `restaurant = "${membership.restaurant.id}"`,
-      sort: "-created",
-      requestKey: null,
-    });
-    // Delivery job status (worker-driven) — superuser read, scoped to the
-    // restaurant we have just proven membership for.
-    const jobRows = await suPb
-      .collection(PB_COLLECTIONS.deliveryJobs)
-      .getFullList({
-        filter: `restaurant = "${membership.restaurant.id}"`,
+/**
+ * Order list for the signed-in user's restaurant (user token; rules decide
+ * read access). Iteration 6: optional search filters — order-reference
+ * substring, date range and status/channel facets. The filter payload is
+ * built by lib/order-filters.ts (validated client-side, re-normalised here);
+ * all facet values are sanitised before they touch the PocketBase filter
+ * string (quotes/backslashes stripped).
+ */
+export const ordersFn = createServerFn({ method: "GET" })
+  .validator((input: unknown) => (input ?? {}) as { query?: string; from?: string; to?: string; status?: string; channel?: string })
+  .handler(async ({ data }): Promise<ApiResult<import("../lib/api-types.js").OrdersFilteredDto>> => {
+    try {
+      const deps = await loadDeps();
+      const session = await deps.session.readPortalSession();
+      if (!session) {
+        return errorPayload("invalid_credentials");
+      }
+      const { PB_COLLECTIONS } = await import("@munchmap/types");
+      const suPb = await deps.pb.superuserPb();
+      const membership = await deps.api.loadMembership(suPb, session.userId);
+      if (!membership) {
+        return { ok: true, data: { orders: [], restaurantName: null, total: 0 } };
+      }
+
+      // Normalise the filter facets defensively (the client builder has
+      // already validated them — never trust that blindly).
+      const clean = (value: unknown, max: number): string =>
+        String(value ?? "")
+          .replace(/["\\]/g, "")
+          .trim()
+          .slice(0, max);
+      const query = clean(data?.query, 40);
+      const from = clean(data?.from, 10);
+      const to = clean(data?.to, 10);
+      const status = clean(data?.status, 40);
+      const channel = clean(data?.channel, 40);
+      const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+      const validFrom = DATE_RE.test(from) ? from : "";
+      const validTo = DATE_RE.test(to) ? to : "";
+
+      const clauses = [`restaurant = "${membership.restaurant.id}"`];
+      if (query) clauses.push(`order_reference ~ "${query}"`);
+      if (validFrom) clauses.push(`created >= "${validFrom} 00:00:00.000Z"`);
+      if (validTo) clauses.push(`created <= "${validTo} 23:59:59.999Z"`);
+      if (status) clauses.push(`status = "${status}"`);
+      if (channel) clauses.push(`channel = "${channel}"`);
+      const filter = clauses.join(" && ");
+
+      // Query orders with the USER's token — collection rules decide read access.
+      const pb = deps.pb.userPb(session.token);
+      const list = await pb.collection(PB_COLLECTIONS.orders).getList(1, 50, {
+        filter,
+        sort: "-created",
         requestKey: null,
-      })
-      .catch(() => []);
-    const jobStatusByOrder = new Map(
-      jobRows.map((job) => [String((job as unknown as Record<string, unknown>).order ?? ""), String((job as unknown as Record<string, unknown>).status ?? "")]),
-    );
-    return {
-      ok: true,
-      data: {
-        restaurantName: membership.restaurant.name,
-        orders: list.items.map((order) => {
-          const r = order as unknown as Record<string, unknown>;
-          return {
-            id: order.id,
-            orderReference: String(r.order_reference ?? ""),
-            status: String(r.status ?? ""),
-            paymentStatus: String(r.payment_status ?? ""),
-            paymentMethod: String(r.payment_method ?? ""),
-            channel: String(r.channel ?? ""),
-            deliveryMode: String(r.delivery_mode ?? ""),
-            isGroupOrder: r.is_group_order === true,
-            orderTotalCents: Number(r.order_total_cents ?? 0),
-            submittedAt: r.submitted_at ? String(r.submitted_at) : null,
-            createdAt: order.created,
-            deliveryJobStatus: jobStatusByOrder.get(order.id) ?? null,
-          };
-        }),
-      },
-    };
-  } catch (error) {
-    return await toApiError(error);
-  }
-});
+      });
+      // Delivery job status (worker-driven) — superuser read, scoped to the
+      // restaurant we have just proven membership for.
+      const jobRows = await suPb
+        .collection(PB_COLLECTIONS.deliveryJobs)
+        .getFullList({
+          filter: `restaurant = "${membership.restaurant.id}"`,
+          requestKey: null,
+        })
+        .catch(() => []);
+      const jobStatusByOrder = new Map(
+        jobRows.map((job) => [String((job as unknown as Record<string, unknown>).order ?? ""), String((job as unknown as Record<string, unknown>).status ?? "")]),
+      );
+      return {
+        ok: true,
+        data: {
+          restaurantName: membership.restaurant.name,
+          total: list.totalItems,
+          orders: list.items.map((order) => {
+            const r = order as unknown as Record<string, unknown>;
+            return {
+              id: order.id,
+              orderReference: String(r.order_reference ?? ""),
+              status: String(r.status ?? ""),
+              paymentStatus: String(r.payment_status ?? ""),
+              paymentMethod: String(r.payment_method ?? ""),
+              channel: String(r.channel ?? ""),
+              deliveryMode: String(r.delivery_mode ?? ""),
+              isGroupOrder: r.is_group_order === true,
+              orderTotalCents: Number(r.order_total_cents ?? 0),
+              submittedAt: r.submitted_at ? String(r.submitted_at) : null,
+              createdAt: order.created,
+              deliveryJobStatus: jobStatusByOrder.get(order.id) ?? null,
+            };
+          }),
+        },
+      };
+    } catch (error) {
+      return await toApiError(error);
+    }
+  });
 
 export type { PortalStatus, AuthSessionUser };

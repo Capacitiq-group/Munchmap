@@ -59,6 +59,8 @@ const startRoutesManifest: Record<string, StartRoutesManifestEntry> = {
       "/app/reviews",
       "/app/billing",
       "/app/settings",
+      "/app/staff",
+      "/app/promotions",
     ],
   },
   "/app/dashboard": { filePath: ROUTE_TREE_FILE },
@@ -73,6 +75,8 @@ const startRoutesManifest: Record<string, StartRoutesManifestEntry> = {
   "/app/reviews": { filePath: ROUTE_TREE_FILE },
   "/app/billing": { filePath: ROUTE_TREE_FILE },
   "/app/settings": { filePath: ROUTE_TREE_FILE },
+  "/app/staff": { filePath: ROUTE_TREE_FILE },
+  "/app/promotions": { filePath: ROUTE_TREE_FILE },
 };
 
 (globalThis as { TSS_ROUTES_MANIFEST?: Record<string, StartRoutesManifestEntry> }).TSS_ROUTES_MANIFEST =

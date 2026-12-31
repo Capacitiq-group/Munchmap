@@ -1,14 +1,20 @@
 /**
- * Billing (iteration 3): current subscription state (trial countdown,
- * billing state with the right warnings, orders-disabled banner, current
- * period end), the mock payment-method form (real Paystack vaulting is
- * deferred — the server records a mock marker only) and the Growth/Business
- * plans shown as "Coming — not purchasable".
+ * Billing (iteration 3 + iteration 6): current subscription state (trial
+ * countdown, billing state with the right warnings, orders-disabled banner,
+ * current period end), the mock payment-method form (real Paystack vaulting
+ * is deferred — the server records a mock marker only) and the
+ * Growth/Business plans shown as "Coming — not purchasable".
+ *
+ * Iteration 6: PILOT WAIVER — no subscription rows are created for pilot
+ * restaurants, so the banner below states that plainly, and the "Renew
+ * manually (test)" button is owner-only + disabled with an honest tooltip.
+ * The real renewal action lives in the admin app; the wired server fn
+ * surfaces that as an explicit admin_only error.
  */
 
 import { useState } from "react";
 import { SUBSCRIPTION_PLANS } from "@munchmap/types";
-import { billingOverviewFn, savePaymentMethodFn } from "../../server/billing.js";
+import { billingOverviewFn, requestManualRenewalFn, savePaymentMethodFn } from "../../server/billing.js";
 import { Button, Card, Money, StatusBadge } from "@munchmap/ui";
 
 function describeError(error: { code: string; details?: Record<string, string>; message?: string }): string {
@@ -51,6 +57,7 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [renewalError, setRenewalError] = useState<string | null>(null);
   const [cardholder, setCardholder] = useState("");
   const [cardNumber, setCardNumber] = useState("");
   const [expiry, setExpiry] = useState("");
@@ -110,6 +117,57 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
         {overview.organisationName ? `Organisation: ${overview.organisationName}` : "Subscription for your organisation"} ·
         monthly in advance
       </p>
+
+      {/* PILOT WAIVER (iteration 6): pilot restaurants never get subscription
+          rows — say so plainly instead of showing an empty billing state. */}
+      <div className="mt-4 rounded-lg border-2 border-lime-600 bg-lime-50 px-4 py-3 dark:border-lime-700 dark:bg-lime-900/20">
+        <p className="text-base font-semibold text-lime-900 dark:text-lime-200">
+          Pilot waiver active — no subscription billing during the pilot
+        </p>
+        <p className="mt-1 text-sm text-lime-800 dark:text-lime-300/80">
+          MunchMap is not charging subscription fees while the pilot runs. The state below only appears if a
+          subscription record exists for your organisation.
+        </p>
+      </div>
+
+      {/* Manual renewal (test) — owner-only, honest about being admin-side. */}
+      {overview.role === "owner" ? (
+        <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Manual renewal</h2>
+              <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                Real renewals happen in the MunchMap admin app while the pilot waiver is active.
+              </p>
+            </div>
+            <span title="Admin-only during pilot">
+              <Button
+                variant="secondary"
+                disabled
+                aria-describedby="renewal-tooltip"
+                onClick={() => {
+                  // The fn exists and is wired: it re-checks the role
+                  // server-side and returns an explicit admin_only error
+                  // (the admin app performs the real action).
+                  void requestManualRenewalFn().then((result) => {
+                    if (!result.ok) setRenewalError(describeError(result.error));
+                  });
+                }}
+              >
+                Renew manually (test)
+              </Button>
+            </span>
+          </div>
+          <p id="renewal-tooltip" className="mt-2 text-xs italic text-stone-400">
+            Admin-only during pilot
+          </p>
+          {renewalError ? (
+            <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
+              {renewalError}
+            </p>
+          ) : null}
+        </Card>
+      ) : null}
 
       {subscription?.ordersDisabled ? (
         <div className="mt-4 rounded-lg border-2 border-red-400 bg-red-50 px-4 py-3 dark:border-red-700 dark:bg-red-900/30">

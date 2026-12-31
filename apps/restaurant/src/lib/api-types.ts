@@ -133,6 +133,8 @@ export interface OrderDetailDto {
   fees: OrderFeeBreakdownDto;
   submittedAt: string | null;
   collectionReference: string | null;
+  /** Set when the order was linked to a table session (waiter/QR flow). */
+  tableSession: { id: string; tableLabel: string; status: string } | null;
   delivery: {
     contactName: string;
     contactPhone: string;
@@ -180,8 +182,23 @@ export interface TillOrderResultDto {
   tableLabel: string | null;
 }
 
+/** Items on one order linked to an open table session (staff view). */
+export interface SessionOrderDto {
+  id: string;
+  orderReference: string;
+  status: string;
+  items: { participantName: string; name: string; quantity: number }[];
+}
+
 export interface TablesOverviewDto {
-  tables: { id: string; label: string; seats: number; isActive: boolean }[];
+  tables: {
+    id: string;
+    label: string;
+    seats: number;
+    isActive: boolean;
+    /** QR target `<customer-origin>/table/<id>`; null when no origin is configured. */
+    qrTargetUrl: string | null;
+  }[];
   sessions: {
     id: string;
     tableLabel: string;
@@ -189,7 +206,45 @@ export interface TablesOverviewDto {
     openedAt: string | null;
     closedAt: string | null;
     participants: { id: string; displayName: string; joinedAt: string | null }[];
+    /** Orders linked to this session (only fetched for open sessions). */
+    orders: SessionOrderDto[];
   }[];
+}
+
+export interface SaveTableDto {
+  saved: true;
+  tableId: string;
+  label: string;
+  qrTargetUrl: string | null;
+}
+
+export interface OpenSessionDto {
+  sessionId: string;
+  status: "open";
+  openedAt: string | null;
+}
+
+export interface CloseSessionDto {
+  closed: true;
+  sessionId: string;
+  closedAt: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// order search filters (iteration 6)
+// ---------------------------------------------------------------------------
+
+export interface OrdersFilteredDto extends OrdersListDto {
+  /** Number of rows matching the filters (PocketBase totalItems). */
+  total: number;
+}
+
+export interface OrdersFilterInput {
+  query?: string;
+  from?: string;
+  to?: string;
+  status?: string;
+  channel?: string;
 }
 
 export interface KdsTicketItemDto {
@@ -422,6 +477,91 @@ export interface ReviewsListDto {
   restaurantName: string;
 }
 
+export interface ReportReviewDto {
+  reported: true;
+  reportId: string;
+}
+
+// ---------------------------------------------------------------------------
+// staff management (iteration 6)
+// ---------------------------------------------------------------------------
+
+export interface StaffMemberDto {
+  id: string;
+  userId: string;
+  email: string;
+  name: string;
+  role: string;
+  status: string;
+  verified: boolean;
+}
+
+export interface StaffListDto {
+  members: StaffMemberDto[];
+  /** The signed-in member's own membership row id (used for self-marking). */
+  selfMemberId: string | null;
+  restaurantName: string;
+}
+
+export interface InviteMemberDto {
+  invited: true;
+  memberId: string;
+  email: string;
+  role: string;
+  /** Always false in this release — the invite email is deferred (Resend-ready). */
+  emailSent: boolean;
+}
+
+export interface ChangeMemberRoleDto {
+  updated: true;
+  memberId: string;
+  role: string;
+}
+
+export interface RemoveMemberDto {
+  updated: true;
+  memberId: string;
+  status: "revoked";
+}
+
+// ---------------------------------------------------------------------------
+// promotions (restaurant-funded; vouchers are platform instruments)
+// ---------------------------------------------------------------------------
+
+export interface PromotionDto {
+  id: string;
+  name: string;
+  code: string;
+  discountType: "percentage" | "fixed";
+  percentageBps: number;
+  fixedAmountCents: number;
+  maxDiscountAmountCents: number;
+  minFoodSubtotalCents: number;
+  usageLimit: number;
+  /** Recorded only — backend enforcement is deferred (enforced for vouchers). */
+  perCustomerLimit: number;
+  status: string;
+  redemptionCount: number;
+}
+
+export interface PromotionsListDto {
+  promotions: PromotionDto[];
+}
+
+export interface SavePromotionDto {
+  saved: true;
+  promotionId: string;
+}
+
+// ---------------------------------------------------------------------------
+// dashboard "today" strip (iteration 6)
+// ---------------------------------------------------------------------------
+
+export interface TodaySpecialDto {
+  date: string;
+  special: { date: string; status: "open" | "closed"; openTime?: string; closeTime?: string; note?: string } | null;
+}
+
 // ---------------------------------------------------------------------------
 // billing (iteration 3)
 // ---------------------------------------------------------------------------
@@ -440,6 +580,8 @@ export interface SubscriptionDto {
 
 export interface BillingOverviewDto {
   organisationName: string | null;
+  /** The signed-in member's restaurant role (drives owner-only UI). */
+  role: string;
   subscription: SubscriptionDto | null;
   paymentMethod: { masked: string; mock: true } | null;
 }

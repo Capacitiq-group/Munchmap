@@ -40,6 +40,7 @@ import type {
   RollbackResultDto,
   SaveHoursDto,
   SaveServiceFlagsDto,
+  TodaySpecialDto,
   WebsiteDataDto,
   WebsiteMediaAssetDto,
   ContentReportDto,
@@ -521,6 +522,51 @@ export const saveContactFn = createServerFn({ method: "POST" })
 // ---------------------------------------------------------------------------
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Dashboard "today" strip (iteration 6): the special_hours override for ONE
+ * date, read live from the special_hours collection. The date comes from the
+ * caller (the dashboard uses the browser's local date) so the strip matches
+ * what the owner sees on their wall calendar — special_hours rows have NO
+ * client rules, so the read runs on the superuser client after the
+ * membership guard. Verifies the saveHoursFn path writes these rows
+ * correctly by reading the exact rows that path creates.
+ */
+export const todaySpecialHoursFn = createServerFn({ method: "GET" })
+  .validator((input: unknown) => input as { date?: string })
+  .handler(async ({ data }): Promise<FnResult<TodaySpecialDto>> => {
+    try {
+      const guard = await requireMembership();
+      const date = str(data as unknown as Record<string, unknown>, "date").trim();
+      if (!DATE_RE.test(date)) {
+        return fnError("invalid_input", { date: "The date must be YYYY-MM-DD." });
+      }
+      const row = await guard.suPb
+        .collection(PB_COLLECTIONS.specialHours)
+        .getFirstListItem(
+          `restaurant = "${guard.restaurantId}" && date = "${date}"`,
+          { requestKey: null },
+        )
+        .catch(() => null);
+      if (!row) {
+        return fnOk({ date, special: null });
+      }
+      const r = row as unknown as Record<string, unknown>;
+      return fnOk({
+        date,
+        special: {
+          date: String(r.date ?? date).slice(0, 10),
+          status: str(r, "status") === "closed" ? "closed" : "open",
+          ...(r.open_time ? { openTime: str(r, "open_time") } : {}),
+          ...(r.close_time ? { closeTime: str(r, "close_time") } : {}),
+          ...(r.note ? { note: str(r, "note") } : {}),
+        },
+      });
+    } catch (error) {
+      if (error instanceof GuardError) return fnError(error.code, error.details);
+      return await toFnError(error);
+    }
+  });
 
 /**
  * Saves the 7-day trading week (services/api saveOperatingHours upsert) and

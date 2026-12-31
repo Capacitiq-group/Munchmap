@@ -1,12 +1,23 @@
 /**
- * Bounded mini-website section renderer (iteration 3). Renders the SAME
- * section vocabulary the publish validation enforces — a simple React
- * renderer driven by restaurant facts and profile settings. There is no
- * arbitrary-HTML surface anywhere: every section maps to a fixed block
- * shaped by the approved brand tokens.
+ * Bounded mini-website section renderer (iteration 3 + iteration 6).
+ * Renders the SAME section vocabulary the publish validation enforces — a
+ * simple React renderer driven by restaurant facts and profile settings.
+ * There is no arbitrary-HTML surface anywhere: every section maps to a fixed
+ * block shaped by the approved brand tokens.
+ *
+ * Iteration 6: the EDITOR preview now matches the published rendering
+ * contract per layout preset (the customer app ships the real templates):
+ *   - editorial:    photo collage hero + lime accents, serif masthead;
+ *   - menu_first:   cream background + an overlapping diner quote card;
+ *   - gallery:      dense photo grid at the top;
+ *   - contemporary: dark bold hero with big serif display text.
+ * Each frame still renders the same bounded section set (hero, when present,
+ * is replaced by the preset's signature treatment) — only arrangement and
+ * theme treatment differ, exactly like the published templates.
  */
 
 import { SECTION_ORDER_BY_PRESET, type LayoutPreset, type ProfileSection } from "@munchmap/types";
+import { TOKENS } from "@munchmap/ui";
 import { DAY_KEYS, DAY_LABELS } from "../../lib/website-logic.js";
 import type { BrandTokenOptionDto, WeeklyHours } from "../../lib/api-types.js";
 
@@ -210,7 +221,129 @@ export function WebsiteSectionRenderer({
   }
 }
 
-/** Full bounded preview: renders the preset's sections in order. */
+// ---------------------------------------------------------------------------
+// iteration-6 preset preview variants — VISUAL MATCH to the published
+// rendering contract (customer app templates): photo collage + lime
+// (editorial), cream + overlapping quote card (menu_first), dense photo grid
+// top (gallery), dark bold display hero (contemporary).
+// ---------------------------------------------------------------------------
+
+/** Placeholder photo tile (no arbitrary imagery in previews). */
+function PhotoTile({ size = "aspect-square", rotate = "" }: { size?: string; rotate?: string }) {
+  return (
+    <div
+      className={`rounded-lg bg-stone-200 dark:bg-stone-700 ${size} ${rotate}`}
+      style={
+        rotate
+          ? undefined
+          : {
+              backgroundImage:
+                "linear-gradient(135deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.08) 100%)",
+            }
+      }
+    />
+  );
+}
+
+/** EDITORIAL — serif masthead + photo collage with lime accents. */
+function EditorialHero({ data }: { data: SectionRendererData }) {
+  return (
+    <div className="border-b border-stone-200 px-5 pb-6 pt-6 dark:border-stone-800" style={{ backgroundColor: TOKENS.cream }}>
+      <p
+        className="text-[10px] font-semibold uppercase tracking-[0.2em]"
+        style={{ color: TOKENS.lime === "#B8E62E" ? "#7da30e" : TOKENS.lime }}
+      >
+        Editorial · MunchMap
+      </p>
+      <p className="mt-1 text-2xl leading-tight" style={{ fontFamily: TOKENS.font.display, color: TOKENS.textPrimary }}>
+        {data.name}
+      </p>
+      <div className="mt-1 h-0.5 w-14 rounded" style={{ backgroundColor: TOKENS.lime }} />
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        <div className="col-span-2">
+          <PhotoTile size="aspect-[16/10]" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <PhotoTile />
+          <PhotoTile />
+        </div>
+      </div>
+      <p className="mt-2 text-center text-xs" style={{ color: TOKENS.textSecondary }}>
+        {data.description || `${data.cuisinesCount} cuisine${data.cuisinesCount === 1 ? "" : "s"}`}
+      </p>
+    </div>
+  );
+}
+
+/** MENU-FIRST — cream page + overlapping diner quote card after the menu. */
+function MenuFirstQuoteCard({ data }: { data: SectionRendererData }) {
+  return (
+    <div className="relative z-10 -mt-4 px-5">
+      <div
+        className="rounded-xl border border-stone-200 bg-white p-4 shadow-md dark:border-stone-700 dark:bg-stone-800"
+        style={{ boxShadow: TOKENS.shadow.card }}
+      >
+        <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: "#7da30e" }}>
+          Diners say
+        </p>
+        <p className="mt-1 text-sm" style={{ fontFamily: TOKENS.font.display, color: TOKENS.textPrimary }}>
+          “The {data.hasMenuWithPricedItems ? "short rib" : "food"} alone is worth the drive.”
+        </p>
+        <p className="mt-1 text-xs text-stone-400">★★★★★ — MunchMap review</p>
+      </div>
+    </div>
+  );
+}
+
+/** GALLERY — dense photo grid across the very top. */
+function GalleryTop({ data }: { data: SectionRendererData }) {
+  const tiles = Math.max(6, Math.min(data.galleryCount, 8));
+  return (
+    <div className="border-b border-stone-200 dark:border-stone-800">
+      <div className="grid grid-cols-4 gap-0.5">
+        {Array.from({ length: tiles }).map((_, index) => (
+          <div key={index} className="aspect-square bg-stone-200 dark:bg-stone-700" style={{ backgroundImage: "linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.08) 100%)" }} />
+        ))}
+      </div>
+      <div className="px-5 py-3">
+        <p className="text-lg" style={{ fontFamily: TOKENS.font.display, color: TOKENS.textPrimary }}>
+          {data.name}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** CONTEMPORARY — dark bold hero with large serif display text. */
+function ContemporaryHero({ data }: { data: SectionRendererData }) {
+  return (
+    <div className="px-5 py-10 text-center" style={{ backgroundColor: TOKENS.surfaceDark }}>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.25em]" style={{ color: TOKENS.lime }}>
+        {data.slug}
+      </p>
+      <p
+        className="mx-auto mt-2 max-w-sm text-3xl font-bold leading-tight"
+        style={{ fontFamily: TOKENS.font.display, color: "#ffffff" }}
+      >
+        {data.name}
+      </p>
+      <p className="mt-2 text-xs text-stone-300">
+        {data.description || `${data.cuisinesCount} cuisine${data.cuisinesCount === 1 ? "" : "s"} · MunchMap`}
+      </p>
+      <span
+        className="mt-4 inline-block rounded-full px-4 py-1.5 text-xs font-bold"
+        style={{ backgroundColor: TOKENS.lime, color: TOKENS.charcoal }}
+      >
+        Order now
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Full bounded preview: renders the preset's sections in order, with the
+ * preset's signature hero treatment replacing the plain hero block.
+ */
 export function WebsitePreview({
   preset,
   sectionOrder,
@@ -226,16 +359,54 @@ export function WebsitePreview({
 }) {
   const allowed = SECTION_ORDER_BY_PRESET[preset] ?? [];
   const safeOrder = sectionOrder.filter((s) => allowed.includes(s));
-  return (
-    <div
-      className={
-        "mx-auto overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm dark:border-stone-700 dark:bg-stone-900 " +
-        (mode === "mobile" ? "max-w-[340px]" : "max-w-full")
+  const frame =
+    "mx-auto overflow-hidden rounded-xl border border-stone-200 shadow-sm dark:border-stone-700 " +
+    (mode === "mobile" ? "max-w-[340px]" : "max-w-full");
+  const renderSection = (section: ProfileSection) => (
+    <WebsiteSectionRenderer key={section} section={section} data={data} brandTokenOptions={brandTokenOptions} />
+  );
+
+  if (preset === "editorial") {
+    return (
+      <div className={`${frame} bg-white dark:bg-stone-900`}>
+        <EditorialHero data={data} />
+        {safeOrder.filter((s) => s !== "hero").map(renderSection)}
+      </div>
+    );
+  }
+
+  if (preset === "menu_first") {
+    const items: React.ReactNode[] = [];
+    for (const section of safeOrder) {
+      items.push(renderSection(section));
+      // The diner quote card overlaps the menu block's bottom edge.
+      if (section === "menu_categories") {
+        items.push(<MenuFirstQuoteCard key="quote_card" data={data} />);
       }
-    >
-      {safeOrder.map((section) => (
-        <WebsiteSectionRenderer key={section} section={section} data={data} brandTokenOptions={brandTokenOptions} />
-      ))}
+    }
+    return (
+      <div className={`${frame} dark:bg-stone-900`} style={{ backgroundColor: TOKENS.cream }}>
+        {items}
+      </div>
+    );
+  }
+
+  if (preset === "gallery") {
+    return (
+      <div className={`${frame} bg-white dark:bg-stone-900`}>
+        <GalleryTop data={data} />
+        {safeOrder
+          .filter((s) => s !== "gallery" && s !== "hero")
+          .map(renderSection)}
+      </div>
+    );
+  }
+
+  // contemporary
+  return (
+    <div className={`${frame} bg-white dark:bg-stone-900`}>
+      <ContemporaryHero data={data} />
+      {safeOrder.filter((s) => s !== "hero").map(renderSection)}
     </div>
   );
 }
