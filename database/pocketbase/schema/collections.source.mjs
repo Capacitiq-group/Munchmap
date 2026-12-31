@@ -138,6 +138,10 @@ export const collections = [
       text("phone", { max: 32 }),
       file("avatar", { maxSize: 5 * 1024 * 1024 }),
       bool("marketing_opt_in"),
+      // Email notification preferences (iteration-6 §3): defaults set at
+      // registration — order updates ON, promotions OFF.
+      bool("email_order_updates"),
+      bool("email_promotions"),
       // Permanent personal referral code (no monthly reset). Server-assigned.
       text("referral_code", { max: 16, pattern: "^[a-z0-9]{6,16}$" }),
       rel("referred_by", "users"),
@@ -1339,6 +1343,76 @@ export const collections = [
     indexes: [
       "CREATE UNIQUE INDEX idx_reviews_order ON reviews (order)",
       "CREATE INDEX idx_reviews_restaurant ON reviews (restaurant, published)",
+    ],
+  },
+
+  {
+    name: "support_tickets",
+    type: "base",
+    // In-app support requests (iteration-6 §3): customer submissions with an
+    // optional order link; staff triage/respond/close in the admin app.
+    listRule: "@request.auth.id != \"\" && customer = @request.auth.id",
+    viewRule: "@request.auth.id != \"\" && customer = @request.auth.id",
+    createRule: "@request.auth.id != \"\"",
+    updateRule: null,
+    deleteRule: null,
+    fields: [
+      rel("customer", "users", { required: true, cascadeDelete: true }),
+      rel("order", "orders"),
+      select("category", ["order_issue", "payment", "refunds", "account", "feedback", "other"], { required: true }),
+      text("description", { required: true, max: 2000 }),
+      select("status", ["open", "responded", "closed"], { required: true }),
+      text("response", { max: 2000 }),
+    ],
+    indexes: [
+      "CREATE INDEX idx_support_tickets_customer ON support_tickets (customer, status)",
+    ],
+  },
+
+  {
+    name: "customer_addresses",
+    type: "base",
+    // Saved delivery addresses (iteration-6 §3): full CRUD by the owner.
+    listRule: "@request.auth.id != \"\" && user = @request.auth.id",
+    viewRule: "@request.auth.id != \"\" && user = @request.auth.id",
+    createRule: "@request.auth.id != \"\" && user = @request.auth.id",
+    updateRule: "@request.auth.id != \"\" && user = @request.auth.id",
+    deleteRule: "@request.auth.id != \"\" && user = @request.auth.id",
+    fields: [
+      rel("user", "users", { required: true, cascadeDelete: true }),
+      text("label", { required: true, max: 60 }),
+      text("address_line1", { required: true, max: 200 }),
+      text("suburb", { max: 100 }),
+      text("city", { required: true, max: 100 }),
+      text("contact_name", { max: 120 }),
+      text("contact_phone", { max: 32 }),
+      text("notes", { max: 300 }),
+      bool("is_default"),
+    ],
+    indexes: [
+      "CREATE INDEX idx_customer_addresses_user ON customer_addresses (user)",
+    ],
+  },
+
+  {
+    name: "admin_audit_log",
+    type: "base",
+    // Append-only audit for manual admin overrides (iteration-6 §5): KYC
+    // override, subscription actions, user suspension. Never edited.
+    listRule: null,
+    viewRule: null,
+    createRule: null,
+    updateRule: null,
+    deleteRule: null,
+    fields: [
+      rel("actor", "users", { required: true }),
+      select("action", ["kyc_override", "subscription_waiver", "subscription_paid", "trial_extended", "force_renew", "user_suspended", "user_reinstated"], { required: true }),
+      text("target_collection", { required: true, max: 60 }),
+      text("target_id", { required: true, max: 40 }),
+      text("reason", { required: true, max: 500 }),
+    ],
+    indexes: [
+      "CREATE INDEX idx_admin_audit_target ON admin_audit_log (target_collection, target_id)",
     ],
   },
 

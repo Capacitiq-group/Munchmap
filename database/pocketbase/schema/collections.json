@@ -40,6 +40,14 @@
         "name": "marketing_opt_in"
       },
       {
+        "type": "bool",
+        "name": "email_order_updates"
+      },
+      {
+        "type": "bool",
+        "name": "email_promotions"
+      },
+      {
         "type": "text",
         "name": "referral_code",
         "max": 16,
@@ -3872,6 +3880,226 @@
       "CREATE INDEX idx_reviews_restaurant ON reviews (restaurant, published)"
     ],
     "id": "jyoburhxs5xbf5l"
+  },
+  {
+    "name": "support_tickets",
+    "type": "base",
+    "listRule": "@request.auth.id != \"\" && customer = @request.auth.id",
+    "viewRule": "@request.auth.id != \"\" && customer = @request.auth.id",
+    "createRule": "@request.auth.id != \"\"",
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "relation",
+        "name": "customer",
+        "collectionId": "_pb_users_auth_",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "relation",
+        "name": "order",
+        "collectionId": "0b4r3esc2d45enz",
+        "maxSelect": 1,
+        "cascadeDelete": false
+      },
+      {
+        "type": "select",
+        "name": "category",
+        "maxSelect": 1,
+        "values": [
+          "order_issue",
+          "payment",
+          "refunds",
+          "account",
+          "feedback",
+          "other"
+        ],
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "description",
+        "required": true,
+        "max": 2000
+      },
+      {
+        "type": "select",
+        "name": "status",
+        "maxSelect": 1,
+        "values": [
+          "open",
+          "responded",
+          "closed"
+        ],
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "response",
+        "max": 2000
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE INDEX idx_support_tickets_customer ON support_tickets (customer, status)"
+    ],
+    "id": "7ot4bp299kb2lrw"
+  },
+  {
+    "name": "customer_addresses",
+    "type": "base",
+    "listRule": "@request.auth.id != \"\" && user = @request.auth.id",
+    "viewRule": "@request.auth.id != \"\" && user = @request.auth.id",
+    "createRule": "@request.auth.id != \"\" && user = @request.auth.id",
+    "updateRule": "@request.auth.id != \"\" && user = @request.auth.id",
+    "deleteRule": "@request.auth.id != \"\" && user = @request.auth.id",
+    "fields": [
+      {
+        "type": "relation",
+        "name": "user",
+        "collectionId": "_pb_users_auth_",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "label",
+        "required": true,
+        "max": 60
+      },
+      {
+        "type": "text",
+        "name": "address_line1",
+        "required": true,
+        "max": 200
+      },
+      {
+        "type": "text",
+        "name": "suburb",
+        "max": 100
+      },
+      {
+        "type": "text",
+        "name": "city",
+        "required": true,
+        "max": 100
+      },
+      {
+        "type": "text",
+        "name": "contact_name",
+        "max": 120
+      },
+      {
+        "type": "text",
+        "name": "contact_phone",
+        "max": 32
+      },
+      {
+        "type": "text",
+        "name": "notes",
+        "max": 300
+      },
+      {
+        "type": "bool",
+        "name": "is_default"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE INDEX idx_customer_addresses_user ON customer_addresses (user)"
+    ],
+    "id": "8z34ffd4tpijr66"
+  },
+  {
+    "name": "admin_audit_log",
+    "type": "base",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "relation",
+        "name": "actor",
+        "collectionId": "_pb_users_auth_",
+        "maxSelect": 1,
+        "cascadeDelete": false,
+        "required": true
+      },
+      {
+        "type": "select",
+        "name": "action",
+        "maxSelect": 1,
+        "values": [
+          "kyc_override",
+          "subscription_waiver",
+          "subscription_paid",
+          "trial_extended",
+          "force_renew",
+          "user_suspended",
+          "user_reinstated"
+        ],
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "target_collection",
+        "required": true,
+        "max": 60
+      },
+      {
+        "type": "text",
+        "name": "target_id",
+        "required": true,
+        "max": 40
+      },
+      {
+        "type": "text",
+        "name": "reason",
+        "required": true,
+        "max": 500
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE INDEX idx_admin_audit_target ON admin_audit_log (target_collection, target_id)"
+    ],
+    "id": "wunlshtp0e1c95x"
   },
   {
     "name": "content_reports",

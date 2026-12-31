@@ -4,6 +4,42 @@
  * can share it without pulling shadcn into the workspace core.
  */
 
+/**
+ * Design tokens (iteration-6 §7): consolidated so all three apps + the four
+ * templates render from one source. Serif display for editorial/menu
+ * headings, sans for UI/body, tabular numerals for prices/reports.
+ */
+export const TOKENS = {
+  brand: "#0C453C",
+  brandDark: "#08302a",
+  lime: "#B8E62E",
+  cream: "#F6F1E7",
+  charcoal: "#222222",
+  surfaceDark: "#161616",
+  textPrimary: "#1c1917",
+  textSecondary: "#78716c",
+  success: "#16a34a",
+  warn: "#d97706",
+  error: "#dc2626",
+  border: "#e7e5e4",
+  radius: { sm: "6px", md: "10px", lg: "16px" },
+  shadow: { card: "0 1px 3px rgba(0,0,0,0.08)" },
+  font: {
+    display: "'Playfair Display', Georgia, 'Times New Roman', serif",
+    body: "Inter, system-ui, -apple-system, sans-serif",
+    numeric: "Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums",
+  },
+} as const;
+
+/** Button hierarchy: primary / secondary / tertiary / ghost / danger. */
+export const BUTTON_STYLES = {
+  primary: "bg-[#0C453C] text-white hover:bg-[#08302a] disabled:bg-stone-300 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-[#B8E62E] focus-visible:ring-offset-2",
+  secondary: "bg-white text-stone-800 border border-stone-300 hover:bg-stone-50 disabled:text-stone-400 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-[#0C453C]/40",
+  tertiary: "bg-[#F6F1E7] text-[#0C453C] hover:bg-[#efe7d6] disabled:text-stone-400 focus-visible:ring-2 focus-visible:ring-[#0C453C]/40",
+  ghost: "text-stone-600 hover:bg-stone-100 disabled:text-stone-300 focus-visible:ring-2 focus-visible:ring-stone-300",
+  danger: "bg-red-600 text-white hover:bg-red-700 disabled:bg-red-300 focus-visible:ring-2 focus-visible:ring-red-400",
+} as const;
+
 export function formatZar(cents: number): string {
   if (!Number.isFinite(cents) || !Number.isInteger(cents)) {
     return "—";
@@ -53,15 +89,9 @@ export function Button({
   variant = "primary",
   type = "button",
   ...rest
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger" }) {
-  const styles = {
-    primary: "bg-[#0C453C] text-white hover:bg-[#0a3a31]",
-    secondary: "bg-white text-stone-800 border border-stone-300 hover:bg-stone-50",
-    ghost: "text-stone-600 hover:bg-stone-100",
-    danger: "bg-red-600 text-white hover:bg-red-700",
-  } as const;
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "tertiary" | "ghost" | "danger" }) {
   return (
-    <button type={type} className={`inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition ${styles[variant]}`} {...rest}>
+    <button type={type} className={`inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition ${BUTTON_STYLES[variant]}`} {...rest}>
       {children}
     </button>
   );
@@ -70,20 +100,24 @@ export function Button({
 export function Field({
   label,
   error,
+  helper,
   children,
 }: {
   label: string;
   error?: string;
+  helper?: string;
   children: React.ReactNode;
 }) {
   return (
     <label className="block text-sm">
       <span className="mb-1 block font-medium text-stone-700">{label}</span>
       {children}
-      {error ? <span className="mt-1 block text-xs text-red-600">{error}</span> : null}
+      {error ? <span className="mt-1 block text-xs text-red-600">{error}</span> : helper ? <span className="mt-1 block text-xs text-stone-500">{helper}</span> : null}
     </label>
   );
 }
+
+
 
 export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return (

@@ -59,6 +59,9 @@ export const PB_COLLECTIONS = {
   deliveryJobs: "delivery_jobs",
   shortLinks: "short_links",
   qrCodes: "qr_codes",
+  supportTickets: "support_tickets",
+  customerAddresses: "customer_addresses",
+  adminAuditLog: "admin_audit_log",
   templateLinks: "template_links",
 } as const;
 
