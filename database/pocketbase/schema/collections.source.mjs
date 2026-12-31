@@ -519,6 +519,11 @@ export const collections = [
       bool("is_available"),
       bool("is_featured"),
       selectMulti("dietary_tags", ["vegetarian", "vegan", "gluten_free", "halal", "dairy_free", "nut_free"], { maxSelect: 6 }),
+      // Structured allergens (standard SA/EU list, iteration-4 Gap 3). Empty
+      // array + allergen_confirmed_none=false = "not disclosed" (worse than
+      // "confirmed none" — the editor requires one or the other).
+      selectMulti("allergens", ["gluten", "dairy", "eggs", "nuts", "peanuts", "soy", "fish", "shellfish", "sesame", "mustard", "sulphites", "lupin", "molluscs"], { maxSelect: 13 }),
+      bool("allergen_confirmed_none"),
       file("images", { maxSelect: 4, maxSize: 10 * 1024 * 1024, mimeTypes: ["image/jpeg", "image/png", "image/webp"] }),
     ],
     indexes: [
@@ -1185,8 +1190,10 @@ export const collections = [
   {
     name: "vouchers",
     type: "base",
-    // Platform vouchers. Vouchers/welcome/referral credits are NOT restaurant
-    // promotions. Phase-2 scaffold.
+    // Platform vouchers (iteration-4 Gap 1: redeemable at checkout).
+    // Vouchers/welcome/referral credits are NOT restaurant promotions.
+    // restaurant is empty for platform-wide vouchers; eligible_items (JSON of
+    // menu_item ids) restricts the redemption scope when set.
     listRule: null,
     viewRule: null,
     createRule: null,
@@ -1194,10 +1201,17 @@ export const collections = [
     deleteRule: null,
     fields: [
       text("code", { required: true, max: 32 }),
-      select("type", ["welcome_credit", "referral_credit", "manual"], { required: true }),
+      select("type", ["welcome_credit", "referral_credit", "manual", "discount"], { required: true }),
       cents("value_cents"),
       select("status", ["active", "disabled", "expired"], { required: true }),
       date("expires_at"),
+      cents("min_food_subtotal_cents"),
+      num("usage_limit", { onlyInt: true, min: 0 }),
+      num("per_customer_limit", { onlyInt: true, min: 0 }),
+      num("redemption_count", { onlyInt: true, min: 0 }),
+      rel("restaurant", "restaurants"),
+      json("eligible_items"),
+      select("days_window", ["any", "weekdays", "weekends"]),
     ],
     indexes: ["CREATE UNIQUE INDEX idx_vouchers_code ON vouchers (code)"],
   },
@@ -1293,8 +1307,39 @@ export const collections = [
       bool("rights_confirmed"),
       bool("is_ai_generated"),
       num("size_bytes", { onlyInt: true, min: 0 }),
+      // Moderation (iteration-4 Gap 5): replaces the alt-text marker hack.
+      select("moderation_status", ["live", "reported", "hidden", "removed"]),
+      num("reported_count", { onlyInt: true, min: 0 }),
     ],
     indexes: ["CREATE INDEX idx_media_assets_restaurant ON media_assets (restaurant, kind)"],
+  },
+
+  {
+    name: "reviews",
+    type: "base",
+    // One review per completed order. Public read of published reviews;
+    // author edits via the API layer (24h window enforced server-side);
+    // unpublish is admin/superuser-side. Aggregate rating on restaurants is
+    // COMPUTED FROM published reviews (the field had no source before —
+    // pre-start #3).
+    listRule: "published = true",
+    viewRule: "published = true || (@request.auth.id != \"\" && customer = @request.auth.id)",
+    createRule: null,
+    updateRule: null,
+    deleteRule: null,
+    fields: [
+      rel("restaurant", "restaurants", { required: true, cascadeDelete: true }),
+      rel("order", "orders", { required: true, cascadeDelete: true }),
+      rel("customer", "users", { required: true, cascadeDelete: true }),
+      num("rating", { required: true, onlyInt: true, min: 1, max: 5 }),
+      text("text", { max: 2000 }),
+      bool("published"),
+      num("reported_count", { onlyInt: true, min: 0 }),
+    ],
+    indexes: [
+      "CREATE UNIQUE INDEX idx_reviews_order ON reviews (order)",
+      "CREATE INDEX idx_reviews_restaurant ON reviews (restaurant, published)",
+    ],
   },
 
   {
@@ -1317,6 +1362,8 @@ export const collections = [
       rel("media_asset", "media_assets"),
       rel("profile_version", "profile_versions"),
       rel("menu_item", "menu_items"),
+      rel("review", "reviews"),
+      select("target_type", ["profile_header", "image_lightbox", "menu_item", "review", "other"], { required: true }),
       select("reason", ["misleading_image", "ai_misrepresentation", "inappropriate_content", "copyright", "wrong_info", "other"], { required: true }),
       select("status", ["open", "reviewing", "actioned", "dismissed"], { required: true }),
       rel("reported_by_user", "users"),
@@ -1385,6 +1432,51 @@ export const collections = [
     ],
     indexes: [
       "CREATE UNIQUE INDEX idx_subscriptions_organisation ON subscriptions (organisation)",
+    ],
+  },
+
+  {
+    name: "operating_hours",
+    type: "base",
+    // Operational trading hours per restaurant + day-of-week (iteration-4
+    // Gap 4): the live source for is_currently_open — NEVER a publish snapshot.
+    listRule: "",
+    viewRule: "",
+    createRule: null,
+    updateRule: null,
+    deleteRule: null,
+    fields: [
+      rel("restaurant", "restaurants", { required: true, cascadeDelete: true }),
+      // NB: not `required` — PocketBase treats numeric 0 (Sunday) as blank.
+      num("day_of_week", { onlyInt: true, min: 0, max: 6 }),
+      text("open_time", { required: true, max: 5, pattern: "^\\d{2}:\\d{2}$" }),
+      text("close_time", { required: true, max: 5, pattern: "^\\d{2}:\\d{2}$" }),
+      bool("is_closed"),
+    ],
+    indexes: [
+      "CREATE UNIQUE INDEX idx_operating_hours_unique ON operating_hours (restaurant, day_of_week)",
+    ],
+  },
+
+  {
+    name: "special_hours",
+    type: "base",
+    // Date overrides (public holidays, closures): wins over operating_hours.
+    listRule: "",
+    viewRule: "",
+    createRule: null,
+    updateRule: null,
+    deleteRule: null,
+    fields: [
+      rel("restaurant", "restaurants", { required: true, cascadeDelete: true }),
+      date("date", { required: true }),
+      select("status", ["open", "closed"], { required: true }),
+      text("open_time", { max: 5 }),
+      text("close_time", { max: 5 }),
+      text("note", { max: 200 }),
+    ],
+    indexes: [
+      "CREATE UNIQUE INDEX idx_special_hours_unique ON special_hours (restaurant, date)",
     ],
   },
 

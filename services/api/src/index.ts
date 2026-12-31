@@ -15,7 +15,10 @@ export * from "./auth/validation.js";
 export * from "./auth/service.js";
 
 export * from "./orders/order-service.js";
+export * from "./reviews/reviews-service.js";
+export * from "./hours/hours-service.js";
 export * from "./delivery/uber-quotes.js";
+export * from "./delivery/uber-direct-client.js";
 export * from "./payments/paystack.js";
 export * from "./payments/pass-through.js";
 export * from "./payments/refund-rules.js";

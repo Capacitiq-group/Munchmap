@@ -75,12 +75,16 @@ export function creditEarnedEmail(kind: "welcome" | "referral", amountRands: num
   };
 }
 
-export async function sendEmail(config: { apiKey: string; fromEmail: string; fromName: string }, input: SendEmailInput): Promise<EmailResult> {
+export async function sendEmail(
+  config: { apiKey: string; fromEmail: string; fromName: string; baseUrl?: string },
+  input: SendEmailInput,
+): Promise<EmailResult> {
   if (!config.apiKey || !config.fromEmail) {
     return { ok: false, reason: "not_configured" };
   }
+  const base = (config.baseUrl ?? "https://api.resend.com").replace(/\/$/, "");
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await fetch(`${base}/emails`, {
       method: "POST",
       headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({

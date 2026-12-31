@@ -109,7 +109,13 @@ export interface CreateOrderInput {
   channel: Channel;
   isGroupOrder: boolean;
   participants: ParticipantInput[];
+  /**
+   * At most ONE discount per order (locked): pass a promotion `code` OR a
+   * voucher `code` in discountCode, or a promotion id in promotionId — never
+   * both sources (rejected with discount_conflict).
+   */
   discountCode?: string;
+  promotionId?: string;
   deliveryMode: SchemaDeliveryMode;
   delivery?: {
     contactName: string;
@@ -198,23 +204,79 @@ export interface AppliedPromotion {
   restaurantFunded: true;
 }
 
+export interface AppliedDiscount {
+  recordId: string;
+  code: string;
+  totalDiscountCents: number;
+  restaurantFunded: boolean;
+  kind: "promotion" | "voucher";
+}
+
+export interface ResolveDiscountOpts {
+  discountCode?: string;
+  promotionId?: string;
+  actorUserId?: string | null;
+}
+
+/** Two discount sources at once is a locked no (one discount per order). */
+export function assertSingleDiscountSource(opts: ResolveDiscountOpts): void {
+  const hasCode = Boolean(opts.discountCode);
+  const hasPromoId = Boolean(opts.promotionId);
+  if (hasCode && hasPromoId) {
+    throw new OrderValidationError("discount_conflict", {
+      discount: "Apply either a promotion or a voucher — not both.",
+    });
+  }
+}
+
+/**
+ * Resolves the ONE allowed order discount: restaurant promotions (by code or
+ * id) and platform vouchers (by code). Validates existence, status, expiry,
+ * day window, usage caps, per-customer limits, eligible restaurant, and the
+ * pre-discount minimum spend.
+ */
 export async function resolveDiscount(
   pb: PocketBase,
   restaurantId: string,
-  code: string | undefined,
   foodSubtotalPreDiscountCents: number,
-): Promise<AppliedPromotion | null> {
-  if (!code) return null;
-  const records = await pb
-    .collection(PB_COLLECTIONS.promotions)
-    .getList(1, 1, {
-      filter: `restaurant = "${restaurantId}" && code = "${code.toUpperCase()}" && status = "active"`,
-      requestKey: null,
-    });
-  const promo = records.items[0];
-  if (!promo) throw new OrderValidationError("invalid_discount_code");
-
+  opts: ResolveDiscountOpts,
+): Promise<AppliedDiscount | null> {
+  assertSingleDiscountSource(opts);
+  const code = opts.discountCode;
+  const promotionId = opts.promotionId;
+  if (!code && !promotionId) return null;
   const now = Date.now();
+
+  // ---- promotions (restaurant-specific by construction) ----
+  if (promotionId || code) {
+    const filter = promotionId
+      ? `id = "${promotionId}" && restaurant = "${restaurantId}"`
+      : `restaurant = "${restaurantId}" && code = "${code!.toUpperCase()}"`;
+    const records = await pb
+      .collection(PB_COLLECTIONS.promotions)
+      .getList(1, 1, { filter: `${filter} && status = "active"`, requestKey: null });
+    const promo = records.items[0];
+    if (!promo) {
+      // A code might be a voucher — try vouchers before failing.
+      if (code) return resolveVoucher(pb, restaurantId, code, foodSubtotalPreDiscountCents, opts.actorUserId ?? null, now);
+      throw new OrderValidationError("invalid_discount_code");
+    }
+    return applyPromotionRules(pb, promo, restaurantId, foodSubtotalPreDiscountCents, now);
+  }
+  return null;
+}
+
+async function applyPromotionRules(
+  pb: PocketBase,
+  promo: Record<string, unknown> & { id: string },
+  restaurantId: string,
+  foodSubtotalPreDiscountCents: number,
+  now: number,
+): Promise<AppliedDiscount> {
+  // Scope: a promotion belongs to exactly one restaurant — reject cross-restaurant use.
+  if (String(promo.restaurant) !== restaurantId) {
+    throw new OrderValidationError("discount_wrong_restaurant");
+  }
   if (promo.starts_at && new Date(String(promo.starts_at)).getTime() > now) {
     throw new OrderValidationError("discount_not_active");
   }
@@ -229,7 +291,6 @@ export async function resolveDiscount(
   if (usageLimit > 0 && Number(promo.redemption_count ?? 0) >= usageLimit) {
     throw new OrderValidationError("discount_exhausted");
   }
-
   let discount: number;
   if (promo.discount_type === "percentage") {
     discount = Math.floor((foodSubtotalPreDiscountCents * Number(promo.percentage_bps ?? 0)) / 10000);
@@ -238,16 +299,65 @@ export async function resolveDiscount(
   } else {
     discount = Number(promo.fixed_amount_cents ?? 0);
   }
-  // A discount may never exceed the food subtotal (delivery excluded).
   discount = Math.min(discount, foodSubtotalPreDiscountCents);
   if (discount <= 0) throw new OrderValidationError("invalid_discount_code");
+  return { recordId: promo.id, code: String(promo.code), totalDiscountCents: discount, restaurantFunded: true, kind: "promotion" };
+}
 
-  return {
-    recordId: promo.id,
-    code: String(promo.code),
-    totalDiscountCents: discount,
-    restaurantFunded: true,
-  };
+/** Voucher redemption: existence/status/expiry/day-window/caps/min-spend/restaurant scope. */
+async function resolveVoucher(
+  pb: PocketBase,
+  restaurantId: string,
+  code: string,
+  foodSubtotalPreDiscountCents: number,
+  actorUserId: string | null,
+  now: number,
+): Promise<AppliedDiscount> {
+  const records = await pb
+    .collection(PB_COLLECTIONS.vouchers)
+    .getList(1, 1, { filter: `code = "${code.toUpperCase()}"`, requestKey: null });
+  const voucher = records.items[0];
+  if (!voucher) throw new OrderValidationError("invalid_discount_code");
+  if (voucher.status !== "active") throw new OrderValidationError("discount_not_active");
+  if (voucher.expires_at && new Date(String(voucher.expires_at)).getTime() < now) {
+    throw new OrderValidationError("discount_expired");
+  }
+  // Restaurant scope: platform-wide when restaurant is empty.
+  const voucherRestaurant = String(voucher.restaurant ?? "");
+  if (voucherRestaurant && voucherRestaurant !== restaurantId) {
+    throw new OrderValidationError("discount_wrong_restaurant");
+  }
+  const minSubtotal = Number(voucher.min_food_subtotal_cents ?? 0);
+  if (foodSubtotalPreDiscountCents < minSubtotal) {
+    throw new OrderValidationError("discount_minimum_not_met");
+  }
+  const usageLimit = Number(voucher.usage_limit ?? 0);
+  if (usageLimit > 0 && Number(voucher.redemption_count ?? 0) >= usageLimit) {
+    throw new OrderValidationError("discount_exhausted");
+  }
+  const perCustomer = Number(voucher.per_customer_limit ?? 0);
+  if (perCustomer > 0 && actorUserId) {
+    const applied = await pb.collection(PB_COLLECTIONS.discountsApplied).getFullList({
+      filter: `code_snapshot = "${String(voucher.code)}"`,
+      requestKey: null,
+    });
+    const orderIds = applied.map((a) => `id = "${a.order}"`).join(" || ");
+    if (orderIds) {
+      const orders = await pb.collection(PB_COLLECTIONS.orders).getFullList({
+        filter: `(${orderIds}) && champion_user = "${actorUserId}"`,
+        requestKey: null,
+      });
+      if (orders.length >= perCustomer) {
+        throw new OrderValidationError("discount_customer_limit_reached");
+      }
+    }
+  }
+
+  const discount = Math.min(Number(voucher.value_cents ?? 0), foodSubtotalPreDiscountCents);
+  if (discount <= 0) throw new OrderValidationError("invalid_discount_code");
+  // Vouchers are platform-funded (welcome/referral/manual/discount codes are
+  // MunchMap instruments; restaurant promotions carry restaurant_funded=true).
+  return { recordId: voucher.id, code: String(voucher.code), totalDiscountCents: discount, restaurantFunded: false, kind: "voucher" };
 }
 
 // ---------------------------------------------------------------------------
@@ -268,6 +378,12 @@ export interface CreateOrderResult {
   orderId: string;
   orderReference: string;
   collectionReference?: string;
+  appliedDiscount: {
+    kind: "promotion" | "voucher";
+    code: string;
+    totalDiscountCents: number;
+    restaurantFunded: boolean;
+  } | null;
   totals: {
     foodSubtotalPreDiscountCents: number;
     discountTotalCents: number;
@@ -320,6 +436,12 @@ export async function createOrder(
   if (!restaurant) throw new OrderValidationError("restaurant_not_found");
   if (restaurant.status !== "active") throw new OrderValidationError("restaurant_not_live");
   if (isRestaurantBusy(restaurant)) throw new OrderValidationError("restaurant_busy");
+
+  // Gap 4: live trading hours gate (operational data, not a snapshot).
+  const { isCurrentlyOpen } = await import("../hours/hours-service.js");
+  if (!(await isCurrentlyOpen(pb, input.restaurantId))) {
+    throw new OrderValidationError("restaurant_closed");
+  }
 
   // Billing gate: new orders are disabled ONLY after subscription grace ends
   // (iteration-2 §7). Trial/active/grace/past_due all allow intake.
@@ -421,8 +543,15 @@ export async function createOrder(
   const foodSubtotalPreDiscountCents = participantData.reduce((sum, p) => sum + p.preDiscountFoodSubtotalCents, 0);
   if (foodSubtotalPreDiscountCents <= 0) throw new OrderValidationError("empty_cart");
 
-  // One discount per order; restaurant-funded.
-  const promo = await resolveDiscount(pb, input.restaurantId, input.discountCode, foodSubtotalPreDiscountCents);
+  // One discount per order (promotion XOR voucher); validated server-side.
+  const discount = await resolveDiscount(pb, input.restaurantId, foodSubtotalPreDiscountCents, {
+    discountCode: input.discountCode,
+    promotionId: input.promotionId,
+    actorUserId,
+  });
+  const promo = discount && discount.kind === "promotion"
+    ? { recordId: discount.recordId, code: discount.code, totalDiscountCents: discount.totalDiscountCents, restaurantFunded: discount.restaurantFunded as true }
+    : null;
 
   // Fees — server-side engine, never the client.
   const fees = computeOrderFees({
@@ -432,7 +561,8 @@ export async function createOrder(
       participantId: `participant-${participantData.indexOf(p)}`,
       preDiscountFoodSubtotalCents: p.preDiscountFoodSubtotalCents,
     })),
-    orderDiscountCents: promo?.totalDiscountCents ?? 0,
+    // The ONE resolved discount (promotion OR voucher) drives the fee basis.
+    orderDiscountCents: discount?.totalDiscountCents ?? 0,
     deliveryCents,
   });
 
@@ -585,7 +715,24 @@ export async function createOrder(
     await pb.collection(PB_COLLECTIONS.feeLedger).create(record);
   }
 
-  // discounts_applied (one per order, restaurant-funded)
+  // discounts_applied (one per order; promotions restaurant-funded, vouchers platform-funded)
+  if (discount?.kind === "voucher") {
+    await pb.collection(PB_COLLECTIONS.discountsApplied).create({
+      order: order.id,
+      restaurant: input.restaurantId,
+      promotion: "",
+      code_snapshot: discount.code,
+      total_discount_cents: discount.totalDiscountCents,
+      participant_allocations: fees.participantFees.map((f) => ({
+        participantId: f.participantId,
+        discountAllocationCents: f.discountAllocationCents,
+      })),
+      restaurant_funded: false,
+    });
+    await pb.collection(PB_COLLECTIONS.vouchers).update(discount.recordId, {
+      redemption_count: Number((await pb.collection(PB_COLLECTIONS.vouchers).getOne(discount.recordId, { requestKey: null })).redemption_count ?? 0) + 1,
+    });
+  }
   if (promo) {
     await pb.collection(PB_COLLECTIONS.discountsApplied).create({
       order: order.id,
@@ -597,7 +744,7 @@ export async function createOrder(
         participantId: f.participantId,
         discountAllocationCents: f.discountAllocationCents,
       })),
-      restaurant_funded: true,
+      restaurant_funded: promo.restaurantFunded,
     });
     // Attribution counters (restaurant analytics)
     await pb.collection(PB_COLLECTIONS.promotions).update(promo.recordId, {
@@ -630,6 +777,9 @@ export async function createOrder(
     orderId: order.id,
     orderReference,
     collectionReference,
+    appliedDiscount: discount
+      ? { kind: discount.kind, code: discount.code, totalDiscountCents: discount.totalDiscountCents, restaurantFunded: discount.restaurantFunded }
+      : null,
     totals: {
       foodSubtotalPreDiscountCents: fees.totals.foodSubtotalPreDiscountCents,
       discountTotalCents: fees.totals.discountTotalCents,

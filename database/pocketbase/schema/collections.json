@@ -1184,6 +1184,30 @@
         ]
       },
       {
+        "type": "select",
+        "name": "allergens",
+        "maxSelect": 13,
+        "values": [
+          "gluten",
+          "dairy",
+          "eggs",
+          "nuts",
+          "peanuts",
+          "soy",
+          "fish",
+          "shellfish",
+          "sesame",
+          "mustard",
+          "sulphites",
+          "lupin",
+          "molluscs"
+        ]
+      },
+      {
+        "type": "bool",
+        "name": "allergen_confirmed_none"
+      },
+      {
         "type": "file",
         "name": "images",
         "maxSelect": 4,
@@ -3380,7 +3404,8 @@
         "values": [
           "welcome_credit",
           "referral_credit",
-          "manual"
+          "manual",
+          "discount"
         ],
         "required": true
       },
@@ -3404,6 +3429,51 @@
       {
         "type": "date",
         "name": "expires_at"
+      },
+      {
+        "type": "number",
+        "name": "min_food_subtotal_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "number",
+        "name": "usage_limit",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "number",
+        "name": "per_customer_limit",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "number",
+        "name": "redemption_count",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "relation",
+        "name": "restaurant",
+        "collectionId": "o8a0c4v4a9bya93",
+        "maxSelect": 1,
+        "cascadeDelete": false
+      },
+      {
+        "type": "json",
+        "name": "eligible_items"
+      },
+      {
+        "type": "select",
+        "name": "days_window",
+        "maxSelect": 1,
+        "values": [
+          "any",
+          "weekdays",
+          "weekends"
+        ]
       },
       {
         "type": "autodate",
@@ -3696,6 +3766,23 @@
         "min": 0
       },
       {
+        "type": "select",
+        "name": "moderation_status",
+        "maxSelect": 1,
+        "values": [
+          "live",
+          "reported",
+          "hidden",
+          "removed"
+        ]
+      },
+      {
+        "type": "number",
+        "name": "reported_count",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
         "type": "autodate",
         "name": "created",
         "onCreate": true
@@ -3711,6 +3798,80 @@
       "CREATE INDEX idx_media_assets_restaurant ON media_assets (restaurant, kind)"
     ],
     "id": "x6mnnlsmsu4uqsq"
+  },
+  {
+    "name": "reviews",
+    "type": "base",
+    "listRule": "published = true",
+    "viewRule": "published = true || (@request.auth.id != \"\" && customer = @request.auth.id)",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "relation",
+        "name": "restaurant",
+        "collectionId": "o8a0c4v4a9bya93",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "relation",
+        "name": "order",
+        "collectionId": "0b4r3esc2d45enz",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "relation",
+        "name": "customer",
+        "collectionId": "_pb_users_auth_",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "number",
+        "name": "rating",
+        "required": true,
+        "onlyInt": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "type": "text",
+        "name": "text",
+        "max": 2000
+      },
+      {
+        "type": "bool",
+        "name": "published"
+      },
+      {
+        "type": "number",
+        "name": "reported_count",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_reviews_order ON reviews (order)",
+      "CREATE INDEX idx_reviews_restaurant ON reviews (restaurant, published)"
+    ],
+    "id": "jyoburhxs5xbf5l"
   },
   {
     "name": "content_reports",
@@ -3749,6 +3910,26 @@
         "collectionId": "9e7r1hae3tdzf1y",
         "maxSelect": 1,
         "cascadeDelete": false
+      },
+      {
+        "type": "relation",
+        "name": "review",
+        "collectionId": "jyoburhxs5xbf5l",
+        "maxSelect": 1,
+        "cascadeDelete": false
+      },
+      {
+        "type": "select",
+        "name": "target_type",
+        "maxSelect": 1,
+        "values": [
+          "profile_header",
+          "image_lightbox",
+          "menu_item",
+          "review",
+          "other"
+        ],
+        "required": true
       },
       {
         "type": "select",
@@ -3996,6 +4177,129 @@
       "CREATE UNIQUE INDEX idx_subscriptions_organisation ON subscriptions (organisation)"
     ],
     "id": "vh3pomiaazmrmx1"
+  },
+  {
+    "name": "operating_hours",
+    "type": "base",
+    "listRule": "",
+    "viewRule": "",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "relation",
+        "name": "restaurant",
+        "collectionId": "o8a0c4v4a9bya93",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "number",
+        "name": "day_of_week",
+        "onlyInt": true,
+        "min": 0,
+        "max": 6
+      },
+      {
+        "type": "text",
+        "name": "open_time",
+        "required": true,
+        "max": 5,
+        "pattern": "^\\d{2}:\\d{2}$"
+      },
+      {
+        "type": "text",
+        "name": "close_time",
+        "required": true,
+        "max": 5,
+        "pattern": "^\\d{2}:\\d{2}$"
+      },
+      {
+        "type": "bool",
+        "name": "is_closed"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_operating_hours_unique ON operating_hours (restaurant, day_of_week)"
+    ],
+    "id": "djlmxrdke9axvsz"
+  },
+  {
+    "name": "special_hours",
+    "type": "base",
+    "listRule": "",
+    "viewRule": "",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "relation",
+        "name": "restaurant",
+        "collectionId": "o8a0c4v4a9bya93",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "date",
+        "name": "date",
+        "required": true
+      },
+      {
+        "type": "select",
+        "name": "status",
+        "maxSelect": 1,
+        "values": [
+          "open",
+          "closed"
+        ],
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "open_time",
+        "max": 5
+      },
+      {
+        "type": "text",
+        "name": "close_time",
+        "max": 5
+      },
+      {
+        "type": "text",
+        "name": "note",
+        "max": 200
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_special_hours_unique ON special_hours (restaurant, date)"
+    ],
+    "id": "gq2sy4x6kr4htnv"
   },
   {
     "name": "delivery_jobs",

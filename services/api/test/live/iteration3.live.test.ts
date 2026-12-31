@@ -60,6 +60,7 @@ describe.skipIf(!live)("iteration-3 report flow", () => {
   it("authenticated user can create a content_report with the new reasons", async () => {
     const report = await pb.collection(PB_COLLECTIONS.contentReports).create({
       restaurant: restaurantId,
+      target_type: "profile_header",
       reason: "misleading_image",
       status: "open",
       reported_by_user: reporterId,
@@ -70,6 +71,7 @@ describe.skipIf(!live)("iteration-3 report flow", () => {
     for (const reason of ["ai_misrepresentation", "inappropriate_content", "copyright", "wrong_info", "other"]) {
       const row = await pb.collection(PB_COLLECTIONS.contentReports).create({
         restaurant: restaurantId,
+        target_type: "other",
         reason,
         status: "open",
         reported_by_user: reporterId,
@@ -84,6 +86,7 @@ describe.skipIf(!live)("iteration-3 report flow", () => {
     await expect(
       anon.collection(PB_COLLECTIONS.contentReports).create({
         restaurant: restaurantId,
+        target_type: "other",
         reason: "other",
         status: "open",
         note: "anon attempt",

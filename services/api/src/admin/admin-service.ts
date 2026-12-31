@@ -165,10 +165,43 @@ export async function moderateContentReport(
   decision: "actioned" | "dismissed",
   note: string,
 ): Promise<void> {
+  const report = await pb.collection(PB_COLLECTIONS.contentReports).getOne(reportId, { requestKey: null });
   await pb.collection(PB_COLLECTIONS.contentReports).update(reportId, {
     status: decision,
     note: note.slice(0, 500),
   });
+  // Gap 5: hiding an image moderation sets the proper field (no marker hacks).
+  if (decision === "actioned" && report.target_type === "image_lightbox" && report.media_asset) {
+    await pb.collection(PB_COLLECTIONS.mediaAssets).update(String(report.media_asset), {
+      moderation_status: "hidden",
+    });
+  }
+}
+
+/** Report action on media: increments reported_count, sets status 'reported'. */
+export async function flagMediaReported(pb: PocketBase, mediaAssetId: string): Promise<number> {
+  const asset = await pb.collection(PB_COLLECTIONS.mediaAssets).getOne(mediaAssetId, { requestKey: null });
+  const count = Number(asset.reported_count ?? 0) + 1;
+  await pb.collection(PB_COLLECTIONS.mediaAssets).update(mediaAssetId, {
+    reported_count: count,
+    moderation_status: asset.moderation_status === "hidden" || asset.moderation_status === "removed"
+      ? String(asset.moderation_status)
+      : "reported",
+  });
+  return count;
+}
+
+/** Review reports increment reported_count on the review (moderation queue decides). */
+export async function flagReviewReported(pb: PocketBase, reviewId: string): Promise<number> {
+  const review = await pb.collection(PB_COLLECTIONS.reviews).getOne(reviewId, { requestKey: null });
+  const count = Number(review.reported_count ?? 0) + 1;
+  await pb.collection(PB_COLLECTIONS.reviews).update(reviewId, { reported_count: count });
+  return count;
+}
+
+/** Filter helper for public surfaces: only live/reported media are public. */
+export function filterPublicMedia<T extends { moderationStatus?: string }>(assets: T[]): T[] {
+  return assets.filter((a) => (a.moderationStatus ?? "live") !== "hidden" && (a.moderationStatus ?? "live") !== "removed");
 }
 
 export async function resolveAbuseAppeal(
