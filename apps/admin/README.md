@@ -8,25 +8,34 @@ always come from the server (`packages/fees` / `services/api`).
 
 ## Purpose
 
-- Work the restaurant verification queue (approve / reject with reasons).
+- Work the restaurant verification queue (approve / reject / suspend).
 - Review KYC + documents + payout status per restaurant.
-- Initiate refunds by order reference (Paystack; no wallet on this platform).
-- Moderate content reports.
+- Initiate refunds by order reference and work the refund queue
+  (approve / reject) with linked order adjustments and read-only chargeback
+  tracking (Paystack; no wallet on this platform).
+- Moderate content reports (dismiss, hide flagged media, request correction,
+  suspend restaurant).
 - Resolve abuse-check appeals (fingerprints stay sealed).
-- Run date-range fee reports (proving commission and individual service
-  fees are zero).
+- Run filtered fee reports (proving commission and individual service fees
+  are zero).
+- Inspect the champion credit ledger, the credits budget (issuance vs cap),
+  subscriptions, and promotions/vouchers (read-only).
 
 ## Screens
 
 | Route | Screen |
 | --- | --- |
-| `/login` | Staff sign-in. `account_type = staff` is checked client-side for UX and re-verified server-side on every server function |
-| `/` | Verification queue: restaurants filtered by `verification_status` tabs; rows show name, city, status badge, submitted date and link to `/restaurants/:id` |
-| `/restaurants/:id` | Approval review: KYC status card (trader type, Didit **status selects only** — raw decision JSON is never rendered), documents (COA / premises approve / reject with reason via `reviewDocument`), payout account presence (**bank name + verified_at only — never account numbers**), requirements checklist, final decision card — Approve calls `approveRestaurant` and renders the unmet-requirements list on failure; Reject takes a reason and calls `rejectRestaurant` |
-| `/refunds` | Refund initiation by order reference (`initiateRefund` via server function): lookup shows the server-side order total, amount validation, reason, refund starts `pending`. No wallet exists — the screen links to the refund & dispute policy docs |
-| `/reports` | Open `content_reports` moderation list (reason, restaurant, media reference) with Actioned / Dismissed buttons (`moderateContentReport`) |
-| `/abuse-appeals` | `abuse_checks` with appeal_status submitted / under review; resolve Uphold / Reject with note (`resolveAbuseAppeal`). Shows `hmac_key_version` + reason codes; **raw fingerprints are never fetched or rendered** |
-| `/fee-report` | Date-range fee report (`feeReport`): low-order fee totals, coordination fee totals, commission row rendered as “R0.00 (locked)”, individual service fee row “R0.00”. Note: fees are computed by `packages/fees` server-side; this report aggregates `fee_ledger` only |
+| `/login` | Staff sign-in with a TOTP MFA challenge step when the staff user has an active `restaurant_mfa` enrolment (`staffMfaRequiredFn` + `verifyStaffMfaFn`, reusing services/api `verifyTotpCode`). The PB token is held out of localStorage until the code verifies |
+| `/` | Verification queue: restaurants filtered by `verification_status` tabs plus a **Suspended** tab (restaurants.status); rows show name, city, status badges, delivery/collection flags, cuisine count, submitted date and link to `/restaurants/:id` |
+| `/restaurants/:id` | Approval review: KYC status card (trader type, Didit **status selects only** — raw decision JSON is never rendered), documents (COA / premises approve / reject with reason via `reviewDocument`), payout account presence (**bank name + verified_at only — never account numbers**), requirements checklist, final decision card — Approve calls `approveRestaurant` and renders the unmet-requirements list on failure; Reject takes a reason and calls `rejectRestaurant`; Suspend calls `suspendRestaurantFn` (restaurants.status = suspended, reason recorded on kyc_verifications.rejection_reason) |
+| `/refunds` | Refund initiation by order reference (`initiateRefund` via server function), the refund queue (all refunds rows with mechanism + status; pending rows get Approve → `initiateRefund`/confirm and Reject → thin `rejectRefundFn` marking the row failed with the note; refunds.status only allows pending/processed/failed/reversed), expandable linked `order_adjustments` rows, and a read-only chargeback tracking table (status/stage/evidence_due_at) |
+| `/reports` | `content_reports` moderation with status tabs and humanized reason badges (misleading_image, ai_misrepresentation, inappropriate_content, copyright, wrong_info, other). Actions: Request correction (status reviewing + note), Dismiss (`moderateContentReport`), Hide flagged media (status actioned + menu_item is_available=false or a hidden marker on media_assets.alt_text — never a delete), Suspend restaurant (status actioned + restaurants.status=suspended via `suspendFromReportFn`) |
+| `/abuse-appeals` | `abuse_checks` with appeal_status submitted / under review; Move to under review (`markAppealUnderReviewFn`), resolve Uphold / Reject with note (`resolveAbuseAppeal`). Shows `hmac_key_version` + reason codes; **raw fingerprints are never fetched or rendered** |
+| `/fee-report` | Fee report filtered by fee_identifier, date range, restaurant and channel (via order join): totals table, per-identifier breakdown, per-channel breakdown. Commission row renders "R0.00 (locked)", individual service fee row "R0.00" — always. Note: fees are computed by `packages/fees` server-side; this report aggregates `fee_ledger` only |
+| `/champion-credits` | Champion credit ledger entries (user, order, entry_type earned/spent/expired/reversed, signed amount, expires_at) with entry-type filter |
+| `/credits-dashboard` | Credit budget: issuance vs cap progress bar (cap = max(R200 floor, 5% of MRR from active/trial subscriptions) via `getCreditBudgetStatus` in services/api), paused warning, issuance-by-source this month, recent `credits_ledger` entries |
+| `/subscriptions` | Org-anchored subscriptions (plan, status badge, price, current_period_end, orders_disabled, cancel_at_period_end) |
+| `/vouchers-promotions` | Read-only promotions table (restaurant, code, type, status, redemption_count, attributed_revenue_cents) and vouchers table (code, type, value, status, expires_at) |
 
 ## Data rules (important)
 
@@ -50,13 +59,32 @@ Start toolchain still requires a routes directory with a root route, so
 ## Server functions
 
 - `src/server/guard.ts` — `requireStaff` guard (authRefresh + role check +
-  superuser client).
-- `src/server/data.ts` — queue, review, refund lookup, reports, appeals,
-  fee report reads (GET server functions).
+  superuser client; also returns the staff email for the TOTP label).
+- `src/server/data.ts` — GET reads: verification queue (flags + cuisine
+  counts), restaurant review, refund lookup, refund queue (+ linked order
+  adjustments), chargebacks, content reports (status tabs), abuse appeals,
+  fee report (filters + breakdowns), champion credit ledger, credits
+  dashboard (`getCreditBudgetStatus` + recent ledger), subscriptions,
+  promotions/vouchers.
 - `src/server/actions.ts` — staff-guarded proxies over `@munchmap/api`
-  admin-service: `approveRestaurant`, `rejectRestaurant`, `reviewDocument`,
-  `initiateRefund` (with `PaystackClient`), `moderateContentReport`,
-  `resolveAbuseAppeal`.
+  admin-service (`approveRestaurant`, `rejectRestaurant`, `reviewDocument`,
+  `initiateRefund` with `PaystackClient`, `moderateContentReport`,
+  `resolveAbuseAppeal`) plus thin status-level writes implemented directly
+  on the superuser client: `suspendRestaurantFn`, `approveRefundFn`,
+  `rejectRefundFn`, `requestCorrectionFn`, `hideReportedMediaFn`,
+  `suspendFromReportFn`, `markAppealUnderReviewFn`, and the MFA step
+  (`staffMfaRequiredFn`, `verifyStaffMfaFn` — findMfa + readStoredSecret +
+  `verifyTotpCode` + markMfaUsed from services/api).
+
+### Refund queue decision semantics (honest note)
+
+`refunds.status` only allows `pending | processed | failed | reversed`, so a
+staff-rejected refund is recorded as **failed** with the note folded into the
+reason. Approving a pending row without a Paystack refund id routes through
+admin-service `initiateRefund`; rows that already carry a Paystack refund id
+were already charged by the domain layer, so approving them only confirms the
+row as processed (preventing a double refund). The duplicate refunds row that
+`initiateRefund` writes is reconciled onto the approved row and removed.
 
 ## Commands
 
@@ -76,9 +104,11 @@ the Paystack adapter in mock mode).
 
 ## Build status / toolchain notes (honest record)
 
-- Verified: `type-check` passes, `vitest` 14/14 pass, `vite build` produces
-  both the client bundle (`dist/client`) and the SSR server
-  (`dist/server/server.js`).
+- Verified (iteration 3): `type-check` passes, `vitest` 26/26 pass (14
+  pre-existing + 12 new unit tests for the refund decision formatter, budget
+  dashboard math, fee-report row locking and the report reason humanizer),
+  `vite build` produces both the client bundle (`dist/client`) and the SSR
+  server (`dist/server/server.js`).
 - **Live end-to-end verified** against a real PocketBase (v0.26.2, bundled
   schema): staff sign-in (`account_type = staff`), verification queue
   (city via expanded location, KYC submitted dates), review screen
@@ -102,23 +132,28 @@ the Paystack adapter in mock mode).
 
 ## Known pre-existing blockers (outside this app — not modified here)
 
-Two bugs were discovered in pre-existing code during end-to-end testing
+Bugs discovered in pre-existing code during earlier end-to-end testing
 (this port is forbidden from touching other packages, so they are
 documented):
 
-1. **`/fee-report` cannot run against the bundled schema.**
-   `services/api` `feeReport()` filters `fee_ledger` on `created`, but the
-   bundled PocketBase schema defines no `created`/`updated` autodate
-   fields on fee_ledger (or most other collections) — PocketBase answers
-   400 "Something went wrong while processing your request." The screen
-   and server function are wired correctly and surface the server error;
-   adding autodate fields to the schema (or changing the filter to an
-   explicit date column) fixes it. The row rendering (including the
-   "R0.00 (locked)" commission row) is unit-tested in
-   `test/validation.test.ts`.
-2. **No `created`/`updated` autodates** also means the queue and lists
-   cannot sort server-side by date; this console sorts in memory by KYC
-   submission date instead.
+1. **`/fee-report` schema autodates — RESOLVED at schema level.** The
+   bundled `database/pocketbase/schema/collections.json` now defines
+   `created`/`updated` autodate fields on fee_ledger (and the other
+   collections), so the `created` filter in services/api `feeReport()` has
+   something to filter on. Not re-verified live against a running
+   PocketBase in iteration 3 — the screen surfaces any server error.
+2. **Server-side date sorting now possible.** With the autodates present,
+   the queue still sorts in memory by KYC submission date (that ordering is
+   what staff want), while refunds/chargebacks/ledgers/subscriptions sort
+   server-side with `sort: "-created"`.
 3. Related customer-side blocker: the fee engine writes
    `fee_ledger.belongs_to` uppercase (`"RESTAURANT"`) while the schema
    select allows only lowercase — see `apps/customer/README.md`.
+4. **MFA challenge depth (honest stub).** The login MFA step keeps the PB
+   token out of localStorage until the TOTP code verifies, and every
+   privileged server function re-verifies the staff role — but the raw
+   token still exists in browser memory between authWithPassword and
+   verification, and TOTP verification does not re-run services/api
+   rate-limiting or login-event recording (verifyMfaChallenge does; the
+   admin MFA step is deliberately thinner, reusing only verifyTotpCode per
+   the iteration-3 brief).

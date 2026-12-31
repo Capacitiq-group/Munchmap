@@ -10,8 +10,21 @@ const STATUS_TABS = [
   { value: "not_started", label: "Not started" },
   { value: "approved", label: "Approved" },
   { value: "rejected", label: "Rejected" },
+  { value: "suspended", label: "Suspended" },
   { value: "all", label: "All" },
 ] as const;
+
+function Flag({ on, label }: { on: boolean; label: string }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium ${
+        on ? "bg-green-100 text-green-800" : "bg-stone-100 text-stone-400 line-through"
+      }`}
+    >
+      {label}
+    </span>
+  );
+}
 
 export function DashboardPage() {
   const { user } = useStaffAuth();
@@ -25,7 +38,9 @@ export function DashboardPage() {
     if (!token) return;
     setLoading(true);
     try {
-      const result = await verificationQueueFn({ data: { token, status: statusFilter } });
+      const result = await verificationQueueFn({
+        data: { token, status: statusFilter as (typeof STATUS_TABS)[number]["value"] },
+      });
       setRows(result.rows);
       setError(null);
     } catch (err) {
@@ -83,6 +98,8 @@ export function DashboardPage() {
               <th className="px-4 py-3 font-medium">City</th>
               <th className="px-4 py-3 font-medium">Status</th>
               <th className="px-4 py-3 font-medium">Verification</th>
+              <th className="px-4 py-3 font-medium">Channels</th>
+              <th className="px-4 py-3 font-medium">Cuisines</th>
               <th className="px-4 py-3 font-medium">Submitted</th>
             </tr>
           </thead>
@@ -105,6 +122,13 @@ export function DashboardPage() {
                 <td className="px-4 py-3">
                   <StatusBadge status={row.verificationStatus} />
                 </td>
+                <td className="px-4 py-3">
+                  <div className="flex flex-wrap gap-1">
+                    <Flag on={row.deliveryEnabled} label="Delivery" />
+                    <Flag on={row.collectionEnabled} label="Collection" />
+                  </div>
+                </td>
+                <td className="px-4 py-3 text-stone-600">{row.cuisineCount}</td>
                 <td className="px-4 py-3 text-stone-500">
                   {row.submittedAt ? new Date(row.submittedAt).toLocaleDateString() : "—"}
                 </td>
@@ -112,8 +136,8 @@ export function DashboardPage() {
             ))}
             {rows.length === 0 && !loading ? (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-stone-500">
-                  No restaurants with this verification status.
+                <td colSpan={7} className="px-4 py-6 text-center text-stone-500">
+                  No restaurants with this status.
                 </td>
               </tr>
             ) : null}

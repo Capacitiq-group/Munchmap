@@ -14,6 +14,10 @@ import { RefundsPage } from "../pages/refunds";
 import { ReportsPage } from "../pages/reports";
 import { AbuseAppealsPage } from "../pages/abuse-appeals";
 import { FeeReportPage } from "../pages/fee-report";
+import { ChampionCreditsPage } from "../pages/champion-credits";
+import { CreditsDashboardPage } from "../pages/credits-dashboard";
+import { SubscriptionsPage } from "../pages/subscriptions";
+import { VouchersPromotionsPage } from "../pages/vouchers-promotions";
 
 function RouteError({ error }: { error: unknown }) {
   const message = error instanceof Error ? error.message : String(error ?? "Unknown error");
@@ -111,6 +115,30 @@ const feeReportRoute = createRoute({
   component: FeeReportPage,
 });
 
+const championCreditsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/champion-credits",
+  component: ChampionCreditsPage,
+});
+
+const creditsDashboardRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/credits-dashboard",
+  component: CreditsDashboardPage,
+});
+
+const subscriptionsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/subscriptions",
+  component: SubscriptionsPage,
+});
+
+const vouchersPromotionsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vouchers-promotions",
+  component: VouchersPromotionsPage,
+});
+
 export const routeTree = rootRoute.addChildren([
   loginRoute,
   indexRoute,
@@ -119,4 +147,8 @@ export const routeTree = rootRoute.addChildren([
   reportsRoute,
   abuseAppealsRoute,
   feeReportRoute,
+  championCreditsRoute,
+  creditsDashboardRoute,
+  subscriptionsRoute,
+  vouchersPromotionsRoute,
 ]);

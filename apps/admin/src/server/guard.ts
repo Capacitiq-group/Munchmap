@@ -12,6 +12,8 @@ import type PocketBase from "pocketbase";
 
 export interface StaffContext {
   staffUserId: string;
+  /** Staff account email — the TOTP label for MFA verification. */
+  email: string;
   /** Superuser-authenticated client for domain operations. */
   pb: PocketBase;
 }
@@ -39,5 +41,5 @@ export async function requireStaff(token: string | undefined | null): Promise<St
     throw new StaffGuardError("forbidden", "This console is restricted to MunchMap platform staff.");
   }
   const pb = await getSuperuserClient(env);
-  return { staffUserId: String(auth.record.id), pb };
+  return { staffUserId: String(auth.record.id), email: String(auth.record.email ?? ""), pb };
 }

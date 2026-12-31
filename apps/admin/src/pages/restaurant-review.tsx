@@ -3,7 +3,13 @@ import { useNavigate } from "@tanstack/react-router";
 import { Button, Card, Field, Input, StatusBadge } from "@munchmap/ui";
 import type { RestaurantReviewData } from "../server/data";
 import { restaurantReviewFn } from "../server/data";
-import { approveRestaurantFn, rejectRestaurantFn, reviewDocumentFn, type ActionResult } from "../server/actions";
+import {
+  approveRestaurantFn,
+  rejectRestaurantFn,
+  reviewDocumentFn,
+  suspendRestaurantFn,
+  type ActionResult,
+} from "../server/actions";
 import { formatUnmetRequirements } from "../lib/validation";
 import { currentStaffToken } from "../lib/auth";
 
@@ -19,6 +25,8 @@ export function RestaurantReviewPage({ restaurantId }: RestaurantReviewPageProps
   const [rejectReason, setRejectReason] = useState("");
   const [decisionResult, setDecisionResult] = useState<ActionResult | null>(null);
   const [docResults, setDocResults] = useState<Record<string, ActionResult>>({});
+  const [suspendReason, setSuspendReason] = useState("");
+  const [suspendResult, setSuspendResult] = useState<ActionResult | null>(null);
 
   const load = useCallback(async () => {
     const token = currentStaffToken();
@@ -61,6 +69,18 @@ export function RestaurantReviewPage({ restaurantId }: RestaurantReviewPageProps
     if (result.ok) setReloadKey((k) => k + 1);
   }
 
+  async function suspend() {
+    const token = currentStaffToken();
+    if (!token) return;
+    if (!suspendReason.trim()) {
+      setSuspendResult({ ok: false, code: "reason_required", message: "A suspension reason is required." });
+      return;
+    }
+    const result = await suspendRestaurantFn({ data: { token, restaurantId, reason: suspendReason.trim() } });
+    setSuspendResult(result);
+    if (result.ok) setReloadKey((k) => k + 1);
+  }
+
   if (error) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-10">
@@ -97,7 +117,14 @@ export function RestaurantReviewPage({ restaurantId }: RestaurantReviewPageProps
       <p className="mt-1 text-sm text-stone-500">
         {data.restaurant.city || "No city"} · slug <span className="font-mono">{data.restaurant.slug}</span> ·
         delivery mode {data.restaurant.deliveryMode || "—"} · Paystack subaccount{" "}
-        {data.restaurant.paystackSubaccountPresent ? "present" : "missing"}
+        {data.restaurant.paystackSubaccountPresent ? "present" : "missing"} ·{" "}
+        <span className={data.restaurant.deliveryEnabled ? "text-stone-700" : "text-stone-400"}>
+          delivery {data.restaurant.deliveryEnabled ? "on" : "off"}
+        </span>{" "}
+        ·{" "}
+        <span className={data.restaurant.collectionEnabled ? "text-stone-700" : "text-stone-400"}>
+          collection {data.restaurant.collectionEnabled ? "on" : "off"}
+        </span>
       </p>
 
       {/* KYC status card */}
@@ -264,6 +291,43 @@ export function RestaurantReviewPage({ restaurantId }: RestaurantReviewPageProps
           ) : null}
         </div>
       </Card>
+
+      {/* Suspension — a superuser-side status change; reason lands on the KYC record */}
+      {data.restaurant.status !== "suspended" ? (
+        <Card className="mt-4">
+          <h2 className="font-semibold text-stone-800">Suspend restaurant</h2>
+          <p className="mt-1 text-sm text-stone-500">
+            Suspends trading immediately (restaurants.status = suspended) and records the reason on the KYC record.
+            Use rejection above for verification declines — suspension is for live restaurants.
+          </p>
+          <div className="mt-3 flex flex-col gap-3">
+            <Field label="Suspension reason (required)">
+              <Input
+                value={suspendReason}
+                onChange={(e) => setSuspendReason(e.target.value)}
+                placeholder="e.g. Repeated food-safety complaints under review"
+                maxLength={500}
+              />
+            </Field>
+            <Button variant="danger" onClick={() => void suspend()} disabled={!suspendReason.trim()}>
+              Suspend restaurant
+            </Button>
+            {suspendResult ? (
+              <div
+                className={`rounded-lg px-3 py-2 text-sm ${
+                  suspendResult.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"
+                }`}
+              >
+                {suspendResult.ok ? "Restaurant suspended." : suspendResult.message ?? suspendResult.code}
+              </div>
+            ) : null}
+          </div>
+        </Card>
+      ) : (
+        <Card className="mt-4 border-red-200">
+          <p className="text-sm text-red-700">This restaurant is currently suspended.</p>
+        </Card>
+      )}
     </main>
   );
 }

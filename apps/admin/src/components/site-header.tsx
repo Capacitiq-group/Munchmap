@@ -8,6 +8,10 @@ const LINKS = [
   { to: "/reports", label: "Reports" },
   { to: "/abuse-appeals", label: "Abuse appeals" },
   { to: "/fee-report", label: "Fee report" },
+  { to: "/champion-credits", label: "Champion credits" },
+  { to: "/credits-dashboard", label: "Credit budget" },
+  { to: "/subscriptions", label: "Subscriptions" },
+  { to: "/vouchers-promotions", label: "Vouchers" },
 ] as const;
 
 export function SiteHeader() {
