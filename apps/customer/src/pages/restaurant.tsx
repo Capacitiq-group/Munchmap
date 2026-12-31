@@ -3,7 +3,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { Card, FeeLine, Field, Input, Money, formatZar } from "@munchmap/ui";
 import type { PublicMenuItemDto, PublicRestaurantDto } from "@munchmap/types";
 import { createOrderFn, type CreateOrderOutcome } from "../server/create-order";
-import type { PublicRestaurantPageData } from "../server/public-restaurant";
+import type {
+  PublicGalleryImage,
+  PublicMenuItemWithAllergens,
+  PublicRestaurantPageData,
+} from "../server/public-restaurant";
 import { fetchUberQuoteFn, PASS_THROUGH_LINE_LABEL, type UberQuoteOutcome } from "../server/uber-quote";
 import { initializeOrderPaymentFn } from "../server/payment";
 import { createGroupOrderDraftFn } from "../server/group-orders";
@@ -23,6 +27,9 @@ import {
   type Fulfillment,
 } from "../lib/cart";
 import { applyDiscountSelection, toOrderDiscountInputs, type DiscountSelection } from "../lib/discounts";
+import { allergenDisplay } from "../lib/allergens";
+import { hoursRows, openBadge, orderingDisabled, type HoursStatusLike } from "../lib/hours";
+import { isReviewableStatus } from "../lib/review-form";
 import { showAiBadge } from "../lib/ai-badge";
 import { quoteExpired, quoteMinutesLeft } from "../lib/quote-expiry";
 import { currentCustomerToken } from "../lib/auth";
@@ -35,7 +42,7 @@ export interface RestaurantLoaderData extends PublicRestaurantPageData {}
 interface MenuCategoryGroup {
   id: string;
   name: string;
-  items: PublicMenuItemDto[];
+  items: PublicMenuItemWithAllergens[];
 }
 
 export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
@@ -44,7 +51,8 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [cartLoaded, setCartLoaded] = useState(false);
   const [openCategories, setOpenCategories] = useState<Set<string>>(new Set());
-  const [lightboxItem, setLightboxItem] = useState<PublicMenuItemDto | null>(null);
+  const [lightboxItem, setLightboxItem] = useState<PublicMenuItemWithAllergens | null>(null);
+  const [galleryLightbox, setGalleryLightbox] = useState<PublicGalleryImage | null>(null);
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
   const [fulfillment, setFulfillment] = useState<Fulfillment>("collection");
   const [delivery, setDelivery] = useState<DeliveryDetails>({
@@ -124,7 +132,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
 
   const subtotal = foodSubtotalCents(lines);
   /** Opens the item lightbox and seeds the meal-favourite heart state. */
-  function openLightbox(item: PublicMenuItemDto) {
+  function openLightbox(item: PublicMenuItemWithAllergens) {
     setLightboxItem(item);
     try {
       const raw = window.localStorage.getItem("munchmap-favourites");
@@ -144,10 +152,17 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
     }
   }
   const deliveryReady = fulfillment === "collection" || isDeliveryDetailsComplete(delivery);
+  // Gap 4: live open/closed verdict computed server-side from operating_hours
+  // + special_hours (never a publish snapshot).
+  const hoursStatus: HoursStatusLike | null = data.hours
+    ? { open: data.hours.openNow, source: data.hours.openSource, reason: data.hours.openReason }
+    : null;
+  const currentlyClosed = hoursStatus ? orderingDisabled(hoursStatus) : false;
   const canCheckout =
     lines.length > 0 &&
     deliveryReady &&
     !submitting &&
+    !currentlyClosed &&
     (fulfillment === "collection" || (quote?.ok && quote.quote && !quoteExpired(quote.quote)));
 
   async function checkQuote(): Promise<UberQuoteOutcome | null> {
@@ -286,6 +301,21 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
               </p>
             </div>
             <div className="flex items-center gap-2">
+              {hoursStatus ? (
+                (() => {
+                  const badge = openBadge(hoursStatus);
+                  return (
+                    <span
+                      title={hoursStatus.reason}
+                      className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                        badge.grey ? "bg-stone-300/90 text-stone-700" : "bg-[#B8E62E] text-[#0C453C]"
+                      }`}
+                    >
+                      {badge.label}
+                    </span>
+                  );
+                })()
+              ) : null}
               {aiBadge ? (
                 <span
                   title="This restaurant discloses AI-generated media"
@@ -295,7 +325,13 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                 </span>
               ) : null}
               <ReportButton
-                onClick={() => setReportTarget({ restaurantId: restaurant.id, restaurantName: restaurant.name })}
+                onClick={() =>
+                  setReportTarget({
+                    restaurantId: restaurant.id,
+                    restaurantName: restaurant.name,
+                    targetType: "profile_header",
+                  })
+                }
               />
             </div>
           </div>
@@ -414,12 +450,15 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                             {item.dietaryTags.length > 0 ? (
                               <p className="mt-1 text-xs text-stone-400">{item.dietaryTags.join(", ")}</p>
                             ) : null}
+                            <AllergenChips allergens={item.allergens} confirmedNone={item.allergenConfirmedNone} />
                           </div>
                         </div>
                         <div className="flex shrink-0 items-center gap-3">
                           <Money cents={item.priceCents} className="text-stone-800" />
                           <button
                             type="button"
+                            disabled={currentlyClosed}
+                            title={currentlyClosed ? "Currently closed" : undefined}
                             onClick={() =>
                               updateLines(
                                 addOrIncrementLine(lines, {
@@ -429,7 +468,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                                 }),
                               )
                             }
-                            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark"
+                            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-40"
                           >
                             Add
                           </button>
@@ -446,6 +485,125 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
               <p className="text-sm text-stone-500">The menu is not published yet.</p>
             </Card>
           ) : null}
+
+          {/* Trading hours — live operational rows + special-day overrides
+              (iteration-4 Gap 4). Rendered identically on SSR and client. */}
+          {data.hours ? (
+            <div className="rounded-xl border border-stone-200 bg-white shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                <h2 className="text-lg font-semibold text-stone-800">Hours</h2>
+                {(() => {
+                  const badge = openBadge(hoursStatus!);
+                  return (
+                    <span
+                      title={data.hours.openReason}
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                        badge.grey ? "bg-stone-200 text-stone-600" : "bg-[#B8E62E] text-[#0C453C]"
+                      }`}
+                    >
+                      {badge.label}
+                    </span>
+                  );
+                })()}
+              </div>
+              {(() => {
+                const rows = hoursRows(data.hours.days, data.hours.specialDays);
+                return (
+                  <div className="px-4 pb-4">
+                    <ul className="flex flex-col divide-y divide-stone-100 text-sm">
+                      {rows.regular.map((row) => (
+                        <li key={row.day} className="flex items-center justify-between py-1.5">
+                          <span className="text-stone-700">{row.day}</span>
+                          <span className={row.closed ? "text-stone-400" : "text-stone-600"}>{row.window}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {rows.special.length > 0 ? (
+                      <div className="mt-3">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">Special hours</p>
+                        <ul className="mt-1 flex flex-col divide-y divide-stone-100 text-sm">
+                          {rows.special.map((row) => (
+                            <li key={`${row.day}-${row.window}`} className="flex items-center justify-between py-1.5">
+                              <span className="text-stone-700">{row.day}</span>
+                              <span className={row.closed ? "text-stone-500" : "text-stone-600"}>{row.window}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })()}
+            </div>
+          ) : null}
+
+          {/* Gallery from media_assets — moderation-filtered server-side
+              (hidden/removed excluded, reported stays visible). */}
+          {data.gallery.length > 0 ? (
+            <div className="rounded-xl border border-stone-200 bg-white shadow-sm">
+              <h2 className="px-4 py-3 text-lg font-semibold text-stone-800">Gallery</h2>
+              <div className="flex gap-2 overflow-x-auto px-4 pb-4">
+                {data.gallery.map((image) => (
+                  <button
+                    key={image.id}
+                    type="button"
+                    onClick={() => setGalleryLightbox(image)}
+                    className="shrink-0"
+                    aria-label={`Open image: ${image.altText}`}
+                  >
+                    <img
+                      src={image.url}
+                      alt={image.altText}
+                      className="h-32 w-48 rounded-lg object-cover"
+                      loading="lazy"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {/* Reviews (iteration-4 Gap 2) — published reviews for this
+              restaurant; the aggregate in the hero is the real
+              restaurants.average_rating the review service maintains. */}
+          <div className="rounded-xl border border-stone-200 bg-white shadow-sm">
+            <h2 className="px-4 py-3 text-lg font-semibold text-stone-800">Reviews</h2>
+            {data.reviews.length === 0 ? (
+              <p className="px-4 pb-4 text-sm text-stone-500">
+                No published reviews yet — completed orders can rate this kitchen from “My orders”.
+              </p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-stone-100 px-4 pb-4">
+                {data.reviews.map((review) => (
+                  <li key={review.id} className="flex flex-col gap-1 py-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-amber-600">
+                        {"★".repeat(review.rating)}
+                        <span className="text-stone-300">{"★".repeat(5 - review.rating)}</span>
+                      </span>
+                      <span className="flex items-center gap-2">
+                        <span className="text-xs text-stone-400">
+                          {review.createdAt ? new Date(review.createdAt).toLocaleDateString() : ""}
+                        </span>
+                        <ReportButton
+                          label="Report"
+                          onClick={() =>
+                            setReportTarget({
+                              restaurantId: restaurant.id,
+                              restaurantName: restaurant.name,
+                              targetType: "review",
+                              reviewId: review.id,
+                            })
+                          }
+                        />
+                      </span>
+                    </div>
+                    {review.text ? <p className="text-sm text-stone-600">{review.text}</p> : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
 
         <aside className="flex flex-col gap-4">
@@ -651,6 +809,10 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
             </button>
             {!deliveryReady ? (
               <p className="mt-2 text-xs text-red-600">Complete the delivery address to check out.</p>
+            ) : currentlyClosed ? (
+              <p className="mt-2 text-xs text-stone-600">
+                Currently closed — ordering opens during trading hours (see the hours below the menu).
+              </p>
             ) : fulfillment === "delivery" && !quote?.ok ? (
               <p className="mt-2 text-xs text-stone-500">
                 Get a delivery quote first — if delivery is unavailable, switch to collection.
@@ -715,6 +877,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                     setReportTarget({
                       restaurantId: restaurant.id,
                       restaurantName: restaurant.name,
+                      targetType: "menu_item",
                       menuItemId: lightboxItem.id,
                     })
                   }
@@ -730,10 +893,13 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
               <p className="mt-3 text-sm text-stone-500">No photo for this dish yet.</p>
             )}
             <p className="mt-3 text-sm text-stone-600">{lightboxItem.description}</p>
+            <AllergenChips allergens={lightboxItem.allergens} confirmedNone={lightboxItem.allergenConfirmedNone} />
             <div className="mt-3 flex items-center justify-between">
               <Money cents={lightboxItem.priceCents} className="text-lg font-semibold" />
               <button
                 type="button"
+                disabled={currentlyClosed}
+                title={currentlyClosed ? "Currently closed" : undefined}
                 onClick={() => {
                   updateLines(
                     addOrIncrementLine(lines, {
@@ -744,11 +910,53 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                   );
                   setLightboxItem(null);
                 }}
-                className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+                className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-40"
               >
                 Add to cart
               </button>
             </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Gallery image lightbox — reports here target the media asset
+          (content_reports.target_type = "image_lightbox" + media_asset). */}
+      {galleryLightbox ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={galleryLightbox.altText}
+        >
+          <div className="w-full max-w-lg rounded-2xl bg-white p-4">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="text-lg font-semibold text-stone-800">{galleryLightbox.altText || "Gallery image"}</h3>
+              <div className="flex items-center gap-2">
+                {galleryLightbox.isAiGenerated ? (
+                  <span title="AI-generated media" className="rounded-full border border-[#B8E62E] px-2 py-0.5 text-xs font-bold text-[#0C453C]">
+                    AI
+                  </span>
+                ) : null}
+                <ReportButton
+                  onClick={() =>
+                    setReportTarget({
+                      restaurantId: restaurant.id,
+                      restaurantName: restaurant.name,
+                      targetType: "image_lightbox",
+                      mediaAssetId: galleryLightbox.id,
+                    })
+                  }
+                />
+                <button type="button" onClick={() => setGalleryLightbox(null)} className="text-stone-400 hover:text-stone-600">
+                  Close
+                </button>
+              </div>
+            </div>
+            <img
+              src={galleryLightbox.url}
+              alt={galleryLightbox.altText}
+              className="mt-3 max-h-96 w-full rounded-xl object-cover"
+            />
           </div>
         </div>
       ) : null}
@@ -761,6 +969,33 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
         />
       ) : null}
     </main>
+  );
+}
+
+/**
+ * Allergen chips (iteration-4 Gap 3): one chip per disclosed allergen, a
+ * single "No allergens" chip when the restaurant confirmed none, and nothing
+ * at all when the item is undisclosed (no claim is made).
+ */
+function AllergenChips({ allergens, confirmedNone }: { allergens: string[]; confirmedNone: boolean }) {
+  const display = allergenDisplay({ allergens, allergenConfirmedNone: confirmedNone });
+  if (display.kind === "undisclosed") return null;
+  return (
+    <div className="mt-1 flex flex-wrap gap-1">
+      {display.kind === "none" ? (
+        <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-500">No allergens</span>
+      ) : (
+        display.labels.map((label) => (
+          <span
+            key={label}
+            title={`Contains ${label.toLowerCase()}`}
+            className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800"
+          >
+            {label}
+          </span>
+        ))
+      )}
+    </div>
   );
 }
 
@@ -850,6 +1085,24 @@ function CheckoutResult({
         </>
       )}
       <p className="mt-1 font-mono text-lg font-bold text-brand">{result.orderReference}</p>
+      {/* Gap 1: what the server actually applied — kind badge + saving. */}
+      {result.appliedDiscount ? (
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          <span
+            className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+              result.appliedDiscount.kind === "voucher"
+                ? "bg-indigo-100 text-indigo-800"
+                : "bg-[#B8E62E]/30 text-[#0C453C]"
+            }`}
+          >
+            {result.appliedDiscount.kind === "voucher" ? "Voucher" : "Promotion"}
+          </span>
+          <span className="font-mono font-semibold text-stone-700">{result.appliedDiscount.code}</span>
+          <span className="text-green-700">
+            saved {formatZar(result.appliedDiscount.totalDiscountCents)}
+          </span>
+        </p>
+      ) : null}
       {result.collectionReference ? (
         <p className="mt-2 text-sm text-stone-600">
           Show this collection reference at the counter:{" "}

@@ -1,13 +1,16 @@
 /**
- * Menu management (iteration 3): categories (create / reorder / activate /
- * delete) and items (create / edit / delete, availability + featured toggles,
- * dietary tags, images max 4 × 10MB with client-side pre-checks, allergens
- * text) — all writes go through menu server functions, so the owner rules on
- * menu_categories / menu_items stay the single authorisation boundary.
+ * Menu management (iteration 3 + iteration-4 Gap 3): categories (create /
+ * reorder / activate / delete) and items (create / edit / delete,
+ * availability + featured toggles, dietary tags, images max 4 × 10MB with
+ * client-side pre-checks, allergen disclosure) — all writes go through menu
+ * server functions, so the owner rules on menu_categories / menu_items stay
+ * the single authorisation boundary.
  *
- * Allergens: the locked schema has no allergens column, so the text persists
- * as a deterministic "Allergens: …" line on the description (see
- * website-logic.ts) — displayed back to the user as its own field.
+ * Allergens are REAL columns now (menu_items.allergens select-multi +
+ * allergen_confirmed_none bool). The editor offers the 13 locked allergens
+ * as a multi-select plus an explicit "confirmed no allergens" checkbox —
+ * the XOR rule (one or the other, never neither) is enforced here inline
+ * and re-enforced in the server function.
  */
 
 import { useRouter } from "@tanstack/react-router";
@@ -29,6 +32,7 @@ function describeError(error: { code: string; details?: Record<string, string>; 
   return `Something went wrong (${error.code}).`;
 }
 import { MENU_ITEM_MAX_IMAGES, validateImageFiles } from "../../lib/website-logic.js";
+import { ALLERGEN_LABELS, ALLERGEN_VALUES, allergenDisclosureError, type AllergenValue } from "../../lib/allergens.js";
 import type { FnError, MenuAdminDto, MenuItemImageInput } from "../../lib/api-types.js";
 
 const DIETARY_TAG_OPTIONS = [
@@ -40,6 +44,8 @@ const DIETARY_TAG_OPTIONS = [
   { id: "nut_free", label: "Nut-free" },
 ] as const;
 
+const ALLERGEN_OPTIONS = ALLERGEN_VALUES.map((value) => ({ id: value, label: ALLERGEN_LABELS[value] }));
+
 interface ItemFormState {
   id: string | null; // null = create
   categoryId: string;
@@ -49,7 +55,8 @@ interface ItemFormState {
   isAvailable: boolean;
   isFeatured: boolean;
   dietaryTags: string[];
-  allergens: string;
+  allergens: AllergenValue[];
+  allergenConfirmedNone: boolean;
   images: File[];
 }
 
@@ -63,7 +70,8 @@ function emptyItemForm(categoryId: string): ItemFormState {
     isAvailable: true,
     isFeatured: false,
     dietaryTags: [],
-    allergens: "",
+    allergens: [],
+    allergenConfirmedNone: false,
     images: [],
   };
 }
@@ -203,7 +211,8 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
       isAvailable: item.isAvailable,
       isFeatured: item.isFeatured,
       dietaryTags: item.dietaryTags,
-      allergens: item.allergens,
+      allergens: item.allergens as AllergenValue[],
+      allergenConfirmedNone: item.allergenConfirmedNone,
       images: [],
     });
   }
@@ -213,6 +222,9 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
     if (!state.name.trim()) errors.name = "Item name is required.";
     const cents = randsToCents(state.priceRands);
     if (cents === null) errors.priceRands = "Enter a price in rands (e.g. 65.50).";
+    // Gap 3 XOR rule: allergens listed or confirmed-none — never neither.
+    const allergenError = allergenDisclosureError(state.allergens, state.allergenConfirmedNone);
+    if (allergenError) errors.allergens = allergenError;
     if (state.images.length > MENU_ITEM_MAX_IMAGES) {
       errors.images = `At most ${MENU_ITEM_MAX_IMAGES} images per item.`;
     }
@@ -245,6 +257,7 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
       isFeatured: itemForm.isFeatured,
       dietaryTags: itemForm.dietaryTags,
       allergens: itemForm.allergens,
+      allergenConfirmedNone: itemForm.allergenConfirmedNone,
     };
     const images = await Promise.all(itemForm.images.map(fileToImageInput));
     const result =
@@ -394,7 +407,13 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
                       <p className="text-xs text-stone-500 dark:text-stone-400">
                         <Money cents={item.priceCents} className="font-medium" />
                         {item.dietaryTags.length > 0 ? ` · ${item.dietaryTags.join(", ")}` : ""}
-                        {item.allergens ? ` · allergens: ${item.allergens}` : ""}
+                        {item.allergens.length > 0
+                          ? ` · allergens: ${item.allergens
+                              .map((a) => (ALLERGEN_LABELS as Record<string, string>)[a] ?? a)
+                              .join(", ")}`
+                          : item.allergenConfirmedNone
+                            ? " · no allergens (confirmed)"
+                            : " · allergens undisclosed"}
                         {item.imageNames.length > 0 ? ` · ${item.imageNames.length} image(s)` : ""}
                       </p>
                     </div>
@@ -503,18 +522,52 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
                 />
               </label>
 
-              <label className="text-sm">
-                <span className="text-stone-600 dark:text-stone-300">Allergens</span>
-                <input
-                  value={itemForm.allergens}
-                  onChange={(event) => setItemForm({ ...itemForm, allergens: event.target.value })}
-                  placeholder="e.g. nuts, dairy"
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
-                />
-                <span className="mt-1 block text-xs text-stone-400">
-                  Saved as an “Allergens: …” note on the description (schema has no dedicated column).
-                </span>
-              </label>
+              <fieldset className="text-sm">
+                <legend className="text-stone-600 dark:text-stone-300">Allergens</legend>
+                <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                  {ALLERGEN_OPTIONS.map((allergen) => (
+                    <label key={allergen.id} className="flex items-center gap-1 text-xs">
+                      <input
+                        type="checkbox"
+                        checked={itemForm.allergens.includes(allergen.id)}
+                        onChange={(event) =>
+                          setItemForm((current) => {
+                            if (!current) return current;
+                            const next = event.target.checked
+                              ? [...current.allergens, allergen.id]
+                              : current.allergens.filter((entry) => entry !== allergen.id);
+                            // Ticking an allergen clears "confirmed none" (XOR).
+                            return { ...current, allergens: next, allergenConfirmedNone: event.target.checked ? false : current.allergenConfirmedNone };
+                          })
+                        }
+                      />
+                      {allergen.label}
+                    </label>
+                  ))}
+                </div>
+                <label className="mt-2 flex items-center gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    checked={itemForm.allergenConfirmedNone}
+                    onChange={(event) =>
+                      setItemForm((current) =>
+                        current
+                          ? {
+                              ...current,
+                              allergenConfirmedNone: event.target.checked,
+                              // Confirming none clears any ticked allergens (XOR).
+                              allergens: event.target.checked ? [] : current.allergens,
+                            }
+                          : current,
+                      )
+                    }
+                  />
+                  This item contains none of the listed allergens (confirmed)
+                </label>
+                {formError?.allergens ? (
+                  <span className="mt-1 block text-xs text-red-600">{formError.allergens}</span>
+                ) : null}
+              </fieldset>
 
               <fieldset className="text-sm">
                 <legend className="text-stone-600 dark:text-stone-300">Dietary tags</legend>

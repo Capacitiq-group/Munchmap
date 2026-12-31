@@ -1,26 +1,71 @@
 /**
- * Public restaurant profile + menu (iteration 3 §4 + §11).
+ * Public restaurant profile + menu (iteration 3 §4 + §11, iteration 4 gaps).
  *
  * One server function backs BOTH the customer /restaurant/$slug route and
  * the public SSR /restaurants/$slug route. It resolves:
  *  - the canonical slug (current restaurants.slug; falls back to seo_profiles
  *    slug history or the record id) so callers can 301-redirect stale slugs;
  *  - the projected PublicRestaurantDto + public menu shapes (raw records
- *    never leave the server);
+ *    never leave the server) WITH the allergen disclosure columns (Gap 3);
  *  - ai_disclosure from restaurant_profiles (single public bool);
  *  - the indexation gate via computeCompleteness (@munchmap/api) for the
- *    robots noindex rule and the sitemap;
+ *    robots noindex rule and the sitemap (completeness gate unchanged);
  *  - active promotions of the restaurant for the checkout discount UI
- *    (public deal shape only).
+ *    (public deal shape only);
+ *  - published reviews via publicReviews (Gap 2 — the aggregate rating is
+ *    the real restaurants.average_rating the review service maintains);
+ *  - trading hours as OPERATIONAL data (Gap 4): operating_hours +
+ *    special_hours rows plus a server-side computeIsCurrentlyOpen verdict —
+ *    nothing is read from publish snapshots;
+ *  - gallery media with moderation applied (Gap 5): hidden/removed
+ *    media_assets never reach a public payload (filterPublicMedia);
+ *    reported-status media stay visible. Menu item images are unchanged —
+ *    they do not route through media_assets.
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { computeIsCurrentlyOpen, filterPublicMedia, loadHours, publicReviews } from "@munchmap/api";
 import { PB_COLLECTIONS } from "@munchmap/types";
 import type { PublicMenuItemDto, PublicRestaurantDto } from "@munchmap/types";
 import { absoluteFileUrl } from "../lib/restaurant-mapper";
 import { computeRestaurantIndexation, superuserPb, type IndexationGate } from "./browse.server";
 
 const inputSchema = z.object({ slug: z.string().min(1).max(200) });
+
+/** Public menu item + the allergen disclosure columns (Gap 3). */
+export type PublicMenuItemWithAllergens = PublicMenuItemDto & {
+  allergens: string[];
+  allergenConfirmedNone: boolean;
+};
+
+export interface PublicGalleryImage {
+  id: string;
+  url: string;
+  altText: string;
+  isAiGenerated: boolean;
+}
+
+export interface PublicReviewRow {
+  id: string;
+  rating: number;
+  text: string;
+  createdAt: string;
+}
+
+export interface PublicHoursData {
+  /** Server-side computeIsCurrentlyOpen verdict (live, not stored). */
+  openNow: boolean;
+  openSource: string;
+  openReason: string;
+  days: Array<{ dayOfWeek: number; openTime: string; closeTime: string; isClosed: boolean }>;
+  specialDays: Array<{
+    date: string;
+    status: "open" | "closed";
+    openTime?: string;
+    closeTime?: string;
+    note?: string;
+  }>;
+}
 
 export interface PublicRestaurantPageData {
   found: boolean;
@@ -30,12 +75,15 @@ export interface PublicRestaurantPageData {
   slugIsStale: boolean;
   restaurant: PublicRestaurantDto | null;
   categories: Array<{ id: string; name: string }>;
-  items: PublicMenuItemDto[];
+  items: PublicMenuItemWithAllergens[];
   aiDisclosure: boolean;
   /** Public copy of restaurants.group_order_enabled (not on the base DTO). */
   groupOrderEnabled: boolean;
   indexation: IndexationGate | null;
   promotions: Array<{ code: string; label: string; minFoodSubtotalCents: number }>;
+  reviews: PublicReviewRow[];
+  gallery: PublicGalleryImage[];
+  hours: PublicHoursData | null;
 }
 
 function escapeFilter(value: string): string {
@@ -90,6 +138,9 @@ export const fetchPublicRestaurantFn = createServerFn({ method: "GET" })
         groupOrderEnabled: false,
         indexation: null,
         promotions: [],
+        reviews: [],
+        gallery: [],
+        hours: null,
       };
     }
 
@@ -145,7 +196,7 @@ export const fetchPublicRestaurantFn = createServerFn({ method: "GET" })
       filter: `restaurant = "${restaurantId}" && is_available = true`,
       requestKey: null,
     });
-    const projectedItems: PublicMenuItemDto[] = items.map((item) => ({
+    const projectedItems: PublicMenuItemWithAllergens[] = items.map((item) => ({
       id: String(item.id),
       name: String(item.name ?? ""),
       description: String(item.description ?? ""),
@@ -153,6 +204,9 @@ export const fetchPublicRestaurantFn = createServerFn({ method: "GET" })
       isAvailable: item.is_available !== false,
       isFeatured: Boolean(item.is_featured),
       dietaryTags: Array.isArray(item.dietary_tags) ? item.dietary_tags.map(String) : [],
+      // Gap 3: allergen disclosure columns (select-multi + confirmed-none).
+      allergens: Array.isArray(item.allergens) ? item.allergens.map(String) : [],
+      allergenConfirmedNone: item.allergen_confirmed_none === true,
       imageUrls: Array.isArray(item.images)
         ? item.images
             .filter((f) => typeof f === "string" && f)
@@ -192,11 +246,55 @@ export const fetchPublicRestaurantFn = createServerFn({ method: "GET" })
       requestKey: null,
     });
 
+    // Gap 5: media moderation on public surfaces. media_assets rows carry
+    // moderation_status; hidden/removed assets never reach a public payload
+    // (filterPublicMedia) while reported-status media stay visible. The
+    // profile header's cover/logo ride the restaurants record fields — when
+    // a 'cover'/'logo' media asset was hidden by admins, the header drops
+    // that image too rather than showing moderated content.
+    const mediaRows = await pb.collection(PB_COLLECTIONS.mediaAssets).getFullList({
+      filter: `restaurant = "${restaurantId}"`,
+      requestKey: null,
+    });
+    const projectedMedia = mediaRows.map((row) => ({
+      id: String(row.id),
+      kind: String(row.kind ?? ""),
+      moderationStatus: String(row.moderation_status ?? "live"),
+      altText: String(row.alt_text ?? ""),
+      isAiGenerated: row.is_ai_generated === true,
+      file: String(row.file ?? ""),
+    }));
+    const visibleMedia = filterPublicMedia(projectedMedia);
+    const hiddenKinds = new Set(
+      projectedMedia.filter((m) => !visibleMedia.includes(m)).map((m) => m.kind),
+    );
+    const gallery: PublicGalleryImage[] = visibleMedia
+      .filter((m) => m.kind === "gallery" && m.file)
+      .map((m) => ({
+        id: m.id,
+        url: absoluteFileUrl(PB_COLLECTIONS.mediaAssets, m.id, m.file),
+        altText: m.altText,
+        isAiGenerated: m.isAiGenerated,
+      }));
+
+    // Gap 2: published reviews (publicReviews projects the public shape).
+    const reviews: PublicReviewRow[] = await publicReviews(pb, restaurantId, 20);
+
+    // Gap 4: operational hours — live rows + a server-side open/closed
+    // verdict (computeIsCurrentlyOpen is pure; unconfigured = open).
+    const { hours: hourRows, specialDays } = await loadHours(pb, restaurantId);
+    const verdict = computeIsCurrentlyOpen(hourRows, specialDays);
+
     return {
       found: true,
       canonicalSlug,
       slugIsStale: stale || data.slug !== canonicalSlug,
-      restaurant: projected,
+      restaurant: {
+        ...projected,
+        // Profile header honours media moderation (Gap 5) — see above.
+        coverImageUrl: hiddenKinds.has("cover") ? undefined : projected.coverImageUrl,
+        logoUrl: hiddenKinds.has("logo") ? undefined : projected.logoUrl,
+      },
       categories: categories.map((c) => ({ id: String(c.id), name: String(c.name) })),
       items: projectedItems,
       aiDisclosure: Boolean(profile?.ai_disclosure),
@@ -210,5 +308,14 @@ export const fetchPublicRestaurantFn = createServerFn({ method: "GET" })
             : `${Math.round(Number(p.fixed_amount_cents ?? 0) / 100)} off food`,
         minFoodSubtotalCents: Number(p.min_food_subtotal_cents ?? 0),
       })),
+      reviews,
+      gallery,
+      hours: {
+        openNow: verdict.open,
+        openSource: verdict.source,
+        openReason: verdict.reason,
+        days: hourRows,
+        specialDays,
+      },
     };
   });

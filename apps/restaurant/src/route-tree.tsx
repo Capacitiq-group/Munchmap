@@ -25,6 +25,7 @@ import {
 import { kdsBootstrapFn, orderingMenuFn, tablesOverviewFn } from "./server/ops.js";
 import { menuAdminFn } from "./server/menu.js";
 import { billingOverviewFn } from "./server/billing.js";
+import { reviewsListFn } from "./server/reviews.js";
 import { websiteDataFn } from "./server/website.js";
 import type {
   ApiResult,
@@ -34,6 +35,7 @@ import type {
   OrderingMenuDto,
   OrdersListDto,
   PortalStatus,
+  ReviewsListDto,
   SecurityOverviewDto,
   TablesOverviewDto,
   WebsiteDataDto,
@@ -403,8 +405,15 @@ export const websiteRoute = createRoute({
 export const reviewsRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "reviews",
-  loader: () => guardAppChild("page"),
-  component: ReviewsScreen,
+  loader: async (): Promise<{ reviews: ReviewsListDto | null }> => {
+    await guardAppChild("page");
+    const res = await reviewsListFn();
+    return { reviews: res.ok ? res.data : null };
+  },
+  component: function ReviewsRoute() {
+    const data = reviewsRoute.useLoaderData();
+    return <ReviewsScreen data={data.reviews} />;
+  },
 });
 
 export const billingRoute = createRoute({

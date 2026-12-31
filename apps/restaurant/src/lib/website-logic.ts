@@ -1,10 +1,17 @@
 /**
- * Client-safe website-editor logic (iteration 3): bounded section reordering,
- * upload validation and the publish-payload builder with the mandatory-field
+ * Client-safe website-editor logic (iteration 3 + iteration-4 Gap 4):
+ * bounded section reordering, upload validation, trading-hours row
+ * conversion and the publish-payload builder with the mandatory-field
  * client pre-check. Pure functions — unit-tested in src/lib/__tests__.
  *
  * NOTE: this module must stay importable from both client and server code —
  * no server-only dependencies here.
+ *
+ * Hours are OPERATIONAL data since iteration 4: operating_hours /
+ * special_hours are the live sources (written through saveOperatingHours),
+ * and publish snapshots never contain hours. The WeeklyHours shape here is
+ * the editor's per-day draft/preview convenience — converted to and from the
+ * day-of-week rows with weeklyFromRows / weeklyToRows.
  */
 
 import { SECTION_ORDER_BY_PRESET, type LayoutPreset, type ProfileSection } from "@munchmap/types";
@@ -111,7 +118,7 @@ export const GALLERY_MAX_IMAGES = 20;
 export const MENU_ITEM_MAX_IMAGES = 4;
 
 // ---------------------------------------------------------------------------
-// trading hours (kept in the profile snapshot — schema has no hours columns)
+// trading hours (OPERATIONAL rows — publish snapshots never contain hours)
 // ---------------------------------------------------------------------------
 
 export const DAY_KEYS: DayKey[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -125,6 +132,12 @@ export const DAY_LABELS: Record<DayKey, string> = {
   sat: "Saturday",
   sun: "Sunday",
 };
+
+/** day_of_week storage convention (services/api operating_hours): 0=Sunday … 6=Saturday. */
+export const DAY_KEY_DOW: Record<DayKey, number> = { mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6, sun: 0 };
+const DOW_DAY_KEY: Record<number, DayKey> = Object.fromEntries(
+  (Object.entries(DAY_KEY_DOW) as Array<[DayKey, number]>).map(([key, dow]) => [dow, key]),
+) as Record<number, DayKey>;
 
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
@@ -144,19 +157,34 @@ export function defaultWeeklyHours(): WeeklyHours {
   };
 }
 
-export function coerceWeeklyHours(value: unknown): WeeklyHours | null {
-  if (!value || typeof value !== "object") return null;
-  const record = value as Record<string, unknown>;
-  const out = {} as WeeklyHours;
-  for (const key of DAY_KEYS) {
-    const day = record[key];
-    if (!day || typeof day !== "object") return null;
-    const d = day as Record<string, unknown>;
-    const open = typeof d.open === "string" ? d.open : "";
-    const close = typeof d.close === "string" ? d.close : "";
-    out[key] = { open, close, closed: Boolean(d.closed) };
+/**
+ * Operating-hours rows (services/api loadHours shape) → the editor's
+ * WeeklyHours draft/preview shape. Missing days become closed defaults.
+ */
+export function weeklyFromRows(
+  rows: Array<{ dayOfWeek: number; openTime: string; closeTime: string; isClosed: boolean }>,
+): WeeklyHours {
+  const out = defaultWeeklyHours();
+  for (const row of rows) {
+    const key = DOW_DAY_KEY[row.dayOfWeek];
+    if (!key) continue;
+    out[key] = {
+      open: row.openTime || out[key].open,
+      close: row.closeTime || out[key].close,
+      closed: row.isClosed,
+    };
   }
   return out;
+}
+
+/** Editor WeeklyHours draft → the 7 operating_hours rows (0=Sunday). */
+export function weeklyToRows(hours: WeeklyHours): Array<{ dayOfWeek: number; openTime: string; closeTime: string; isClosed: boolean }> {
+  return DAY_KEYS.map((key) => ({
+    dayOfWeek: DAY_KEY_DOW[key],
+    openTime: hours[key].open,
+    closeTime: hours[key].close,
+    isClosed: hours[key].closed,
+  }));
 }
 
 /** True when at least one day is open with valid open/close times. */
@@ -178,6 +206,7 @@ export interface PublishBrandTokens {
   backgroundToken?: string;
 }
 
+/** Publish drafts carry NO hours — hours are operational data (iteration 4). */
 export interface PublishDraft {
   layoutPreset: LayoutPreset;
   sectionOrder: ProfileSection[];
@@ -185,7 +214,6 @@ export interface PublishDraft {
   typographyPreset: string;
   story: string;
   aiDisclosure: boolean;
-  hours: WeeklyHours | null;
 }
 
 /** Restaurant facts the client already knows from the website loader. */
@@ -196,6 +224,8 @@ export interface PublishPrecheckContext {
   hasContact: boolean;
   hasMenuWithPricedItems: boolean;
   orderingEnabled: boolean;
+  /** Saved operating_hours have at least one open day (from the loader). */
+  hasOpenHours: boolean;
 }
 
 export type PublishPrecheckErrors = Record<string, string>;
@@ -208,7 +238,8 @@ export interface PublishPrecheckResult {
 /**
  * Builds the publish payload and runs the mandatory-field pre-check so the
  * obvious failures never reach the server (which re-validates everything
- * with validateProfile).
+ * with validateProfile). Hours are NOT part of the payload — the
+ * completeness gate reads them from operating_hours server-side.
  */
 export function buildPublishPayload(
   draft: PublishDraft,
@@ -225,8 +256,8 @@ export function buildPublishPayload(
   if (!ctx.hasLocation) {
     errors.location = "Set your location in setup before publishing.";
   }
-  if (!hoursHasOpenDay(draft.hours)) {
-    errors.hours = "Add trading hours for at least one open day.";
+  if (!ctx.hasOpenHours) {
+    errors.hours = "Save trading hours for at least one open day (hours are saved live, not with publish).";
   }
   if (!ctx.hasContact) {
     errors.contact = "Add a phone number, email or social link before publishing.";
@@ -254,29 +285,6 @@ export function buildPublishPayload(
     typographyPreset: draft.typographyPreset,
     story: draft.story,
     aiDisclosure: draft.aiDisclosure,
-    hours: draft.hours,
   };
   return { payload, errors };
-}
-
-// ---------------------------------------------------------------------------
-// allergens persistence helper
-// ---------------------------------------------------------------------------
-
-const ALLERGENS_LINE_RE = /\n?Allergens:.*$/s;
-
-/**
- * The locked menu_items schema has no allergens column, so the editor's
- * allergens text is persisted deterministically as a trailing
- * "Allergens: …" line on the item description (idempotent on re-save).
- */
-export function withAllergensLine(description: string, allergens: string): string {
-  const base = description.replace(ALLERGENS_LINE_RE, "").trimEnd();
-  const trimmed = allergens.trim();
-  return trimmed ? `${base ? `${base}\n` : ""}Allergens: ${trimmed}` : base;
-}
-
-export function extractAllergensLine(description: string): string {
-  const match = /Allergens:\s*(.*)$/s.exec(description ?? "");
-  return match?.[1]?.trim() ?? "";
 }

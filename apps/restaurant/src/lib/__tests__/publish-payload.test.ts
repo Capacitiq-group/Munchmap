@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SECTION_ORDER_BY_PRESET } from "@munchmap/types";
-import { buildPublishPayload, defaultWeeklyHours, hoursHasOpenDay } from "../website-logic.js";
+import { buildPublishPayload } from "../website-logic.js";
 import type { PublishPrecheckContext } from "../website-logic.js";
 
 const OK_CTX: PublishPrecheckContext = {
@@ -10,13 +10,9 @@ const OK_CTX: PublishPrecheckContext = {
   hasContact: true,
   hasMenuWithPricedItems: true,
   orderingEnabled: true,
+  // Saved operating_hours have at least one open day.
+  hasOpenHours: true,
 };
-
-const OK_HOURS = (() => {
-  const hours = defaultWeeklyHours();
-  hours.mon = { open: "08:00", close: "16:00", closed: false };
-  return hours;
-})();
 
 function okDraft() {
   return {
@@ -26,7 +22,6 @@ function okDraft() {
     typographyPreset: "classic",
     story: "Neighbourhood kitchen since 1994.",
     aiDisclosure: false,
-    hours: OK_HOURS,
   };
 }
 
@@ -36,7 +31,9 @@ describe("publish payload builder — mandatory-field client pre-check", () => {
     expect(Object.keys(errors)).toHaveLength(0);
     expect(payload.layoutPreset).toBe("editorial");
     expect(payload.sectionOrder).toEqual(SECTION_ORDER_BY_PRESET.editorial);
-    expect(hoursHasOpenDay(payload.hours)).toBe(true);
+    // Iteration-4 Gap 4: the payload NEVER contains hours — they are
+    // operational data read from operating_hours server-side.
+    expect(payload).not.toHaveProperty("hours");
   });
 
   it("flags a missing/short name", () => {
@@ -56,12 +53,10 @@ describe("publish payload builder — mandatory-field client pre-check", () => {
     expect(errors.location).toBeTruthy();
   });
 
-  it("flags hours with no open day", () => {
-    const { errors } = buildPublishPayload({ ...okDraft(), hours: null }, OK_CTX);
+  it("flags publishing when the SAVED operating hours have no open day", () => {
+    // hasOpenHours comes from the loader's operating_hours rows, not the draft.
+    const { errors } = buildPublishPayload(okDraft(), { ...OK_CTX, hasOpenHours: false });
     expect(errors.hours).toBeTruthy();
-    const allClosed = defaultWeeklyHours(); // every day closed:true
-    const { errors: closedErrors } = buildPublishPayload({ ...okDraft(), hours: allClosed }, OK_CTX);
-    expect(closedErrors.hours).toBeTruthy();
   });
 
   it("flags missing contact", () => {
@@ -104,8 +99,8 @@ describe("publish payload builder — mandatory-field client pre-check", () => {
 
   it("reports multiple field errors at once", () => {
     const { errors } = buildPublishPayload(
-      { ...okDraft(), hours: null },
-      { name: "", cuisinesCount: 0, hasLocation: false, hasContact: false, hasMenuWithPricedItems: false, orderingEnabled: true },
+      okDraft(),
+      { name: "", cuisinesCount: 0, hasLocation: false, hasContact: false, hasMenuWithPricedItems: false, orderingEnabled: true, hasOpenHours: false },
     );
     expect(Object.keys(errors).sort()).toEqual(["contact", "cuisines", "hours", "location", "menu", "name"]);
   });

@@ -353,6 +353,15 @@ export interface ContentReportRow {
   restaurantName: string;
   mediaAssetId: string;
   menuItemId: string;
+  reviewId: string;
+  /** profile_header | image_lightbox | menu_item | review | other (Gap 2). */
+  targetType: string;
+  /** moderation_status of the flagged media asset ("" when none). */
+  mediaModerationStatus: string;
+  /** Flagged review summary ("" when the target is not a review). */
+  reviewRating: number;
+  reviewText: string;
+  reviewPublished: boolean;
   note: string;
   createdAt: string;
 }
@@ -378,21 +387,31 @@ export const contentReportsFn = createServerFn({ method: "GET" })
     const reports = await pb.collection(PB_COLLECTIONS.contentReports).getFullList({
       filter,
       sort: "-created",
-      expand: "restaurant,media_asset,menu_item",
+      expand: "restaurant,media_asset,menu_item,review",
       requestKey: null,
     });
     return {
-      rows: reports.map((r) => ({
-        id: String(r.id),
-        reason: String(r.reason ?? "other"),
-        status: String(r.status ?? ""),
-        restaurantId: String(r.restaurant ?? ""),
-        restaurantName: String(r.expand?.restaurant?.name ?? "Unknown restaurant"),
-        mediaAssetId: r.media_asset ? String(r.media_asset) : "",
-        menuItemId: r.menu_item ? String(r.menu_item) : "",
-        note: String(r.note ?? ""),
-        createdAt: String(r.created ?? ""),
-      })),
+      rows: reports.map((r) => {
+        const media = (r.expand?.media_asset ?? null) as Record<string, unknown> | null;
+        const review = (r.expand?.review ?? null) as Record<string, unknown> | null;
+        return {
+          id: String(r.id),
+          reason: String(r.reason ?? "other"),
+          status: String(r.status ?? ""),
+          restaurantId: String(r.restaurant ?? ""),
+          restaurantName: String(r.expand?.restaurant?.name ?? "Unknown restaurant"),
+          mediaAssetId: r.media_asset ? String(r.media_asset) : "",
+          menuItemId: r.menu_item ? String(r.menu_item) : "",
+          reviewId: r.review ? String(r.review) : "",
+          targetType: String(r.target_type ?? "other"),
+          mediaModerationStatus: media ? String(media.moderation_status ?? "live") : "",
+          reviewRating: review ? Number(review.rating ?? 0) : 0,
+          reviewText: review ? String(review.text ?? "") : "",
+          reviewPublished: review ? review.published === true : false,
+          note: String(r.note ?? ""),
+          createdAt: String(r.created ?? ""),
+        };
+      }),
     };
   });
 

@@ -21,6 +21,7 @@ import {
   rejectRestaurant,
   resolveAbuseAppeal,
   reviewDocument,
+  unpublishReview,
   verifyTotpCode,
   PaystackClient,
 } from "@munchmap/api";
@@ -289,12 +290,11 @@ export const requestCorrectionFn = createServerFn({ method: "POST" })
     }
   });
 
-const HIDDEN_MARKER = "[hidden by moderation]";
-
 /**
  * Hide the flagged media (never delete): menu_item → is_available=false;
- * media_asset → alt_text marked with the hidden marker. The report itself
- * is recorded as actioned with a hidden note.
+ * media_asset → moderation_status="hidden" (iteration-4 Gap 5: the proper
+ * column, replacing the old alt-text marker hack — public surfaces filter
+ * on the column). The report itself is recorded as actioned with a note.
  */
 export const hideReportedMediaFn = createServerFn({ method: "POST" })
   .validator((input: unknown) =>
@@ -312,20 +312,49 @@ export const hideReportedMediaFn = createServerFn({ method: "POST" })
         await pb.collection(PB_COLLECTIONS.menuItems).update(String(report.menu_item), { is_available: false });
         hiddenWhat = "menu item hidden (is_available = false)";
       } else if (report.media_asset) {
-        const asset = await pb
-          .collection(PB_COLLECTIONS.mediaAssets)
-          .getOne(String(report.media_asset), { requestKey: null });
-        const alt = String(asset.alt_text ?? "");
-        if (!alt.startsWith(HIDDEN_MARKER)) {
-          await pb.collection(PB_COLLECTIONS.mediaAssets).update(String(report.media_asset), {
-            alt_text: `${HIDDEN_MARKER}${alt ? ` ${alt}` : ""}`.slice(0, 500),
-          });
-        }
-        hiddenWhat = "media asset marked hidden";
+        await pb.collection(PB_COLLECTIONS.mediaAssets).update(String(report.media_asset), {
+          moderation_status: "hidden",
+        });
+        hiddenWhat = "media asset hidden (moderation_status = hidden)";
+      } else if (report.review) {
+        // Reviews are unpublished through the review service (recomputes the
+        // aggregate rating) — "hide media" on a review report = unpublish.
+        await unpublishReview(pb, String(report.review));
+        hiddenWhat = "review unpublished (published = false)";
       }
       await pb.collection(PB_COLLECTIONS.contentReports).update(data.reportId, {
         status: "actioned",
         note: [hiddenWhat, staffNote].filter(Boolean).join(" — ").slice(0, 500),
+      });
+      return { ok: true };
+    } catch (err) {
+      return toActionResult(err);
+    }
+  });
+
+/**
+ * Unpublish a reported review (iteration-4 Gap 2): sets published=false via
+ * services/api unpublishReview, which recomputes the restaurant's aggregate
+ * rating. Staff-guarded; the report is recorded as actioned.
+ */
+export const unpublishReviewFn = createServerFn({ method: "POST" })
+  .validator((input: unknown) =>
+    z
+      .object({ token: z.string().min(1), reportId: pbIdSchema, note: z.string().max(500).optional() })
+      .parse(input),
+  )
+  .handler(async ({ data }): Promise<ActionResult> => {
+    const { pb } = await requireStaff(data.token);
+    try {
+      const report = await pb.collection(PB_COLLECTIONS.contentReports).getOne(data.reportId, { requestKey: null });
+      const reviewId = String(report.review ?? "");
+      if (!reviewId) {
+        return { ok: false, code: "no_review", message: "This report does not target a review." };
+      }
+      await unpublishReview(pb, reviewId);
+      await pb.collection(PB_COLLECTIONS.contentReports).update(data.reportId, {
+        status: "actioned",
+        note: ["review unpublished", (data.note ?? "").trim()].filter(Boolean).join(" — ").slice(0, 500),
       });
       return { ok: true };
     } catch (err) {

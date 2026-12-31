@@ -1,5 +1,5 @@
 /**
- * Menu management server functions (iteration 3).
+ * Menu management server functions (iteration 3 + iteration-4 Gap 3).
  *
  * Categories and items are written with the user's own token — the
  * menu_categories / menu_items create/update/delete rules are exactly the
@@ -10,14 +10,17 @@
  * payloads, with the 4-image / 10MB limits enforced HERE as well as in the
  * client (client checks are UX; the server check is the boundary).
  *
- * Allergens: the locked menu_items schema has no allergens column, so the
- * editor's allergens text persists as a deterministic trailing
- * "Allergens: …" line on the description (see website-logic.ts).
+ * Allergens (iteration-4 Gap 3): menu_items.allergens select-multi +
+ * allergen_confirmed_none are REAL columns now. The XOR rule (disclose
+ * allergens or confirm none — never neither, never both) is enforced here
+ * server-side; the legacy "Allergens: …" description line from the
+ * pre-column approach is stripped from descriptions and no longer written.
  */
 
 import { createServerFn } from "@tanstack/react-start";
 import { PB_COLLECTIONS } from "@munchmap/types";
-import { extractAllergensLine, withAllergensLine } from "../lib/website-logic.js";
+import { allergenDisclosureError, cleanAllergens } from "../lib/allergens.js";
+import type { AllergenValue } from "../lib/allergens.js";
 import type { MenuAdminDto, MenuItemImageInput } from "../lib/api-types.js";
 import { GuardError, fnError, fnOk, num, requireMembership, str, toFnError } from "./fn-kit.js";
 
@@ -25,6 +28,7 @@ const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 const ITEM_MAX_IMAGES = 4;
 const DIETARY_TAGS = new Set(["vegetarian", "vegan", "gluten_free", "halal", "dairy_free", "nut_free"]);
 const MAX_PRICE_CENTS = 10_000_000; // R100 000 — catches rands/cents mix-ups
+const LEGACY_ALLERGENS_LINE_RE = /\n?Allergens:.*$/s;
 
 interface ItemFieldsInput {
   name?: unknown;
@@ -34,6 +38,26 @@ interface ItemFieldsInput {
   isFeatured?: unknown;
   dietaryTags?: unknown;
   allergens?: unknown;
+  allergenConfirmedNone?: unknown;
+}
+
+/** Strips the legacy "Allergens: …" trailing line (pre-column approach). */
+function cleanDescription(value: string): string {
+  return value.replace(LEGACY_ALLERGENS_LINE_RE, "").trimEnd();
+}
+
+/**
+ * The XOR allergen disclosure check (allergens listed XOR confirmed-none).
+ * Throws a field error naming the field so the editor can inline it.
+ */
+function validateAllergenFields(fields: ItemFieldsInput): { allergens: AllergenValue[]; confirmedNone: boolean } {
+  const allergens = cleanAllergens(fields.allergens);
+  const confirmedNone = fields.allergenConfirmedNone === true;
+  const error = allergenDisclosureError(allergens, confirmedNone);
+  if (error) {
+    throw new GuardError("invalid_input", { allergens: error });
+  }
+  return { allergens, confirmedNone };
 }
 
 function cleanDietaryTags(value: unknown): string[] {
@@ -83,27 +107,28 @@ function buildItemFormData(
   fields: ItemFieldsInput,
   images: MenuItemImageInput[],
 ): FormData {
-  const description = typeof fields.description === "string" ? fields.description.slice(0, 2000) : "";
-  const allergens = typeof fields.allergens === "string" ? allergensOf(fields.allergens) : "";
+  const description = typeof fields.description === "string" ? cleanDescription(fields.description.slice(0, 2000)) : "";
+  // Gap 3 XOR check — throws a field error when the disclosure is missing.
+  const { allergens, confirmedNone } = validateAllergenFields(fields);
   const fd = new FormData();
   fd.append("restaurant", restaurantId);
   fd.append("name", str(fields as Record<string, unknown>, "name").slice(0, 150));
-  fd.append("description", withAllergensLine(description, allergens));
+  fd.append("description", description);
   fd.append("price_cents", String(validatePriceCents(fields.priceCents)));
   fd.append("is_available", fields.isAvailable === false ? "false" : "true");
   fd.append("is_featured", fields.isFeatured === true ? "true" : "false");
   for (const tag of cleanDietaryTags(fields.dietaryTags)) {
     fd.append("dietary_tags", tag);
   }
+  for (const allergen of allergens) {
+    fd.append("allergens", allergen);
+  }
+  fd.append("allergen_confirmed_none", confirmedNone ? "true" : "false");
   for (const image of images) {
     const bytes = new Uint8Array(Buffer.from(image.base64, "base64"));
     fd.append("images", new Blob([bytes], { type: image.mimeType }), image.fileName);
   }
   return fd;
-}
-
-function allergensOf(value: string): string {
-  return value.trim().slice(0, 300);
 }
 
 // ---------------------------------------------------------------------------
@@ -147,15 +172,16 @@ export const menuAdminFn = createServerFn({ method: "GET" }).handler(
             id: row.id,
             categoryId: str(r, "category"),
             name: str(r, "name"),
-            description: extractAllergensLine(description)
-              ? description.replace(/\n?Allergens:.*$/s, "").trimEnd()
-              : description,
+            // Legacy "Allergens: …" lines (pre-column approach) are stripped.
+            description: cleanDescription(description),
             priceCents: num(r, "price_cents"),
             isAvailable: r.is_available !== false,
             isFeatured: r.is_featured === true,
             dietaryTags: Array.isArray(r.dietary_tags) ? (r.dietary_tags as unknown[]).map(String) : [],
             imageNames: images,
-            allergens: extractAllergensLine(description),
+            // Gap 3: real allergen columns.
+            allergens: cleanAllergens(r.allergens),
+            allergenConfirmedNone: r.allergen_confirmed_none === true,
           };
         }),
       });
@@ -303,10 +329,14 @@ export const menuItemUpdateFn = createServerFn({ method: "POST" })
         update.name = name;
       }
       if (typeof fields.description === "string") {
-        update.description = withAllergensLine(
-          fields.description.slice(0, 2000),
-          typeof fields.allergens === "string" ? allergensOf(fields.allergens) : "",
-        );
+        update.description = cleanDescription(fields.description.slice(0, 2000));
+      }
+      // Gap 3: allergen disclosure — only when the editor sent allergen
+      // fields at all (availability/featured toggles never touch them).
+      if (fields.allergens !== undefined || fields.allergenConfirmedNone !== undefined) {
+        const { allergens, confirmedNone } = validateAllergenFields(fields);
+        update.allergens = allergens;
+        update.allergen_confirmed_none = confirmedNone;
       }
       if (fields.priceCents !== undefined) {
         update.price_cents = validatePriceCents(fields.priceCents);

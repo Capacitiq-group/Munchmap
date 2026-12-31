@@ -240,7 +240,10 @@ export interface MenuAdminItemDto {
   isFeatured: boolean;
   dietaryTags: string[];
   imageNames: string[];
-  allergens: string;
+  /** Allergen select-multi values (iteration-4 Gap 3). */
+  allergens: string[];
+  /** Explicit "this item has none of the listed allergens" flag. */
+  allergenConfirmedNone: boolean;
 }
 
 export interface MenuAdminDto {
@@ -284,6 +287,26 @@ export interface WebsiteMediaAssetDto {
   isAiGenerated: boolean;
   sizeBytes: number;
   url: string | null;
+  /** live | reported | hidden | removed — hidden/removed get an owner badge. */
+  moderationStatus: string;
+}
+
+/** One operating_hours row (0=Sunday … 6=Saturday, "HH:MM" times). */
+export interface OperatingHoursRowDto {
+  dayOfWeek: number;
+  openTime: string;
+  closeTime: string;
+  isClosed: boolean;
+}
+
+/** One special_hours override row. */
+export interface SpecialHoursRowDto {
+  id?: string;
+  date: string; // "YYYY-MM-DD"
+  status: "open" | "closed";
+  openTime?: string;
+  closeTime?: string;
+  note?: string;
 }
 
 export interface ContentReportDto {
@@ -332,7 +355,10 @@ export interface WebsiteDataDto {
     aiDisclosure: boolean;
     publishStatus: string;
   } | null;
-  hours: WeeklyHours | null;
+  /** Live operational hours (operating_hours rows) — the hours source since iteration 4. */
+  operatingHours: OperatingHoursRowDto[];
+  /** Live special_hours overrides. */
+  specialHours: SpecialHoursRowDto[];
   versions: ProfileVersionDto[];
   media: WebsiteMediaAssetDto[];
   contentReports: ContentReportDto[];
@@ -350,6 +376,7 @@ export interface MediaAssetDto {
   rightsConfirmed: boolean;
   isAiGenerated: boolean;
   sizeBytes: number;
+  moderationStatus: string;
   url: string | null;
 }
 
@@ -369,6 +396,30 @@ export interface RollbackResultDto {
 
 export interface SaveServiceFlagsDto {
   saved: true;
+}
+
+/** Result of saving the 7-day week + special hours (iteration-4 Gap 4). */
+export interface SaveHoursDto {
+  saved: true;
+  /** Days persisted (one row per day of week). */
+  operatingDays: number;
+  /** Special-hour overrides persisted. */
+  specialDays: number;
+}
+
+/** Published review as shown in the read-only portal reviews list (Gap 2). */
+export interface RestaurantReviewDto {
+  id: string;
+  rating: number;
+  text: string;
+  createdAt: string;
+}
+
+export interface ReviewsListDto {
+  reviews: RestaurantReviewDto[];
+  averageRating: number;
+  reviewCount: number;
+  restaurantName: string;
 }
 
 // ---------------------------------------------------------------------------

@@ -56,6 +56,31 @@ const inputSchema = z.object({
 
 export type CreateOrderRequest = z.infer<typeof inputSchema>;
 
+/**
+ * Friendly copy for the server's validation codes (iteration-4 Gap 1: the
+ * server owns every discount rule — expired / wrong restaurant / minimum
+ * spend / conflict — and the UI only translates its verdicts).
+ */
+const FRIENDLY_ORDER_ERRORS: Record<string, string> = {
+  invalid_discount_code: "That discount code isn't valid.",
+  discount_conflict: "Only one discount per order — remove one and try again.",
+  discount_wrong_restaurant: "This code belongs to a different restaurant.",
+  discount_not_active: "This discount isn't active right now.",
+  discount_expired: "This discount has expired.",
+  discount_minimum_not_met: "Your order doesn't meet this discount's minimum spend yet.",
+  discount_exhausted: "This discount has been fully redeemed.",
+  discount_customer_limit_reached: "You've already used this discount the maximum number of times.",
+  empty_cart: "Your cart is empty.",
+  restaurant_not_live: "This restaurant isn't taking orders right now.",
+  restaurant_busy: "This kitchen is busy — it has paused new orders for now.",
+  restaurant_closed: "This kitchen is currently closed — try again during trading hours.",
+  subscription_orders_disabled: "This restaurant can't take new orders at the moment.",
+  item_unavailable: "One of the items in your cart just became unavailable.",
+  unknown_menu_item: "One of the items in your cart is no longer on the menu.",
+  delivery_details_required: "Complete the delivery address to check out.",
+  delivery_quote_required: "Get a fresh delivery quote before checking out.",
+};
+
 export interface CreateOrderOutcome {
   ok: boolean;
   code?: string;
@@ -64,6 +89,13 @@ export interface CreateOrderOutcome {
   orderId?: string;
   orderReference?: string;
   collectionReference?: string;
+  /** The discount the server actually applied (promotion OR voucher code). */
+  appliedDiscount?: {
+    kind: "promotion" | "voucher";
+    code: string;
+    totalDiscountCents: number;
+    restaurantFunded: boolean;
+  } | null;
   totals?: {
     foodSubtotalPreDiscountCents: number;
     discountTotalCents: number;
@@ -174,6 +206,7 @@ export const createOrderFn = createServerFn({ method: "POST" })
         orderId: result.orderId,
         orderReference: result.orderReference,
         collectionReference: result.collectionReference,
+        ...(result.appliedDiscount ? { appliedDiscount: result.appliedDiscount } : {}),
         totals: result.totals,
         paystackSplit: result.paystackSplit,
         ...(result.passThrough ? { passThrough: result.passThrough } : {}),
@@ -190,7 +223,7 @@ export const createOrderFn = createServerFn({ method: "POST" })
         return {
           ok: false,
           code: err.code,
-          message: err.code,
+          message: FRIENDLY_ORDER_ERRORS[err.code] ?? err.code,
           ...(err.fieldErrors ? { fieldErrors: err.fieldErrors } : {}),
           mockPayment,
         };

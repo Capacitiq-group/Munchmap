@@ -20,25 +20,32 @@
  * snapshot) → computeCompleteness → seo_profiles upsert. Immediate publish,
  * no pre-moderation; content_reports surface as read-only info.
  *
- * Trading hours have no schema columns (locations.hours_note is free text),
- * so the 7-day pickers live in the publish snapshot (profile_versions).
+ * Trading hours are OPERATIONAL data (iteration-4 Gap 4): operating_hours +
+ * special_hours collections are the live sources, written through the
+ * saveHoursFn below (saveOperatingHours from services/api after the
+ * membership check — both collections have NO client rules, so the
+ * superuser client after requireMembership is the only honest path), and
+ * publish snapshots NEVER contain hours (the version bump still happens).
  */
 
 import { createServerFn } from "@tanstack/react-start";
 import { PB_COLLECTIONS } from "@munchmap/types";
 import type { LayoutPreset, ProfileSection } from "@munchmap/types";
-import { coerceWeeklyHours, hoursHasOpenDay } from "../lib/website-logic.js";
+import { loadHours, saveOperatingHours } from "@munchmap/api";
+import { hoursHasOpenDay, isValidTime, weeklyFromRows } from "../lib/website-logic.js";
 import type {
   FnResult,
   MediaAssetDto,
   PublishProfileResultDto,
   RollbackResultDto,
+  SaveHoursDto,
   SaveServiceFlagsDto,
   WebsiteDataDto,
   WebsiteMediaAssetDto,
   ContentReportDto,
   ProfileVersionDto,
-  WeeklyHours,
+  OperatingHoursRowDto,
+  SpecialHoursRowDto,
 } from "../lib/api-types.js";
 import {
   GuardError,
@@ -74,6 +81,7 @@ function toMediaAssetDto(
     rightsConfirmed: row.rights_confirmed === true,
     isAiGenerated: row.is_ai_generated === true,
     sizeBytes: num(row, "size_bytes"),
+    moderationStatus: str(row, "moderation_status", "live"),
     url: mediaUrl(browserUrl, PB_COLLECTIONS.mediaAssets, id, fileName),
   };
 }
@@ -91,6 +99,8 @@ interface RestaurantPublishContext {
   menuCategoriesWithPricedItems: number;
   hasMenuWithPricedItems: boolean;
   orderingEnabled: boolean;
+  /** Live operational hours — the completeness gate's hasHours source. */
+  operatingHours: OperatingHoursRowDto[];
 }
 
 async function loadPublishContext(
@@ -108,6 +118,15 @@ async function loadPublishContext(
   const mediaRows = await guard.suPb
     .collection(PB_COLLECTIONS.mediaAssets)
     .getFullList({ filter: `restaurant = "${guard.restaurantId}"`, requestKey: null });
+
+  // Gap 4: operational hours (live rows, never a publish snapshot).
+  const { hours: hourRows } = await loadHours(guard.suPb, guard.restaurantId);
+  const operatingHours: OperatingHoursRowDto[] = hourRows.map((h) => ({
+    dayOfWeek: h.dayOfWeek,
+    openTime: h.openTime,
+    closeTime: h.closeTime,
+    isClosed: h.isClosed,
+  }));
 
   const categories = await guard.suPb
     .collection(PB_COLLECTIONS.menuCategories)
@@ -150,6 +169,7 @@ async function loadPublishContext(
     hasMenuWithPricedItems: pricedItems.length > 0,
     orderingEnabled:
       flags.deliveryEnabled || flags.collectionEnabled || flags.dineInEnabled || flags.groupOrderEnabled,
+    operatingHours,
   };
 }
 
@@ -185,21 +205,25 @@ export const websiteDataFn = createServerFn({ method: "GET" }).handler(
           : null,
       }));
 
-      // Draft hours start from the newest published snapshot (hours live in
-      // the version snapshot — see module header).
-      let hours: WeeklyHours | null = null;
-      for (const row of versionRows) {
-        const snapshot = parseJson((row as unknown as Record<string, unknown>).snapshot);
-        const candidate = coerceWeeklyHours(
-          typeof snapshot === "object" && snapshot !== null
-            ? (snapshot as Record<string, unknown>).hours
-            : null,
-        );
-        if (candidate) {
-          hours = candidate;
-          break;
-        }
-      }
+      // Gap 4: hours come from the OPERATIONAL collections (live), never a
+      // publish snapshot. Special hours ride along for the editor list.
+      const { hours: loadedHours, specialDays: loadedSpecialDays } = await loadHours(
+        guard.suPb,
+        guard.restaurantId,
+      );
+      const operatingHours: OperatingHoursRowDto[] = loadedHours.map((h) => ({
+        dayOfWeek: h.dayOfWeek,
+        openTime: h.openTime,
+        closeTime: h.closeTime,
+        isClosed: h.isClosed,
+      }));
+      const specialHours: SpecialHoursRowDto[] = loadedSpecialDays.map((s) => ({
+        date: s.date,
+        status: s.status,
+        ...(s.openTime ? { openTime: s.openTime } : {}),
+        ...(s.closeTime ? { closeTime: s.closeTime } : {}),
+        ...(s.note ? { note: s.note } : {}),
+      }));
 
       const reportRows = await guard.userPb
         .collection(PB_COLLECTIONS.contentReports)
@@ -228,7 +252,7 @@ export const websiteDataFn = createServerFn({ method: "GET" }).handler(
           (typeof profileRecord?.story === "string" && profileRecord.story.trim().length > 0),
         photoCount: ctx.mediaRows.filter((m) => str(m.record, "kind") === "gallery").length,
         menuCategoriesWithPricedItems: ctx.menuCategoriesWithPricedItems,
-        hasHours: hoursHasOpenDay(hours),
+        hasHours: hoursHasOpenDay(weeklyFromRows(operatingHours)),
         hasLocation: ctx.hasLocation,
       });
 
@@ -282,7 +306,8 @@ export const websiteDataFn = createServerFn({ method: "GET" }).handler(
               publishStatus: str(profileRecord, "publish_status", "draft"),
             }
           : null,
-        hours,
+        operatingHours,
+        specialHours,
         versions,
         media: ctx.mediaRows.map((m) => {
           const dto = toMediaAssetDto(browserUrl, m.record, m.id);
@@ -294,6 +319,7 @@ export const websiteDataFn = createServerFn({ method: "GET" }).handler(
             rightsConfirmed: dto.rightsConfirmed,
             isAiGenerated: dto.isAiGenerated,
             sizeBytes: dto.sizeBytes,
+            moderationStatus: dto.moderationStatus,
             url: dto.url,
           } satisfies WebsiteMediaAssetDto;
         }),
@@ -491,6 +517,124 @@ export const saveContactFn = createServerFn({ method: "POST" })
   });
 
 // ---------------------------------------------------------------------------
+// trading hours (iteration-4 Gap 4) — OPERATIONAL data, written live
+// ---------------------------------------------------------------------------
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Saves the 7-day trading week (services/api saveOperatingHours upsert) and
+ * the special-hours overrides. operating_hours / special_hours have NO
+ * client rules, so the writes run on the superuser client strictly after the
+ * membership check. The incoming list is authoritative (the editor sends the
+ * whole week + whole special list each save).
+ */
+export const saveHoursFn = createServerFn({ method: "POST" })
+  .validator((input: unknown) =>
+    input as {
+      days: Array<{ dayOfWeek: number; openTime: string; closeTime: string; isClosed: boolean }>;
+      specialDays: Array<{ date: string; status: string; openTime?: string; closeTime?: string; note?: string }>;
+    },
+  )
+  .handler(async ({ data }): Promise<FnResult<SaveHoursDto>> => {
+    try {
+      const guard = await requireMembership();
+
+      // --- validate the week ---
+      if (!Array.isArray(data.days)) {
+        return fnError("invalid_input", { days: "The 7-day week is required." });
+      }
+      const seenDow = new Set<number>();
+      const days = data.days.map((day, index) => {
+        const dow = Number(day.dayOfWeek);
+        if (!Number.isInteger(dow) || dow < 0 || dow > 6) {
+          throw new GuardError("invalid_input", { [`days.${index}`]: "Day of week must be 0 (Sunday) to 6 (Saturday)." });
+        }
+        if (seenDow.has(dow)) {
+          throw new GuardError("invalid_input", { [`days.${index}`]: "Each day of the week may appear once." });
+        }
+        seenDow.add(dow);
+        if (!day.isClosed) {
+          if (!isValidTime(String(day.openTime ?? "")) || !isValidTime(String(day.closeTime ?? ""))) {
+            throw new GuardError("invalid_input", {
+              [`days.${index}`]: "Open days need HH:MM open and close times.",
+            });
+          }
+        }
+        return {
+          dayOfWeek: dow,
+          openTime: String(day.openTime ?? "09:00"),
+          closeTime: String(day.closeTime ?? "17:00"),
+          isClosed: day.isClosed === true,
+        };
+      });
+
+      // --- validate the special overrides ---
+      if (!Array.isArray(data.specialDays)) {
+        return fnError("invalid_input", { specialDays: "The special-hours list is required." });
+      }
+      const specials = data.specialDays.map((entry, index) => {
+        const date = String(entry.date ?? "");
+        if (!DATE_RE.test(date)) {
+          throw new GuardError("invalid_input", { [`specialDays.${index}`]: "Special hours need a date (YYYY-MM-DD)." });
+        }
+        const status = entry.status === "closed" ? "closed" : "open";
+        const openTime = entry.openTime ? String(entry.openTime) : undefined;
+        const closeTime = entry.closeTime ? String(entry.closeTime) : undefined;
+        if (status === "open" && openTime && !isValidTime(openTime)) {
+          throw new GuardError("invalid_input", { [`specialDays.${index}`]: "Open time must be HH:MM." });
+        }
+        if (status === "open" && closeTime && !isValidTime(closeTime)) {
+          throw new GuardError("invalid_input", { [`specialDays.${index}`]: "Close time must be HH:MM." });
+        }
+        return {
+          date,
+          status: status as "open" | "closed",
+          ...(openTime ? { openTime } : {}),
+          ...(closeTime ? { closeTime } : {}),
+          ...(entry.note ? { note: String(entry.note).slice(0, 200) } : {}),
+        };
+      });
+
+      // --- persist: 7-day week upsert via services/api ---
+      await saveOperatingHours(guard.suPb, guard.restaurantId, days);
+
+      // --- persist: special hours (dates are authoritative) ---
+      const existing = await guard.suPb
+        .collection(PB_COLLECTIONS.specialHours)
+        .getFullList({ filter: `restaurant = "${guard.restaurantId}"`, requestKey: null });
+      const incomingDates = new Set(specials.map((s) => s.date));
+      for (const row of existing) {
+        if (!incomingDates.has(String(row.date).slice(0, 10))) {
+          await guard.suPb.collection(PB_COLLECTIONS.specialHours).delete(row.id);
+        }
+      }
+      const existingByDate = new Map(existing.map((row) => [String(row.date).slice(0, 10), row]));
+      for (const special of specials) {
+        const payload = {
+          restaurant: guard.restaurantId,
+          date: special.date,
+          status: special.status,
+          ...(special.openTime ? { open_time: special.openTime } : {}),
+          ...(special.closeTime ? { close_time: special.closeTime } : {}),
+          ...(special.note ? { note: special.note } : {}),
+        };
+        const match = existingByDate.get(special.date);
+        if (match) {
+          await guard.suPb.collection(PB_COLLECTIONS.specialHours).update(match.id, payload);
+        } else {
+          await guard.suPb.collection(PB_COLLECTIONS.specialHours).create(payload);
+        }
+      }
+
+      return fnOk({ saved: true, operatingDays: days.length, specialDays: specials.length });
+    } catch (error) {
+      if (error instanceof GuardError) return fnError(error.code, error.details);
+      return await toFnError(error);
+    }
+  });
+
+// ---------------------------------------------------------------------------
 // publish + rollback
 // ---------------------------------------------------------------------------
 
@@ -501,7 +645,8 @@ interface PublishPayload {
   typographyPreset?: "classic" | "modern" | "warm";
   story?: string;
   aiDisclosure: boolean;
-  hours: WeeklyHours | null;
+  // NO hours field — hours are operational data and never ride a publish
+  // (iteration-4 Gap 4). Legacy clients that still send one are ignored.
   contact?: {
     phone: string;
     contactEmail: string;
@@ -518,7 +663,6 @@ interface ProfileSnapshot {
   typographyPreset: string;
   story: string;
   aiDisclosure: boolean;
-  hours: WeeklyHours | null;
   mediaIds: string[];
 }
 
@@ -526,6 +670,8 @@ function coerceSnapshot(value: unknown): ProfileSnapshot | null {
   if (typeof value !== "object" || value === null) return null;
   const s = value as Record<string, unknown>;
   if (!Array.isArray(s.sectionOrder)) return null;
+  // Legacy snapshots carry a `hours` block — ignored now; hours are read
+  // from operating_hours, not from the version being rolled back.
   return {
     layoutPreset: str(s, "layoutPreset", "editorial") as LayoutPreset,
     sectionOrder: (s.sectionOrder as unknown[]).map(String) as ProfileSection[],
@@ -535,7 +681,6 @@ function coerceSnapshot(value: unknown): ProfileSnapshot | null {
     typographyPreset: str(s, "typographyPreset", "classic"),
     story: str(s, "story"),
     aiDisclosure: s.aiDisclosure === true,
-    hours: coerceWeeklyHours(s.hours),
     mediaIds: Array.isArray(s.mediaIds) ? (s.mediaIds as unknown[]).map(String) : [],
   };
 }
@@ -590,7 +735,9 @@ async function writeProfileAndSeo(
         (snapshot.mediaIds.length === 0 || snapshot.mediaIds.includes(m.id)),
     ).length,
     menuCategoriesWithPricedItems: ctx.menuCategoriesWithPricedItems,
-    hasHours: hoursHasOpenDay(snapshot.hours),
+    // Gap 4: the completeness gate is unchanged — its hasHours source is the
+    // live operating_hours, not the snapshot.
+    hasHours: hoursHasOpenDay(weeklyFromRows(ctx.operatingHours)),
     hasLocation: ctx.hasLocation,
   });
 
@@ -672,7 +819,7 @@ export const publishProfileFn = createServerFn({ method: "POST" })
         status: str(r, "status"),
         cuisinesCount: ctx.cuisinesCount,
         hasLocation: ctx.hasLocation,
-        hasHours: hoursHasOpenDay(data.hours),
+        hasHours: hoursHasOpenDay(weeklyFromRows(ctx.operatingHours)),
         hasContact: ctx.hasContact,
         hasMenuWithPricedItems: ctx.hasMenuWithPricedItems,
         orderingEnabled: ctx.orderingEnabled,
@@ -703,7 +850,8 @@ export const publishProfileFn = createServerFn({ method: "POST" })
         typographyPreset: data.typographyPreset ?? "classic",
         story: (data.story ?? "").slice(0, STORY_MAX_LENGTH),
         aiDisclosure: data.aiDisclosure === true,
-        hours: data.hours ?? null,
+        // NO hours in the snapshot (iteration-4 Gap 4) — the version bump
+        // still happens; hours stay in operating_hours / special_hours.
         mediaIds: ctx.mediaRows.map((m) => m.id),
       };
       const seo = await writeProfileAndSeo(guard, ctx, snapshot, versionNumber);
@@ -773,7 +921,7 @@ export const rollbackProfileFn = createServerFn({ method: "POST" })
           status: str(ctx.restaurantRecord, "status"),
           cuisinesCount: ctx.cuisinesCount,
           hasLocation: ctx.hasLocation,
-          hasHours: hoursHasOpenDay(snapshot.hours),
+          hasHours: hoursHasOpenDay(weeklyFromRows(ctx.operatingHours)),
           hasContact: ctx.hasContact,
           hasMenuWithPricedItems: ctx.hasMenuWithPricedItems,
           orderingEnabled: ctx.orderingEnabled,

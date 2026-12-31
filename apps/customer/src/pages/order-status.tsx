@@ -9,6 +9,8 @@ import { useCustomerAuth } from "../lib/auth";
 import { StatusTimeline } from "../components/status-timeline";
 import { ReportDialog, ReportButton, type ReportTarget } from "../components/report-dialog";
 import { orderReceiptFn, type OrderReceipt } from "../server/order-receipt";
+import { submitReviewFn } from "../server/reviews";
+import { buildReviewSubmission, isReviewableStatus } from "../lib/review-form";
 import { ACTIVE_ORDER_STATUSES } from "../lib/order-timeline";
 import { saveCart, type CartLine } from "../lib/cart";
 import { currentCustomerToken } from "../lib/auth";
@@ -298,10 +300,99 @@ function OrderCard({
         </button>
         <ReportButton
           label="Report order"
-          onClick={() => onReport({ restaurantId: order.restaurantId, restaurantName: order.restaurantName })}
+          onClick={() =>
+            onReport({ restaurantId: order.restaurantId, restaurantName: order.restaurantName, targetType: "other" })
+          }
         />
       </div>
+
+      {/* Review submission (iteration-4 Gap 2): completed orders only —
+          rating 1-5 + optional text, validated client-side and by
+          services/api createReview server-side. */}
+      {isReviewableStatus(order.status) ? <ReviewBox orderId={order.id} /> : null}
     </Card>
+  );
+}
+
+function ReviewBox({ orderId }: { orderId: string }) {
+  const token = currentCustomerToken();
+  const [rating, setRating] = useState(0);
+  const [text, setText] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!token) {
+    return (
+      <p className="rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-500">
+        Completed order — sign in to rate it and leave a review.
+      </p>
+    );
+  }
+  if (done) {
+    return (
+      <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">
+        Thanks — your review is published on the restaurant page.
+      </p>
+    );
+  }
+
+  async function submit() {
+    const built = buildReviewSubmission(orderId, rating, text);
+    if (!built.ok) {
+      setError(built.error);
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    try {
+      const outcome = await submitReviewFn({ data: { token: token!, ...built.payload } });
+      if (outcome.ok) {
+        setDone(true);
+      } else {
+        setError(outcome.message ?? outcome.code ?? "Could not submit the review.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="rounded-lg border border-stone-200 bg-stone-50 p-3">
+      <p className="text-sm font-semibold text-stone-700">Rate this order</p>
+      <div className="mt-1 flex items-center gap-1" role="radiogroup" aria-label="Star rating">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <button
+            key={star}
+            type="button"
+            role="radio"
+            aria-checked={rating === star}
+            aria-label={`${star} star${star === 1 ? "" : "s"}`}
+            onClick={() => setRating(star)}
+            className={`text-xl leading-none ${star <= rating ? "text-amber-500" : "text-stone-300 hover:text-amber-300"}`}
+          >
+            ★
+          </button>
+        ))}
+      </div>
+      <textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={2}
+        maxLength={2000}
+        placeholder="Optional — how was the food and service?"
+        className="mt-2 w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm"
+      />
+      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
+      <button
+        type="button"
+        onClick={() => void submit()}
+        disabled={submitting}
+        className="mt-2 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-50"
+      >
+        {submitting ? "Sending…" : "Submit review"}
+      </button>
+    </div>
   );
 }
 

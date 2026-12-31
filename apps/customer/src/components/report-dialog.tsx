@@ -1,20 +1,27 @@
 /**
- * Report dialog (iteration 3 §4): the report button lives on the profile
- * header, in the image lightbox, and on menu item detail rows. Writing goes
- * through submitContentReportFn (authenticated; six reasons only). When the
- * user is not signed in we prompt for sign-in instead of opening the form.
+ * Report dialog (iteration 3 §4 + iteration-4 Gap 2): the report button lives
+ * on the profile header, in the image lightbox, on menu item detail rows and
+ * on review rows. Writing goes through submitContentReportFn (authenticated;
+ * six reasons only) with target_type matching the surface — review reports
+ * carry the review id, image reports the media asset id. When the user is
+ * not signed in we prompt for sign-in instead of opening the form.
  */
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button, Card, Field, Input } from "@munchmap/ui";
 import { CONTENT_REPORT_REASONS, CONTENT_REPORT_REASON_LABELS, type ContentReportReason } from "../lib/report-reasons";
+import { buildReportRequest, type ReportTargetType } from "../lib/review-form";
 import { submitContentReportFn } from "../server/reports";
 import { currentCustomerToken } from "../lib/auth";
 
 export interface ReportTarget {
   restaurantId: string;
   restaurantName: string;
+  /** Which surface raised the report (content_reports.target_type). */
+  targetType: ReportTargetType;
   menuItemId?: string;
+  mediaAssetId?: string;
+  reviewId?: string;
 }
 
 export function ReportDialog({
@@ -40,12 +47,22 @@ export function ReportDialog({
     setSubmitting(true);
     setResult(null);
     try {
+      const built = buildReportRequest({
+        restaurantId: target.restaurantId,
+        targetType: target.targetType,
+        ...(target.menuItemId ? { menuItemId: target.menuItemId } : {}),
+        ...(target.mediaAssetId ? { mediaAssetId: target.mediaAssetId } : {}),
+        ...(target.reviewId ? { reviewId: target.reviewId } : {}),
+      });
+      if (!built.ok) {
+        setResult({ ok: false, message: built.error });
+        return;
+      }
       const outcome = await submitContentReportFn({
         data: {
           token,
-          restaurantId: target.restaurantId,
+          ...built.payload,
           reason,
-          ...(target.menuItemId ? { menuItemId: target.menuItemId } : {}),
           ...(note.trim() ? { note: note.trim() } : {}),
         },
       });

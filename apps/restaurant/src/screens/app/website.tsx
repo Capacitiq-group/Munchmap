@@ -1,21 +1,23 @@
 /**
- * Website & mini-website editor (iteration 3).
+ * Website & mini-website editor (iteration 3 + iteration-4 Gap 4).
  *
  * - 4 layout presets with mini previews;
  * - bounded section reorder (up/down; the preset's section set is preserved —
  *   removal is impossible by construction);
- * - section content editors: story, 7-day trading hours (persisted in the
- *   publish snapshot — the locked schema has no hours columns), contact +
- *   socials, service toggles (restaurants fields; status/slug never touched);
+ * - section content editors: story, trading hours (OPERATIONAL data — a
+ *   7-day editor + special-hours overrides saved LIVE through saveHoursFn,
+ *   publish never embeds hours), contact + socials, service toggles;
  * - gallery (max 20 × 10MB) + logo/cover uploads with REQUIRED rights
  *   confirmation, REQUIRED alt text and per-image AI-generated toggle —
  *   client pre-checks here, server limits enforced in the upload function;
+ *   moderation status ("Hidden by admin") is shown read-only on each asset;
  * - AI disclosure master toggle (restaurant_profiles.ai_disclosure → public
  *   AI badge);
  * - theme tokens (approved brand tokens + typography presets);
  * - desktop/mobile preview from the bounded section renderer;
  * - PUBLISH: client pre-check → publishProfileFn (validateProfile server-side
- *   → restaurant_profiles + profile_versions + seo_profiles);
+ *   → restaurant_profiles + profile_versions + seo_profiles, no hours in the
+ *   snapshot);
  * - version history with rollback (republish as a new version);
  * - read-only content-report status banner.
  */
@@ -29,6 +31,7 @@ import {
   publishProfileFn,
   rollbackProfileFn,
   saveContactFn,
+  saveHoursFn,
   saveServiceFlagsFn,
   updateMediaAssetFn,
   uploadMediaAssetFn,
@@ -49,12 +52,15 @@ import {
   isValidTime,
   moveSectionDown,
   moveSectionUp,
+  weeklyFromRows,
+  weeklyToRows,
   type PublishPrecheckErrors,
 } from "../../lib/website-logic.js";
 import type {
   BrandTokenOptionDto,
   MediaAssetDto,
   ProfileVersionDto,
+  SpecialHoursRowDto,
   WebsiteDataDto,
   WeeklyHours,
 } from "../../lib/api-types.js";
@@ -89,7 +95,8 @@ interface EditorDraft {
   typographyPreset: string;
   story: string;
   aiDisclosure: boolean;
-  hours: WeeklyHours | null;
+  /** Editor draft of the 7-day week — saved LIVE, never published. */
+  hours: WeeklyHours;
   contact: { phone: string; contactEmail: string; websiteUrl: string; instagramUrl: string; facebookUrl: string };
   flags: {
     deliveryEnabled: boolean;
@@ -112,7 +119,9 @@ function initDraft(data: WebsiteDataDto): EditorDraft {
   );
   const sectionOrder: ProfileSection[] =
     profileOrder.length === presetOrder.length ? (profileOrder as ProfileSection[]) : [...presetOrder];
-  const hours = data.hours ?? defaultWeeklyHours();
+  // Gap 4: seed the editor from the live operating_hours rows (empty rows
+  // → closed defaults the owner can flip on).
+  const hours = data.operatingHours.length > 0 ? weeklyFromRows(data.operatingHours) : defaultWeeklyHours();
   return {
     layoutPreset: preset,
     sectionOrder,
@@ -164,6 +173,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
   const router = useRouter();
 
   const [draft, setDraft] = useState<EditorDraft | null>(() => (data ? initDraft(data) : null));
+  const [specialHours, setSpecialHours] = useState<SpecialHoursRowDto[]>(data?.specialHours ?? []);
   const [media, setMedia] = useState<MediaAssetDto[]>(data?.media ?? []);
   const [versions, setVersions] = useState<ProfileVersionDto[]>(data?.versions ?? []);
   const [publishStatus, setPublishStatus] = useState<string>(data?.profile?.publishStatus ?? "draft");
@@ -204,6 +214,9 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
     hasMenuWithPricedItems: data.restaurant.hasMenuWithPricedItems,
     orderingEnabled:
       draft.flags.deliveryEnabled || draft.flags.collectionEnabled || draft.flags.dineInEnabled || draft.flags.groupOrderEnabled,
+    // Gap 4: hours completeness reads the SAVED operating hours (the loader
+    // rows), not the editor draft — hours are live data, not publish data.
+    hasOpenHours: data.operatingHours.some((row) => !row.isClosed && isValidTime(row.openTime) && isValidTime(row.closeTime)),
   };
 
   function patchDraft(patch: Partial<EditorDraft>) {
@@ -227,6 +240,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
     if (!result.ok) return;
     setVersions(result.data.versions);
     setMedia(result.data.media);
+    setSpecialHours(result.data.specialHours);
     setPublishStatus(result.data.profile?.publishStatus ?? "draft");
     setCompleteness(result.data.completeness);
     void router.invalidate();
@@ -258,6 +272,38 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
     return true;
   };
 
+  // Gap 4: hours save LIVE to operating_hours + special_hours — publishing
+  // is never required (and never involved) for a hours change.
+  const saveHours = async (): Promise<boolean> => {
+    setBusy(true);
+    setError(null);
+    const result = await saveHoursFn({
+      data: { days: weeklyToRows(draft.hours), specialDays: specialHours },
+    });
+    setBusy(false);
+    if (!result.ok) {
+      setError(describeError(result.error));
+      return false;
+    }
+    setNotice("Trading hours saved — they are live immediately (no publish needed).");
+    return true;
+  };
+
+  function addSpecialDay() {
+    setSpecialHours((current) => [
+      ...current,
+      { date: new Date().toISOString().slice(0, 10), status: "closed" },
+    ]);
+  }
+
+  function patchSpecialDay(index: number, patch: Partial<SpecialHoursRowDto>) {
+    setSpecialHours((current) => current.map((row, i) => (i === index ? { ...row, ...patch } : row)));
+  }
+
+  function removeSpecialDay(index: number) {
+    setSpecialHours((current) => current.filter((_, i) => i !== index));
+  }
+
   async function handlePublish() {
     if (!draft) return;
     setBusy(true);
@@ -265,7 +311,9 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
     setNotice(null);
     setPublishWarnings([]);
 
-    // 1. client pre-check (mandatory fields + bounded section set)
+    // 1. client pre-check (mandatory fields + bounded section set; hours are
+    //    NOT part of the payload — they are saved live and checked from the
+    //    loaded operating_hours).
     const precheck = buildPublishPayload(
       {
         layoutPreset: draft.layoutPreset,
@@ -274,7 +322,6 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
         typographyPreset: draft.typographyPreset,
         story: draft.story,
         aiDisclosure: draft.aiDisclosure,
-        hours: draft.hours,
       },
       ctx,
     );
@@ -540,15 +587,16 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
         />
       </Card>
 
-      {/* hours */}
+      {/* hours — OPERATIONAL data (iteration-4 Gap 4): saved live to
+          operating_hours + special_hours, never part of a publish. */}
       <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
         <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Trading hours</h2>
         <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-          Saved with each publish (part of the version snapshot).
+          Saved live to your listing (customers see changes immediately — publishing is not involved).
         </p>
         <div className="mt-3 flex flex-col gap-2">
           {DAY_KEYS.map((day) => {
-            const entry = draft.hours![day];
+            const entry = draft.hours[day];
             return (
               <div key={day} className="flex flex-wrap items-center gap-3 text-sm">
                 <span className="w-24 text-stone-700 dark:text-stone-200">{DAY_LABELS[day]}</span>
@@ -557,7 +605,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
                   label="Open"
                   onChange={(open) =>
                     patchDraft({
-                      hours: { ...draft.hours!, [day]: { ...entry, closed: !open } },
+                      hours: { ...draft.hours, [day]: { ...entry, closed: !open } },
                     })
                   }
                 />
@@ -568,7 +616,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
                       value={entry.open}
                       aria-label={`${DAY_LABELS[day]} opening time`}
                       onChange={(event) =>
-                        patchDraft({ hours: { ...draft.hours!, [day]: { ...entry, open: event.target.value } } })
+                        patchDraft({ hours: { ...draft.hours, [day]: { ...entry, open: event.target.value } } })
                       }
                       className="rounded-lg border border-stone-300 px-2 py-1 dark:border-stone-600 dark:bg-stone-800"
                     />
@@ -578,7 +626,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
                       value={entry.close}
                       aria-label={`${DAY_LABELS[day]} closing time`}
                       onChange={(event) =>
-                        patchDraft({ hours: { ...draft.hours!, [day]: { ...entry, close: event.target.value } } })
+                        patchDraft({ hours: { ...draft.hours, [day]: { ...entry, close: event.target.value } } })
                       }
                       className="rounded-lg border border-stone-300 px-2 py-1 dark:border-stone-600 dark:bg-stone-800"
                     />
@@ -591,6 +639,86 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
             );
           })}
         </div>
+
+        <div className="mt-4 border-t border-stone-100 pt-3 dark:border-stone-800">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-stone-800 dark:text-stone-100">Special hours</h3>
+            <Button variant="secondary" onClick={() => addSpecialDay()} disabled={busy}>
+              Add date
+            </Button>
+          </div>
+          <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+            One-off overrides for public holidays and occasions — they beat the regular week on their date.
+          </p>
+          {specialHours.length === 0 ? (
+            <p className="mt-2 text-xs text-stone-400">No special dates.</p>
+          ) : (
+            <ul className="mt-2 flex flex-col gap-2">
+              {specialHours.map((row, index) => (
+                <li key={`${row.date}-${index}`} className="flex flex-wrap items-center gap-2 text-sm">
+                  <input
+                    type="date"
+                    value={row.date}
+                    aria-label="Special date"
+                    onChange={(event) => patchSpecialDay(index, { date: event.target.value })}
+                    className="rounded-lg border border-stone-300 px-2 py-1 dark:border-stone-600 dark:bg-stone-800"
+                  />
+                  <select
+                    value={row.status}
+                    aria-label="Special status"
+                    onChange={(event) =>
+                      patchSpecialDay(index, { status: event.target.value === "closed" ? "closed" : "open" })
+                    }
+                    className="rounded-lg border border-stone-300 px-2 py-1 dark:border-stone-600 dark:bg-stone-800"
+                  >
+                    <option value="open">Open</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                  {row.status === "open" ? (
+                    <>
+                      <input
+                        type="time"
+                        value={row.openTime ?? ""}
+                        aria-label="Special opening time"
+                        onChange={(event) => patchSpecialDay(index, { openTime: event.target.value })}
+                        className="rounded-lg border border-stone-300 px-2 py-1 dark:border-stone-600 dark:bg-stone-800"
+                      />
+                      <span className="text-stone-400">→</span>
+                      <input
+                        type="time"
+                        value={row.closeTime ?? ""}
+                        aria-label="Special closing time"
+                        onChange={(event) => patchSpecialDay(index, { closeTime: event.target.value })}
+                        className="rounded-lg border border-stone-300 px-2 py-1 dark:border-stone-600 dark:bg-stone-800"
+                      />
+                    </>
+                  ) : null}
+                  <input
+                    value={row.note ?? ""}
+                    placeholder="Note (optional)"
+                    aria-label="Special note"
+                    maxLength={200}
+                    onChange={(event) => patchSpecialDay(index, { note: event.target.value })}
+                    className="min-w-40 flex-1 rounded-lg border border-stone-300 px-2 py-1 dark:border-stone-600 dark:bg-stone-800"
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Remove special hours for ${row.date}`}
+                    disabled={busy}
+                    className="rounded-lg border border-red-300 px-2 py-1 text-xs text-red-700 disabled:opacity-50 dark:border-red-800 dark:text-red-300"
+                    onClick={() => removeSpecialDay(index)}
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <Button variant="secondary" className="mt-3" onClick={() => void saveHours()} disabled={busy}>
+          Save hours
+        </Button>
       </Card>
 
       {/* contact + socials */}
@@ -737,6 +865,18 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
                 </span>
                 <p className="mt-1 truncate text-sm text-stone-800 dark:text-stone-100">{asset.altText || "(no alt text)"}</p>
                 <p className="text-xs text-stone-400">{Math.round(asset.sizeBytes / 1024)} KB</p>
+                {/* Gap 5: moderation status is read-only for the owner —
+                    hidden/removed assets stay visible here but are excluded
+                    from every public surface. */}
+                {asset.moderationStatus === "hidden" || asset.moderationStatus === "removed" ? (
+                  <p className="mt-1 rounded bg-stone-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-stone-600 dark:bg-stone-700 dark:text-stone-300">
+                    Hidden by admin
+                  </p>
+                ) : asset.moderationStatus === "reported" ? (
+                  <p className="mt-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
+                    Reported — under review
+                  </p>
+                ) : null}
                 <div className="mt-2 flex gap-2">
                   <button
                     type="button"
@@ -824,6 +964,9 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
             <p className="text-xs text-stone-500 dark:text-stone-400">
               Publish status: {publishStatus} · completeness {completeness ? `${completeness.score}/100` : "—"} ·{" "}
               {completeness?.indexable ? "indexable" : `noindex${completeness && completeness.missing.length ? ` (missing: ${completeness.missing.join(", ")})` : ""}`}
+            </p>
+            <p className="mt-1 text-xs text-stone-400">
+              Publishing covers the page content only — trading hours are saved live from the hours card above.
             </p>
           </div>
           <Button variant="primary" onClick={() => void handlePublish()} disabled={busy}>

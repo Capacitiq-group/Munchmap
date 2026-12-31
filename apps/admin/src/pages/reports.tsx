@@ -6,6 +6,7 @@ import {
   moderateContentReportFn,
   requestCorrectionFn,
   suspendFromReportFn,
+  unpublishReviewFn,
   type ActionResult,
 } from "../server/actions";
 import { humanizeReportReason } from "../lib/validation";
@@ -20,10 +21,48 @@ const STATUS_TABS = [
   { value: "all", label: "All" },
 ] as const;
 
+const TARGET_TYPE_LABELS: Record<string, string> = {
+  profile_header: "Profile header",
+  image_lightbox: "Image",
+  menu_item: "Menu item",
+  review: "Review",
+  other: "Other",
+};
+
 function ReasonBadge({ reason }: { reason: string }) {
   return (
     <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
       {humanizeReportReason(reason)}
+    </span>
+  );
+}
+
+function TargetBadge({ targetType }: { targetType: string }) {
+  return (
+    <span className="inline-flex items-center rounded-full bg-stone-200 px-2.5 py-0.5 text-xs font-medium text-stone-700">
+      {TARGET_TYPE_LABELS[targetType] ?? targetType.replace(/_/g, " ")}
+    </span>
+  );
+}
+
+function ModerationBadge({ status }: { status: string }) {
+  if (status === "hidden" || status === "removed") {
+    return (
+      <span className="inline-flex items-center rounded-full bg-stone-300 px-2.5 py-0.5 text-xs font-semibold text-stone-700">
+        {status === "removed" ? "Removed" : "Hidden by admin"}
+      </span>
+    );
+  }
+  if (status === "reported") {
+    return (
+      <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+        Reported
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
+      Live
     </span>
   );
 }
@@ -36,8 +75,11 @@ function shortRef(id: string): string {
  * Content report moderation. Actions:
  *  - request correction → status reviewing + note (nothing hidden yet)
  *  - dismiss → status dismissed (via admin-service moderateContentReport)
- *  - hide flagged media → status actioned + menu_item is_available=false or a
- *    hidden marker on the media asset — never a delete
+ *  - hide flagged media → status actioned + menu_item is_available=false or
+ *    media moderation_status="hidden" (never a delete; Gap 5 column, no
+ *    marker hacks)
+ *  - unpublish review → status actioned + review published=false (Gap 2, via
+ *    services/api unpublishReview — recomputes the aggregate rating)
  *  - suspend restaurant → status actioned + restaurants.status=suspended
  */
 export function ReportsPage() {
@@ -69,7 +111,7 @@ export function ReportsPage() {
     void load(status);
   }, [load, status]);
 
-  async function act(row: ContentReportRow, action: "dismiss" | "hide" | "correct" | "suspend") {
+  async function act(row: ContentReportRow, action: "dismiss" | "hide" | "correct" | "suspend" | "unpublish") {
     const token = currentStaffToken();
     if (!token) return;
     const note = (notes[row.id] ?? "").trim();
@@ -78,6 +120,8 @@ export function ReportsPage() {
       outcome = await moderateContentReportFn({ data: { token, reportId: row.id, decision: "dismissed", note } });
     } else if (action === "hide") {
       outcome = await hideReportedMediaFn({ data: { token, reportId: row.id, note } });
+    } else if (action === "unpublish") {
+      outcome = await unpublishReviewFn({ data: { token, reportId: row.id, note } });
     } else if (action === "correct") {
       if (!note) {
         outcome = { ok: false, code: "note_required", message: "Describe the correction you are requesting." };
@@ -99,8 +143,9 @@ export function ReportsPage() {
     <main className="mx-auto max-w-4xl px-4 py-8">
       <h1 className="text-2xl font-bold text-stone-800">Content reports</h1>
       <p className="mt-1 text-sm text-stone-500">
-        Moderation reports on restaurant media and menu items. Hiding marks the flagged media (never deletes);
-        suspension is reserved for serious reports and suspends the restaurant immediately.
+        Moderation reports on restaurant media, menu items and reviews. Hiding sets the media's
+        moderation_status (never deletes); review reports can be unpublished; suspension is reserved for
+        serious reports and suspends the restaurant immediately.
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2">
@@ -129,7 +174,8 @@ export function ReportsPage() {
             <Card key={row.id}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <TargetBadge targetType={row.targetType} />
                     <ReasonBadge reason={row.reason} />
                     <StatusBadge status={row.status} />
                   </div>
@@ -137,10 +183,34 @@ export function ReportsPage() {
                     {row.restaurantName}
                     {row.menuItemId ? ` · menu item ${shortRef(row.menuItemId)}` : ""}
                     {row.mediaAssetId ? ` · media ${shortRef(row.mediaAssetId)}` : ""}
+                    {row.reviewId ? ` · review ${shortRef(row.reviewId)}` : ""}
                     {row.createdAt ? ` · reported ${new Date(row.createdAt).toLocaleDateString()}` : ""}
                   </div>
                 </div>
               </div>
+
+              {/* Flagged media row: moderation status is the Gap-5 column. */}
+              {row.mediaAssetId ? (
+                <p className="mt-2 flex items-center gap-2 text-sm text-stone-600">
+                  Media status: <ModerationBadge status={row.mediaModerationStatus || "live"} />
+                </p>
+              ) : null}
+
+              {/* Flagged review detail (Gap 2): snippet + publish state. */}
+              {row.reviewId ? (
+                <div className="mt-2 rounded-lg bg-stone-50 px-3 py-2">
+                  <p className="flex items-center gap-2 text-sm">
+                    <span className="font-semibold text-amber-600">
+                      {"★".repeat(Math.max(0, Math.min(5, row.reviewRating)))}
+                    </span>
+                    <span className={row.reviewPublished ? "text-green-700" : "text-stone-500"}>
+                      {row.reviewPublished ? "Published" : "Unpublished"}
+                    </span>
+                  </p>
+                  {row.reviewText ? <p className="mt-1 text-sm text-stone-600">“{row.reviewText}”</p> : null}
+                </div>
+              ) : null}
+
               {row.note ? <p className="mt-2 text-sm text-stone-600">Report note: {row.note}</p> : null}
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Input
@@ -158,7 +228,11 @@ export function ReportsPage() {
                 <Button variant="secondary" onClick={() => void act(row, "dismiss")}>
                   Dismiss
                 </Button>
-                <Button onClick={() => void act(row, "hide")}>Hide flagged media</Button>
+                {row.reviewId ? (
+                  <Button onClick={() => void act(row, "unpublish")}>Unpublish review</Button>
+                ) : (
+                  <Button onClick={() => void act(row, "hide")}>Hide flagged media</Button>
+                )}
                 <Button variant="danger" onClick={() => void act(row, "suspend")}>
                   Suspend restaurant
                 </Button>
