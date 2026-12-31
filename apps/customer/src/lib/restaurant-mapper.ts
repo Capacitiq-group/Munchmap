@@ -49,6 +49,8 @@ export function mapPublicRestaurant(
     averageRating: Number(record.average_rating ?? 0),
     reviewCount: Number(record.review_count ?? 0),
     isOpen,
+    deliveryEnabled: Boolean(record.delivery_enabled),
+    collectionEnabled: Boolean(record.collection_enabled),
     deliveryMode: String(record.delivery_mode ?? "collection") as PublicRestaurantDto["deliveryMode"],
     deliveryPriceCents: Number(record.delivery_price_cents ?? 0),
     estimatedPreparationMinutes: Number(record.estimated_preparation_minutes ?? 0),
