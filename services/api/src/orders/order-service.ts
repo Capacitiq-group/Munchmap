@@ -437,6 +437,12 @@ export async function createOrder(
   if (restaurant.status !== "active") throw new OrderValidationError("restaurant_not_live");
   if (isRestaurantBusy(restaurant)) throw new OrderValidationError("restaurant_busy");
 
+  // Iteration-7 §4: suspended customers cannot place orders.
+  if (actorUserId) {
+    const actor = await pb.collection(PB_COLLECTIONS.users).getOne(actorUserId, { requestKey: null }).catch(() => null);
+    if (actor?.suspended === true) throw new OrderValidationError("account_suspended");
+  }
+
   // Gap 4: live trading hours gate (operational data, not a snapshot).
   const { isCurrentlyOpen } = await import("../hours/hours-service.js");
   if (!(await isCurrentlyOpen(pb, input.restaurantId))) {

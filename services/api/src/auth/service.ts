@@ -38,6 +38,7 @@ import {
   peekTokenUserId,
   VERIFY_TTL_MS,
   RESET_TTL_MS,
+  type TokenPurpose,
 } from "./tokens.server.js";
 import { verifyTotpCode, createTotpSecret, buildTotpUri } from "./totp.server.js";
 import {
@@ -236,6 +237,10 @@ export async function login(
 
   const authUser = userPb.authStore.record;
   if (!authUser?.id) throw toFailure({ status: 401 });
+  // Iteration-7 §4: suspended accounts cannot sign in (any account type).
+  if (authUser.suspended === true) {
+    throw new AuthError("account_suspended");
+  }
   if (authUser.account_type !== "restaurant") {
     throw new AuthError("not_a_restaurant_account");
   }
@@ -643,3 +648,87 @@ export async function currentSession(pb: PocketBase, token: string | null): Prom
 }
 
 export type { AuthErrorCode };
+
+// ---------------------------------------------------------------------------
+// MFA recovery (iteration-7 §5): a one-time emailed link disables MFA so the
+// user can sign in and re-enroll (the portal status machine forces
+// mfa_setup_required afterwards). Recovery binds to the account's `updated`
+// timestamp like password resets and is single-use by binding semantics.
+// ---------------------------------------------------------------------------
+
+export const MFA_RECOVERY_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+export async function requestMfaRecovery(
+  pb: PocketBase,
+  email: string,
+  signals: RequestSignals,
+): Promise<{ sent: boolean; devToken?: string }> {
+  const limit = consumeRateLimit("forgot_password", [signals.ipHash, hashValue(getSessionSecret(), email)]);
+  if (!limit.allowed) throw new AuthError("rate_limited");
+  const found = await pb
+    .collection(PB_COLLECTIONS.users)
+    .getList(1, 1, { filter: `email = "${email}"`, requestKey: null });
+  // Neutral response regardless of existence.
+  if (found.items[0]) {
+    const mfa = await findMfa(pb, found.items[0].id);
+    if (mfa && mfa.active) {
+      const token = createEmailToken(
+        getSessionSecret(),
+        "mfa_recovery" as TokenPurpose,
+        found.items[0].id,
+        MFA_RECOVERY_TTL_MS,
+        String(found.items[0].updated),
+      );
+      // Non-production: expose the token so tests/pilot runs can verify the
+      // flow without email capture. NEVER in production.
+      const devToken = process.env.NODE_ENV === "production" ? undefined : token;
+      const result = await sendResend({
+        to: email,
+        subject: "Recover your MunchMap MFA",
+        html: `<p>We received a request to disable two-factor authentication on your MunchMap account.</p><p><a href="${getAppOrigin()}/auth/mfa-recovery?token=${encodeURIComponent(token)}">Disable my authenticator</a></p><p>This link works for 1 hour and can be used once. If this wasn't you, ignore this email.</p>`,
+        text: `Disable your MunchMap authenticator: ${getAppOrigin()}/auth/mfa-recovery?token=${encodeURIComponent(token)} (valid 1 hour)`,
+      });
+      void result;
+      return { sent: true, devToken };
+    }
+  }
+  return { sent: false };
+}
+
+/**
+ * Confirms an MFA recovery token: deactivates the enrolment row (kept for
+ * audit) and records the security event. The user then signs in and is
+ * forced through re-enrolment by the session machine.
+ */
+export async function confirmMfaRecovery(pb: PocketBase, token: string, signals: RequestSignals): Promise<{ recovered: true }> {
+  const limit = consumeRateLimit("password_reset", [signals.ipHash]);
+  if (!limit.allowed) throw new AuthError("rate_limited");
+  const userId = peekTokenUserId(token);
+  if (!userId) throw new AuthError("mfa_code_invalid");
+  const user = await pb.collection(PB_COLLECTIONS.users).getOne(userId, { requestKey: null }).catch(() => null);
+  if (!user) throw new AuthError("mfa_code_invalid");
+  const result = readEmailToken(
+    getSessionSecret(),
+    "mfa_recovery" as TokenPurpose,
+    token,
+    String(user.updated),
+  );
+  if ("error" in result) throw new AuthError("mfa_code_invalid");
+  const mfa = await findMfa(pb, userId);
+  if (mfa) {
+    await pb.collection(PB_COLLECTIONS.restaurantMfa).update(mfa.id, { active: false });
+  }
+  // Single-use semantics: bump the user's `updated` so this token's binding
+  // is dead after the first successful confirm.
+  await pb.collection(PB_COLLECTIONS.users).update(userId, { marketing_opt_in: Boolean(user.marketing_opt_in) });
+  await recordSecurityEvent(pb, { userId, event: "mfa_failed", ipHash: signals.ipHash, deviceSummary: "MFA recovery link used" });
+  return { recovered: true };
+}
+
+/** Admin-assisted reset: clears the enrolment, audited by the caller. */
+export async function adminResetMfa(pb: PocketBase, userId: string): Promise<void> {
+  const mfa = await findMfa(pb, userId);
+  if (mfa) {
+    await pb.collection(PB_COLLECTIONS.restaurantMfa).update(mfa.id, { active: false });
+  }
+}

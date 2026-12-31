@@ -142,6 +142,9 @@ export const collections = [
       // registration — order updates ON, promotions OFF.
       bool("email_order_updates"),
       bool("email_promotions"),
+      // Suspension (iteration-7 §4): enforced at login/order/review; admin
+      // actions write this field AND the audit log.
+      bool("suspended"),
       // Permanent personal referral code (no monthly reset). Server-assigned.
       text("referral_code", { max: 16, pattern: "^[a-z0-9]{6,16}$" }),
       rel("referred_by", "users"),
@@ -1406,7 +1409,7 @@ export const collections = [
     deleteRule: null,
     fields: [
       rel("actor", "users", { required: true }),
-      select("action", ["kyc_override", "subscription_waiver", "subscription_paid", "trial_extended", "force_renew", "user_suspended", "user_reinstated"], { required: true }),
+      select("action", ["kyc_override", "subscription_waiver", "subscription_paid", "trial_extended", "force_renew", "user_suspended", "user_reinstated", "mfa_reset"], { required: true }),
       text("target_collection", { required: true, max: 60 }),
       text("target_id", { required: true, max: 40 }),
       text("reason", { required: true, max: 500 }),

@@ -48,6 +48,10 @@
         "name": "email_promotions"
       },
       {
+        "type": "bool",
+        "name": "suspended"
+      },
+      {
         "type": "text",
         "name": "referral_code",
         "max": 16,
@@ -4062,7 +4066,8 @@
           "trial_extended",
           "force_renew",
           "user_suspended",
-          "user_reinstated"
+          "user_reinstated",
+          "mfa_reset"
         ],
         "required": true
       },

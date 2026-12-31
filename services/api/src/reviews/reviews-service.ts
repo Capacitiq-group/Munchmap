@@ -37,6 +37,11 @@ export async function createReview(
   if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5) {
     throw new ReviewError("invalid_rating");
   }
+  // Iteration-7 §4: suspended users cannot review.
+  if (actorUserId) {
+    const actor = await pb.collection(PB_COLLECTIONS.users).getOne(actorUserId, { requestKey: null }).catch(() => null);
+    if (actor?.suspended === true) throw new ReviewError("not_order_owner");
+  }
   const order = await pb.collection(PB_COLLECTIONS.orders).getOne(input.orderId, { requestKey: null });
   // Ownership: the order champion (or the participant list) must be the actor.
   const isChampion = String(order.champion_user ?? "") === actorUserId;

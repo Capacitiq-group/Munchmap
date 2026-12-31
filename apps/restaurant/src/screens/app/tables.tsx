@@ -14,8 +14,38 @@
 
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+
+/** Printable A4 sheet of all table QR codes (iteration-7 §3). */
+function PrintSheetButton() {
+  const [busy, setBusy] = useState(false);
+  const printAll = async () => {
+    setBusy(true);
+    try {
+      const result = await tableQrSheetFn({ data: {} });
+      if (!result.ok || !result.tables) return;
+      const win = window.open("", "_blank");
+      if (!win) return;
+      win.document.write(
+        `<html><head><title>Table QR codes</title><style>body{font-family:sans-serif;padding:24px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.card{border:1px solid #ddd;border-radius:10px;padding:16px;text-align:center;page-break-inside:avoid}.card img{width:140px;height:140px}.card p{font-size:14px;font-weight:600;margin:8px 0 0}@media print{.noprint{display:none}}</style></head><body><h1>Table QR codes</h1><div class="cards">` +
+        result.tables
+          .map((t) => `<div class="card"><img src="${t.dataUrl}" alt="QR for table ${t.label}"/><p>${t.label}</p></div>`)
+          .join("") +
+        `</div><script>window.onload=()=>window.print()<\/script></body></html>`,
+      );
+      win.document.close();
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Button variant="secondary" onClick={() => void printAll()} disabled={busy} className="noprint">
+      {busy ? "Preparing…" : "Print QR sheet (all tables)"}
+    </Button>
+  );
+}
 import { Button, Card } from "@munchmap/ui";
 import { closeTableSessionFn, openTableSessionFn, saveTableFn, tablesOverviewFn } from "../../server/ops.js";
+import { tableQrFn, tableQrSheetFn } from "../../server/qr.js";
 import { tableUrl } from "../../lib/table-sessions.js";
 import { describeError } from "./orders.js";
 import type { FnResult, SaveTableDto, SessionOrderDto, TablesOverviewDto } from "../../lib/api-types.js";
@@ -32,11 +62,23 @@ const STATUS_STYLES: Record<string, string> = {
 
 function QrLink({ table }: { table: TablesOverviewDto["tables"][number] }) {
   // The customer-app origin may not be configured — fall back to the
-  // relative path so the target is still copyable/displayable.
+  // relative path so the target is still copyable/displayable. The QR IMAGE
+  // renders on demand via tableQrFn (iteration-7 §3).
   const href = table.qrTargetUrl ?? tableUrl("", table.id);
+  const [qr, setQr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const showQr = async () => {
+    setBusy(true);
+    try {
+      const result = await tableQrFn({ data: { tableId: table.id } });
+      if (result.ok && result.dataUrl) setQr(result.dataUrl);
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <div className="mt-2 rounded-lg bg-stone-50 px-2 py-1.5 dark:bg-stone-800/60">
-      <p className="text-[10px] font-medium uppercase tracking-wide text-stone-400">QR target (QR image deferred)</p>
+      <p className="text-[10px] font-medium uppercase tracking-wide text-stone-400">QR target</p>
       <a
         href={href}
         className="mt-0.5 block truncate font-mono text-xs text-brand underline decoration-dotted hover:text-brand-dark dark:text-emerald-300"
@@ -44,6 +86,13 @@ function QrLink({ table }: { table: TablesOverviewDto["tables"][number] }) {
       >
         {href}
       </a>
+      {qr ? (
+        <img src={qr} alt={`QR code for table ${table.label}`} className="mt-2 h-28 w-28 rounded border border-stone-200 bg-white" />
+      ) : (
+        <Button variant="ghost" className="mt-1 !px-2 !py-0.5 text-xs" onClick={() => void showQr()} disabled={busy}>
+          {busy ? "Rendering…" : "Show QR image"}
+        </Button>
+      )}
     </div>
   );
 }
@@ -227,6 +276,8 @@ export function TablesScreen({ data }: { data: TablesOverviewDto | null }) {
           QR image is deferred; the link below is ready for your QR generator.
         </p>
       </Card>
+      <PrintSheetButton />
+
 
       {/* floor */}
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -550,29 +550,16 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
               <span className="text-sm text-stone-700 dark:text-stone-200">
                 {index + 1}. {section.replace(/_/g, " ")}
               </span>
-              <span className="flex gap-1">
-                <button
-                  type="button"
-                  aria-label={`Move ${section} up`}
-                  disabled={index === 0 || busy}
-                  className="rounded px-2 py-0.5 text-xs text-stone-400 hover:text-stone-700 disabled:opacity-30 dark:hover:text-stone-200"
-                  onClick={() => patchDraft({ sectionOrder: moveSectionUp(draft.layoutPreset, draft.sectionOrder, index) })}
-                >
-                  ▲
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Move ${section} down`}
-                  disabled={index === draft.sectionOrder.length - 1 || busy}
-                  className="rounded px-2 py-0.5 text-xs text-stone-400 hover:text-stone-700 disabled:opacity-30 dark:hover:text-stone-200"
-                  onClick={() => patchDraft({ sectionOrder: moveSectionDown(draft.layoutPreset, draft.sectionOrder, index) })}
-                >
-                  ▼
-                </button>
-              </span>
+              {/* Iteration-7 §2 (Option B): section order is FIXED per preset
+                  (the published renderer uses the preset's canonical order),
+                  so reorder controls are hidden — the restaurant is never
+                  misled. Reordering ships when the renderer honours it. */}
             </li>
           ))}
         </ol>
+        <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+          Section order is fixed per preset. All sections are always included — reordering ships in a later release.
+        </p>
       </Card>
 
       {/* story */}

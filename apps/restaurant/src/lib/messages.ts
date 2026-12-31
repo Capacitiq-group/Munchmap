@@ -21,6 +21,7 @@ export const AUTH_ERROR_MESSAGES: Record<AuthErrorCode, string> = {
   email_verification_invalid: "That verification link has expired or was already used.",
   password_reset_invalid: "That reset link has expired or was already used.",
   no_restaurant_access: "Your account isn't linked to a restaurant yet.",
+  account_suspended: "This account has been suspended. Please contact support.",
   suspended: "This restaurant account is suspended. Please contact support.",
   unexpected: "Something went wrong. Please try again.",
 };

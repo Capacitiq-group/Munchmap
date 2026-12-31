@@ -12,10 +12,11 @@
  * the shared guard lives in lib/staff-logic.ts (unit-tested) and is re-run
  * here against the live rows.
  *
- * INVITE EMAIL IS DEFERRED (Resend-ready): the invited user is created with
+ * INVITE EMAIL (iteration-7 §6): the invited user is created with
  * account_type=restaurant + verified=false and a random password they don't
- * know. Claiming the account will go through the password-reset flow once
- * the invite email ships; no email is sent in this release (emailSent is
+ * know. The claim link is a single-use reset token valid 24h (HMAC-signed,
+ * bound to the account's updated timestamp). emailSent=false when Resend is
+ * not configured — the UI shows a note.
  * always false, honestly).
  */
 
@@ -161,14 +162,33 @@ export const inviteMemberFn = createServerFn({ method: "POST" })
         role,
         status: "active",
       });
+
+      // Invite email for NEW users only (existing accounts already have a
+      // password). Uses the portal's reset-password route with a 24h token.
+      let emailSent = false;
+      if (!existingUser) {
+        const { sendEmail, getResendConfig, createEmailToken, RESET_TTL_MS, getSessionSecret } = await import("@munchmap/api");
+        const userRow = await guard.suPb.collection(PB_COLLECTIONS.users).getOne(userId, { requestKey: null });
+        const claimToken = createEmailToken(getSessionSecret(), "reset_password", userId, RESET_TTL_MS, String(userRow.updated));
+        const origin = process.env.PUBLIC_APP_URL ?? "http://localhost:3001";
+        const claimLink = `${origin}/auth/reset-password?token=${encodeURIComponent(claimToken)}`;
+        const result = await sendEmail(getResendConfig(), {
+          to: email,
+          subject: "You have been added to a MunchMap restaurant team",
+          html: `<p>You have been added as ${role} of a restaurant on MunchMap.</p><p><a href="${claimLink}">Set your password and claim your account</a></p><p>This link works for 24 hours and can be used once.</p>`,
+          text: `Claim your MunchMap account: ${claimLink} (valid 24 hours)`,
+        });
+        emailSent = result.ok;
+        if (!result.ok) {
+          console.error(`[staff-invite] email skipped or failed (${result.reason}) — claim link: ${claimLink}`);
+        }
+      }
       return fnOk({
         invited: true,
+        emailSent,
         memberId: membership.id,
         email,
         role,
-        // DEFERRED: invite email (claim instructions / password reset link)
-        // is Resend-ready but not wired in this release.
-        emailSent: false,
       });
     } catch (error) {
       if (error instanceof GuardError) return fnError(error.code, error.details);

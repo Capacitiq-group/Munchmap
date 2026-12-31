@@ -114,8 +114,6 @@ quote card, collage, dark hero, grid, closed state).
   admin-side reset is possible (superuser MFA row delete) — a dedicated UI is
   deferred and listed as a gap.
 
-## Routing audit results
-
 *(filled after agents report)*
 
 ## Exact test counts

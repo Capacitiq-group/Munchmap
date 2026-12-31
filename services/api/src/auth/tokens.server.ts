@@ -10,7 +10,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 export const VERIFY_TTL_MS = 24 * 60 * 60 * 1000; // 24h
 export const RESET_TTL_MS = 60 * 60 * 1000; // 1h
 
-export type TokenPurpose = "verify_email" | "reset_password";
+export type TokenPurpose = "verify_email" | "reset_password" | "mfa_recovery";
 
 function b64url(input: Buffer | string): string {
   return Buffer.from(input).toString("base64url");

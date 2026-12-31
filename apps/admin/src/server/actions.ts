@@ -812,6 +812,9 @@ export const suspendUserFn = createServerFn({ method: "POST" })
       if (String(user.account_type ?? "") === "staff") {
         return { ok: false, code: "staff_protected", message: "Staff accounts cannot be suspended from this console." };
       }
+      // Iteration-7 §4: the field is now ENFORCED (login/order/review gates)
+      // alongside the audit record.
+      await pb.collection(PB_COLLECTIONS.users).update(data.userId, { suspended: true });
       await writeAuditEntry(
         pb,
         staffUserId,
@@ -834,7 +837,7 @@ export const reinstateUserFn = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<ActionResult> => {
     const { pb, staffUserId } = await requireStaff(data.token);
     try {
-      await pb.collection(PB_COLLECTIONS.users).getOne(data.userId, { requestKey: null });
+      await pb.collection(PB_COLLECTIONS.users).update(data.userId, { suspended: false });
       await writeAuditEntry(
         pb,
         staffUserId,
@@ -957,6 +960,31 @@ export const chargebackDecisionFn = createServerFn({ method: "POST" })
         stage: "closed",
         resolution_note: data.resolutionNote.trim().slice(0, 500),
       });
+      return { ok: true };
+    } catch (err) {
+      return toActionResult(err);
+    }
+  });
+
+
+/** RESET MFA (iteration-7 §5): clears the enrolment, audited (mfa_reset). */
+export const resetMfaFn = createServerFn({ method: "POST" })
+  .validator((input: unknown) =>
+    z.object({ token: z.string().min(1), userId: pbIdSchema, reason: z.string().min(1).max(500) }).parse(input),
+  )
+  .handler(async ({ data }): Promise<ActionResult> => {
+    const { pb, staffUserId } = await requireStaff(data.token);
+    try {
+      const { adminResetMfa } = await import("@munchmap/api");
+      await adminResetMfa(pb, data.userId);
+      await writeAuditEntry(
+        pb,
+        staffUserId,
+        "mfa_reset",
+        AUDIT_TARGET_COLLECTIONS.users,
+        data.userId,
+        data.reason.trim(),
+      );
       return { ok: true };
     } catch (err) {
       return toActionResult(err);

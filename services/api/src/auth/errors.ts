@@ -16,6 +16,7 @@ export type AuthErrorCode =
   | "password_reset_invalid"
   | "no_restaurant_access"
   | "suspended"
+  | "account_suspended"
   | "unexpected";
 
 export const MESSAGES: Record<AuthErrorCode, string> = {
@@ -34,6 +35,7 @@ export const MESSAGES: Record<AuthErrorCode, string> = {
   password_reset_invalid: "That reset link has expired or was already used.",
   no_restaurant_access: "Your account isn't linked to a restaurant yet.",
   suspended: "This restaurant account is suspended. Please contact support.",
+  account_suspended: "This account has been suspended. Please contact support.",
   unexpected: "Something went wrong. Please try again.",
 };
 
