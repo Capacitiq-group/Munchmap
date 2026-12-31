@@ -1,10 +1,257 @@
-import { PlaceholderScreen } from "./placeholder.js";
+/**
+ * Billing (iteration 3): current subscription state (trial countdown,
+ * billing state with the right warnings, orders-disabled banner, current
+ * period end), the mock payment-method form (real Paystack vaulting is
+ * deferred — the server records a mock marker only) and the Growth/Business
+ * plans shown as "Coming — not purchasable".
+ */
 
-export function BillingScreen() {
+import { useState } from "react";
+import { SUBSCRIPTION_PLANS } from "@munchmap/types";
+import { billingOverviewFn, savePaymentMethodFn } from "../../server/billing.js";
+import { Button, Card, Money, StatusBadge } from "@munchmap/ui";
+
+function describeError(error: { code: string; details?: Record<string, string>; message?: string }): string {
+  if (error.message) return error.message;
+  if (error.details) return Object.values(error.details).join(" ");
+  return `Something went wrong (${error.code}).`;
+}
+import type { BillingOverviewDto } from "../../lib/api-types.js";
+
+function daysUntil(dateIso: string | null, now = Date.now()): number | null {
+  if (!dateIso) return null;
+  const target = new Date(dateIso).getTime();
+  if (!Number.isFinite(target)) return null;
+  return Math.max(0, Math.ceil((target - now) / (24 * 60 * 60 * 1000)));
+}
+
+function formatDate(dateIso: string | null): string {
+  return dateIso ? dateIso.slice(0, 10) : "—";
+}
+
+const STATE_MESSAGES: Record<string, { tone: "info" | "warn" | "bad"; text: string }> = {
+  trial: { tone: "info", text: "Free trial running — every feature is available." },
+  active: { tone: "info", text: "Subscription active — thank you." },
+  past_due: {
+    tone: "warn",
+    text: "Your last payment failed. Update your card below — orders keep flowing during the grace window.",
+  },
+  grace: {
+    tone: "warn",
+    text: "You're in the 7-day grace window after a failed payment. New orders pause when it ends.",
+  },
+  cancelled: {
+    tone: "warn",
+    text: "Cancelled — you keep access until the end of the paid period; history stays readable.",
+  },
+  expired: { tone: "bad", text: "Subscription expired — new orders are paused until payment succeeds." },
+};
+
+export function BillingScreen({ overview }: { overview: BillingOverviewDto | null }) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [cardholder, setCardholder] = useState("");
+  const [cardNumber, setCardNumber] = useState("");
+  const [expiry, setExpiry] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState(overview?.paymentMethod ?? null);
+
+  if (!overview) {
+    return (
+      <section>
+        <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Billing</h1>
+        <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
+          Billing could not be loaded — refresh the page.
+        </p>
+      </section>
+    );
+  }
+
+  const subscription = overview.subscription;
+  const state = subscription ? STATE_MESSAGES[subscription.status] ?? null : null;
+  const trialDaysLeft = subscription ? daysUntil(subscription.trialEndsAt) : null;
+  const graceDaysLeft = subscription ? daysUntil(subscription.graceEndsAt) : null;
+
+  const currentPlan = SUBSCRIPTION_PLANS.find((plan) => plan.id === "starter")!;
+  const comingPlans = SUBSCRIPTION_PLANS.filter((plan) => plan.id !== "starter" && plan.id !== "enterprise");
+
+  async function handleSaveCard() {
+    const last4 = cardNumber.replace(/\D/g, "").slice(-4);
+    setError(null);
+    setNotice(null);
+    if (last4.length !== 4) {
+      setError("Enter a card number — only the last four digits are stored (mock).");
+      return;
+    }
+    setSaving(true);
+    const result = await savePaymentMethodFn({
+      data: {
+        last4,
+        cardholderName: cardholder,
+        expiryMonth: expiry.split("/")[0]?.trim() ?? "",
+        expiryYear: expiry.split("/")[1]?.trim() ?? "",
+      },
+    });
+    setSaving(false);
+    if (!result.ok) {
+      setError(describeError(result.error));
+      return;
+    }
+    setPaymentMethod({ masked: result.data.masked, mock: true });
+    setCardNumber("");
+    setNotice(`Card ${result.data.masked} saved (mock Paystack — real vaulting is deferred).`);
+    void billingOverviewFn();
+  }
+
   return (
-    <PlaceholderScreen
-      title="Billing"
-      description="Fees, settlements and invoices."
-    />
+    <section>
+      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Billing</h1>
+      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+        {overview.organisationName ? `Organisation: ${overview.organisationName}` : "Subscription for your organisation"} ·
+        monthly in advance
+      </p>
+
+      {subscription?.ordersDisabled ? (
+        <div className="mt-4 rounded-lg border-2 border-red-400 bg-red-50 px-4 py-3 dark:border-red-700 dark:bg-red-900/30">
+          <p className="text-base font-semibold text-red-800 dark:text-red-200">New orders paused</p>
+          <p className="mt-1 text-sm text-red-700 dark:text-red-300">
+            The subscription is past its grace period. Update your payment method to restore order intake —
+            your menu, orders and history remain viewable.
+          </p>
+        </div>
+      ) : null}
+
+      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-base font-semibold text-stone-900 dark:text-stone-100">
+              {currentPlan.name} — <Money cents={subscription?.priceCents ?? currentPlan.monthlyPriceCents} /> / month
+            </p>
+            <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+              Current period ends {formatDate(subscription?.currentPeriodEnd ?? null)}
+            </p>
+          </div>
+          {subscription ? <StatusBadge status={subscription.status} /> : null}
+        </div>
+
+        {subscription?.status === "trial" ? (
+          <p className="mt-3 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-800 dark:bg-sky-900/30 dark:text-sky-200">
+            Trial ends {formatDate(subscription.trialEndsAt)}
+            {trialDaysLeft !== null ? ` — ${trialDaysLeft} day${trialDaysLeft === 1 ? "" : "s"} left.` : "."}
+          </p>
+        ) : null}
+        {subscription && state ? (
+          <p
+            className={
+              "mt-3 rounded-lg px-3 py-2 text-sm " +
+              (state.tone === "bad"
+                ? "bg-red-50 text-red-800 dark:bg-red-900/30 dark:text-red-200"
+                : state.tone === "warn"
+                  ? "bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
+                  : "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300")
+            }
+          >
+            {state.text}
+            {subscription.status === "past_due" && graceDaysLeft !== null && graceDaysLeft > 0
+              ? ` Grace ends ${formatDate(subscription.graceEndsAt)} (${graceDaysLeft} day${graceDaysLeft === 1 ? "" : "s"}).`
+              : ""}
+          </p>
+        ) : null}
+        {subscription?.cancelAtPeriodEnd ? (
+          <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">
+            Cancellation scheduled for the end of the current period — historical orders stay readable.
+          </p>
+        ) : null}
+      </Card>
+
+      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
+        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Payment method</h2>
+        <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+          {paymentMethod
+            ? `Saved card: ${paymentMethod.masked}`
+            : "No card on file. Real Paystack vaulting is deferred — this form stores a mock marker only (nothing is charged)."}
+        </p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label className="text-sm">
+            <span className="text-stone-600 dark:text-stone-300">Cardholder name</span>
+            <input
+              value={cardholder}
+              onChange={(event) => setCardholder(event.target.value)}
+              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
+              placeholder="Name on card"
+            />
+          </label>
+          <label className="text-sm">
+            <span className="text-stone-600 dark:text-stone-300">Card number (mock)</span>
+            <input
+              value={cardNumber}
+              onChange={(event) => setCardNumber(event.target.value)}
+              inputMode="numeric"
+              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
+              placeholder="4242 4242 4242 4242"
+            />
+          </label>
+          <label className="text-sm">
+            <span className="text-stone-600 dark:text-stone-300">Expiry (MM/YY)</span>
+            <input
+              value={expiry}
+              onChange={(event) => setExpiry(event.target.value)}
+              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
+              placeholder="12/29"
+            />
+          </label>
+        </div>
+        {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
+        {notice ? (
+          <p className="mt-2 text-sm text-emerald-700 dark:text-emerald-300">{notice}</p>
+        ) : null}
+        <Button variant="primary" className="mt-3" onClick={() => void handleSaveCard()} disabled={saving}>
+          {saving ? "Saving…" : paymentMethod ? "Update card" : "Add card"}
+        </Button>
+      </Card>
+
+      <h2 className="mt-8 text-base font-semibold text-stone-900 dark:text-stone-100">Plans</h2>
+      <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Card className="border-2 border-brand dark:border-emerald-600 dark:bg-stone-900">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">{currentPlan.name}</p>
+            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
+              Current
+            </span>
+          </div>
+          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+            <Money cents={currentPlan.monthlyPriceCents} /> / month
+          </p>
+          <ul className="mt-2 flex flex-col gap-1 text-xs text-stone-600 dark:text-stone-300">
+            {currentPlan.softwareFeatures.map((feature) => (
+              <li key={feature}>· {feature}</li>
+            ))}
+          </ul>
+        </Card>
+        {comingPlans.map((plan) => (
+          <Card key={plan.id} className="opacity-70 dark:bg-stone-900">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">{plan.name}</p>
+              <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-stone-600 dark:bg-stone-800 dark:text-stone-300">
+                Coming
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+              <Money cents={plan.monthlyPriceCents} /> / month — not purchasable yet
+            </p>
+            <ul className="mt-2 flex flex-col gap-1 text-xs text-stone-500 dark:text-stone-400">
+              {plan.softwareFeatures.map((feature) => (
+                <li key={feature}>· {feature}</li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs italic text-stone-400">Proposed plan — no purchase action.</p>
+          </Card>
+        ))}
+      </div>
+      <p className="mt-4 text-xs text-stone-400">
+        Plans differ by software features only — never by fees (commission is 0 on every plan). Enterprise
+        pricing is handled by the MunchMap sales team.
+      </p>
+    </section>
   );
 }

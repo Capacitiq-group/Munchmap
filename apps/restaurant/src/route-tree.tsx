@@ -22,7 +22,22 @@ import {
   signOutFn,
   verifyEmailFn,
 } from "./server/api.js";
-import type { ApiResult, OrdersListDto, PortalStatus, SecurityOverviewDto } from "./lib/api-types.js";
+import { kdsBootstrapFn, orderingMenuFn, tablesOverviewFn } from "./server/ops.js";
+import { menuAdminFn } from "./server/menu.js";
+import { billingOverviewFn } from "./server/billing.js";
+import { websiteDataFn } from "./server/website.js";
+import type {
+  ApiResult,
+  BillingOverviewDto,
+  KdsBootstrapDto,
+  MenuAdminDto,
+  OrderingMenuDto,
+  OrdersListDto,
+  PortalStatus,
+  SecurityOverviewDto,
+  TablesOverviewDto,
+  WebsiteDataDto,
+} from "./lib/api-types.js";
 import type { PortalSessionState } from "@munchmap/api";
 import { LoginScreen } from "./screens/auth/login.js";
 import { RegisterScreen } from "./screens/auth/register.js";
@@ -35,6 +50,11 @@ import { DashboardScreen } from "./screens/app/dashboard.js";
 import { OnboardingScreen } from "./screens/app/onboarding.js";
 import { MenuScreen } from "./screens/app/menu.js";
 import { OrdersScreen } from "./screens/app/orders.js";
+import { CounterScreen } from "./screens/app/counter.js";
+import { WaiterScreen } from "./screens/app/waiter.js";
+import { TablesScreen } from "./screens/app/tables.js";
+import { KdsScreen } from "./screens/app/kds.js";
+import { WebsiteScreen } from "./screens/app/website.js";
 import { ReviewsScreen } from "./screens/app/reviews.js";
 import { BillingScreen } from "./screens/app/billing.js";
 import { SettingsScreen } from "./screens/app/settings.js";
@@ -282,8 +302,15 @@ export const dashboardRoute = createRoute({
 export const menuRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "menu",
-  loader: () => guardAppChild("page"),
-  component: MenuScreen,
+  loader: async (): Promise<{ menu: MenuAdminDto | null }> => {
+    await guardAppChild("page");
+    const res = await menuAdminFn();
+    return { menu: res.ok ? res.data : null };
+  },
+  component: function MenuRoute() {
+    const data = menuRoute.useLoaderData();
+    return <MenuScreen menu={data.menu} />;
+  },
 });
 
 export const ordersRoute = createRoute({
@@ -300,6 +327,79 @@ export const ordersRoute = createRoute({
   },
 });
 
+export const counterRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "counter",
+  loader: async (): Promise<{ menu: OrderingMenuDto | null }> => {
+    await guardAppChild("page");
+    const res = await orderingMenuFn();
+    return { menu: res.ok ? res.data : null };
+  },
+  component: function CounterRoute() {
+    const data = counterRoute.useLoaderData();
+    return <CounterScreen menu={data.menu} />;
+  },
+});
+
+export const waiterRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "waiter",
+  loader: async (): Promise<{ menu: OrderingMenuDto | null; tables: TablesOverviewDto | null }> => {
+    await guardAppChild("page");
+    const [menuRes, tablesRes] = await Promise.all([orderingMenuFn(), tablesOverviewFn()]);
+    return {
+      menu: menuRes.ok ? menuRes.data : null,
+      tables: tablesRes.ok ? tablesRes.data : null,
+    };
+  },
+  component: function WaiterRoute() {
+    const data = waiterRoute.useLoaderData();
+    return <WaiterScreen menu={data.menu} tables={data.tables?.tables ?? null} />;
+  },
+});
+
+export const tablesRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "tables",
+  loader: async (): Promise<{ tables: TablesOverviewDto | null }> => {
+    await guardAppChild("page");
+    const res = await tablesOverviewFn();
+    return { tables: res.ok ? res.data : null };
+  },
+  component: function TablesRoute() {
+    const data = tablesRoute.useLoaderData();
+    return <TablesScreen data={data.tables} />;
+  },
+});
+
+export const kdsRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "kds",
+  loader: async (): Promise<{ bootstrap: KdsBootstrapDto | null }> => {
+    await guardAppChild("page");
+    const res = await kdsBootstrapFn();
+    return { bootstrap: res.ok ? res.data : null };
+  },
+  component: function KdsRoute() {
+    const data = kdsRoute.useLoaderData();
+    return <KdsScreen bootstrap={data.bootstrap} />;
+  },
+});
+
+export const websiteRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "website",
+  loader: async (): Promise<{ website: WebsiteDataDto | null }> => {
+    await guardAppChild("page");
+    const res = await websiteDataFn();
+    return { website: res.ok ? res.data : null };
+  },
+  component: function WebsiteRoute() {
+    const data = websiteRoute.useLoaderData();
+    return <WebsiteScreen data={data.website} />;
+  },
+});
+
 export const reviewsRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "reviews",
@@ -310,8 +410,15 @@ export const reviewsRoute = createRoute({
 export const billingRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "billing",
-  loader: () => guardAppChild("page"),
-  component: BillingScreen,
+  loader: async (): Promise<{ overview: BillingOverviewDto | null }> => {
+    await guardAppChild("page");
+    const res = await billingOverviewFn();
+    return { overview: res.ok ? res.data : null };
+  },
+  component: function BillingRoute() {
+    const data = billingRoute.useLoaderData();
+    return <BillingScreen overview={data.overview} />;
+  },
 });
 
 function SettingsRouteComponent() {
@@ -349,6 +456,11 @@ export const routeTree = rootRoute.addChildren([
     onboardingRoute,
     menuRoute,
     ordersRoute,
+    counterRoute,
+    waiterRoute,
+    tablesRoute,
+    kdsRoute,
+    websiteRoute,
     reviewsRoute,
     billingRoute,
     settingsRoute,

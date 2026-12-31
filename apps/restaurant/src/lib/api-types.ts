@@ -16,6 +16,16 @@ export type AuthErrorPayload = {
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: AuthErrorPayload };
 
+/**
+ * Result shape for the iteration-3 domain server functions. Domain error
+ * codes are stable strings (profile/order/subscription codes + "forbidden",
+ * "not_found", "invalid_status_transition", "unexpected"); `details` carries
+ * per-field messages for validation failures.
+ */
+export type FnError = { code: string; details?: Record<string, string>; message?: string };
+
+export type FnResult<T> = { ok: true; data: T } | { ok: false; error: FnError };
+
 /** Outcome of the two-stage login (and of the MFA challenge step). */
 export interface LoginOutcome {
   next: "signed_in" | "unverified" | "mfa_required";
@@ -55,11 +65,336 @@ export interface OrderListItem {
   orderReference: string;
   status: string;
   paymentStatus: string;
+  paymentMethod: string;
+  channel: string;
+  deliveryMode: string;
+  isGroupOrder: boolean;
   orderTotalCents: number;
   submittedAt: string | null;
+  createdAt: string;
+  deliveryJobStatus: string | null;
 }
 
 export interface OrdersListDto {
   orders: OrderListItem[];
   restaurantName: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// order intake (iteration 3)
+// ---------------------------------------------------------------------------
+
+/** Integer-cents fee breakdown — money is ALWAYS integer cents (ZAR). */
+export interface OrderFeeBreakdownDto {
+  foodSubtotalPreDiscountCents: number;
+  discountTotalCents: number;
+  foodSubtotalPostDiscountCents: number;
+  deliveryCents: number;
+  lowOrderFeeCents: number;
+  coordinationFeeTotalCents: number;
+  feesTotalCents: number;
+  creditsAppliedCents: number;
+  deliveryProcessingFeeCents: number;
+  orderTotalCents: number;
+}
+
+export interface OrderDetailItemDto {
+  id: string;
+  name: string;
+  quantity: number;
+  unitPriceCents: number;
+  lineTotalCents: number;
+  notes: string;
+  participantName: string | null;
+}
+
+export interface OrderDetailParticipantDto {
+  id: string;
+  displayName: string;
+  preDiscountFoodSubtotalCents: number;
+  discountAllocationCents: number;
+  postDiscountFoodSubtotalCents: number;
+  coordinationFeeCents: number;
+  lowOrderFeeShareCents: number;
+  participantTotalCents: number;
+}
+
+export interface OrderDetailDto {
+  id: string;
+  orderReference: string;
+  channel: string;
+  status: string;
+  paymentStatus: string;
+  paymentCollectedBy: string;
+  paymentMethod: string;
+  deliveryMode: string;
+  isGroupOrder: boolean;
+  currency: string;
+  fees: OrderFeeBreakdownDto;
+  submittedAt: string | null;
+  collectionReference: string | null;
+  delivery: {
+    contactName: string;
+    contactPhone: string;
+    addressLine1: string;
+    suburb: string;
+    city: string;
+    notes: string;
+  } | null;
+  items: OrderDetailItemDto[];
+  participants: OrderDetailParticipantDto[];
+  deliveryJob: { status: string; provider: string; trackingUrl: string } | null;
+}
+
+export interface UpdateOrderStatusDto {
+  updated: true;
+  status: string;
+  adjustmentId: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// counter / waiter till + tables + KDS (iteration 3)
+// ---------------------------------------------------------------------------
+
+export interface ServiceFlagsDto {
+  deliveryEnabled: boolean;
+  collectionEnabled: boolean;
+  deliveryMode: string;
+  dineInEnabled: boolean;
+  payAtTillEnabled: boolean;
+  cashAtTillEnabled: boolean;
+  groupOrderEnabled: boolean;
+}
+
+export interface OrderingMenuDto {
+  restaurantName: string;
+  flags: ServiceFlagsDto;
+  categories: { id: string; name: string }[];
+  items: { id: string; categoryId: string; name: string; priceCents: number }[];
+}
+
+export interface TillOrderResultDto {
+  orderId: string;
+  orderReference: string;
+  orderTotalCents: number;
+  tableLabel: string | null;
+}
+
+export interface TablesOverviewDto {
+  tables: { id: string; label: string; seats: number; isActive: boolean }[];
+  sessions: {
+    id: string;
+    tableLabel: string;
+    status: string;
+    openedAt: string | null;
+    closedAt: string | null;
+    participants: { id: string; displayName: string; joinedAt: string | null }[];
+  }[];
+}
+
+export interface KdsTicketItemDto {
+  participant: string;
+  name: string;
+  quantity: number;
+  notes: string;
+}
+
+export interface KdsTicketDto {
+  id: string;
+  orderId: string;
+  status: string;
+  createdAt: string;
+  items: KdsTicketItemDto[];
+}
+
+/**
+ * KDS realtime bootstrap. The user's own PocketBase token is returned to
+ * their browser (after the session-cookie check) so the client can subscribe
+ * to kitchen_tickets and push status updates with the member-guarded rules.
+ */
+export interface KdsBootstrapDto {
+  browserUrl: string;
+  token: string;
+  restaurantId: string;
+  tickets: KdsTicketDto[];
+}
+
+// ---------------------------------------------------------------------------
+// menu management (iteration 3)
+// ---------------------------------------------------------------------------
+
+export interface MenuAdminCategoryDto {
+  id: string;
+  name: string;
+  displayOrder: number;
+  isActive: boolean;
+}
+
+export interface MenuAdminItemDto {
+  id: string;
+  categoryId: string;
+  name: string;
+  description: string;
+  priceCents: number;
+  isAvailable: boolean;
+  isFeatured: boolean;
+  dietaryTags: string[];
+  imageNames: string[];
+  allergens: string;
+}
+
+export interface MenuAdminDto {
+  categories: MenuAdminCategoryDto[];
+  items: MenuAdminItemDto[];
+}
+
+export interface MenuItemImageInput {
+  fileName: string;
+  mimeType: string;
+  base64: string;
+  sizeBytes: number;
+}
+
+// ---------------------------------------------------------------------------
+// website & profile editor (iteration 3)
+// ---------------------------------------------------------------------------
+
+/** One day's trading hours. Times are local HH:MM strings ("08:30"). */
+export interface DayHours {
+  open: string;
+  close: string;
+  closed: boolean;
+}
+
+export type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+
+export type WeeklyHours = Record<DayKey, DayHours>;
+
+export interface BrandTokenOptionDto {
+  token: string;
+  hex: string;
+}
+
+export interface WebsiteMediaAssetDto {
+  id: string;
+  kind: string;
+  fileName: string;
+  altText: string;
+  rightsConfirmed: boolean;
+  isAiGenerated: boolean;
+  sizeBytes: number;
+  url: string | null;
+}
+
+export interface ContentReportDto {
+  id: string;
+  reason: string;
+  status: string;
+  note: string;
+  createdAt: string;
+}
+
+export interface ProfileVersionDto {
+  id: string;
+  version: number;
+  publishedAt: string | null;
+}
+
+export interface WebsiteDataDto {
+  restaurant: {
+    id: string;
+    name: string;
+    slug: string;
+    status: string;
+    description: string;
+    logoUrl: string | null;
+    coverImageUrl: string | null;
+    cuisinesCount: number;
+    hasLocation: boolean;
+    hasContact: boolean;
+    hasMenuWithPricedItems: boolean;
+    orderingEnabled: boolean;
+    flags: ServiceFlagsDto;
+    contact: {
+      phone: string;
+      contactEmail: string;
+      websiteUrl: string;
+      instagramUrl: string;
+      facebookUrl: string;
+    };
+  };
+  profile: {
+    layoutPreset: string;
+    sectionOrder: string[];
+    brandTokens: { primaryToken?: string; accentToken?: string; backgroundToken?: string };
+    typographyPreset: string;
+    story: string;
+    aiDisclosure: boolean;
+    publishStatus: string;
+  } | null;
+  hours: WeeklyHours | null;
+  versions: ProfileVersionDto[];
+  media: WebsiteMediaAssetDto[];
+  contentReports: ContentReportDto[];
+  completeness: { score: number; indexable: boolean; missing: string[] } | null;
+  brandTokenOptions: BrandTokenOptionDto[];
+  typographyPresets: string[];
+  galleryLimit: number;
+}
+
+export interface MediaAssetDto {
+  id: string;
+  kind: string;
+  fileName: string;
+  altText: string;
+  rightsConfirmed: boolean;
+  isAiGenerated: boolean;
+  sizeBytes: number;
+  url: string | null;
+}
+
+export interface PublishProfileResultDto {
+  version: number;
+  publishStatus: "published";
+  indexable: boolean;
+  completenessScore: number;
+  warnings: string[];
+}
+
+export interface RollbackResultDto {
+  rolledBackTo: number;
+  newVersion: number;
+  indexable: boolean;
+}
+
+export interface SaveServiceFlagsDto {
+  saved: true;
+}
+
+// ---------------------------------------------------------------------------
+// billing (iteration 3)
+// ---------------------------------------------------------------------------
+
+export interface SubscriptionDto {
+  planId: string;
+  status: string;
+  priceCents: number;
+  trialEndsAt: string | null;
+  currentPeriodStart: string | null;
+  currentPeriodEnd: string | null;
+  graceEndsAt: string | null;
+  ordersDisabled: boolean;
+  cancelAtPeriodEnd: boolean;
+}
+
+export interface BillingOverviewDto {
+  organisationName: string | null;
+  subscription: SubscriptionDto | null;
+  paymentMethod: { masked: string; mock: true } | null;
+}
+
+export interface SavePaymentMethodDto {
+  saved: true;
+  masked: string;
+  mock: true;
 }

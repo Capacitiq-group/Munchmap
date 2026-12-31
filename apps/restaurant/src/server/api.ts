@@ -294,7 +294,7 @@ export const securityOverviewFn = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** Read-only order list for the signed-in user's restaurant (user token). */
+/** Order list for the signed-in user's restaurant (user token; rules decide read access). */
 export const ordersFn = createServerFn({ method: "GET" }).handler(async (): Promise<ApiResult<OrdersListDto>> => {
   try {
     const deps = await loadDeps();
@@ -312,21 +312,42 @@ export const ordersFn = createServerFn({ method: "GET" }).handler(async (): Prom
     const pb = deps.pb.userPb(session.token);
     const list = await pb.collection(PB_COLLECTIONS.orders).getList(1, 50, {
       filter: `restaurant = "${membership.restaurant.id}"`,
-      sort: "-submitted_at",
+      sort: "-created",
       requestKey: null,
     });
+    // Delivery job status (worker-driven) — superuser read, scoped to the
+    // restaurant we have just proven membership for.
+    const jobRows = await suPb
+      .collection(PB_COLLECTIONS.deliveryJobs)
+      .getFullList({
+        filter: `restaurant = "${membership.restaurant.id}"`,
+        requestKey: null,
+      })
+      .catch(() => []);
+    const jobStatusByOrder = new Map(
+      jobRows.map((job) => [String((job as unknown as Record<string, unknown>).order ?? ""), String((job as unknown as Record<string, unknown>).status ?? "")]),
+    );
     return {
       ok: true,
       data: {
         restaurantName: membership.restaurant.name,
-        orders: list.items.map((order) => ({
-          id: order.id,
-          orderReference: String(order.order_reference ?? ""),
-          status: String(order.status ?? ""),
-          paymentStatus: String(order.payment_status ?? ""),
-          orderTotalCents: Number(order.order_total_cents ?? 0),
-          submittedAt: order.submitted_at ? String(order.submitted_at) : null,
-        })),
+        orders: list.items.map((order) => {
+          const r = order as unknown as Record<string, unknown>;
+          return {
+            id: order.id,
+            orderReference: String(r.order_reference ?? ""),
+            status: String(r.status ?? ""),
+            paymentStatus: String(r.payment_status ?? ""),
+            paymentMethod: String(r.payment_method ?? ""),
+            channel: String(r.channel ?? ""),
+            deliveryMode: String(r.delivery_mode ?? ""),
+            isGroupOrder: r.is_group_order === true,
+            orderTotalCents: Number(r.order_total_cents ?? 0),
+            submittedAt: r.submitted_at ? String(r.submitted_at) : null,
+            createdAt: order.created,
+            deliveryJobStatus: jobStatusByOrder.get(order.id) ?? null,
+          };
+        }),
       },
     };
   } catch (error) {
