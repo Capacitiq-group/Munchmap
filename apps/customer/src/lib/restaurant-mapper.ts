@@ -4,6 +4,19 @@
  * server-side toPublicRestaurant projection; only public fields survive.
  */
 import type { PublicRestaurantDto } from "@munchmap/types";
+import { pocketbaseBrowserUrl } from "./pocketbase";
+
+/**
+ * Resolves a PocketBase file field (which stores just the filename) to an
+ * absolute, browser-reachable URL against the PUBLIC PocketBase origin.
+ * Records that already store an absolute URL pass through unchanged.
+ */
+export function absoluteFileUrl(collection: string, recordId: string, filename: string): string {
+  if (!filename) return "";
+  if (/^https?:\/\//i.test(filename)) return filename;
+  const base = pocketbaseBrowserUrl().replace(/\/$/, "");
+  return `${base}/api/files/${collection}/${recordId}/${filename}`;
+}
 
 export interface RawRestaurantRecord {
   id: string;
@@ -46,8 +59,12 @@ export function mapPublicRestaurant(
     // Restaurants store their city on the related location record.
     city: String(record.expand?.location?.city ?? ""),
     cuisines: opts.cuisineNames ?? [],
-    logoUrl: record.logo ? String(record.logo) : undefined,
-    coverImageUrl: record.cover_image ? String(record.cover_image) : undefined,
+    logoUrl: record.logo
+      ? absoluteFileUrl("restaurants", String(record.id), String(record.logo))
+      : undefined,
+    coverImageUrl: record.cover_image
+      ? absoluteFileUrl("restaurants", String(record.id), String(record.cover_image))
+      : undefined,
     averageRating: Number(record.average_rating ?? 0),
     reviewCount: Number(record.review_count ?? 0),
     isOpen,

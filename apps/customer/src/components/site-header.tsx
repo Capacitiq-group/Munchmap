@@ -13,12 +13,23 @@ export function SiteHeader() {
           MunchMap
         </Link>
         <nav className="flex items-center gap-1 text-sm">
-          <Link to="/order-status" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100">
+          <Link to="/discover" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100" activeProps={{ className: "bg-stone-100" }}>
+            Discover
+          </Link>
+          <Link to="/order-status" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100" activeProps={{ className: "bg-stone-100" }}>
             My orders
+          </Link>
+          <Link to="/credits" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100" activeProps={{ className: "bg-stone-100" }}>
+            Credits
+          </Link>
+          <Link to="/favourites" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100" activeProps={{ className: "bg-stone-100" }}>
+            Favourites
           </Link>
           {user ? (
             <>
-              <span className="px-2 text-stone-500">{user.name || user.email}</span>
+              <Link to="/account" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100" activeProps={{ className: "bg-stone-100" }}>
+                {user.name || user.email}
+              </Link>
               <Button
                 variant="ghost"
                 onClick={() => {

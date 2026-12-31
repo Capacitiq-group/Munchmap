@@ -41,6 +41,16 @@ const inputSchema = z.object({
     .optional(),
   discountCode: z.string().max(40).optional(),
   creditsToApplyCents: z.number().int().min(0).optional(),
+  /** Live Uber Direct quote (shape per @munchmap/api UberQuote). */
+  deliveryQuote: z
+    .object({
+      quote_id: z.string().min(1),
+      fee_cents: z.number().int().min(0),
+      eta_minutes: z.number().int().min(0),
+      expires_at: z.string().min(1),
+      deliverable: z.boolean(),
+    })
+    .optional(),
   token: z.string().optional(),
 });
 
@@ -51,6 +61,7 @@ export interface CreateOrderOutcome {
   code?: string;
   message?: string;
   fieldErrors?: Record<string, string>;
+  orderId?: string;
   orderReference?: string;
   collectionReference?: string;
   totals?: {
@@ -62,12 +73,19 @@ export interface CreateOrderOutcome {
     coordinationFeeTotalCents: number;
     feesTotalCents: number;
     creditsAppliedCents: number;
+    deliveryProcessingFeeCents: number;
     orderTotalCents: number;
   };
   paystackSplit?: {
     subaccountAmountCents: number;
     mainAccountAmountCents: number;
     chargeCents: number;
+  } | null;
+  /** Separate checkout line: "Payment processing fee (delivery)" + disclosure. */
+  passThrough?: {
+    passThroughCents: number;
+    checkoutLineLabel: string;
+    disclosureText: string;
   } | null;
   /** True when Paystack is in mock mode (no live charge was made). */
   mockPayment: boolean;
@@ -146,14 +164,19 @@ export const createOrderFn = createServerFn({ method: "POST" })
             }
           : {}),
         ...(data.creditsToApplyCents ? { creditsToApplyCents: data.creditsToApplyCents } : {}),
+        ...(data.deliveryQuote ? { deliveryQuote: data.deliveryQuote } : {}),
+        // Checkout estimate method for the delivery pass-through line.
+        paymentMethodHint: "card" as const,
       });
 
       return {
         ok: true,
+        orderId: result.orderId,
         orderReference: result.orderReference,
         collectionReference: result.collectionReference,
         totals: result.totals,
         paystackSplit: result.paystackSplit,
+        ...(result.passThrough ? { passThrough: result.passThrough } : {}),
         mockPayment,
         ...(mockPayment
           ? {}

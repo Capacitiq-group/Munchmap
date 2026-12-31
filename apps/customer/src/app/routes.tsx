@@ -4,24 +4,40 @@
  * codegen in the data path (see README "Routing" for the one generated
  * appeasement file the Start toolchain requires).
  *
- * SSR rule: type-check must always pass, so loaders are plain loaders (no
- * server-function serialization constraints) reading PocketBase directly.
+ * SSR rule: type-check must always pass. Domain data flows through server
+ * functions (createServerFn) that project to public DTOs server-side — raw
+ * records NEVER reach the client. Per-page titles/meta/canonical/robots come
+ * from each route's `head()` option, rendered through <HeadContent> in the
+ * root document (iteration 3 §11 SEO).
  */
 import { z } from "zod";
-import { createRootRoute, createRoute, Link, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, createRoute, Link, Outlet, Scripts, redirect } from "@tanstack/react-router";
 import { Card } from "@munchmap/ui";
-import { PB_COLLECTIONS } from "@munchmap/types";
 import { SiteHeader } from "../components/site-header";
-import { HomePage, type HomeLoaderData } from "../pages/home";
+import { HomePage } from "../pages/home";
 import { SearchPage, type SearchLoaderData } from "../pages/search";
 import { RestaurantPage, type RestaurantLoaderData } from "../pages/restaurant";
+import { DiscoverPage, type DiscoverLoaderData } from "../pages/discover";
+import { DiscoverCollectionPage } from "../pages/discover-collection";
+import { FoodPage } from "../pages/food";
+import { GroupOrderPage } from "../pages/group-order";
 import { OrderStatusPage } from "../pages/order-status";
+import { CreditsPage } from "../pages/credits";
+import { FavouritesPage } from "../pages/favourites";
+import { AccountPage } from "../pages/account";
 import { CollectPage } from "../pages/collect";
 import { SignInPage } from "../pages/sign-in";
 import { RegisterPage } from "../pages/register";
 import { getPb } from "../lib/pocketbase";
 import { fetchCuisineMap, fetchRestaurantsPage, mapCuisineChips, type BrowseFilters } from "../lib/browse";
-import { mapPublicRestaurant, type RawRestaurantRecord } from "../lib/restaurant-mapper";
+import { homeDataFn, type HomeData } from "../server/home-data";
+import { discoverSearchFn, discoverFacetsFn, parseDiscoverSearch, type DiscoverFilters } from "../server/discover-fns";
+import { collectionPageFn, type CollectionPageData } from "../server/collections-fn";
+import { fetchPublicRestaurantFn, type PublicRestaurantPageData } from "../server/public-restaurant";
+import { foodPageFn, type FoodPageData } from "../server/food-page";
+import { currentCustomerToken } from "../lib/auth";
+import { appOrigin } from "../lib/app-origin";
+import { canonicalUrl, restaurantJsonLd, menuJsonLd } from "../lib/seo";
 
 function RouteError({ error }: { error: unknown }) {
   const message = error instanceof Error ? error.message : String(error ?? "Unknown error");
@@ -41,13 +57,15 @@ function RouteError({ error }: { error: unknown }) {
   );
 }
 
+const BASE_ORIGIN = appOrigin();
+
 function RootDocument() {
   return (
     <html lang="en">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>MunchMap — order local</title>
+        <HeadContentTags />
       </head>
       <body className="min-h-screen bg-stone-50 text-stone-900">
         <SiteHeader />
@@ -61,9 +79,23 @@ function RootDocument() {
   );
 }
 
+// Renders route-managed head tags (title/meta/links) from the code-based
+// route tree.
+import { HeadContent } from "@tanstack/react-router";
+
+function HeadContentTags() {
+  return <HeadContent />;
+}
+
 export const rootRoute = createRootRoute({
   component: RootDocument,
   errorComponent: RouteError,
+  head: () => ({
+    meta: [
+      { title: "MunchMap — order local" },
+      { name: "description", content: "Order from South Africa's local kitchens — delivery, collection and group orders with server-computed fees." },
+    ],
+  }),
   notFoundComponent: () => (
     <main className="mx-auto max-w-2xl px-4 py-10">
       <Card>
@@ -81,29 +113,21 @@ export const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  loader: async (): Promise<HomeLoaderData> => {
-    const pb = getPb();
-    const cuisines = await pb.collection(PB_COLLECTIONS.cuisines).getFullList({
-      filter: "is_active = true",
-      sort: "name",
-      requestKey: null,
-    });
-    const cuisineMap = await fetchCuisineMap(pb);
-    const featured = await pb.collection(PB_COLLECTIONS.restaurants).getList(1, 6, {
-      filter: 'status = "active"',
-      sort: "-average_rating",
-      expand: "location",
-      requestKey: null,
-    });
-    return {
-      cuisines: mapCuisineChips(cuisines),
-      featured: featured.items.map((r) =>
-        mapPublicRestaurant(r as unknown as RawRestaurantRecord, {
-          cuisineNames: cuisineMap.get(String(r.id)) ?? [],
-        }),
-      ),
-    };
+  loader: async (): Promise<HomeData> => {
+    return homeDataFn({ data: { ...(currentCustomerToken() ? { token: currentCustomerToken()! } : {}) } });
   },
+  head: ({ loaderData }: { loaderData?: HomeData }) => ({
+    meta: [
+      { title: "MunchMap — order from local kitchens near you" },
+      {
+        name: "description",
+        content: "Browse South African kitchens by cuisine and city, grab active deals, and check out with server-computed fees.",
+      },
+      ...(loaderData?.activeOrder
+        ? [{ name: "robots", content: "noindex" }]
+        : []),
+    ],
+  }),
   component: function Home() {
     const data = indexRoute.useLoaderData();
     return <HomePage data={data} />;
@@ -139,7 +163,7 @@ const searchRoute = createRoute({
       ...(search.q ? { q: search.q } : {}),
     };
     const pb = getPb();
-    const cuisines = await pb.collection(PB_COLLECTIONS.cuisines).getFullList({
+    const cuisines = await pb.collection("cuisines").getFullList({
       filter: "is_active = true",
       sort: "name",
       requestKey: null,
@@ -153,6 +177,12 @@ const searchRoute = createRoute({
       cuisines: mapCuisineChips(cuisines),
     };
   },
+  head: ({ params }: { params?: { city?: string } }) => ({
+    meta: [
+      { title: `Restaurants in ${params?.city ?? "South Africa"} — MunchMap search` },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
   component: function Search() {
     const data = searchRoute.useLoaderData();
     // Re-key on filters so "Load more" state resets when filters change.
@@ -166,58 +196,235 @@ const searchRoute = createRoute({
   errorComponent: RouteError,
 });
 
+// -------------------------------------------------------------- discover
+
+const discoverRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/discover",
+  validateSearch: (search: Record<string, unknown>): DiscoverFilters => parseDiscoverSearch(search),
+  loaderDeps: ({ search }) => ({ search }),
+  loader: async ({ location }): Promise<DiscoverLoaderData> => {
+    const filters = location.search as DiscoverFilters;
+    const [initial, facets] = await Promise.all([
+      discoverSearchFn({ data: filters }),
+      discoverFacetsFn(),
+    ]);
+    return { initial, filters, facets: { areas: facets.areas } };
+  },
+  head: () => ({
+    meta: [
+      { title: "Discover kitchens across South Africa — MunchMap" },
+      { name: "description", content: "Editorial picks: local favourites, hidden gems, deals and more — filter by area, cuisine, price and fulfilment." },
+      { name: "robots", content: "noindex, follow" },
+    ],
+  }),
+  component: function Discover() {
+    const data = discoverRoute.useLoaderData();
+    return <DiscoverPage key={JSON.stringify(discoverRoute.useSearch())} data={data} />;
+  },
+  errorComponent: RouteError,
+});
+
+// ----------------------------------------------- curated collection pages
+
+const discoverCollectionRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/discover/$collection",
+  loader: async ({ params }): Promise<CollectionPageData> => {
+    return collectionPageFn({ data: { collectionId: decodeURIComponent(params.collection) } });
+  },
+  head: ({ loaderData }: { loaderData?: CollectionPageData }) => {
+    const title = loaderData?.found
+      ? `${loaderData.definition.title} — curated by MunchMap`
+      : "Collection not found — MunchMap";
+    const path = `/discover/${loaderData?.definition.id ?? ""}`;
+    return {
+      meta: [
+        { title },
+        {
+          name: "description",
+          content:
+            loaderData?.found && loaderData.definition.description
+              ? loaderData.definition.description
+              : "Curated restaurant collections on MunchMap.",
+        },
+        ...(loaderData?.found && loaderData.restaurants.length > 0
+          ? []
+          : [{ name: "robots", content: "noindex" }]),
+      ],
+      links: loaderData?.found ? [{ rel: "canonical", href: canonicalUrl(BASE_ORIGIN, path) }] : [],
+    };
+  },
+  component: function DiscoverCollection() {
+    const data = discoverCollectionRoute.useLoaderData();
+    return <DiscoverCollectionPage data={data} />;
+  },
+  errorComponent: RouteError,
+});
+
+// ------------------------------------------- public restaurant (SSR, SEO)
+
+const publicRestaurantRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/restaurants/$slug",
+  loader: async ({ params }): Promise<PublicRestaurantPageData> => {
+    const slug = decodeURIComponent(params.slug);
+    const data = await fetchPublicRestaurantFn({ data: { slug } });
+    // 301 redirect: stale slug (old slug / record id) -> current canonical.
+    if (data.found && data.slugIsStale && data.canonicalSlug) {
+      throw redirect({
+        to: "/restaurants/$slug",
+        params: { slug: data.canonicalSlug },
+        statusCode: 301,
+      });
+    }
+    return data;
+  },
+  head: ({ loaderData }: { loaderData?: PublicRestaurantPageData }) => {
+    const r = loaderData?.restaurant;
+    const indexable = loaderData?.indexation?.indexable === true && loaderData.found;
+    return {
+      meta: [
+        {
+          title: r ? `${r.name} — order online on MunchMap` : "Restaurant not found — MunchMap",
+        },
+        {
+          name: "description",
+          content: r
+            ? r.description || `Order from ${r.name}${r.city ? ` in ${r.city}` : ""} on MunchMap — delivery, collection and group orders.`
+            : "Restaurant not found on MunchMap.",
+        },
+        { name: "robots", content: indexable ? "index, follow" : "noindex, nofollow" },
+      ],
+      links: r ? [{ rel: "canonical", href: canonicalUrl(BASE_ORIGIN, `/restaurants/${r.slug}`) }] : [],
+    };
+  },
+  component: function PublicRestaurant() {
+    const data = publicRestaurantRoute.useLoaderData();
+    const r = data.restaurant;
+    const origin = BASE_ORIGIN;
+    return (
+      <>
+        {r ? (
+          <script
+            type="application/ld+json"
+            // Restaurant + LocalBusiness graph (iteration 3 §11)
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(
+                restaurantJsonLd({
+                  restaurant: r,
+                  origin,
+                  imageUrl: r.coverImageUrl ?? r.logoUrl,
+                  menuPriceRangeCents: (() => {
+                    const prices = data.items.map((i) => i.priceCents).filter((p) => p > 0);
+                    return prices.length > 0 ? { min: Math.min(...prices), max: Math.max(...prices) } : undefined;
+                  })(),
+                }),
+              ),
+            }}
+          />
+        ) : null}
+        {r && data.categories.length > 0 ? (
+          <script
+            type="application/ld+json"
+            // Menu structured data with Product per dish row
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(menuJsonLd({ restaurant: r, origin, categories: data.categories, items: data.items })),
+            }}
+          />
+        ) : null}
+        <RestaurantPage data={data} />
+      </>
+    );
+  },
+  errorComponent: RouteError,
+});
+
+// --------------------------------------------------- food SEO pages (SSR)
+
+const foodRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/food/$cuisine/$area",
+  loader: async ({ params }): Promise<FoodPageData> => {
+    return foodPageFn({
+      data: { cuisine: params.cuisine, area: params.area },
+    });
+  },
+  head: ({ loaderData }: { loaderData?: FoodPageData }) => {
+    const path = `/food/${loaderData?.cuisineSlug ?? ""}/${loaderData?.area ?? ""}`;
+    const supplyTitle = loaderData?.hasSupply
+      ? `${loaderData.cuisineName} delivery in ${loaderData.area} — MunchMap`
+      : `${loaderData?.cuisineName ?? "Cuisine"} in ${loaderData?.area ?? "area"} — coming soon`;
+    return {
+      meta: [
+        { title: supplyTitle },
+        {
+          name: "description",
+          content: loaderData?.hasSupply
+            ? `Order ${loaderData.cuisineName.toLowerCase()} from live kitchens in ${loaderData.area} on MunchMap.`
+            : `Find ${loaderData?.cuisineName?.toLowerCase() ?? "food"} in ${loaderData?.area ?? "your area"} on MunchMap.`,
+        },
+        // Rendered only with real supply; empty pages are noindex.
+        { name: "robots", content: loaderData?.hasSupply ? "index, follow" : "noindex, nofollow" },
+      ],
+      links: loaderData?.hasSupply ? [{ rel: "canonical", href: canonicalUrl(BASE_ORIGIN, path) }] : [],
+    };
+  },
+  component: function Food() {
+    const data = foodRoute.useLoaderData();
+    return <FoodPage data={data} />;
+  },
+  errorComponent: RouteError,
+});
+
 // ------------------------------------------------------------ restaurant
 
 const restaurantRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/restaurant/$slug",
   loader: async ({ params }): Promise<RestaurantLoaderData> => {
-    const pb = getPb();
-    const record = await pb
-      .collection(PB_COLLECTIONS.restaurants)
-      .getFirstListItem(`slug = "${decodeURIComponent(params.slug).replace(/"/g, "")}"`, {
-        expand: "location",
-        requestKey: null,
+    const slug = decodeURIComponent(params.slug);
+    const data = await fetchPublicRestaurantFn({ data: { slug } });
+    if (!data.found || !data.restaurant) {
+      throw redirect({ to: "/discover", statusCode: 302 });
+    }
+    // The canonical public URL is /restaurants/{slug} — 301 stale slugs.
+    if (data.slugIsStale && data.canonicalSlug) {
+      throw redirect({
+        to: "/restaurants/$slug",
+        params: { slug: data.canonicalSlug },
+        statusCode: 301,
       });
-    const cuisineJoins = await pb.collection(PB_COLLECTIONS.restaurantCuisines).getFullList({
-      filter: `restaurant = "${record.id}"`,
-      expand: "cuisine",
-      requestKey: null,
-    });
-    const cuisineNames = cuisineJoins
-      .map((j) => j.expand?.cuisine)
-      .filter((c) => c && c.is_active !== false)
-      .map((c) => String(c!.name));
-    const restaurant = mapPublicRestaurant(record as unknown as RawRestaurantRecord, { cuisineNames });
-    const categories = await pb.collection(PB_COLLECTIONS.menuCategories).getFullList({
-      filter: `restaurant = "${record.id}" && is_active = true`,
-      sort: "display_order",
-      requestKey: null,
-    });
-    const items = await pb.collection(PB_COLLECTIONS.menuItems).getFullList({
-      filter: `restaurant = "${record.id}" && is_available = true`,
-      requestKey: null,
-    });
-    return {
-      restaurant,
-      categories: categories.map((c) => ({ id: String(c.id), name: String(c.name) })),
-      items: items.map((item) => ({
-        id: String(item.id),
-        name: String(item.name ?? ""),
-        description: String(item.description ?? ""),
-        priceCents: Number(item.price_cents ?? 0),
-        isAvailable: Boolean(item.is_available),
-        isFeatured: Boolean(item.is_featured),
-        dietaryTags: Array.isArray(item.dietary_tags) ? item.dietary_tags.map(String) : [],
-        imageUrls: [],
-        categoryId: String(item.category ?? ""),
-        categoryName: "",
-      })),
-    };
+    }
+    return data as RestaurantLoaderData;
   },
+  head: ({ loaderData }: { loaderData?: PublicRestaurantPageData }) => ({
+    meta: [
+      { title: loaderData?.restaurant ? `${loaderData.restaurant.name} — order on MunchMap` : "Restaurant — MunchMap" },
+      { name: "robots", content: "noindex" },
+    ],
+    links: loaderData?.restaurant
+      ? [{ rel: "canonical", href: canonicalUrl(BASE_ORIGIN, `/restaurants/${loaderData.restaurant.slug}`) }]
+      : [],
+  }),
   component: function Restaurant() {
     const data = restaurantRoute.useLoaderData();
     return <RestaurantPage data={data} />;
+  },
+  errorComponent: RouteError,
+});
+
+// ------------------------------------------------------------ group order
+
+const groupOrderRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/group/$orderId",
+  head: () => ({
+    meta: [{ title: "Group order — MunchMap" }, { name: "robots", content: "noindex" }],
+  }),
+  component: function GroupOrder() {
+    const { orderId } = groupOrderRoute.useParams();
+    return <GroupOrderPage orderId={orderId} />;
   },
   errorComponent: RouteError,
 });
@@ -227,7 +434,43 @@ const restaurantRoute = createRoute({
 const orderStatusRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/order-status",
+  head: () => ({
+    meta: [{ title: "My orders — MunchMap" }, { name: "robots", content: "noindex" }],
+  }),
   component: OrderStatusPage,
+});
+
+// --------------------------------------------------------------- credits
+
+const creditsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/credits",
+  head: () => ({
+    meta: [{ title: "Munch Credits — MunchMap" }, { name: "robots", content: "noindex" }],
+  }),
+  component: CreditsPage,
+});
+
+// ------------------------------------------------------------ favourites
+
+const favouritesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/favourites",
+  head: () => ({
+    meta: [{ title: "Favourites — MunchMap" }, { name: "robots", content: "noindex" }],
+  }),
+  component: FavouritesPage,
+});
+
+// --------------------------------------------------------------- account
+
+const accountRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/account",
+  head: () => ({
+    meta: [{ title: "Account — MunchMap" }, { name: "robots", content: "noindex" }],
+  }),
+  component: AccountPage,
 });
 
 // -------------------------------------------------------------- collect
@@ -237,6 +480,9 @@ const collectRoute = createRoute({
   path: "/collect/$orderId",
   validateSearch: (search: Record<string, unknown>): { code?: string } => ({
     ...(typeof search.code === "string" ? { code: search.code } : {}),
+  }),
+  head: () => ({
+    meta: [{ title: "Counter collection — MunchMap" }, { name: "robots", content: "noindex" }],
   }),
   component: function Collect() {
     const { orderId } = collectRoute.useParams();
@@ -250,12 +496,18 @@ const collectRoute = createRoute({
 const signInRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/sign-in",
+  head: () => ({
+    meta: [{ title: "Sign in — MunchMap" }, { name: "robots", content: "noindex" }],
+  }),
   component: SignInPage,
 });
 
 const registerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/register",
+  head: () => ({
+    meta: [{ title: "Create an account — MunchMap" }, { name: "robots", content: "noindex" }],
+  }),
   component: RegisterPage,
 });
 
@@ -264,8 +516,16 @@ const registerRoute = createRoute({
 export const routeTree = rootRoute.addChildren([
   indexRoute,
   searchRoute,
+  discoverRoute,
+  discoverCollectionRoute,
+  publicRestaurantRoute,
+  foodRoute,
   restaurantRoute,
+  groupOrderRoute,
   orderStatusRoute,
+  creditsRoute,
+  favouritesRoute,
+  accountRoute,
   collectRoute,
   signInRoute,
   registerRoute,
