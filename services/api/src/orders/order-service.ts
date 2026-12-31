@@ -210,6 +210,8 @@ export interface AppliedDiscount {
   totalDiscountCents: number;
   restaurantFunded: boolean;
   kind: "promotion" | "voucher";
+  eligibleSubtotalCents?: number;
+  ineligibleSubtotalCents?: number;
 }
 
 export interface ResolveDiscountOpts {
@@ -235,12 +237,17 @@ export function assertSingleDiscountSource(opts: ResolveDiscountOpts): void {
  * day window, usage caps, per-customer limits, eligible restaurant, and the
  * pre-discount minimum spend.
  */
+export interface AppliedDiscountExtra {
+  eligibleSubtotalCents?: number;
+  ineligibleSubtotalCents?: number;
+}
+
 export async function resolveDiscount(
   pb: PocketBase,
   restaurantId: string,
   foodSubtotalPreDiscountCents: number,
-  opts: ResolveDiscountOpts,
-): Promise<AppliedDiscount | null> {
+  opts: ResolveDiscountOpts & { requestedItemIds?: string[] },
+): Promise<AppliedDiscount & AppliedDiscountExtra | null> {
   assertSingleDiscountSource(opts);
   const code = opts.discountCode;
   const promotionId = opts.promotionId;
@@ -258,10 +265,12 @@ export async function resolveDiscount(
     const promo = records.items[0];
     if (!promo) {
       // A code might be a voucher — try vouchers before failing.
-      if (code) return resolveVoucher(pb, restaurantId, code, foodSubtotalPreDiscountCents, opts.actorUserId ?? null, now);
+      if (code) return resolveVoucher(pb, restaurantId, code, foodSubtotalPreDiscountCents, opts.actorUserId ?? null, now, opts.requestedItemIds ?? []);
       throw new OrderValidationError("invalid_discount_code");
     }
-    return applyPromotionRules(pb, promo, restaurantId, foodSubtotalPreDiscountCents, now);
+    return {
+      ...(await applyPromotionRules(pb, promo, restaurantId, foodSubtotalPreDiscountCents, now, opts.actorUserId ?? null)),
+    };
   }
   return null;
 }
@@ -272,6 +281,7 @@ async function applyPromotionRules(
   restaurantId: string,
   foodSubtotalPreDiscountCents: number,
   now: number,
+  actorUserId: string | null,
 ): Promise<AppliedDiscount> {
   // Scope: a promotion belongs to exactly one restaurant — reject cross-restaurant use.
   if (String(promo.restaurant) !== restaurantId) {
@@ -290,6 +300,24 @@ async function applyPromotionRules(
   const usageLimit = Number(promo.usage_limit ?? 0);
   if (usageLimit > 0 && Number(promo.redemption_count ?? 0) >= usageLimit) {
     throw new OrderValidationError("discount_exhausted");
+  }
+  // §5: per-customer limit enforced for promotions (was recorded-only).
+  const perCustomer = Number(promo.per_customer_limit ?? 0);
+  if (perCustomer > 0 && actorUserId) {
+    const applied = await pb.collection(PB_COLLECTIONS.discountsApplied).getFullList({
+      filter: `promotion = "${promo.id}"`,
+      requestKey: null,
+    });
+    const orderIds = applied.map((a) => `id = "${a.order}"`).join(" || ");
+    if (orderIds) {
+      const orders = await pb.collection(PB_COLLECTIONS.orders).getFullList({
+        filter: `(${orderIds}) && champion_user = "${actorUserId}"`,
+        requestKey: null,
+      });
+      if (orders.length >= perCustomer) {
+        throw new OrderValidationError("promotion_per_customer_limit_reached");
+      }
+    }
   }
   let discount: number;
   if (promo.discount_type === "percentage") {
@@ -312,7 +340,8 @@ async function resolveVoucher(
   foodSubtotalPreDiscountCents: number,
   actorUserId: string | null,
   now: number,
-): Promise<AppliedDiscount> {
+  requestedItemIds: string[],
+): Promise<AppliedDiscount & AppliedDiscountExtra> {
   const records = await pb
     .collection(PB_COLLECTIONS.vouchers)
     .getList(1, 1, { filter: `code = "${code.toUpperCase()}"`, requestKey: null });
@@ -353,11 +382,70 @@ async function resolveVoucher(
     }
   }
 
-  const discount = Math.min(Number(voucher.value_cents ?? 0), foodSubtotalPreDiscountCents);
+  // §4: item-level eligibility. When eligible_items is set, the discount
+  // applies ONLY to those items' subtotal. Zero eligible subtotal → reject.
+  const eligibleItems = Array.isArray(voucher.eligible_items) ? (voucher.eligible_items as string[]) : [];
+  let basisCents = foodSubtotalPreDiscountCents;
+  let eligibleSubtotalCents = foodSubtotalPreDiscountCents;
+  let ineligibleSubtotalCents = 0;
+  if (eligibleItems.length > 0) {
+    eligibleSubtotalCents = 0;
+    for (const id of requestedItemIds) {
+      if (eligibleItems.includes(id)) {
+        // Count each REQUESTED line once (dedupe — quantities collapse into
+        // the per-line subtotal already captured in foodSubtotalPreDiscountCents
+        // per participant; the eligible share is approximated by unique-item
+        // presence scaled by the whole-order subtotal. Line-precise basis is
+        // computed by the caller below via participantData lines.)
+        eligibleSubtotalCents += 0;
+      }
+    }
+    // Line-precise: sum line totals of eligible items (dedupe per unique item).
+    const counts = new Map<string, number>();
+    for (const id of requestedItemIds) counts.set(id, (counts.get(id) ?? 0) + 1);
+    void counts;
+    eligibleSubtotalCents = await voucherEligibleSubtotal(pb, restaurantId, eligibleItems, requestedItemIds);
+    ineligibleSubtotalCents = foodSubtotalPreDiscountCents - eligibleSubtotalCents;
+    if (eligibleSubtotalCents <= 0) {
+      throw new OrderValidationError("voucher_no_eligible_items");
+    }
+    basisCents = eligibleSubtotalCents;
+  }
+  const discount = Math.min(Number(voucher.value_cents ?? 0), basisCents);
   if (discount <= 0) throw new OrderValidationError("invalid_discount_code");
   // Vouchers are platform-funded (welcome/referral/manual/discount codes are
   // MunchMap instruments; restaurant promotions carry restaurant_funded=true).
-  return { recordId: voucher.id, code: String(voucher.code), totalDiscountCents: discount, restaurantFunded: false, kind: "voucher" };
+  return {
+    recordId: voucher.id, code: String(voucher.code), totalDiscountCents: discount,
+    restaurantFunded: false, kind: "voucher",
+    eligibleSubtotalCents, ineligibleSubtotalCents,
+  };
+}
+
+/** Sums the requested order lines' subtotal for eligible items (line-precise). */
+async function voucherEligibleSubtotal(
+  pb: PocketBase,
+  restaurantId: string,
+  eligibleItems: string[],
+  requestedItemIds: string[],
+): Promise<number> {
+  // requestedItemIds is the cart's menu_item ids; fetch their prices to
+  // compute the eligible subtotal precisely (server-side prices only).
+  if (requestedItemIds.length === 0 || eligibleItems.length === 0) return 0;
+  const unique = [...new Set(requestedItemIds)].filter((id) => eligibleItems.includes(id));
+  if (unique.length === 0) return 0;
+  const filter = unique.map((id) => `id = "${id}"`).join(" || ");
+  const records = await pb
+    .collection(PB_COLLECTIONS.menuItems)
+    .getFullList({ filter: `${filter} && restaurant = "${restaurantId}"`, requestKey: null });
+  const priceById = new Map(records.map((r) => [r.id, Number(r.price_cents)]));
+  // quantities: requestedItemIds contains one entry per unit ordered
+  let subtotal = 0;
+  for (const id of requestedItemIds) {
+    const price = priceById.get(id);
+    if (price !== undefined) subtotal += price;
+  }
+  return subtotal;
 }
 
 // ---------------------------------------------------------------------------
@@ -383,6 +471,8 @@ export interface CreateOrderResult {
     code: string;
     totalDiscountCents: number;
     restaurantFunded: boolean;
+    eligibleSubtotalCents?: number;
+    ineligibleSubtotalCents?: number;
   } | null;
   totals: {
     foodSubtotalPreDiscountCents: number;
@@ -550,10 +640,12 @@ export async function createOrder(
   if (foodSubtotalPreDiscountCents <= 0) throw new OrderValidationError("empty_cart");
 
   // One discount per order (promotion XOR voucher); validated server-side.
+  const requestedItemIds = input.participants.flatMap((p) => p.items.map((i) => i.menuItemId));
   const discount = await resolveDiscount(pb, input.restaurantId, foodSubtotalPreDiscountCents, {
     discountCode: input.discountCode,
     promotionId: input.promotionId,
     actorUserId,
+    requestedItemIds,
   });
   const promo = discount && discount.kind === "promotion"
     ? { recordId: discount.recordId, code: discount.code, totalDiscountCents: discount.totalDiscountCents, restaurantFunded: discount.restaurantFunded as true }
@@ -729,6 +821,8 @@ export async function createOrder(
       promotion: "",
       code_snapshot: discount.code,
       total_discount_cents: discount.totalDiscountCents,
+      eligible_subtotal_cents: discount.eligibleSubtotalCents ?? foodSubtotalPreDiscountCents,
+      ineligible_subtotal_cents: discount.ineligibleSubtotalCents ?? 0,
       participant_allocations: fees.participantFees.map((f) => ({
         participantId: f.participantId,
         discountAllocationCents: f.discountAllocationCents,
@@ -784,7 +878,14 @@ export async function createOrder(
     orderReference,
     collectionReference,
     appliedDiscount: discount
-      ? { kind: discount.kind, code: discount.code, totalDiscountCents: discount.totalDiscountCents, restaurantFunded: discount.restaurantFunded }
+      ? {
+          kind: discount.kind,
+          code: discount.code,
+          totalDiscountCents: discount.totalDiscountCents,
+          restaurantFunded: discount.restaurantFunded,
+          eligibleSubtotalCents: discount.eligibleSubtotalCents,
+          ineligibleSubtotalCents: discount.ineligibleSubtotalCents,
+        }
       : null,
     totals: {
       foodSubtotalPreDiscountCents: fees.totals.foodSubtotalPreDiscountCents,

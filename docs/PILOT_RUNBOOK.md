@@ -95,7 +95,9 @@ credentials AND the user approves.
 ## 9. Incidents & rollback
 
 - **App/worker broken**: `docker compose -f docker-compose.pilot.yml restart app-customer worker` (or restart the process). PocketBase data is untouched.
-- **PocketBase data problem**: stop PB, restore `pb_data/` from the backup you took in §10, restart, re-run `scripts/smoke-pilot.mjs`.
+- **PocketBase data problem**: take backups daily (`node scripts/backup-db.mjs` — writes `backups/pb_data-<stamp>.tar.gz`). Restore: stop PB → `BACKUP_FILE=backups/<file> node scripts/restore-db.mjs` → start PB → `node scripts/smoke-pilot.mjs`.
+- **Env check before start**: `node scripts/validate-env.mjs` (exits nonzero with a clear message when required vars are missing; `PILOT_PROFILE=paid` also requires `PAYSTACK_SECRET_KEY`).
+- **Logs**: all services log to stdout (JSON-friendly lines) — aggregate via the hosting provider (docker `json-file` driver / Coolify / Fly logs). No file logging.
 - **Bad order/payment state**: never edit financial rows (PB hook blocks it);
   write `order_adjustments`/`refunds` via the admin app.
 - **Contacts**: fill in the pilot's on-call contact here before day one: `[TODO]`.

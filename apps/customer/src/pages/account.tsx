@@ -9,8 +9,9 @@
  *  - payment methods: display-only card UI with the vaulting honesty line —
  *    no card data is stored by MunchMap, and no vault exists yet.
  */
+import { savedCardsFn, removeSavedCardFn, setDefaultCardFn } from "../server/payment-methods.js";
 import { useEffect, useState } from "react";
-import { Card, Field, Input } from "@munchmap/ui";
+import { Card, Field, Input, Button } from "@munchmap/ui";
 import { useCustomerAuth, signOut, currentCustomerToken } from "../lib/auth";
 import { getPb } from "../lib/pocketbase";
 import { AuthGate } from "../components/auth-gate";
@@ -26,7 +27,7 @@ import { updateNotificationPrefsFn } from "../server/notifications";
 import { isSessionExpiredError, sessionExpiredRedirect } from "../lib/routing";
 
 const CARD_VAULTING_NOTICE =
-  "Saved cards are for reference; each payment re-enters card details via Paystack until card vaulting is enabled.";
+  "Each payment re-enters card details via Paystack unless you check out with a saved card. Card data is vaulted by Paystack — MunchMap stores only the last 4 digits, brand and expiry.";
 
 interface AddressDraft {
   id?: string;
@@ -51,6 +52,15 @@ const EMPTY_DRAFT: AddressDraft = {
   isDefault: false,
 };
 
+interface SavedCard {
+  id: string;
+  brand: string;
+  last4: string;
+  expMonth: number;
+  expYear: number;
+  isDefault: boolean;
+}
+
 export function AccountPage() {
   const { user } = useCustomerAuth();
   const [name, setName] = useState("");
@@ -66,6 +76,42 @@ export function AccountPage() {
   const [draft, setDraft] = useState<AddressDraft>(EMPTY_DRAFT);
   const [editingAddress, setEditingAddress] = useState(false);
   const [addressMessage, setAddressMessage] = useState<string | null>(null);
+  // Saved cards (iteration-8 §2): Paystack authorization metadata only.
+  const [savedCards, setSavedCards] = useState<SavedCard[]>([]);
+
+  const loadSavedCards = async () => {
+    if (!user) return;
+    try {
+      const result = await savedCardsFn({ data: { token: (await getPb().collection("users").authRefresh()).token } });
+      if (result.ok) setSavedCards(result.cards);
+    } catch {
+      setSavedCards([]);
+    }
+  };
+
+  const remove = async (cardId: string) => {
+    try {
+      await removeSavedCardFn({ data: { token: (await getPb().collection("users").authRefresh()).token, cardId } });
+      await loadSavedCards();
+    } catch {
+      setProfileMessage("Could not remove the card — try again.");
+    }
+  };
+
+  const setDefault = async (cardId: string) => {
+    try {
+      await setDefaultCardFn({ data: { token: (await getPb().collection("users").authRefresh()).token, cardId } });
+      await loadSavedCards();
+    } catch {
+      setProfileMessage("Could not set the default card — try again.");
+    }
+  };
+
+  useEffect(() => {
+    if (!user) return;
+    void loadSavedCards();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   useEffect(() => {
     if (!user) return;
@@ -361,16 +407,38 @@ export function AccountPage() {
 
       <Card className="mt-4">
         <h2 className="text-lg font-semibold text-stone-800">Payment methods</h2>
-        {/* Display-only card vault: no cards are stored server-side yet. */}
-        <div className="mt-3 rounded-xl border border-stone-200 bg-stone-50 p-3" data-card-vault={true}>
-          <div className="flex items-center justify-between text-sm">
-            <span className="font-medium text-stone-700">Card — via Paystack</span>
-            <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-stone-600">Reference only</span>
-          </div>
-          <p className="mt-2 text-xs text-stone-500">{CARD_VAULTING_NOTICE}</p>
-        </div>
+        <p className="mt-2 text-xs text-stone-500">{CARD_VAULTING_NOTICE}</p>
+        {/* Saved cards (iteration-8 §2): Paystack authorization metadata only. */}
+        <ul className="mt-3 flex flex-col gap-2" data-saved-cards={true}>
+          {savedCards.length === 0 ? (
+            <li className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm text-stone-500">
+              No saved cards yet — pay once via Paystack and your card can be saved for faster checkout.
+            </li>
+          ) : (
+            savedCards.map((card) => (
+              <li key={card.id} className="flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50 p-3">
+                <div className="text-sm">
+                  <span className="font-medium capitalize text-stone-800">{card.brand || "card"}</span>
+                  <span className="ml-2 font-mono text-stone-600">•••• {card.last4}</span>
+                  <span className="ml-2 text-xs text-stone-400">
+                    exp {String(card.expMonth).padStart(2, "0")}/{card.expYear}
+                  </span>
+                  {card.isDefault ? (
+                    <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-700">Default</span>
+                  ) : null}
+                </div>
+                <div className="flex gap-2">
+                  {!card.isDefault ? (
+                    <Button variant="ghost" onClick={() => void setDefault(card.id)}>Set default</Button>
+                  ) : null}
+                  <Button variant="ghost" onClick={() => void remove(card.id)}>Remove</Button>
+                </div>
+              </li>
+            ))
+          )}
+        </ul>
         <p className="mt-2 text-xs text-stone-400">
-          Card details are stored by Paystack, never by MunchMap. Apple Pay / Google Pay and EFT
+          Card details are vaulted by Paystack, never stored by MunchMap. Apple Pay / Google Pay and EFT
           are not offered at launch.
         </p>
       </Card>

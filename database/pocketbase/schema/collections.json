@@ -3549,6 +3549,18 @@
         "min": 0
       },
       {
+        "type": "number",
+        "name": "eligible_subtotal_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "number",
+        "name": "ineligible_subtotal_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
         "type": "json",
         "name": "participant_allocations"
       },
@@ -3884,6 +3896,167 @@
       "CREATE INDEX idx_reviews_restaurant ON reviews (restaurant, published)"
     ],
     "id": "jyoburhxs5xbf5l"
+  },
+  {
+    "name": "customer_payment_methods",
+    "type": "base",
+    "listRule": "@request.auth.id != \"\" && customer = @request.auth.id",
+    "viewRule": "@request.auth.id != \"\" && customer = @request.auth.id",
+    "createRule": null,
+    "updateRule": "@request.auth.id != \"\" && customer = @request.auth.id",
+    "deleteRule": "@request.auth.id != \"\" && customer = @request.auth.id",
+    "fields": [
+      {
+        "type": "relation",
+        "name": "customer",
+        "collectionId": "_pb_users_auth_",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "provider",
+        "required": true,
+        "max": 24
+      },
+      {
+        "type": "text",
+        "name": "authorization_code",
+        "hidden": true,
+        "required": true,
+        "max": 64
+      },
+      {
+        "type": "text",
+        "name": "brand",
+        "max": 40
+      },
+      {
+        "type": "text",
+        "name": "last4",
+        "max": 4
+      },
+      {
+        "type": "number",
+        "name": "exp_month",
+        "onlyInt": true,
+        "min": 1,
+        "max": 12
+      },
+      {
+        "type": "number",
+        "name": "exp_year",
+        "onlyInt": true,
+        "min": 2024,
+        "max": 2100
+      },
+      {
+        "type": "text",
+        "name": "bin",
+        "max": 8
+      },
+      {
+        "type": "bool",
+        "name": "is_default"
+      },
+      {
+        "type": "text",
+        "name": "card_fingerprint_hmac",
+        "hidden": true,
+        "max": 128
+      },
+      {
+        "type": "date",
+        "name": "last_used_at"
+      },
+      {
+        "type": "select",
+        "name": "status",
+        "maxSelect": 1,
+        "values": [
+          "active",
+          "expired",
+          "removed"
+        ],
+        "required": true
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_customer_payment_methods_auth ON customer_payment_methods (authorization_code)",
+      "CREATE INDEX idx_customer_payment_methods_customer ON customer_payment_methods (customer, status)"
+    ],
+    "id": "80ulgm2yr7xtvx2"
+  },
+  {
+    "name": "webhook_events",
+    "type": "base",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "text",
+        "name": "event_id",
+        "required": true,
+        "max": 100
+      },
+      {
+        "type": "text",
+        "name": "event_type",
+        "required": true,
+        "max": 60
+      },
+      {
+        "type": "text",
+        "name": "reference",
+        "max": 100
+      },
+      {
+        "type": "json",
+        "name": "payload_summary"
+      },
+      {
+        "type": "select",
+        "name": "outcome",
+        "maxSelect": 1,
+        "values": [
+          "processed",
+          "ignored",
+          "rejected_amount_mismatch",
+          "unknown_subscription"
+        ],
+        "required": true
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_webhook_events_event_id ON webhook_events (event_id)"
+    ],
+    "id": "4sa34o35c5bfqo1"
   },
   {
     "name": "support_tickets",

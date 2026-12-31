@@ -113,6 +113,77 @@ export class PaystackClient {
   }
 
   /**
+   * Token charge with a saved authorization (iteration-8 §2):
+   * POST /transaction/charge_authorization — repeat payment without card
+   * re-entry. Returns the charge status + the authorization for re-save.
+   */
+  async chargeAuthorization(input: {
+    email: string;
+    amountCents: number;
+    currency: "ZAR";
+    authorizationCode: string;
+    reference: string;
+    metadata?: Record<string, unknown>;
+  }): Promise<{ status: string; reference: string; feesCents: number; authorization: { authorization_code?: string; reusable?: boolean; last4?: string; brand?: string; exp_month?: string; exp_year?: string; bin?: string } | null; mock: boolean }> {
+    if (this.config.mock) {
+      const declined = mockCharges.get(`declined:${input.authorizationCode}`)?.status === "declined";
+      if (declined) {
+        throw new PaystackError(400, { status: false, message: "card declined", code: "declined" });
+      }
+      const feesCents = Math.floor(input.amountCents * 0.029) + 100;
+      mockCharges.set(input.reference, {
+        reference: input.reference,
+        amountCents: input.amountCents,
+        feesCents,
+        status: "success",
+        createdAt: Date.now(),
+      });
+      return {
+        status: "success",
+        reference: input.reference,
+        feesCents,
+        authorization: {
+          authorization_code: input.authorizationCode,
+          reusable: true,
+          last4: "4081",
+          brand: "visa",
+          exp_month: "12",
+          exp_year: "2030",
+          bin: "408408",
+        },
+        mock: true,
+      };
+    }
+    const res = await fetch(`${this.config.baseUrl}/transaction/charge_authorization`, {
+      method: "POST",
+      headers: this.headers(),
+      body: JSON.stringify({
+        email: input.email,
+        amount: input.amountCents,
+        currency: input.currency,
+        authorization_code: input.authorizationCode,
+        reference: input.reference,
+        metadata: input.metadata ?? {},
+      }),
+    });
+    const json = (await res.json()) as {
+      status?: boolean;
+      data?: { status?: string; reference?: string; fees?: number; authorization?: Record<string, unknown> };
+      message?: string;
+    };
+    if (!res.ok || json.status === false) {
+      throw new PaystackError(res.status, json);
+    }
+    return {
+      status: String(json.data?.status ?? "success"),
+      reference: String(json.data?.reference ?? input.reference),
+      feesCents: Number(json.data?.fees ?? 0),
+      authorization: (json.data?.authorization ?? null) as never,
+      mock: false,
+    };
+  }
+
+  /**
    * Verifies a transaction and returns the ACTUAL fee Paystack charged
    * (data.fees) plus amount — used to record real fees for accounting.
    */
@@ -163,7 +234,7 @@ interface MockCharge {
   reference: string;
   amountCents: number;
   feesCents: number;
-  status: "success" | "failed";
+  status: "success" | "failed" | "declined";
   createdAt: number;
 }
 
@@ -172,6 +243,14 @@ const mockCharges = new Map<string, MockCharge>();
 /** Test helper. */
 export function _resetMockCharges(): void {
   mockCharges.clear();
+}
+
+/** Test helper: marks an authorization as declined for charge_authorization. */
+export function _setMockDecline(authorizationCode: string): void {
+  mockCharges.set(`declined:${authorizationCode}`, {
+    reference: `declined:${authorizationCode}`,
+    amountCents: 0, feesCents: 0, status: "declined", createdAt: Date.now(),
+  });
 }
 
 /**

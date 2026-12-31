@@ -100,6 +100,26 @@ export async function getCreditBudgetStatus(
   };
 }
 
+// §7: single-instance write lock so the budget check-and-issue sequence is
+// atomic WITHIN a services/api instance (the pilot topology). Multi-instance
+// deployments need a transactional counter or row lock — still a launch gate.
+let budgetLock: Promise<void> = Promise.resolve();
+
+/** Serialises async work so concurrent issuances cannot overshoot the cap. */
+export async function withBudgetLock<T>(work: () => Promise<T>): Promise<T> {
+  const previous = budgetLock;
+  let release!: () => void;
+  budgetLock = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await previous.catch(() => undefined);
+  try {
+    return await work();
+  } finally {
+    release();
+  }
+}
+
 export class CreditBudgetPausedError extends Error {
   constructor(public readonly status: BudgetStatus) {
     super(`monthly credit budget exhausted (${status.issuedCents}/${status.capCents} cents)`);

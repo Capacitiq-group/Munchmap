@@ -1239,6 +1239,9 @@ export const collections = [
       rel("promotion", "promotions"),
       text("code_snapshot", { required: true, max: 32 }),
       cents("total_discount_cents"),
+      // Item-level vouchers (iteration-8 §4): the discount basis split.
+      cents("eligible_subtotal_cents"),
+      cents("ineligible_subtotal_cents"),
       json("participant_allocations"),
       bool("restaurant_funded"),
     ],
@@ -1346,6 +1349,59 @@ export const collections = [
     indexes: [
       "CREATE UNIQUE INDEX idx_reviews_order ON reviews (order)",
       "CREATE INDEX idx_reviews_restaurant ON reviews (restaurant, published)",
+    ],
+  },
+
+  {
+    name: "customer_payment_methods",
+    type: "base",
+    // Card vaulting via Paystack authorization codes (iteration-8 §2).
+    // NEVER raw card data — Paystack returns the authorization object from
+    // hosted checkout / charge_authorization; we store only its metadata.
+    listRule: "@request.auth.id != \"\" && customer = @request.auth.id",
+    viewRule: "@request.auth.id != \"\" && customer = @request.auth.id",
+    createRule: null,
+    updateRule: "@request.auth.id != \"\" && customer = @request.auth.id",
+    deleteRule: "@request.auth.id != \"\" && customer = @request.auth.id",
+    fields: [
+      rel("customer", "users", { required: true, cascadeDelete: true }),
+      text("provider", { required: true, max: 24 }),
+      secretText("authorization_code", { required: true, max: 64 }),
+      text("brand", { max: 40 }),
+      text("last4", { max: 4 }),
+      num("exp_month", { onlyInt: true, min: 1, max: 12 }),
+      num("exp_year", { onlyInt: true, min: 2024, max: 2100 }),
+      text("bin", { max: 8 }),
+      bool("is_default"),
+      secretText("card_fingerprint_hmac", { max: 128 }),
+      date("last_used_at"),
+      select("status", ["active", "expired", "removed"], { required: true }),
+    ],
+    indexes: [
+      "CREATE UNIQUE INDEX idx_customer_payment_methods_auth ON customer_payment_methods (authorization_code)",
+      "CREATE INDEX idx_customer_payment_methods_customer ON customer_payment_methods (customer, status)",
+    ],
+  },
+
+  {
+    name: "webhook_events",
+    type: "base",
+    // Idempotency for Paystack webhook deliveries (iteration-8 §3): the
+    // event id is the dedupe key; duplicate deliveries no-op.
+    listRule: null,
+    viewRule: null,
+    createRule: null,
+    updateRule: null,
+    deleteRule: null,
+    fields: [
+      text("event_id", { required: true, max: 100 }),
+      text("event_type", { required: true, max: 60 }),
+      text("reference", { max: 100 }),
+      json("payload_summary"),
+      select("outcome", ["processed", "ignored", "rejected_amount_mismatch", "unknown_subscription"], { required: true }),
+    ],
+    indexes: [
+      "CREATE UNIQUE INDEX idx_webhook_events_event_id ON webhook_events (event_id)",
     ],
   },
 

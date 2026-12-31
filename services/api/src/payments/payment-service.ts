@@ -473,3 +473,133 @@ async function createFeeAdjustment(
     source: "adjustment",
   });
 }
+
+// ---------------------------------------------------------------------------
+// Subscription renewals via Paystack webhooks (iteration-8 §3)
+// ---------------------------------------------------------------------------
+
+export interface SubscriptionWebhookOutcome {
+  outcome: "renewal_paid" | "renewal_failed_grace" | "subscription_cancelled" | "amount_mismatch_rejected" | "duplicate_ignored" | "unknown_subscription" | "logged_no_op";
+  subscriptionId?: string;
+}
+
+/**
+ * Handles subscription-lifecycle webhook events. Signature verification
+ * happens in processChargeSuccessWebhook for charge.success; for the
+ * subscription events here the caller MUST verify the signature first (same
+ * HMAC-SHA512 rule) — this function assumes a verified body.
+ *
+ * Events handled (Paystack current naming):
+ *   - charge.success (metadata.type = "subscription") → renewal paid
+ *   - invoice.update (payment_failed) → grace window opens
+ *   - subscription.disable → cancelled
+ *   - anything else → logged no-op (never errors)
+ *
+ * Idempotency: every delivery is recorded in webhook_events keyed by the
+ * event id; duplicates no-op.
+ */
+export async function processSubscriptionWebhook(
+  pb: PocketBase,
+  paystack: PaystackClient,
+  rawBody: Buffer,
+  signature: string,
+): Promise<SubscriptionWebhookOutcome> {
+  if (!paystack.verifyWebhookSignature(rawBody, signature)) {
+    return { outcome: "logged_no_op" };
+  }
+  const event = JSON.parse(rawBody.toString("utf8")) as {
+    event?: string;
+    id?: string | number;
+    data?: {
+      reference?: string;
+      amount?: number;
+      metadata?: { type?: string; subscriptionId?: string };
+      subscription?: { subscription_code?: string };
+      authorization?: Record<string, unknown>;
+    };
+  };
+  const eventId = String(event.id ?? `${event.event}:${event.data?.reference ?? ""}`);
+  if (!event.event) return { outcome: "logged_no_op" };
+
+  // Idempotency gate — duplicates no-op BEFORE any write.
+  try {
+    await pb.collection(PB_COLLECTIONS.webhookEvents).create({
+      event_id: eventId,
+      event_type: event.event,
+      reference: event.data?.reference ?? "",
+      payload_summary: { reference: event.data?.reference ?? "", amount: event.data?.amount ?? null },
+      outcome: "processed",
+    });
+  } catch (error) {
+    // PB SDK v0.26: the raw body sits on error.data (older: error.response.data).
+    const err = error as { data?: { data?: Record<string, { code?: string }> }; response?: { data?: { data?: Record<string, { code?: string }> } } };
+    const body = err.data?.data ?? err.response?.data?.data;
+    if (body && Object.values(body).some((v) => v.code === "validation_not_unique")) {
+      return { outcome: "duplicate_ignored" };
+    }
+    throw error;
+  }
+
+  const subscriptionId = event.data?.metadata?.subscriptionId ?? "";
+  const findSubscription = async () => {
+    if (subscriptionId) {
+      const byId = await pb.collection(PB_COLLECTIONS.subscriptions).getOne(subscriptionId, { requestKey: null }).catch(() => null);
+      if (byId) return byId;
+    }
+    return pb
+      .collection(PB_COLLECTIONS.subscriptions)
+      .getList(1, 1, { filter: `plan_id != ""`, requestKey: null })
+      .then((r) => r.items[0] ?? null); // single-org pilot fallback; scoped by metadata in production
+  };
+
+  // 1. renewal paid: charge.success carrying a subscription reference
+  if (event.event === "charge.success" && event.data?.metadata?.type === "subscription") {
+    const sub = await findSubscription();
+    if (!sub) return { outcome: "unknown_subscription" };
+    // Amount verification BEFORE the success write (same rule as orders).
+    const expected = Number(sub.price_cents ?? 0);
+    const received = Number(event.data.amount ?? 0);
+    if (expected > 0 && received !== expected) {
+      await pb.collection(PB_COLLECTIONS.subscriptions).update(String(sub.id), { status: "past_due" });
+      return { outcome: "amount_mismatch_rejected", subscriptionId: String(sub.id) };
+    }
+    const now = Date.now();
+    await pb.collection(PB_COLLECTIONS.subscriptions).update(String(sub.id), {
+      status: "active",
+      current_period_start: new Date(now).toISOString(),
+      current_period_end: new Date(now + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      grace_ends_at: "",
+      orders_disabled: false,
+    });
+    return { outcome: "renewal_paid", subscriptionId: String(sub.id) };
+  }
+
+  // 2. renewal failure: invoice.payment_failed, or invoice.update flagged failed
+  const isRenewalFailure =
+    event.event === "invoice.payment_failed" ||
+    (event.event === "invoice.update" && (event.data as unknown as { payment_failed?: boolean })?.payment_failed === true);
+  if (isRenewalFailure) {
+    const sub = await findSubscription();
+    if (!sub) return { outcome: "unknown_subscription" };
+    await pb.collection(PB_COLLECTIONS.subscriptions).update(String(sub.id), {
+      status: "past_due",
+      // 7-day grace anchored to NOW (the failure moment) — iteration-2 logic
+      grace_ends_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+      orders_disabled: false,
+    });
+    return { outcome: "renewal_failed_grace", subscriptionId: String(sub.id) };
+  }
+
+  // 3. cancellation
+  if (event.event === "subscription.disable") {
+    const sub = await findSubscription();
+    if (!sub) return { outcome: "unknown_subscription" };
+    await pb.collection(PB_COLLECTIONS.subscriptions).update(String(sub.id), {
+      status: "cancelled",
+      cancel_at_period_end: true,
+    });
+    return { outcome: "subscription_cancelled", subscriptionId: String(sub.id) };
+  }
+
+  return { outcome: "logged_no_op" };
+}
