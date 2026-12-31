@@ -6,6 +6,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type PocketBase from "pocketbase";
 import {
   collectApprovalChecks,
   DEFAULT_CREDIT_BUDGET,
@@ -15,6 +16,7 @@ import {
   monthKeyFor,
 } from "@munchmap/api";
 import { PB_COLLECTIONS } from "@munchmap/types";
+import { deriveSuspensionState, escapePbFilter } from "../lib/audit";
 import { requireStaff } from "./guard";
 
 const tokenSchema = z.object({ token: z.string().optional() });
@@ -25,6 +27,53 @@ function requireToken(input: { token?: string }): string | undefined {
 
 /** PocketBase record ids are 15 chars of [a-zA-Z0-9] — guard filter interpolation. */
 const pbIdSchema = z.string().regex(/^[a-zA-Z0-9]+$/, "Invalid record id");
+
+// ------------------------------------------------------- audit log projection
+
+/** A row from the append-only admin_audit_log (actor email projected, never the raw relation). */
+export interface AdminAuditEntry {
+  id: string;
+  action: string;
+  targetCollection: string;
+  targetId: string;
+  reason: string;
+  createdAt: string;
+  actorEmail: string;
+}
+
+/**
+ * Fetches admin_audit_log rows for one or more targets of the SAME target
+ * collection, newest first. Reads go through the superuser client (the
+ * collection is rule-locked; writes happen only in actions.ts).
+ */
+async function fetchAuditEntries(
+  pb: PocketBase,
+  targetCollection: string,
+  targetIds: string[],
+  limit = 200,
+): Promise<AdminAuditEntry[]> {
+  const ids = [...new Set(targetIds.filter(Boolean))];
+  if (ids.length === 0) return [];
+  const filter = ids.map((id) => `target_id = "${id}"`).join(" || ");
+  const rows = await pb
+    .collection(PB_COLLECTIONS.adminAuditLog)
+    .getFullList({
+      filter: `target_collection = "${targetCollection}" && (${filter})`,
+      sort: "-created",
+      expand: "actor",
+      requestKey: null,
+    })
+    .catch(() => []);
+  return rows.slice(0, limit).map((row) => ({
+    id: String(row.id),
+    action: String(row.action ?? ""),
+    targetCollection: String(row.target_collection ?? ""),
+    targetId: String(row.target_id ?? ""),
+    reason: String(row.reason ?? ""),
+    createdAt: String(row.created ?? ""),
+    actorEmail: String(row.expand?.actor?.email ?? ""),
+  }));
+}
 
 // ------------------------------------------------------- verification queue
 
@@ -310,36 +359,110 @@ export const refundsListFn = createServerFn({ method: "GET" })
 
 export interface ChargebackRow {
   id: string;
+  orderId: string;
   orderReference: string;
+  restaurantId: string;
   restaurantName: string;
   amountCents: number;
   status: string;
   stage: string;
   evidenceDueAt: string;
   resolutionNote: string;
+  paystackDisputeId: string;
+  /** Linked payment (chargeback.payment, falling back to the order's payment). */
+  payment: {
+    reference: string;
+    provider: string;
+    status: string;
+    amountCents: number;
+    paidAt: string;
+  } | null;
+  /** Refunds already recorded against the disputed order. */
+  refunds: Array<{
+    id: string;
+    amountCents: number;
+    status: string;
+    mechanism: string;
+    reason: string;
+    initiatedAt: string;
+  }>;
 }
 
-/** Read-only chargeback tracking (open | under_review | won | lost | resolved). */
+/**
+ * Chargeback list with the linked order + payment + refunds context so staff
+ * can record a decision (won | lost | resolved) from one screen.
+ */
 export const chargebacksFn = createServerFn({ method: "GET" })
   .validator((input: unknown) => tokenSchema.parse(input))
   .handler(async ({ data }): Promise<{ rows: ChargebackRow[] }> => {
     const { pb } = await requireStaff(requireToken(data));
     const chargebacks = await pb.collection(PB_COLLECTIONS.chargebacks).getFullList({
       sort: "-created",
-      expand: "order,order.restaurant",
+      expand: "order,order.restaurant,payment",
       requestKey: null,
     });
+    const orderIds = [...new Set(chargebacks.map((c) => String(c.order)).filter(Boolean))];
+    const [paymentsByOrder, refundsByOrder] = await Promise.all([
+      orderIds.length > 0
+        ? pb
+            .collection(PB_COLLECTIONS.payments)
+            .getFullList({
+              filter: orderIds.map((id) => `order = "${id}"`).join(" || "),
+              sort: "-created",
+              requestKey: null,
+            })
+            .catch(() => [])
+        : Promise.resolve([]),
+      orderIds.length > 0
+        ? pb
+            .collection(PB_COLLECTIONS.refunds)
+            .getFullList({
+              filter: orderIds.map((id) => `order = "${id}"`).join(" || "),
+              sort: "-created",
+              requestKey: null,
+            })
+            .catch(() => [])
+        : Promise.resolve([]),
+    ]);
     return {
-      rows: chargebacks.map((c) => ({
-        id: String(c.id),
-        orderReference: String(c.expand?.order?.order_reference ?? ""),
-        restaurantName: String(c.expand?.order?.expand?.restaurant?.name ?? ""),
-        amountCents: Math.round(Number(c.amount_cents ?? 0)),
-        status: String(c.status ?? ""),
-        stage: String(c.stage ?? ""),
-        evidenceDueAt: String(c.evidence_due_at ?? ""),
-        resolutionNote: String(c.resolution_note ?? ""),
-      })),
+      rows: chargebacks.map((c) => {
+        const orderId = String(c.order ?? "");
+        const linked = (c.expand?.payment ?? null) as Record<string, unknown> | null;
+        const orderPayment = paymentsByOrder.find((p) => String(p.order ?? "") === orderId) ?? null;
+        const payment = (linked ?? orderPayment) as Record<string, unknown> | null;
+        return {
+          id: String(c.id),
+          orderId,
+          orderReference: String(c.expand?.order?.order_reference ?? ""),
+          restaurantId: String(c.expand?.order?.restaurant ?? ""),
+          restaurantName: String(c.expand?.order?.expand?.restaurant?.name ?? ""),
+          amountCents: Math.round(Number(c.amount_cents ?? 0)),
+          status: String(c.status ?? ""),
+          stage: String(c.stage ?? ""),
+          evidenceDueAt: String(c.evidence_due_at ?? ""),
+          resolutionNote: String(c.resolution_note ?? ""),
+          paystackDisputeId: String(c.paystack_dispute_id ?? ""),
+          payment: payment
+            ? {
+                reference: String(payment.paystack_reference ?? ""),
+                provider: String(payment.provider ?? ""),
+                status: String(payment.status ?? ""),
+                amountCents: Math.round(Number(payment.amount_cents ?? 0)),
+                paidAt: String(payment.paid_at ?? ""),
+              }
+            : null,
+          refunds: refundsByOrder
+            .filter((r) => String(r.order ?? "") === orderId)
+            .map((r) => ({
+              id: String(r.id),
+              amountCents: Math.round(Number(r.amount_cents ?? 0)),
+              status: String(r.status ?? ""),
+              mechanism: String(r.mechanism ?? ""),
+              reason: String(r.reason ?? ""),
+              initiatedAt: String(r.initiated_at ?? ""),
+            })),
+        };
+      }),
     };
   });
 
@@ -697,37 +820,83 @@ export const creditsDashboardFn = createServerFn({ method: "GET" })
 
 export interface SubscriptionRow {
   id: string;
+  organisationId: string;
   organisationName: string;
+  restaurantId: string;
   restaurantName: string;
   planId: string;
   status: string;
   priceCents: number;
   currentPeriodEnd: string;
+  trialEndsAt: string;
   ordersDisabled: boolean;
   cancelAtPeriodEnd: boolean;
 }
 
+export interface OrganisationRow {
+  id: string;
+  name: string;
+  status: string;
+  createdAt: string;
+  /** Latest waiver entry (audit action subscription_waiver) for this org, if any. */
+  waiver: { reason: string; createdAt: string; actorEmail: string } | null;
+}
+
+export interface SubscriptionsData {
+  rows: SubscriptionRow[];
+  organisations: OrganisationRow[];
+  /** Admin audit entries targeting the organisations on this page. */
+  auditLog: AdminAuditEntry[];
+}
+
 export const subscriptionsFn = createServerFn({ method: "GET" })
   .validator((input: unknown) => tokenSchema.parse(input))
-  .handler(async ({ data }): Promise<{ rows: SubscriptionRow[] }> => {
+  .handler(async ({ data }): Promise<SubscriptionsData> => {
     const { pb } = await requireStaff(requireToken(data));
     const subs = await pb.collection(PB_COLLECTIONS.subscriptions).getFullList({
       sort: "-created",
       expand: "organisation,restaurant",
       requestKey: null,
     });
+    const organisations = await pb
+      .collection(PB_COLLECTIONS.organisations)
+      .getFullList({ sort: "name", requestKey: null })
+      .catch(() => []);
+    const orgIds = organisations.map((o) => String(o.id));
+    const auditLog = await fetchAuditEntries(pb, "organisations", orgIds);
+    const waiverByOrg = new Map<string, AdminAuditEntry>();
+    for (const entry of auditLog) {
+      if (entry.action !== "subscription_waiver") continue;
+      if (!waiverByOrg.has(entry.targetId)) waiverByOrg.set(entry.targetId, entry);
+    }
     return {
       rows: subs.map((s) => ({
         id: String(s.id),
+        organisationId: String(s.organisation ?? ""),
         organisationName: String(s.expand?.organisation?.name ?? "Unknown organisation"),
+        restaurantId: String(s.restaurant ?? ""),
         restaurantName: String(s.expand?.restaurant?.name ?? ""),
         planId: String(s.plan_id ?? ""),
         status: String(s.status ?? ""),
         priceCents: Math.round(Number(s.price_cents ?? 0)),
         currentPeriodEnd: String(s.current_period_end ?? ""),
+        trialEndsAt: String(s.trial_ends_at ?? ""),
         ordersDisabled: Boolean(s.orders_disabled),
         cancelAtPeriodEnd: Boolean(s.cancel_at_period_end),
       })),
+      organisations: organisations.map((o) => {
+        const waiver = waiverByOrg.get(String(o.id));
+        return {
+          id: String(o.id),
+          name: String(o.name ?? ""),
+          status: String(o.status ?? ""),
+          createdAt: String(o.created ?? ""),
+          waiver: waiver
+            ? { reason: waiver.reason, createdAt: waiver.createdAt, actorEmail: waiver.actorEmail }
+            : null,
+        };
+      }),
+      auditLog,
     };
   });
 
@@ -786,5 +955,483 @@ export const promotionsVouchersFn = createServerFn({ method: "GET" })
         status: String(v.status ?? ""),
         expiresAt: String(v.expires_at ?? ""),
       })),
+    };
+  });
+
+// =========================================================== iteration 6 ===
+
+// ------------------------------------------------- restaurant detail screen
+
+export interface RestaurantOperatingHourRow {
+  id: string;
+  dayOfWeek: number;
+  openTime: string;
+  closeTime: string;
+  isClosed: boolean;
+}
+
+export interface RestaurantSpecialHourRow {
+  id: string;
+  date: string;
+  status: string;
+  openTime: string;
+  closeTime: string;
+  note: string;
+}
+
+export interface RestaurantDetailData {
+  restaurant: {
+    id: string;
+    name: string;
+    slug: string;
+    city: string;
+    status: string;
+    verificationStatus: string;
+    deliveryMode: string;
+    deliveryEnabled: boolean;
+    collectionEnabled: boolean;
+    paystackSubaccountPresent: boolean;
+    organisationId: string;
+    organisationName: string;
+    createdAt: string;
+  };
+  kyc: {
+    traderType: string;
+    overallStatus: string;
+    diditStatus: string;
+    coaStatus: string;
+    premisesStatus: string;
+    rejectionReason: string;
+    isLive: boolean;
+    submittedAt: string;
+    coaFilePresent: boolean;
+    premisesFilePresent: boolean;
+  } | null;
+  payout: {
+    bankName: string;
+    verifiedAt: string;
+  } | null;
+  checks: Array<{ requirement: string; met: boolean; detail: string }>;
+  operatingHours: RestaurantOperatingHourRow[];
+  specialHours: RestaurantSpecialHourRow[];
+  menu: {
+    categoriesCount: number;
+    itemsCount: number;
+    sample: Array<{ id: string; name: string; category: string; priceCents: number; isAvailable: boolean }>;
+  };
+  subscription: {
+    id: string;
+    planId: string;
+    status: string;
+    priceCents: number;
+    currentPeriodEnd: string;
+    trialEndsAt: string;
+    ordersDisabled: boolean;
+    cancelAtPeriodEnd: boolean;
+  } | null;
+  /** Latest pilot-waiver audit entry for the organisation (waivers write NO subscription row). */
+  waiver: { reason: string; createdAt: string; actorEmail: string } | null;
+  recentOrders: Array<{
+    id: string;
+    orderReference: string;
+    channel: string;
+    status: string;
+    paymentStatus: string;
+    orderTotalCents: number;
+    createdAt: string;
+  }>;
+  chargebacks: Array<{
+    id: string;
+    orderReference: string;
+    amountCents: number;
+    status: string;
+    stage: string;
+    evidenceDueAt: string;
+    resolutionNote: string;
+  }>;
+  reports: Array<{
+    id: string;
+    reason: string;
+    status: string;
+    targetType: string;
+    note: string;
+    createdAt: string;
+  }>;
+  /** Audit entries for this restaurant AND its organisation (manual overrides). */
+  auditLog: AdminAuditEntry[];
+}
+
+/** One screen with everything about a restaurant (see RestaurantDetailData). */
+export const restaurantDetailFn = createServerFn({ method: "GET" })
+  .validator((input: unknown) =>
+    z.object({ token: z.string().optional(), restaurantId: pbIdSchema }).parse(input),
+  )
+  .handler(async ({ data }): Promise<RestaurantDetailData> => {
+    const { pb } = await requireStaff(requireToken(data));
+    const restaurant = await pb.collection(PB_COLLECTIONS.restaurants).getOne(data.restaurantId, {
+      expand: "location,organisation",
+      requestKey: null,
+    });
+    const restaurantId = String(restaurant.id);
+    const organisationId = String(restaurant.organisation ?? "");
+
+    const kycRecord = await pb
+      .collection(PB_COLLECTIONS.kycVerifications)
+      .getFirstListItem(`restaurant = "${restaurantId}"`, { requestKey: null })
+      .catch(() => null);
+    const payoutRecord = await pb
+      .collection(PB_COLLECTIONS.restaurantPayoutAccounts)
+      .getFirstListItem(`restaurant = "${restaurantId}"`, { requestKey: null })
+      .catch(() => null);
+
+    const [checks, hours, special, categories, items, orders, chargebacks, reports, auditLog] =
+      await Promise.all([
+        collectApprovalChecks(pb, restaurantId),
+        pb
+          .collection(PB_COLLECTIONS.operatingHours)
+          .getFullList({ filter: `restaurant = "${restaurantId}"`, sort: "day_of_week", requestKey: null })
+          .catch(() => []),
+        pb
+          .collection(PB_COLLECTIONS.specialHours)
+          .getFullList({ filter: `restaurant = "${restaurantId}"`, sort: "-date", requestKey: null })
+          .catch(() => []),
+        pb
+          .collection(PB_COLLECTIONS.menuCategories)
+          .getFullList({ filter: `restaurant = "${restaurantId}"`, requestKey: null })
+          .catch(() => []),
+        pb
+          .collection(PB_COLLECTIONS.menuItems)
+          .getFullList({ filter: `restaurant = "${restaurantId}"`, expand: "category", sort: "-created", requestKey: null })
+          .catch(() => []),
+        pb
+          .collection(PB_COLLECTIONS.orders)
+          .getFullList({ filter: `restaurant = "${restaurantId}"`, sort: "-created", requestKey: null })
+          .catch(() => []),
+        pb
+          .collection(PB_COLLECTIONS.chargebacks)
+          .getFullList({
+            filter: `restaurant = "${restaurantId}"`,
+            expand: "order",
+            sort: "-created",
+            requestKey: null,
+          })
+          .catch(() => []),
+        pb
+          .collection(PB_COLLECTIONS.contentReports)
+          .getFullList({ filter: `restaurant = "${restaurantId}"`, sort: "-created", requestKey: null })
+          .catch(() => []),
+        fetchAuditEntries(pb, "restaurants", [restaurantId]),
+      ]);
+
+    // Org-anchored billing: the subscription (if any) belongs to the organisation.
+    const subRecord = organisationId
+      ? await pb
+          .collection(PB_COLLECTIONS.subscriptions)
+          .getFirstListItem(`organisation = "${organisationId}"`, { requestKey: null })
+          .catch(() => null)
+      : null;
+    const orgAudit = organisationId
+      ? await fetchAuditEntries(pb, "organisations", [organisationId])
+      : [];
+    const waiverEntry = orgAudit.find((e) => e.action === "subscription_waiver") ?? null;
+
+    return {
+      restaurant: {
+        id: restaurantId,
+        name: String(restaurant.name ?? ""),
+        slug: String(restaurant.slug ?? ""),
+        city: String(restaurant.expand?.location?.city ?? ""),
+        status: String(restaurant.status ?? ""),
+        verificationStatus: String(restaurant.verification_status ?? "not_started"),
+        deliveryMode: String(restaurant.delivery_mode ?? ""),
+        deliveryEnabled: Boolean(restaurant.delivery_enabled),
+        collectionEnabled: Boolean(restaurant.collection_enabled),
+        paystackSubaccountPresent: Boolean(restaurant.paystack_subaccount_code),
+        organisationId,
+        organisationName: String(restaurant.expand?.organisation?.name ?? ""),
+        createdAt: String(restaurant.created ?? ""),
+      },
+      // didit_decision JSON is deliberately NOT returned — status selects only.
+      kyc: kycRecord
+        ? {
+            traderType: String(kycRecord.trader_type ?? ""),
+            overallStatus: String(kycRecord.overall_status ?? ""),
+            diditStatus: String(kycRecord.didit_status ?? ""),
+            coaStatus: String(kycRecord.coa_status ?? ""),
+            premisesStatus: String(kycRecord.premises_status ?? ""),
+            rejectionReason: String(kycRecord.rejection_reason ?? ""),
+            isLive: Boolean(kycRecord.is_live),
+            submittedAt: String(kycRecord.submitted_at ?? ""),
+            coaFilePresent: Boolean(kycRecord.certificate_of_acceptability),
+            premisesFilePresent: Boolean(kycRecord.premises_photo),
+          }
+        : null,
+      payout: payoutRecord
+        ? {
+            bankName: String(payoutRecord.bank_name ?? ""),
+            verifiedAt: String(payoutRecord.verified_at ?? ""),
+          }
+        : null,
+      checks,
+      operatingHours: hours.map((h) => ({
+        id: String(h.id),
+        dayOfWeek: Math.round(Number(h.day_of_week ?? 0)),
+        openTime: String(h.open_time ?? ""),
+        closeTime: String(h.close_time ?? ""),
+        isClosed: Boolean(h.is_closed),
+      })),
+      specialHours: special.map((s) => ({
+        id: String(s.id),
+        date: String(s.date ?? ""),
+        status: String(s.status ?? ""),
+        openTime: String(s.open_time ?? ""),
+        closeTime: String(s.close_time ?? ""),
+        note: String(s.note ?? ""),
+      })),
+      menu: {
+        categoriesCount: categories.length,
+        itemsCount: items.length,
+        sample: items.slice(0, 8).map((item) => ({
+          id: String(item.id),
+          name: String(item.name ?? ""),
+          category: String(item.expand?.category?.name ?? "Uncategorised"),
+          priceCents: Math.round(Number(item.price_cents ?? 0)),
+          isAvailable: Boolean(item.is_available),
+        })),
+      },
+      subscription: subRecord
+        ? {
+            id: String(subRecord.id),
+            planId: String(subRecord.plan_id ?? ""),
+            status: String(subRecord.status ?? ""),
+            priceCents: Math.round(Number(subRecord.price_cents ?? 0)),
+            currentPeriodEnd: String(subRecord.current_period_end ?? ""),
+            trialEndsAt: String(subRecord.trial_ends_at ?? ""),
+            ordersDisabled: Boolean(subRecord.orders_disabled),
+            cancelAtPeriodEnd: Boolean(subRecord.cancel_at_period_end),
+          }
+        : null,
+      waiver: waiverEntry
+        ? { reason: waiverEntry.reason, createdAt: waiverEntry.createdAt, actorEmail: waiverEntry.actorEmail }
+        : null,
+      recentOrders: orders.slice(0, 10).map((o) => ({
+        id: String(o.id),
+        orderReference: String(o.order_reference ?? ""),
+        channel: String(o.channel ?? ""),
+        status: String(o.status ?? ""),
+        paymentStatus: String(o.payment_status ?? ""),
+        orderTotalCents: Math.round(Number(o.order_total_cents ?? 0)),
+        createdAt: String(o.created ?? ""),
+      })),
+      chargebacks: chargebacks.map((c) => ({
+        id: String(c.id),
+        orderReference: String(c.expand?.order?.order_reference ?? ""),
+        amountCents: Math.round(Number(c.amount_cents ?? 0)),
+        status: String(c.status ?? ""),
+        stage: String(c.stage ?? ""),
+        evidenceDueAt: String(c.evidence_due_at ?? ""),
+        resolutionNote: String(c.resolution_note ?? ""),
+      })),
+      reports: reports.map((r) => ({
+        id: String(r.id),
+        reason: String(r.reason ?? "other"),
+        status: String(r.status ?? ""),
+        targetType: String(r.target_type ?? "other"),
+        note: String(r.note ?? ""),
+        createdAt: String(r.created ?? ""),
+      })),
+      auditLog: [...auditLog, ...orgAudit].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    };
+  });
+
+// ------------------------------------------------------------ support queue
+
+export interface SupportTicketRow {
+  id: string;
+  customerId: string;
+  customerEmail: string;
+  customerName: string;
+  category: string;
+  description: string;
+  status: string;
+  response: string;
+  orderId: string;
+  orderReference: string;
+  createdAt: string;
+}
+
+const TICKET_STATUS_FILTERS = ["open", "responded", "closed", "all"] as const;
+
+export const supportTicketsFn = createServerFn({ method: "GET" })
+  .validator((input: unknown) =>
+    z.object({ token: z.string().optional(), status: z.enum(TICKET_STATUS_FILTERS).optional() }).parse(input),
+  )
+  .handler(async ({ data }): Promise<{ rows: SupportTicketRow[] }> => {
+    const { pb } = await requireStaff(requireToken(data));
+    const status = data.status ?? "open";
+    const filter = status === "all" ? "" : `status = "${status}"`;
+    const tickets = await pb
+      .collection(PB_COLLECTIONS.supportTickets)
+      .getFullList({
+        filter,
+        sort: "-created",
+        expand: "customer,order",
+        requestKey: null,
+      });
+    return {
+      rows: tickets.map((t) => ({
+        id: String(t.id),
+        customerId: String(t.customer ?? ""),
+        customerEmail: String(t.expand?.customer?.email ?? ""),
+        customerName: String(t.expand?.customer?.name ?? ""),
+        category: String(t.category ?? "other"),
+        description: String(t.description ?? ""),
+        status: String(t.status ?? ""),
+        response: String(t.response ?? ""),
+        orderId: t.order ? String(t.order) : "",
+        orderReference: String(t.expand?.order?.order_reference ?? ""),
+        createdAt: String(t.created ?? ""),
+      })),
+    };
+  });
+
+// ----------------------------------------------------------------- users
+
+export interface UserRow {
+  id: string;
+  email: string;
+  name: string;
+  accountType: string;
+  verified: boolean;
+  createdAt: string;
+  /** Derived from admin_audit_log (users has NO suspended field — see deriveSuspensionState). */
+  suspension: { suspended: boolean; lastAction: string; changedAt: string } | null;
+}
+
+export const usersListFn = createServerFn({ method: "GET" })
+  .validator((input: unknown) =>
+    z.object({ token: z.string().optional(), search: z.string().max(100).optional() }).parse(input),
+  )
+  .handler(async ({ data }): Promise<{ rows: UserRow[] }> => {
+    const { pb } = await requireStaff(requireToken(data));
+    const search = (data.search ?? "").trim();
+    // Email-substring search server-side (`~` operator); the value is escaped
+    // so quotes/backslashes cannot break out of the filter string.
+    const filter = search ? `email ~ "${escapePbFilter(search)}"` : "";
+    const [users, auditRows] = await Promise.all([
+      pb.collection(PB_COLLECTIONS.users).getFullList({ filter, sort: "-created", requestKey: null }),
+      pb
+        .collection(PB_COLLECTIONS.adminAuditLog)
+        .getFullList({
+          filter: 'action = "user_suspended" || action = "user_reinstated"',
+          sort: "-created",
+          requestKey: null,
+        })
+        .catch(() => []),
+    ]);
+    const auditByUser = new Map<string, Array<{ action: string; createdAt: string }>>();
+    for (const row of auditRows) {
+      const key = String(row.target_collection ?? "") === "users" ? String(row.target_id ?? "") : "";
+      if (!key) continue;
+      const list = auditByUser.get(key) ?? [];
+      list.push({ action: String(row.action ?? ""), createdAt: String(row.created ?? "") });
+      auditByUser.set(key, list);
+    }
+    return {
+      rows: users.map((u) => ({
+        id: String(u.id),
+        email: String(u.email ?? ""),
+        name: String(u.name ?? ""),
+        accountType: String(u.account_type ?? ""),
+        verified: Boolean(u.verified),
+        createdAt: String(u.created ?? ""),
+        suspension: deriveSuspensionState(auditByUser.get(String(u.id)) ?? []),
+      })),
+    };
+  });
+
+export interface UserActivityData {
+  user: {
+    id: string;
+    email: string;
+    name: string;
+    accountType: string;
+    verified: boolean;
+    createdAt: string;
+    emailOrderUpdates: boolean;
+    emailPromotions: boolean;
+  };
+  activity: {
+    ordersCount: number;
+    reviewsCount: number;
+    addressesCount: number;
+    ticketsCount: number;
+    memberships: Array<{ restaurantName: string; role: string; status: string }>;
+  };
+  /** Suspension state + full audit trail targeting this user. */
+  suspension: { suspended: boolean; lastAction: string; changedAt: string } | null;
+  auditLog: AdminAuditEntry[];
+}
+
+/** Per-user activity summary (orders via order_participants, reviews, memberships). */
+export const userActivityFn = createServerFn({ method: "GET" })
+  .validator((input: unknown) =>
+    z.object({ token: z.string().optional(), userId: pbIdSchema }).parse(input),
+  )
+  .handler(async ({ data }): Promise<UserActivityData> => {
+    const { pb } = await requireStaff(requireToken(data));
+    const user = await pb.collection(PB_COLLECTIONS.users).getOne(data.userId, { requestKey: null });
+    const [participants, reviews, addresses, tickets, memberships, auditLog] = await Promise.all([
+      pb
+        .collection(PB_COLLECTIONS.orderParticipants)
+        .getFullList({ filter: `user = "${data.userId}"`, requestKey: null })
+        .catch(() => []),
+      pb
+        .collection(PB_COLLECTIONS.reviews)
+        .getFullList({ filter: `customer = "${data.userId}"`, requestKey: null })
+        .catch(() => []),
+      pb
+        .collection(PB_COLLECTIONS.customerAddresses)
+        .getFullList({ filter: `user = "${data.userId}"`, requestKey: null })
+        .catch(() => []),
+      pb
+        .collection(PB_COLLECTIONS.supportTickets)
+        .getFullList({ filter: `customer = "${data.userId}"`, requestKey: null })
+        .catch(() => []),
+      pb
+        .collection(PB_COLLECTIONS.restaurantMembers)
+        .getFullList({
+          filter: `user = "${data.userId}"`,
+          expand: "restaurant",
+          requestKey: null,
+        })
+        .catch(() => []),
+      fetchAuditEntries(pb, "users", [data.userId]),
+    ]);
+    return {
+      user: {
+        id: String(user.id),
+        email: String(user.email ?? ""),
+        name: String(user.name ?? ""),
+        accountType: String(user.account_type ?? ""),
+        verified: Boolean(user.verified),
+        createdAt: String(user.created ?? ""),
+        emailOrderUpdates: Boolean(user.email_order_updates),
+        emailPromotions: Boolean(user.email_promotions),
+      },
+      activity: {
+        // A group order has several participants — count DISTINCT orders.
+        ordersCount: new Set(participants.map((p) => String(p.order ?? ""))).size,
+        reviewsCount: reviews.length,
+        addressesCount: addresses.length,
+        ticketsCount: tickets.length,
+        memberships: memberships.map((m) => ({
+          restaurantName: String(m.expand?.restaurant?.name ?? "Unknown restaurant"),
+          role: String(m.role ?? ""),
+          status: String(m.status ?? ""),
+        })),
+      },
+      suspension: deriveSuspensionState(auditLog.map((e) => ({ action: e.action, createdAt: e.createdAt }))),
+      auditLog,
     };
   });

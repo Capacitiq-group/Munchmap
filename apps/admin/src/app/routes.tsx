@@ -9,7 +9,7 @@ import { Card } from "@munchmap/ui";
 import { SiteHeader } from "../components/site-header";
 import { LoginPage } from "../pages/login";
 import { DashboardPage } from "../pages/dashboard";
-import { RestaurantReviewPage } from "../pages/restaurant-review";
+import { RestaurantDetailPage } from "../pages/restaurant-detail";
 import { RefundsPage } from "../pages/refunds";
 import { ReportsPage } from "../pages/reports";
 import { AbuseAppealsPage } from "../pages/abuse-appeals";
@@ -18,6 +18,9 @@ import { ChampionCreditsPage } from "../pages/champion-credits";
 import { CreditsDashboardPage } from "../pages/credits-dashboard";
 import { SubscriptionsPage } from "../pages/subscriptions";
 import { VouchersPromotionsPage } from "../pages/vouchers-promotions";
+import { UsersPage } from "../pages/users";
+import { DisputesPage } from "../pages/disputes";
+import { SupportPage } from "../pages/support";
 
 function RouteError({ error }: { error: unknown }) {
   const message = error instanceof Error ? error.message : String(error ?? "Unknown error");
@@ -72,6 +75,10 @@ export const rootRoute = createRootRoute({
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/login",
+  validateSearch: (search: Record<string, unknown>): { returnTo?: string; notice?: string } => ({
+    returnTo: typeof search.returnTo === "string" ? search.returnTo : undefined,
+    notice: typeof search.notice === "string" ? search.notice : undefined,
+  }),
   component: LoginPage,
 });
 
@@ -84,11 +91,29 @@ const indexRoute = createRoute({
 const restaurantReviewRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/restaurants/$id",
-  component: function RestaurantReview() {
+  component: function RestaurantDetail() {
     const { id } = restaurantReviewRoute.useParams();
-    return <RestaurantReviewPage restaurantId={id} />;
+    return <RestaurantDetailPage restaurantId={id} />;
   },
   errorComponent: RouteError,
+});
+
+const usersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/users",
+  component: UsersPage,
+});
+
+const disputesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/disputes",
+  component: DisputesPage,
+});
+
+const supportRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/support",
+  component: SupportPage,
 });
 
 const refundsRoute = createRoute({
@@ -151,4 +176,7 @@ export const routeTree = rootRoute.addChildren([
   creditsDashboardRoute,
   subscriptionsRoute,
   vouchersPromotionsRoute,
+  usersRoute,
+  disputesRoute,
+  supportRoute,
 ]);

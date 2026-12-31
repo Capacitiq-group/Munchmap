@@ -5,8 +5,11 @@ import { signOut, useStaffAuth } from "../lib/auth";
 const LINKS = [
   { to: "/", label: "Verification queue" },
   { to: "/refunds", label: "Refunds" },
+  { to: "/disputes", label: "Disputes" },
   { to: "/reports", label: "Reports" },
   { to: "/abuse-appeals", label: "Abuse appeals" },
+  { to: "/support", label: "Support" },
+  { to: "/users", label: "Users" },
   { to: "/fee-report", label: "Fee report" },
   { to: "/champion-credits", label: "Champion credits" },
   { to: "/credits-dashboard", label: "Credit budget" },

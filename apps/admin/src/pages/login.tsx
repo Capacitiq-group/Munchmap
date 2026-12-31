@@ -1,10 +1,16 @@
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { AuthRecord } from "pocketbase";
 import { Button, Card, Field, Input } from "@munchmap/ui";
 import { getPb } from "../lib/pocketbase";
 import { signInStaff, signOut, toStaffUser } from "../lib/auth";
 import { staffMfaRequiredFn, verifyStaffMfaFn, type ActionResult } from "../server/actions";
+
+/** Safe returnTo: only same-app absolute paths ("/…") are honoured. */
+function safeReturnTo(raw: unknown): string {
+  const value = typeof raw === "string" ? raw : "";
+  return value.startsWith("/") && !value.startsWith("//") ? value : "/";
+}
 
 /**
  * Staff sign-in, in two steps:
@@ -24,6 +30,11 @@ interface PendingMfa {
 
 export function LoginPage() {
   const navigate = useNavigate();
+  // returnTo (redirect back after sign-in) + notice (session-expired mapping)
+  // arrive as search params from the SignInPrompt / staff-error redirects.
+  const search = useSearch({ strict: false }) as { returnTo?: string; notice?: string };
+  const returnTo = safeReturnTo(search.returnTo);
+  const sessionExpired = search.notice === "session_expired";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [pendingMfa, setPendingMfa] = useState<PendingMfa | null>(null);
@@ -54,7 +65,7 @@ export function LoginPage() {
         setMfaCode("");
         return;
       }
-      void navigate({ to: "/" });
+      void navigate({ to: returnTo });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign-in failed.");
     } finally {
@@ -79,7 +90,7 @@ export function LoginPage() {
       getPb().authStore.save(pendingMfa.token, pendingMfa.record);
       setPendingMfa(null);
       setMfaCode("");
-      void navigate({ to: "/" });
+      void navigate({ to: returnTo });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Verification failed.");
     } finally {
@@ -137,6 +148,11 @@ export function LoginPage() {
           Platform staff only (account_type = staff, verified server-side on every operation). Accounts with MFA
           enrolment complete a TOTP challenge after sign-in.
         </p>
+        {sessionExpired ? (
+          <div className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            Your session expired — sign in again to continue{returnTo !== "/" ? ` (you will be returned to ${returnTo})` : ""}.
+          </div>
+        ) : null}
         <form className="mt-5 flex flex-col gap-4" onSubmit={submit}>
           <Field label="Email">
             <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
