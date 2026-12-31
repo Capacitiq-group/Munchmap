@@ -639,16 +639,22 @@
         ]
       },
       {
+        "type": "bool",
+        "name": "delivery_enabled"
+      },
+      {
+        "type": "bool",
+        "name": "collection_enabled"
+      },
+      {
         "type": "select",
         "name": "delivery_mode",
         "maxSelect": 1,
         "values": [
           "uber_direct",
           "restaurant_courier",
-          "collection",
           "both"
-        ],
-        "required": true
+        ]
       },
       {
         "type": "number",
@@ -1775,9 +1781,12 @@
           "ready_for_delivery",
           "out_for_delivery",
           "ready_for_collection",
+          "awaiting_payment_at_till",
+          "paid_at_till",
           "collected",
           "completed",
           "cancelled",
+          "refunded",
           "disputed"
         ],
         "required": true
@@ -3746,9 +3755,11 @@
         "name": "reason",
         "maxSelect": 1,
         "values": [
-          "misleading_imagery",
-          "ai_imagery_undisclosed",
+          "misleading_image",
+          "ai_misrepresentation",
+          "inappropriate_content",
           "copyright",
+          "wrong_info",
           "other"
         ],
         "required": true

@@ -49,7 +49,9 @@ beforeAll(async () => {
     name: "Sub Kitchen",
     slug: `sub-kitchen-${ts}`,
     status: "active",
-    delivery_mode: "collection",
+    delivery_enabled: false,
+    collection_enabled: true,
+    delivery_mode: "",
   });
   restaurantId = restaurant.id;
   const category = await pb.collection(PB_COLLECTIONS.menuCategories).create({ restaurant: restaurantId, name: "Sub", display_order: 0, is_active: true });

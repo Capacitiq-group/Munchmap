@@ -77,6 +77,8 @@ beforeAll(async () => {
     name: "FlowA Kitchen",
     slug: `flowa-kitchen-${ts}`,
     status: "active",
+    delivery_enabled: true,
+    collection_enabled: false,
     delivery_mode: "uber_direct",
     delivery_price_cents: 1200,
   });

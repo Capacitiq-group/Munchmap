@@ -27,7 +27,7 @@ const loc = await (await post("/api/collections/locations/records", { brand: bra
 console.log("loc:", loc.id ?? loc);
 const user = await (await post("/api/collections/users/records", { email: `o${ts}@t.co.za`, password: "passw0rdlong", passwordConfirm: "passw0rdlong", name: "Owner", account_type: "restaurant" }, su.token)).json();
 console.log("user:", user.id ?? user);
-const rest = await (await post("/api/collections/restaurants/records", { location: loc.id, organisation: org.id, name: "Test Kitchen", slug: "test-kitchen-" + ts, status: "draft", delivery_mode: "uber_direct" }, su.token)).json();
+const rest = await (await post("/api/collections/restaurants/records", { location: loc.id, organisation: org.id, name: "Test Kitchen", slug: "test-kitchen-" + ts, status: "draft", delivery_enabled: true, collection_enabled: false, delivery_mode: "uber_direct" }, su.token)).json();
 console.log("restaurant:", rest.id ?? rest);
 const mem = await (await post("/api/collections/restaurant_members/records", { restaurant: rest.id, user: user.id, role: "owner", status: "active" }, su.token)).json();
 console.log("member:", mem.id ?? mem);
@@ -46,9 +46,9 @@ await show("superuser sets status=active:", upd3);
 // 4 anonymous read active
 await show("anon read ACTIVE restaurant:", await fetch(`${PB}/api/collections/restaurants/records/${rest.id}`));
 // 5 anonymous read draft
-const rest2 = await (await post("/api/collections/restaurants/records", { location: loc.id, organisation: org.id, name: "Draft Kitchen", slug: "draft-kitchen-" + ts, status: "draft", delivery_mode: "collection" }, su.token)).json();
+const rest2 = await (await post("/api/collections/restaurants/records", { location: loc.id, organisation: org.id, name: "Draft Kitchen", slug: "draft-kitchen-" + ts, status: "draft", delivery_enabled: false, collection_enabled: true, delivery_mode: "" }, su.token)).json();
 await show("anon read DRAFT restaurant:", await fetch(`${PB}/api/collections/restaurants/records/${rest2.id}`));
 // 6 anonymous create
-await show("anon create restaurant:", await post("/api/collections/restaurants/records", { location: loc.id, name: "hack", slug: "hack" + ts, status: "active", delivery_mode: "collection" }));
+await show("anon create restaurant:", await post("/api/collections/restaurants/records", { location: loc.id, name: "hack", slug: "hack" + ts, status: "active", delivery_enabled: false, collection_enabled: true, delivery_mode: "" }));
 // 7 anonymous signup
 await show("anon create user (should be blocked):", await post("/api/collections/users/records", { email: `x${ts}@t.co.za`, password: "passw0rdlong", passwordConfirm: "passw0rdlong", name: "X", account_type: "customer" }));

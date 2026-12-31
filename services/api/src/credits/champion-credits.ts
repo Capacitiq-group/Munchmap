@@ -28,8 +28,10 @@ export class ChampionCreditError extends Error {
 }
 
 /**
- * Highest champion tier the order's coordination fees can fund.
- * Tiers must be covered entirely by fees collected on THIS order.
+ * Highest champion tier the order's coordination fees can fully cover.
+ * Returns null when fees are below the lowest tier — in that case the
+ * champion still receives the fees COLLECTED (cap-at-fees, pre-start #3):
+ * see issueChampionCredit, which credits `fees` instead of issuing nothing.
  */
 export function championTierForCoordinationFees(coordinationFeeTotalCents: number): number | null {
   if (!Number.isInteger(coordinationFeeTotalCents) || coordinationFeeTotalCents < 0) {
@@ -57,32 +59,41 @@ export async function issueChampionCredit(
   input: IssueChampionCreditInput,
 ): Promise<{ issued: boolean; amountCents: number; entryId?: string; expiresAt?: string }> {
   const tier = championTierForCoordinationFees(input.coordinationFeeTotalCents);
-  if (tier === null) {
-    // Fees below the lowest tier fund nothing.
+  // CAP-AT-FEES (pre-start #3): below the lowest tier the champion still
+  // receives the coordination fees collected on the order — never zero.
+  const amount =
+    tier === null
+      ? Math.max(0, Math.floor(input.coordinationFeeTotalCents))
+      : tier;
+  if (amount === 0) {
     return { issued: false, amountCents: 0 };
   }
-  if (tier > input.coordinationFeeTotalCents) {
+  if (amount > input.coordinationFeeTotalCents) {
     throw new ChampionCreditError("credit_exceeds_fees");
   }
   const expiresAt = new Date(Date.now() + CHAMPION_CREDIT_EXPIRY_DAYS * DAY_MS).toISOString();
+  const note =
+    tier === null
+      ? `champion credit capped at fees collected (${input.coordinationFeeTotalCents}c, below lowest tier)`
+      : `champion credit tier R${tier / 100} funded from coordination fees (${input.coordinationFeeTotalCents}c)`;
   const entry = await pb.collection(PB_COLLECTIONS.championCreditLedger).create({
     user: input.userId,
     order: input.orderId,
     entry_type: "earned",
-    amount_cents: tier,
+    amount_cents: amount,
     expires_at: expiresAt,
-    note: `champion credit tier R${tier / 100} funded from coordination fees (${input.coordinationFeeTotalCents}c)`,
+    note,
   });
   // Mirror into the spendable credits ledger.
   await pb.collection(PB_COLLECTIONS.creditsLedger).create({
     user: input.userId,
     source: "champion_credit",
-    amount_cents: tier,
+    amount_cents: amount,
     order: input.orderId,
     expires_at: expiresAt,
     note: "champion credit (from coordination fees)",
   });
-  return { issued: true, amountCents: tier, entryId: entry.id, expiresAt };
+  return { issued: true, amountCents: amount, entryId: entry.id, expiresAt };
 }
 
 /**

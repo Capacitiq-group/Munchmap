@@ -208,6 +208,8 @@ describe("R6 apportionment across group participants", () => {
 describe("champion credit tiers funded from coordination fees", () => {
   it("tiers are R20/R30/R40 and require full fee coverage", () => {
     expect(CHAMPION_CREDIT_TIERS).toEqual([2000, 3000, 4000]);
+    // tier selection stays tier-based; issuance is cap-at-fees below the
+    // lowest tier (pre-start #3) — covered by the live Flow C test
     expect(championTierForCoordinationFees(1999)).toBeNull();
     expect(championTierForCoordinationFees(2000)).toBe(2000);
     expect(championTierForCoordinationFees(2001)).toBe(2000);

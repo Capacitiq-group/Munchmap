@@ -354,7 +354,12 @@ export const collections = [
       text("description", { max: 500 }),
       file("logo", { maxSize: 5 * 1024 * 1024, mimeTypes: ["image/jpeg", "image/png", "image/webp"] }),
       file("cover_image", { maxSize: 10 * 1024 * 1024, mimeTypes: ["image/jpeg", "image/png", "image/webp"] }),
-      select("delivery_mode", ["uber_direct", "restaurant_courier", "collection", "both"], { required: true }),
+      // Delivery/collection are NOT mutually exclusive (pre-start #2):
+      // flags say what is offered; delivery_mode is the ROUTE used when
+      // delivery is on (empty when delivery_enabled = false).
+      bool("delivery_enabled"),
+      bool("collection_enabled"),
+      select("delivery_mode", ["uber_direct", "restaurant_courier", "both"]),
       cents("delivery_price_cents"),
       num("estimated_preparation_minutes", { onlyInt: true, min: 0, max: 240 }),
       // In-restaurant flags (locked commercial rules)
@@ -724,7 +729,7 @@ export const collections = [
       ),
       select(
         "status",
-        ["draft", "submitted", "confirmed", "preparing", "ready_for_delivery", "out_for_delivery", "ready_for_collection", "collected", "completed", "cancelled", "disputed"],
+        ["draft", "submitted", "confirmed", "preparing", "ready_for_delivery", "out_for_delivery", "ready_for_collection", "awaiting_payment_at_till", "paid_at_till", "collected", "completed", "cancelled", "refunded", "disputed"],
         { required: true },
       ),
       select("payment_status", ["unpaid", "paid", "partially_refunded", "refunded", "not_required"], { required: true }),
@@ -1312,7 +1317,7 @@ export const collections = [
       rel("media_asset", "media_assets"),
       rel("profile_version", "profile_versions"),
       rel("menu_item", "menu_items"),
-      select("reason", ["misleading_imagery", "ai_imagery_undisclosed", "copyright", "other"], { required: true }),
+      select("reason", ["misleading_image", "ai_misrepresentation", "inappropriate_content", "copyright", "wrong_info", "other"], { required: true }),
       select("status", ["open", "reviewing", "actioned", "dismissed"], { required: true }),
       rel("reported_by_user", "users"),
       text("note", { max: 500 }),

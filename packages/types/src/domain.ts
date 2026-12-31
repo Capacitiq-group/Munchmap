@@ -159,6 +159,10 @@ export interface PublicRestaurantDto {
   averageRating: number;
   reviewCount: number;
   isOpen: boolean;
+  /** Delivery/collection are NOT mutually exclusive (pre-start #2). */
+  deliveryEnabled: boolean;
+  collectionEnabled: boolean;
+  /** Delivery ROUTE when delivery is enabled (uber_direct | restaurant_courier | both). */
   deliveryMode: DeliveryMode;
   deliveryPriceCents: number;
   estimatedPreparationMinutes: number;
@@ -191,24 +195,48 @@ export type PublicMenuItemDto = {
 export const LAYOUT_PRESETS = ["editorial", "menu_first", "gallery", "contemporary"] as const;
 export type LayoutPreset = (typeof LAYOUT_PRESETS)[number];
 
-/** Bounded section vocabulary per preset (no arbitrary HTML/CSS/JS). */
+/**
+ * Bounded section vocabulary (iteration-3 §7). Same semantic structure across
+ * all four presets for SEO; only visual arrangement and theme tokens differ.
+ */
 export const PROFILE_SECTIONS = [
   "hero",
   "story",
-  "menu",
+  "featured_dishes",
+  "menu_categories",
   "gallery",
-  "hours",
-  "contact",
-  "cuisines",
-  "service_flags",
+  "promotions",
+  "reviews",
+  "hours_location",
+  "contact_socials",
+  "delivery_cta",
+  "collection_cta",
+  "dine_in_cta",
+  "group_order_cta",
 ] as const;
 export type ProfileSection = (typeof PROFILE_SECTIONS)[number];
 
 export const SECTION_ORDER_BY_PRESET: Record<LayoutPreset, ProfileSection[]> = {
-  editorial: ["hero", "story", "menu", "gallery", "hours", "contact"],
-  menu_first: ["menu", "hero", "gallery", "story", "hours", "contact"],
-  gallery: ["gallery", "hero", "menu", "story", "hours", "contact"],
-  contemporary: ["hero", "gallery", "story", "menu", "hours", "contact"],
+  editorial: [
+    "hero", "story", "featured_dishes", "menu_categories", "gallery", "promotions",
+    "reviews", "hours_location", "contact_socials", "delivery_cta", "collection_cta",
+    "dine_in_cta", "group_order_cta",
+  ],
+  menu_first: [
+    "menu_categories", "featured_dishes", "hero", "promotions", "gallery", "reviews",
+    "hours_location", "contact_socials", "delivery_cta", "collection_cta",
+    "dine_in_cta", "group_order_cta",
+  ],
+  gallery: [
+    "gallery", "hero", "featured_dishes", "menu_categories", "promotions", "reviews",
+    "hours_location", "contact_socials", "delivery_cta", "collection_cta",
+    "dine_in_cta", "group_order_cta",
+  ],
+  contemporary: [
+    "hero", "gallery", "featured_dishes", "menu_categories", "story", "promotions",
+    "reviews", "hours_location", "contact_socials", "delivery_cta", "collection_cta",
+    "dine_in_cta", "group_order_cta",
+  ],
 };
 
 // ------------------------------------------------------------ subscriptions

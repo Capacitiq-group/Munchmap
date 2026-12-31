@@ -42,7 +42,9 @@ beforeAll(async () => {
     name: "FlowC Group",
     slug: `flowc-group-${ts}`,
     status: "active",
-    delivery_mode: "collection",
+    delivery_enabled: false,
+    collection_enabled: true,
+    delivery_mode: "",
   });
   restaurantId = restaurant.id;
   const category = await pb.collection(PB_COLLECTIONS.menuCategories).create({ restaurant: restaurantId, name: "Group", display_order: 0, is_active: true });
@@ -207,33 +209,36 @@ describe.skipIf(!live)("Flow C: group order — individual payments + R6 apporti
     expect(issued.amountCents).toBe(2000);
     expect(issued.expiresAt).toBeTruthy();
 
-    // issuance can never exceed the fees on that order: fees below the lowest
-    // tier fund nothing (tier selection is capped by construction)
+    // CAP-AT-FEES (pre-start #3): fees below the lowest tier still credit the
+    // champion the fees COLLECTED, never zero.
     const belowTier = await issueChampionCredit(pb, {
       userId: champion.id,
       orderId: result.orderId,
       coordinationFeeTotalCents: 1500, // below the R20 lowest tier
     });
-    expect(belowTier).toEqual({ issued: false, amountCents: 0 });
+    expect(belowTier).toMatchObject({ issued: true, amountCents: 1500 });
 
-    // refund the order → champion credit reversed with a NEGATIVE entry
+    // refund the order → champion credits reversed with a NEGATIVE entry.
+    // Two issuances exist on this order (tier R20 + cap-at-fees R15 probe):
+    // the reversal covers everything still issued (3500).
     const reversal = await reverseChampionCredits(pb, {
       userId: champion.id,
       orderId: result.orderId,
       reason: "group order refunded",
     });
-    expect(reversal.reversedCents).toBe(2000);
+    expect(reversal.reversedCents).toBe(3500);
 
     const entries = await pb.collection(PB_COLLECTIONS.championCreditLedger).getFullList({
       filter: `order = "${result.orderId}" && user = "${champion.id}"`,
       sort: "created",
     });
-    expect(entries.map((e) => e.entry_type)).toEqual(["earned", "reversed"]);
-    expect(Number(entries[1]!.amount_cents)).toBe(-2000);
+    expect(entries.filter((e) => e.entry_type === "earned")).toHaveLength(2);
+    expect(entries.filter((e) => e.entry_type === "reversed")).toHaveLength(1);
+    expect(Number(entries[entries.length - 1]!.amount_cents)).toBe(-3500);
     const creditsRows = await pb.collection(PB_COLLECTIONS.creditsLedger).getFullList({
       filter: `user = "${champion.id}" && source = "refund_reversal"`,
     });
-    expect(creditsRows.some((r) => Number(r.amount_cents) === -2000)).toBe(true);
+    expect(creditsRows.some((r) => Number(r.amount_cents) === -3500)).toBe(true);
   });
 
   it("submission is immutable; changes create adjustment records", async () => {

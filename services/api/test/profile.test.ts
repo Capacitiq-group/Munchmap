@@ -16,7 +16,11 @@ import { toPublicRestaurant, generateOrderReference, generateCollectionReference
 function validProfile(): PublishProfileInput {
   return {
     layoutPreset: "editorial",
-    sectionOrder: ["hero", "story", "menu", "gallery", "hours", "contact"],
+    sectionOrder: [
+      "hero", "story", "featured_dishes", "menu_categories", "gallery", "promotions",
+      "reviews", "hours_location", "contact_socials", "delivery_cta", "collection_cta",
+      "dine_in_cta", "group_order_cta",
+    ],
     brandTokens: { primaryToken: "munch-green" },
     typographyPreset: "classic",
     story: "Our story",
@@ -46,7 +50,7 @@ describe("mini-website validation", () => {
 
   it("rejects unknown sections and preset-inappropriate sections", () => {
     const p = validProfile();
-    p.sectionOrder = ["hero", "story", "menu", "gallery", "hours", "contact", "pixel_canvas"] as PublishProfileInput["sectionOrder"];
+    p.sectionOrder = ["hero", "story", "featured_dishes", "menu_categories", "gallery", "promotions", "reviews", "hours_location", "contact_socials", "delivery_cta", "collection_cta", "dine_in_cta", "group_order_cta", "pixel_canvas"] as PublishProfileInput["sectionOrder"];
     const result = validateProfile(p);
     expect(result.ok).toBe(false);
     expect(result.errors.some((e) => e.code === "section_not_allowed")).toBe(true);
@@ -54,7 +58,7 @@ describe("mini-website validation", () => {
 
   it("rejects removing a required section (reordering only)", () => {
     const p = validProfile();
-    p.sectionOrder = ["hero", "story", "menu", "gallery", "hours"] as PublishProfileInput["sectionOrder"];
+    p.sectionOrder = ["hero", "story", "featured_dishes", "menu_categories", "gallery"] as PublishProfileInput["sectionOrder"];
     const result = validateProfile(p);
     expect(result.ok).toBe(false);
     expect(result.errors.some((e) => e.code === "section_missing")).toBe(true);
@@ -113,13 +117,13 @@ describe("mini-website validation", () => {
 function SECTION_ORDER(preset: string): string[] {
   switch (preset) {
     case "editorial":
-      return ["hero", "story", "menu", "gallery", "hours", "contact"];
+      return ["hero", "story", "featured_dishes", "menu_categories", "gallery", "promotions", "reviews", "hours_location", "contact_socials", "delivery_cta", "collection_cta", "dine_in_cta", "group_order_cta"];
     case "menu_first":
-      return ["menu", "hero", "gallery", "story", "hours", "contact"];
+      return ["menu_categories", "featured_dishes", "hero", "promotions", "gallery", "reviews", "hours_location", "contact_socials", "delivery_cta", "collection_cta", "dine_in_cta", "group_order_cta"];
     case "gallery":
-      return ["gallery", "hero", "menu", "story", "hours", "contact"];
+      return ["gallery", "hero", "featured_dishes", "menu_categories", "promotions", "reviews", "hours_location", "contact_socials", "delivery_cta", "collection_cta", "dine_in_cta", "group_order_cta"];
     case "contemporary":
-      return ["hero", "gallery", "story", "menu", "hours", "contact"];
+      return ["hero", "gallery", "featured_dishes", "menu_categories", "story", "promotions", "reviews", "hours_location", "contact_socials", "delivery_cta", "collection_cta", "dine_in_cta", "group_order_cta"];
     default:
       throw new Error("unknown preset");
   }
@@ -221,5 +225,116 @@ describe("order references", () => {
     }
     const col = generateCollectionReference();
     expect(col).toMatch(/^[A-HJ-NP-Z2-9]{10}$/);
+  });
+});
+
+
+// ---------------------------------------------------------------------------
+// iteration-3: completeness gate, publish validation, versioning
+// ---------------------------------------------------------------------------
+
+import {
+  computeCompleteness,
+  selectRollbackVersion,
+  nextVersionNumber,
+  type RestaurantContextForPublish,
+} from "../src/profiles/profile-service.js";
+
+describe("completeness gate for indexation (noindex when incomplete)", () => {
+  const complete = {
+    status: "active",
+    name: "Test Kitchen",
+    hasLogo: true,
+    hasDescription: true,
+    photoCount: 3,
+    menuCategoriesWithPricedItems: 2,
+    hasHours: true,
+    hasLocation: true,
+  };
+
+  it("indexable when every gate is met", () => {
+    const result = computeCompleteness(complete);
+    expect(result.indexable).toBe(true);
+    expect(result.score).toBe(100);
+    expect(result.missing).toEqual([]);
+  });
+
+  it("noindex when a photo, menu, or location is missing", () => {
+    expect(computeCompleteness({ ...complete, photoCount: 0 })).toMatchObject({ indexable: false, missing: ["photo"] });
+    expect(computeCompleteness({ ...complete, menuCategoriesWithPricedItems: 0 })).toMatchObject({ indexable: false, missing: ["menu"] });
+    expect(computeCompleteness({ ...complete, hasLocation: false })).toMatchObject({ indexable: false, missing: ["location"] });
+    expect(computeCompleteness({ ...complete, status: "draft" })).toMatchObject({ indexable: false, missing: ["status"] });
+    const partial = computeCompleteness({ ...complete, hasLogo: false, hasHours: false });
+    expect(partial.indexable).toBe(false);
+    expect(partial.score).toBe(80);
+  });
+});
+
+describe("publish validation (mandatory fields block publish)", () => {
+  it("blocks publish when cuisines/location/hours/contact/menu are missing", () => {
+    const ctx: RestaurantContextForPublish = {
+      name: "Kitchen",
+      status: "active",
+      cuisinesCount: 0,
+      hasLocation: false,
+      hasHours: false,
+      hasContact: false,
+      hasMenuWithPricedItems: false,
+      orderingEnabled: true,
+    };
+    const result = validateProfile(validProfile(), ctx);
+    expect(result.ok).toBe(false);
+    const codes = result.errors.map((e) => e.code);
+    for (const expected of ["cuisine_required", "location_required", "hours_required", "contact_required", "menu_required"]) {
+      expect(codes).toContain(expected);
+    }
+  });
+
+  it("publishes when everything is present; warns when not yet active", () => {
+    const ctx: RestaurantContextForPublish = {
+      name: "Kitchen",
+      status: "pending_review",
+      cuisinesCount: 2,
+      hasLocation: true,
+      hasHours: true,
+      hasContact: true,
+      hasMenuWithPricedItems: true,
+      orderingEnabled: true,
+    };
+    const result = validateProfile(validProfile(), ctx);
+    expect(result.ok).toBe(true);
+    expect(result.warnings.some((w) => w.code === "not_live")).toBe(true);
+  });
+
+  it("menu not required when ordering is disabled", () => {
+    const ctx: RestaurantContextForPublish = {
+      name: "Kitchen",
+      status: "active",
+      cuisinesCount: 1,
+      hasLocation: true,
+      hasHours: true,
+      hasContact: true,
+      hasMenuWithPricedItems: false,
+      orderingEnabled: false,
+    };
+    const result = validateProfile(validProfile(), ctx);
+    expect(result.ok).toBe(true);
+  });
+});
+
+describe("version history helpers (rollback)", () => {
+  const versions = [
+    { id: "v1", version: 1, snapshot: { a: 1 }, publishedAt: "2026-01-01" },
+    { id: "v2", version: 2, snapshot: { a: 2 }, publishedAt: "2026-02-01" },
+  ];
+
+  it("selects a rollback target by version number", () => {
+    expect(selectRollbackVersion(versions, 1).id).toBe("v1");
+    expect(() => selectRollbackVersion(versions, 9)).toThrow(/version_not_found/);
+  });
+
+  it("computes the next version number", () => {
+    expect(nextVersionNumber(versions)).toBe(3);
+    expect(nextVersionNumber([])).toBe(1);
   });
 });

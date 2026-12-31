@@ -1,17 +1,25 @@
 /**
- * Restaurant mini-website validation.
+ * Restaurant mini-website validation, completeness gate and versioning
+ * (iteration 3 — thin app layer backing).
  *
  * LOCKED RULES:
  * - One public mini-website per location.
  * - Four layout presets ONLY: Editorial, Menu-first, Gallery, Contemporary.
- * - Bounded section reordering per preset — no arbitrary HTML/CSS/JS.
- * - Colours from approved tokens; typography presets.
- * - Gallery max 20 images, max 10MB each; menu item max 4 images.
- * - Rights confirmation + alt text required for gallery/menu imagery.
- * - AI-generated imagery discouraged but not auto-blocked; AI disclosure
- *   toggle exists, and a public AI badge is shown when disclosed.
- * - No misleading imagery (post-publish reports handle enforcement).
- * - Publish immediately after validation succeeds (no pre-moderation).
+ * - Same semantic section structure across presets (SEO); bounded reorder
+ *   per preset — no arbitrary HTML/CSS/JS.
+ * - Sections: hero, story, featured dishes, menu categories, gallery,
+ *   promotions, reviews, hours/location, contact/socials, delivery CTA,
+ *   collection CTA, dine-in CTA, group order CTA.
+ * - Immediate publish after server-side validation (no pre-moderation).
+ * - Gallery max 20 images, 10MB each; menu item max 4 images, 10MB each.
+ * - Rights confirmation + alt text required on uploads.
+ * - AI disclosure toggle → public AI badge when true.
+ * - Version history with rollback.
+ * - Mandatory fields to publish: name, ≥1 cuisine, location, hours, contact,
+ *   menu with prices if ordering is enabled.
+ * - Completeness gate for indexation (all of: active/approved status, name,
+ *   logo, description, ≥1 photo, ≥1 menu category with a priced item, hours,
+ *   location) — otherwise noindex.
  */
 
 import {
@@ -54,6 +62,17 @@ export interface PublishProfileInput {
   aiDisclosure: boolean;
 }
 
+export interface RestaurantContextForPublish {
+  name: string;
+  status: string;
+  cuisinesCount: number;
+  hasLocation: boolean;
+  hasHours: boolean;
+  hasContact: boolean;
+  hasMenuWithPricedItems: boolean;
+  orderingEnabled: boolean;
+}
+
 export interface BrandTokenOption {
   token: string;
   hex: string;
@@ -69,23 +88,28 @@ export const APPROVED_BRAND_TOKENS: BrandTokenOption[] = [
   { token: "munch-sky", hex: "#2D6A9F" },
 ];
 
+/** Typography presets: serif display + sans body; tabular numerals for prices. */
+export const TYPOGRAPHY_PRESETS = ["classic", "modern", "warm"] as const;
+
+export const GALLERY_MAX_IMAGES = 20;
+const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+export const MENU_ITEM_MAX_IMAGES = 4;
+
 export interface ValidationResult {
   ok: boolean;
   errors: { code: string; field: string; message: string }[];
   warnings: { code: string; field: string; message: string }[];
 }
 
-const GALLERY_MAX_IMAGES = 20;
-const GALLERY_MAX_BYTES = 10 * 1024 * 1024;
-const MENU_ITEM_MAX_IMAGES = 4;
-
 /**
  * Validates a mini-website configuration against the locked constraints.
- * The public page renders ONLY from this bounded vocabulary: section ids,
- * approved colour tokens, typography presets and structured content — there
- * is no free-form HTML/CSS/JS surface anywhere in the pipeline.
+ * The public page renders ONLY from this bounded vocabulary — there is no
+ * free-form HTML/CSS/JS surface anywhere in the pipeline.
  */
-export function validateProfile(input: PublishProfileInput): ValidationResult {
+export function validateProfile(
+  input: PublishProfileInput,
+  ctx?: RestaurantContextForPublish,
+): ValidationResult {
   const errors: ValidationResult["errors"] = [];
   const warnings: ValidationResult["warnings"] = [];
 
@@ -144,7 +168,7 @@ export function validateProfile(input: PublishProfileInput): ValidationResult {
     });
   }
   for (const asset of input.mediaAssets) {
-    if (asset.sizeBytes > GALLERY_MAX_BYTES) {
+    if (asset.sizeBytes > IMAGE_MAX_BYTES) {
       errors.push({
         code: "image_too_large",
         field: "mediaAssets",
@@ -174,13 +198,115 @@ export function validateProfile(input: PublishProfileInput): ValidationResult {
     }
   }
 
+  // Mandatory publish fields (iteration-3 §7) — enforced only when the
+  // caller supplies the restaurant context (publish-time, not draft-time).
+  if (ctx) {
+    if (!ctx.name || ctx.name.trim().length < 2) {
+      errors.push({ code: "name_required", field: "name", message: "Restaurant name is required." });
+    }
+    if (ctx.cuisinesCount < 1) {
+      errors.push({ code: "cuisine_required", field: "cuisines", message: "Select at least one cuisine." });
+    }
+    if (!ctx.hasLocation) {
+      errors.push({ code: "location_required", field: "location", message: "Location is required." });
+    }
+    if (!ctx.hasHours) {
+      errors.push({ code: "hours_required", field: "hours", message: "Trading hours are required." });
+    }
+    if (!ctx.hasContact) {
+      errors.push({ code: "contact_required", field: "contact", message: "Contact details are required." });
+    }
+    if (ctx.orderingEnabled && !ctx.hasMenuWithPricedItems) {
+      errors.push({
+        code: "menu_required",
+        field: "menu",
+        message: "A menu with priced items is required when ordering is enabled.",
+      });
+    }
+    if (ctx.status !== "active") {
+      warnings.push({
+        code: "not_live",
+        field: "status",
+        message: "The restaurant is not active yet — the page publishes but stays unlisted until approval.",
+      });
+    }
+  }
+
   return { ok: errors.length === 0, errors, warnings };
 }
 
-/**
- * Menu item image limit is enforced where menu items are saved (maxSelect 4
- * on menu_items.images); this helper exists for client-side pre-checks.
- */
 export function menuItemImageLimit(): number {
   return MENU_ITEM_MAX_IMAGES;
+}
+
+// ---------------------------------------------------------------------------
+// completeness gate for indexation (iteration-3 §6)
+// ---------------------------------------------------------------------------
+
+export interface CompletenessInput {
+  status: string;
+  name: string;
+  hasLogo: boolean;
+  hasDescription: boolean;
+  photoCount: number;
+  menuCategoriesWithPricedItems: number;
+  hasHours: boolean;
+  hasLocation: boolean;
+}
+
+export interface CompletenessResult {
+  score: number;
+  indexable: boolean;
+  missing: string[];
+}
+
+/**
+ * Indexation gate: indexable only when ALL of — active/approved status, name,
+ * logo, description, ≥1 photo, ≥1 menu category with a priced item, hours,
+ * location. Otherwise noindex. Score is the fraction of gates met (0–100).
+ */
+export function computeCompleteness(input: CompletenessInput): CompletenessResult {
+  const gates: Array<[string, boolean, number]> = [
+    ["status", input.status === "active" || input.status === "pending_review", 20],
+    ["name", Boolean(input.name && input.name.trim().length >= 2), 10],
+    ["logo", input.hasLogo, 15],
+    ["description", input.hasDescription, 10],
+    ["photo", input.photoCount >= 1, 15],
+    ["menu", input.menuCategoriesWithPricedItems >= 1, 20],
+    ["hours", input.hasHours, 5],
+    ["location", input.hasLocation, 5],
+  ];
+  const missing = gates.filter(([, met]) => !met).map(([name]) => name);
+  const score = gates.reduce((sum, [, met, weight]) => sum + (met ? weight : 0), 0);
+  return { score, indexable: missing.length === 0, missing };
+}
+
+// ---------------------------------------------------------------------------
+// version history (iteration-3 §7) — pure helpers over profile_versions rows
+// ---------------------------------------------------------------------------
+
+export interface ProfileVersionRow {
+  id: string;
+  version: number;
+  snapshot: unknown;
+  publishedAt?: string;
+}
+
+/** Picks the rollback target and validates it exists in the history. */
+export function selectRollbackVersion(
+  versions: ProfileVersionRow[],
+  versionNumber: number,
+): ProfileVersionRow {
+  const target = versions.find((v) => v.version === versionNumber);
+  if (!target) {
+    throw new ProfileValidationError("version_not_found", {
+      version: `No published version ${versionNumber} in the history.`,
+    });
+  }
+  return target;
+}
+
+/** Next version number for the restaurant's publish history. */
+export function nextVersionNumber(versions: ProfileVersionRow[]): number {
+  return versions.reduce((max, v) => Math.max(max, v.version), 0) + 1;
 }
