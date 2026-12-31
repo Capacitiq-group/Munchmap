@@ -33,6 +33,8 @@ export interface ProjectedMenuItem {
   isFeatured: boolean;
   dietaryTags: string[];
   imageUrls: string[];
+  /** Disclosure columns (iteration 6 §B2) — for the discovery allergen filter. */
+  allergens: string[];
 }
 
 export interface DealCard {
@@ -169,6 +171,7 @@ export async function fetchProjectedMenuItems(pb: PocketBase): Promise<Projected
           .filter((f) => typeof f === "string" && f)
           .map((f) => absoluteFileUrl(PB_COLLECTIONS.menuItems, String(item.id), String(f)))
       : [],
+    allergens: Array.isArray(item.allergens) ? item.allergens.map(String) : [],
   }));
 }
 

@@ -1,45 +1,55 @@
 /**
- * Account (iteration 3 §10): profile fields, saved addresses (localStorage,
- * documented), display-only payment methods note, preferences, referral code.
+ * Account (iteration 3 §10, extended in iteration 6 §B5–§B7):
+ *  - profile fields + referral code;
+ *  - notification preferences (users.email_order_updates default ON /
+ *    email_promotions default OFF) persisted through updateNotificationPrefsFn;
+ *  - saved addresses: FULL CRUD against customer_addresses (user-scoped
+ *    rules) via the signed-in PocketBase client — replaces the old
+ *    localStorage address book;
+ *  - payment methods: display-only card UI with the vaulting honesty line —
+ *    no card data is stored by MunchMap, and no vault exists yet.
  */
 import { useEffect, useState } from "react";
 import { Card, Field, Input } from "@munchmap/ui";
-import { useCustomerAuth, signOut } from "../lib/auth";
+import { useCustomerAuth, signOut, currentCustomerToken } from "../lib/auth";
 import { getPb } from "../lib/pocketbase";
+import { AuthGate } from "../components/auth-gate";
+import {
+  fetchSavedAddresses,
+  saveAddress,
+  deleteAddress,
+  buildAddressPayload,
+  makeAddressRecord,
+  type CustomerAddress,
+} from "../lib/addresses";
+import { updateNotificationPrefsFn } from "../server/notifications";
+import { isSessionExpiredError, sessionExpiredRedirect } from "../lib/routing";
 
-export interface SavedAddress {
-  id: string;
+const CARD_VAULTING_NOTICE =
+  "Saved cards are for reference; each payment re-enters card details via Paystack until card vaulting is enabled.";
+
+interface AddressDraft {
+  id?: string;
   label: string;
   addressLine1: string;
+  suburb: string;
   city: string;
+  contactName: string;
+  contactPhone: string;
+  notes: string;
+  isDefault: boolean;
 }
 
-const ADDRESSES_KEY = "munchmap-addresses";
-
-function loadAddresses(): SavedAddress[] {
-  try {
-    const raw = window.localStorage.getItem(ADDRESSES_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((a): a is Record<string, unknown> => Boolean(a) && typeof a === "object")
-      .map((a, i) => ({
-        id: typeof a.id === "string" ? a.id : `addr-${i}`,
-        label: typeof a.label === "string" ? a.label : "Address",
-        addressLine1: typeof a.addressLine1 === "string" ? a.addressLine1 : "",
-        city: typeof a.city === "string" ? a.city : "",
-      }))
-      .filter((a) => a.addressLine1);
-  } catch {
-    return [];
-  }
-}
-
-function saveAddresses(list: SavedAddress[]): void {
-  if (list.length === 0) window.localStorage.removeItem(ADDRESSES_KEY);
-  else window.localStorage.setItem(ADDRESSES_KEY, JSON.stringify(list));
-}
+const EMPTY_DRAFT: AddressDraft = {
+  label: "",
+  addressLine1: "",
+  suburb: "",
+  city: "",
+  contactName: "",
+  contactPhone: "",
+  notes: "",
+  isDefault: false,
+};
 
 export function AccountPage() {
   const { user } = useCustomerAuth();
@@ -47,12 +57,18 @@ export function AccountPage() {
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [referralCode, setReferralCode] = useState("");
   const [profileMessage, setProfileMessage] = useState<string | null>(null);
-  const [addresses, setAddresses] = useState<SavedAddress[]>([]);
-  const [newAddress, setNewAddress] = useState({ label: "", addressLine1: "", city: "" });
+  // Notification preferences (iteration 6 §B5) — launch defaults mirror the
+  // registration server fn: order updates ON, promotions OFF.
+  const [emailOrderUpdates, setEmailOrderUpdates] = useState(true);
+  const [emailPromotions, setEmailPromotions] = useState(false);
+  const [prefsMessage, setPrefsMessage] = useState<string | null>(null);
+  const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
+  const [draft, setDraft] = useState<AddressDraft>(EMPTY_DRAFT);
+  const [editingAddress, setEditingAddress] = useState(false);
+  const [addressMessage, setAddressMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
-    setName(user.name);
     const pb = getPb();
     pb.collection("users")
       .getOne(user.id)
@@ -60,23 +76,27 @@ export function AccountPage() {
         setMarketingOptIn(record.marketing_opt_in === true);
         setReferralCode(String(record.referral_code ?? ""));
         setName(String(record.name ?? ""));
+        // Defaults match registration (order updates true, promotions false).
+        setEmailOrderUpdates(record.email_order_updates !== false);
+        setEmailPromotions(record.email_promotions === true);
       })
       .catch(() => undefined);
-    setAddresses(loadAddresses());
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user) return;
+    void fetchSavedAddresses().then(setAddresses);
   }, [user?.id]);
 
   if (!user) {
-    return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
-        <Card className="text-center">
-          <h1 className="text-xl font-semibold text-stone-800">Account</h1>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-stone-500">Sign in to manage your profile, addresses and preferences.</p>
-          <a href="/sign-in" className="mt-4 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark">
-            Sign in
-          </a>
-        </Card>
-      </main>
-    );
+    return <AuthGate currentPath="/account" />;
+  }
+
+  async function handleSessionExpiry(err: unknown): Promise<boolean> {
+    if (!isSessionExpiredError(err)) return false;
+    const href = sessionExpiredRedirect(err, "/account");
+    if (href) window.location.assign(href);
+    return true;
   }
 
   async function saveProfile() {
@@ -92,26 +112,65 @@ export function AccountPage() {
     }
   }
 
-  function addAddress() {
-    if (!newAddress.addressLine1.trim()) return;
-    const next: SavedAddress[] = [
-      ...addresses,
-      {
-        id: `addr-${Date.now()}`,
-        label: newAddress.label.trim() || "Address",
-        addressLine1: newAddress.addressLine1.trim(),
-        city: newAddress.city.trim(),
-      },
-    ];
-    setAddresses(next);
-    saveAddresses(next);
-    setNewAddress({ label: "", addressLine1: "", city: "" });
+  async function savePrefs() {
+    const token = currentCustomerToken();
+    if (!token) return;
+    try {
+      const outcome = await updateNotificationPrefsFn({
+        data: { token, emailOrderUpdates, emailPromotions },
+      });
+      setPrefsMessage(outcome.ok ? "Preferences saved." : outcome.message ?? "Could not save the preferences.");
+    } catch (err) {
+      if (await handleSessionExpiry(err)) return;
+      setPrefsMessage(err instanceof Error ? err.message : "Could not save the preferences.");
+    }
   }
 
-  function removeAddress(id: string) {
-    const next = addresses.filter((a) => a.id !== id);
-    setAddresses(next);
-    saveAddresses(next);
+  async function submitAddress() {
+    const built = buildAddressPayload({
+      label: draft.label,
+      addressLine1: draft.addressLine1,
+      suburb: draft.suburb,
+      city: draft.city,
+      contactName: draft.contactName,
+      contactPhone: draft.contactPhone,
+      notes: draft.notes,
+      isDefault: draft.isDefault,
+    });
+    if (!built.ok) {
+      setAddressMessage(built.error);
+      return;
+    }
+    const res = await saveAddress(built.payload, draft.id);
+    if (res.ok) {
+      setAddresses(await fetchSavedAddresses());
+      setDraft(EMPTY_DRAFT);
+      setEditingAddress(false);
+      setAddressMessage("Address saved.");
+    } else {
+      if (await handleSessionExpiry(res.error)) return;
+      setAddressMessage(res.error ?? "Could not save the address.");
+    }
+  }
+
+  async function removeAddress(id: string) {
+    const res = await deleteAddress(id);
+    if (res.ok) {
+      setAddresses(await fetchSavedAddresses());
+      setAddressMessage("Address removed.");
+    } else {
+      setAddressMessage(res.error ?? "Could not remove the address.");
+    }
+  }
+
+  async function makeDefault(id: string) {
+    const res = await saveAddress({ is_default: true }, id);
+    if (res.ok) {
+      setAddresses(await fetchSavedAddresses());
+      setAddressMessage("Default address updated.");
+    } else {
+      setAddressMessage(res.error ?? "Could not update the default.");
+    }
   }
 
   return (
@@ -141,6 +200,38 @@ export function AccountPage() {
       </Card>
 
       <Card className="mt-4">
+        <h2 className="text-lg font-semibold text-stone-800">Notification preferences</h2>
+        <div className="mt-3 flex flex-col gap-2">
+          <label className="flex items-center gap-2 text-sm text-stone-700" data-pref="email_order_updates">
+            <input
+              type="checkbox"
+              checked={emailOrderUpdates}
+              onChange={(e) => setEmailOrderUpdates(e.target.checked)}
+            />
+            Order updates (email) — receipts, status changes
+            <span className="text-xs text-stone-400">default on</span>
+          </label>
+          <label className="flex items-center gap-2 text-sm text-stone-700" data-pref="email_promotions">
+            <input
+              type="checkbox"
+              checked={emailPromotions}
+              onChange={(e) => setEmailPromotions(e.target.checked)}
+            />
+            Promotions (email) — deals and platform news
+            <span className="text-xs text-stone-400">default off</span>
+          </label>
+          <button
+            type="button"
+            onClick={() => void savePrefs()}
+            className="w-fit rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+          >
+            Save preferences
+          </button>
+          {prefsMessage ? <p className="text-sm text-stone-600">{prefsMessage}</p> : null}
+        </div>
+      </Card>
+
+      <Card className="mt-4">
         <h2 className="text-lg font-semibold text-stone-800">Referral code</h2>
         <p className="mt-2 font-mono text-xl font-bold text-brand">{referralCode || "—"}</p>
         <p className="mt-1 text-xs text-stone-500">
@@ -149,41 +240,136 @@ export function AccountPage() {
       </Card>
 
       <Card className="mt-4">
-        <h2 className="text-lg font-semibold text-stone-800">Saved addresses</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-stone-800">Saved addresses</h2>
+          {!editingAddress ? (
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(EMPTY_DRAFT);
+                setEditingAddress(true);
+              }}
+              className="rounded-lg border border-brand px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand-soft"
+            >
+              Add address
+            </button>
+          ) : null}
+        </div>
         <p className="mt-1 text-xs text-stone-400">
-          Stored in this browser's localStorage (documented trade-off — no server-side address book
-          at launch).
+          Stored on your account (customer_addresses) — available on every device you sign in to,
+          and offered as prefill at checkout.
         </p>
+        {addressMessage ? <p className="mt-2 text-sm text-stone-600">{addressMessage}</p> : null}
         <div className="mt-3 flex flex-col gap-2">
-          {addresses.length === 0 ? <p className="text-sm text-stone-500">No saved addresses yet.</p> : null}
+          {addresses.length === 0 ? (
+            <p className="text-sm text-stone-500">No saved addresses yet — add one to speed up delivery checkout.</p>
+          ) : null}
           {addresses.map((a) => (
-            <div key={a.id} className="flex items-center justify-between rounded-lg border border-stone-200 px-3 py-2 text-sm">
+            <div key={a.id} className="flex items-start justify-between gap-2 rounded-lg border border-stone-200 px-3 py-2 text-sm">
               <div>
-                <p className="font-medium text-stone-800">{a.label}</p>
-                <p className="text-stone-500">
-                  {a.addressLine1}, {a.city}
+                <p className="font-medium text-stone-800">
+                  {a.label}
+                  {a.isDefault ? (
+                    <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand">Default</span>
+                  ) : null}
                 </p>
+                <p className="text-stone-500">
+                  {a.addressLine1}
+                  {a.suburb ? `, ${a.suburb}` : ""}, {a.city}
+                </p>
+                {a.contactName || a.contactPhone ? (
+                  <p className="text-xs text-stone-400">
+                    {[a.contactName, a.contactPhone].filter(Boolean).join(" · ")}
+                  </p>
+                ) : null}
+                {a.notes ? <p className="text-xs text-stone-400">{a.notes}</p> : null}
               </div>
-              <button type="button" onClick={() => removeAddress(a.id)} className="text-stone-400 hover:text-red-600">
-                Remove
-              </button>
+              <div className="flex shrink-0 items-center gap-2">
+                {!a.isDefault ? (
+                  <button type="button" onClick={() => void makeDefault(a.id)} className="text-xs font-medium text-brand hover:underline">
+                    Set default
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraft({
+                      id: a.id,
+                      label: a.label,
+                      addressLine1: a.addressLine1,
+                      suburb: a.suburb,
+                      city: a.city,
+                      contactName: a.contactName,
+                      contactPhone: a.contactPhone,
+                      notes: a.notes,
+                      isDefault: a.isDefault,
+                    });
+                    setEditingAddress(true);
+                  }}
+                  className="text-xs font-medium text-stone-600 hover:underline"
+                >
+                  Edit
+                </button>
+                <button type="button" onClick={() => void removeAddress(a.id)} className="text-xs text-stone-400 hover:text-red-600">
+                  Remove
+                </button>
+              </div>
             </div>
           ))}
         </div>
-        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
-          <Input placeholder="Label (Home, Work…)" value={newAddress.label} onChange={(e) => setNewAddress({ ...newAddress, label: e.target.value })} />
-          <Input placeholder="Address line 1" value={newAddress.addressLine1} onChange={(e) => setNewAddress({ ...newAddress, addressLine1: e.target.value })} />
-          <Input placeholder="City" value={newAddress.city} onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })} />
-        </div>
-        <button type="button" onClick={addAddress} className="mt-2 rounded-lg border border-brand px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand-soft">
-          Add address
-        </button>
+        {editingAddress ? (
+          <div className="mt-3 flex flex-col gap-2 border-t border-stone-200 pt-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <Input placeholder="Label (Home, Work…)" value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} />
+              <Input placeholder="City*" value={draft.city} onChange={(e) => setDraft({ ...draft, city: e.target.value })} />
+              <Input placeholder="Street address*" value={draft.addressLine1} onChange={(e) => setDraft({ ...draft, addressLine1: e.target.value })} />
+              <Input placeholder="Suburb (optional)" value={draft.suburb} onChange={(e) => setDraft({ ...draft, suburb: e.target.value })} />
+              <Input placeholder="Contact name (optional)" value={draft.contactName} onChange={(e) => setDraft({ ...draft, contactName: e.target.value })} />
+              <Input placeholder="Contact phone (optional)" value={draft.contactPhone} onChange={(e) => setDraft({ ...draft, contactPhone: e.target.value })} />
+            </div>
+            <Input placeholder="Notes for the courier (optional)" value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
+            <label className="flex items-center gap-2 text-sm text-stone-700">
+              <input
+                type="checkbox"
+                checked={draft.isDefault}
+                onChange={(e) => setDraft({ ...draft, isDefault: e.target.checked })}
+              />
+              Use as my default delivery address
+            </label>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => void submitAddress()}
+                className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+              >
+                {draft.id ? "Save changes" : "Add address"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingAddress(false);
+                  setDraft(EMPTY_DRAFT);
+                }}
+                className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : null}
       </Card>
 
       <Card className="mt-4">
         <h2 className="text-lg font-semibold text-stone-800">Payment methods</h2>
-        <p className="mt-2 text-sm text-stone-600">Card — via Paystack.</p>
-        <p className="mt-1 text-xs text-stone-400">
+        {/* Display-only card vault: no cards are stored server-side yet. */}
+        <div className="mt-3 rounded-xl border border-stone-200 bg-stone-50 p-3" data-card-vault={true}>
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-medium text-stone-700">Card — via Paystack</span>
+            <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-stone-600">Reference only</span>
+          </div>
+          <p className="mt-2 text-xs text-stone-500">{CARD_VAULTING_NOTICE}</p>
+        </div>
+        <p className="mt-2 text-xs text-stone-400">
           Card details are stored by Paystack, never by MunchMap. Apple Pay / Google Pay and EFT
           are not offered at launch.
         </p>
@@ -199,3 +385,6 @@ export function AccountPage() {
     </main>
   );
 }
+
+// makeAddressRecord is re-exported for hosts/tests that map raw rows.
+export { makeAddressRecord };

@@ -9,8 +9,13 @@ import { useCustomerAuth } from "../lib/auth";
 import { StatusTimeline } from "../components/status-timeline";
 import { ReportDialog, ReportButton, type ReportTarget } from "../components/report-dialog";
 import { orderReceiptFn, type OrderReceipt } from "../server/order-receipt";
-import { submitReviewFn } from "../server/reviews";
+import { submitReviewFn, editReviewFn, myReviewsFn } from "../server/reviews";
 import { buildReviewSubmission, isReviewableStatus } from "../lib/review-form";
+import { reviewEditWindow, reviewEditLabel, type OwnReviewRow } from "../lib/review-edit";
+import { isSessionExpiredError, sessionExpiredRedirect } from "../lib/routing";
+import { AuthGate } from "../components/auth-gate";
+import { EmptyOrders } from "../components/empty-state";
+import { SkeletonLine } from "../components/skeletons";
 import { ACTIVE_ORDER_STATUSES } from "../lib/order-timeline";
 import { saveCart, type CartLine } from "../lib/cart";
 import { currentCustomerToken } from "../lib/auth";
@@ -47,6 +52,7 @@ export function OrderStatusPage() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<OrderReceipt | null>(null);
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
+  const [ownReviews, setOwnReviews] = useState<Map<string, OwnReviewRow>>(new Map());
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const refresh = useCallback(async () => {
@@ -64,7 +70,22 @@ export function OrderStatusPage() {
       });
       setOrders(records.filter((r) => String(r.status ?? "") !== "draft").map(mapOrderRow));
       setError(null);
+      const token = currentCustomerToken();
+      if (token) {
+        // Own reviews for the edit UI (iteration 6 §B1): orderId -> review.
+        const mine = await myReviewsFn({ data: { token } }).catch(() => null);
+        if (mine?.ok) {
+          setOwnReviews(new Map(mine.reviews.map((r) => [r.orderId, r])));
+        }
+      }
     } catch (err) {
+      if (isSessionExpiredError(err)) {
+        const href = sessionExpiredRedirect(err, "/order-status");
+        if (href) {
+          window.location.assign(href);
+          return;
+        }
+      }
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
@@ -117,31 +138,8 @@ export function OrderStatusPage() {
   }
 
   if (!user) {
-    return (
-      <main className="mx-auto max-w-3xl px-4 py-10">
-        <Card className="text-center">
-          <h1 className="text-xl font-semibold text-stone-800">Track your orders</h1>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-stone-500">
-            Sign in to see your orders — the fee breakdown for each order is read from the order
-            record the server wrote at checkout.
-          </p>
-          <div className="mt-4 flex justify-center gap-3">
-            <a
-              href="/sign-in"
-              className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark"
-            >
-              Sign in
-            </a>
-            <a
-              href="/register"
-              className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
-            >
-              Create an account
-            </a>
-          </div>
-        </Card>
-      </main>
-    );
+    // Auth-gated route (iteration 6 §C): bounce to /sign-in?returnTo=….
+    return <AuthGate currentPath="/order-status" />;
   }
 
   const active = orders.filter((o) => ACTIVE_ORDER_STATUSES.includes(o.status));
@@ -160,9 +158,13 @@ export function OrderStatusPage() {
       <h2 className="mt-6 text-lg font-semibold text-stone-700">Active</h2>
       <div className="mt-3 flex flex-col gap-4">
         {active.length === 0 ? (
-          <Card>
-            <p className="text-sm text-stone-500">No active orders right now.</p>
-          </Card>
+          loading && orders.length === 0 ? (
+            <Card aria-busy={true}><SkeletonLine className="h-16 w-full" /></Card>
+          ) : (
+            <Card>
+              <p className="text-sm text-stone-500">No active orders right now.</p>
+            </Card>
+          )
         ) : null}
         {active.map((order) => (
           <OrderCard
@@ -170,6 +172,7 @@ export function OrderStatusPage() {
             order={order}
             expanded={expanded === order.id}
             receipt={receipt}
+            ownReview={ownReviews.get(order.id) ?? null}
             onToggle={() => void toggleReceipt(order)}
             onReorder={() => void reorder(order)}
             onReport={(target) => setReportTarget(target)}
@@ -180,9 +183,11 @@ export function OrderStatusPage() {
       <h2 className="mt-8 text-lg font-semibold text-stone-700">History</h2>
       <div className="mt-3 flex flex-col gap-4">
         {history.length === 0 ? (
-          <Card>
-            <p className="text-sm text-stone-500">No orders yet — place one from any restaurant page.</p>
-          </Card>
+          loading && orders.length === 0 ? (
+            <Card aria-busy={true}><SkeletonLine className="h-16 w-full" /></Card>
+          ) : (
+            <EmptyOrders />
+          )
         ) : null}
         {history.map((order) => (
           <OrderCard
@@ -190,6 +195,7 @@ export function OrderStatusPage() {
             order={order}
             expanded={expanded === order.id}
             receipt={receipt}
+            ownReview={ownReviews.get(order.id) ?? null}
             onToggle={() => void toggleReceipt(order)}
             onReorder={() => void reorder(order)}
             onReport={(target) => setReportTarget(target)}
@@ -206,6 +212,7 @@ function OrderCard({
   order,
   expanded,
   receipt,
+  ownReview,
   onToggle,
   onReorder,
   onReport,
@@ -213,6 +220,7 @@ function OrderCard({
   order: CustomerOrderRow;
   expanded: boolean;
   receipt: OrderReceipt | null;
+  ownReview: OwnReviewRow | null;
   onToggle: () => void;
   onReorder: () => void;
   onReport: (target: ReportTarget) => void;
@@ -309,7 +317,13 @@ function OrderCard({
       {/* Review submission (iteration-4 Gap 2): completed orders only —
           rating 1-5 + optional text, validated client-side and by
           services/api createReview server-side. */}
-      {isReviewableStatus(order.status) ? <ReviewBox orderId={order.id} /> : null}
+      {isReviewableStatus(order.status) ? (
+        ownReview ? (
+          <ReviewEditBox review={ownReview} />
+        ) : (
+          <ReviewBox orderId={order.id} />
+        )
+      ) : null}
     </Card>
   );
 }
@@ -418,4 +432,136 @@ function mapOrderRow(record: RecordModel): CustomerOrderRow {
     creditsAppliedCents: Number(record.credits_applied_cents ?? 0),
     orderTotalCents: Number(record.order_total_cents ?? 0),
   };
+}
+
+/**
+ * Review EDIT UI (iteration 6 §B1): the review exists for this completed
+ * order. "Edit review" opens the prefilled rating/text editor for 24h after
+ * creation; after the window the button is disabled with the honest
+ * "Editing window closed (24h)" label. The server (editOwnReview) enforces
+ * the same window authoritatively.
+ */
+function ReviewEditBox({ review }: { review: OwnReviewRow }) {
+  const token = currentCustomerToken();
+  const [, setTick] = useState(0);
+  const [editing, setEditing] = useState(false);
+  const [rating, setRating] = useState(review.rating);
+  const [text, setText] = useState(review.text);
+  const [saving, setSaving] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const window_ = reviewEditWindow(review.createdAt);
+
+  if (done) {
+    return (
+      <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">
+        Review updated — the restaurant page now shows your changes.
+      </p>
+    );
+  }
+
+  async function save() {
+    const token = currentCustomerToken();
+    if (!token) return;
+    const built = buildReviewSubmission(review.orderId, rating, text);
+    if (!built.ok) {
+      setError(built.error);
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const outcome = await editReviewFn({
+        data: { token, reviewId: review.id, rating: built.payload.rating, ...(built.payload.text !== undefined ? { text: built.payload.text } : {}) },
+      });
+      if (outcome.ok) {
+        setDone(true);
+      } else {
+        setError(outcome.message ?? outcome.code ?? "Could not update the review.");
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!editing) {
+    return (
+      <div className="flex flex-wrap items-center gap-2 rounded-lg bg-stone-50 px-3 py-2">
+        <span className="text-sm text-amber-600">
+          {"★".repeat(review.rating)}
+          <span className="text-stone-300">{"★".repeat(5 - review.rating)}</span>
+        </span>
+        <span className="min-w-0 flex-1 truncate text-sm text-stone-500">
+          {review.text || "Your review (no text)"}
+        </span>
+        {window_.state === "expired" ? (
+          <span title="Reviews are editable for 24 hours after posting." className="text-xs text-stone-400">
+            {reviewEditLabel(window_)}
+          </span>
+        ) : (
+          <button
+            type="button"
+            data-review-edit="enabled"
+            onClick={() => {
+              setEditing(true);
+              setTick((t) => t + 1);
+            }}
+            className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
+          >
+            Edit review
+          </button>
+        )}
+        {window_.state === "expired" ? null : (
+          <span className="text-xs text-stone-400">{window_.hoursLeft}h left to edit</span>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-lg border border-stone-200 bg-stone-50 p-3">
+      <p className="text-sm font-semibold text-stone-700">Edit your review</p>
+      <div className="mt-1 flex items-center gap-1" role="radiogroup" aria-label="Star rating">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <button
+            key={star}
+            type="button"
+            role="radio"
+            aria-checked={rating === star}
+            aria-label={`${star} star${star === 1 ? "" : "s"}`}
+            onClick={() => setRating(star)}
+            className={`text-xl leading-none ${star <= rating ? "text-amber-500" : "text-stone-300 hover:text-amber-300"}`}
+          >
+            ★
+          </button>
+        ))}
+      </div>
+      <textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={3}
+        maxLength={2000}
+        className="mt-2 w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm"
+      />
+      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
+      <div className="mt-2 flex gap-2">
+        <button
+          type="button"
+          onClick={() => void save()}
+          disabled={saving}
+          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-50"
+        >
+          {saving ? "Saving…" : "Save changes"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setEditing(false)}
+          className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
 }

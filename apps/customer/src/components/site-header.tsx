@@ -25,6 +25,9 @@ export function SiteHeader() {
           <Link to="/favourites" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100" activeProps={{ className: "bg-stone-100" }}>
             Favourites
           </Link>
+          <Link to="/support" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100" activeProps={{ className: "bg-stone-100" }}>
+            Support
+          </Link>
           {user ? (
             <>
               <Link to="/account" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100" activeProps={{ className: "bg-stone-100" }}>

@@ -16,11 +16,16 @@
  *    the real restaurants.average_rating the review service maintains);
  *  - trading hours as OPERATIONAL data (Gap 4): operating_hours +
  *    special_hours rows plus a server-side computeIsCurrentlyOpen verdict —
- *    nothing is read from publish snapshots;
+ *    nothing is read from publish snapshots; TODAY's special_hours row
+ *    ships in the payload for the special-hours banners (iteration 6 §B3);
  *  - gallery media with moderation applied (Gap 5): hidden/removed
  *    media_assets never reach a public payload (filterPublicMedia);
  *    reported-status media stay visible. Menu item images are unchanged —
- *    they do not route through media_assets.
+ *    they do not route through media_assets;
+ *  - the restaurant's layout preset (iteration 6 §A): the restaurant_profiles
+ *    row's PUBLIC design fields (layout_preset, section_order, brand_tokens,
+ *    typography_preset, story) drive the four distinct public templates.
+ *    Default "editorial" when no profile row exists.
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -28,6 +33,7 @@ import { computeIsCurrentlyOpen, filterPublicMedia, loadHours, publicReviews } f
 import { PB_COLLECTIONS } from "@munchmap/types";
 import type { PublicMenuItemDto, PublicRestaurantDto } from "@munchmap/types";
 import { absoluteFileUrl } from "../lib/restaurant-mapper";
+import { resolveProfileDesign, specialTodayRow, type PublicProfileDesign, type SpecialTodayRow } from "../lib/preset-contract";
 import { computeRestaurantIndexation, superuserPb, type IndexationGate } from "./browse.server";
 
 const inputSchema = z.object({ slug: z.string().min(1).max(200) });
@@ -65,6 +71,8 @@ export interface PublicHoursData {
     closeTime?: string;
     note?: string;
   }>;
+  /** Today's special_hours row (Africa/Johannesburg), null when none. */
+  specialToday: SpecialTodayRow | null;
 }
 
 export interface PublicRestaurantPageData {
@@ -84,6 +92,8 @@ export interface PublicRestaurantPageData {
   reviews: PublicReviewRow[];
   gallery: PublicGalleryImage[];
   hours: PublicHoursData | null;
+  /** Public design slice of restaurant_profiles (layout preset + tokens). */
+  profile: PublicProfileDesign;
 }
 
 function escapeFilter(value: string): string {
@@ -141,6 +151,7 @@ export const fetchPublicRestaurantFn = createServerFn({ method: "GET" })
         reviews: [],
         gallery: [],
         hours: null,
+        profile: resolveProfileDesign(null),
       };
     }
 
@@ -222,6 +233,20 @@ export const fetchPublicRestaurantFn = createServerFn({ method: "GET" })
       .getFirstListItem(`restaurant = "${restaurantId}"`, { requestKey: null })
       .catch(() => null);
 
+    // Iteration 6 §A: the public design slice drives the four templates.
+    // No profile row -> editorial default with canonical section order.
+    const profileDesign = resolveProfileDesign(
+      profile
+        ? {
+            layout_preset: profile.layout_preset,
+            section_order: profile.section_order,
+            brand_tokens: profile.brand_tokens,
+            typography_preset: profile.typography_preset,
+            story: profile.story,
+          }
+        : null,
+    );
+
     // Indexation gate (status/name/logo/description/photo/menu/hours/location).
     const indexation = await computeRestaurantIndexation(
       pb,
@@ -237,6 +262,7 @@ export const fetchPublicRestaurantFn = createServerFn({ method: "GET" })
         isFeatured: i.isFeatured,
         dietaryTags: i.dietaryTags,
         imageUrls: i.imageUrls,
+        allergens: i.allergens,
       })),
     );
 
@@ -316,6 +342,9 @@ export const fetchPublicRestaurantFn = createServerFn({ method: "GET" })
         openReason: verdict.reason,
         days: hourRows,
         specialDays,
+        // Iteration 6 §B3: today's special row ships for the banner UIs.
+        specialToday: specialTodayRow(specialDays),
       },
+      profile: profileDesign,
     };
   });

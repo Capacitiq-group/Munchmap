@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Card } from "@munchmap/ui";
 import type { BrowseFilters, BrowsePage, CuisineChip } from "../lib/browse";
 import { RestaurantCard } from "../components/restaurant-card";
+import { EmptyResults } from "../components/empty-state";
+import { ALLERGEN_VALUES, ALLERGEN_LABELS, type AllergenValue } from "../lib/allergens";
 
 const SORT_OPTIONS: Array<{ value: BrowseFilters["sort"]; label: string }> = [
   { value: "rating", label: "Top rated" },
@@ -14,11 +16,19 @@ export interface SearchLoaderData {
   filters: BrowseFilters;
   firstPage: BrowsePage;
   cuisines: CuisineChip[];
+  /** Restaurant ids excluded by the allergen filter (server-resolved). */
+  excludedRestaurantIds: string[];
+  /** Comma-joined allergen selection, "" when none. */
+  excludeAllergens: string;
 }
 
 export function SearchPage({ data }: { data: SearchLoaderData }) {
-  const [page, setPage] = useState<BrowsePage>(data.firstPage);
+  const [page, setPage] = useState<BrowsePage>(() => ({
+    ...data.firstPage,
+    restaurants: data.firstPage.restaurants.filter((r) => !data.excludedRestaurantIds.includes(r.id)),
+  }));
   const [loadingMore, setLoadingMore] = useState(false);
+  const excluded = data.excludedRestaurantIds;
 
   async function loadMore() {
     setLoadingMore(true);
@@ -33,7 +43,7 @@ export function SearchPage({ data }: { data: SearchLoaderData }) {
         data.filters.cuisine ? r.cuisines.some((c) => c.toLowerCase() === data.filters.cuisine!.toLowerCase()) : true,
       );
       setPage({
-        restaurants: [...page.restaurants, ...filtered],
+        restaurants: [...page.restaurants, ...filtered.filter((r) => !excluded.includes(r.id))],
         total: next.total,
         page: next.page,
         hasMore: next.hasMore,
@@ -71,8 +81,33 @@ export function SearchPage({ data }: { data: SearchLoaderData }) {
           ))}
         </div>
 
+        {/* Exclude allergens (iteration 6 §B2) — GET form, repeated params;
+            the route loader resolves the exclusion server-side. */}
+        <details className="rounded-xl border border-stone-200 bg-white p-3" data-allergen-filter={true}>
+          <summary className="cursor-pointer text-sm font-medium text-stone-700">
+            Exclude allergens{data.excludeAllergens ? ` (${data.excludeAllergens.split(",").filter(Boolean).length} selected)` : ""}
+          </summary>
+          <div className="mt-2 grid grid-cols-2 gap-1 sm:grid-cols-4 lg:grid-cols-7">
+            {ALLERGEN_VALUES.map((a: AllergenValue) => {
+              const selected = data.excludeAllergens.split(",").filter(Boolean) as AllergenValue[];
+              return (
+                <label key={a} className="flex items-center gap-2 text-sm text-stone-700">
+                  <input
+                    type="checkbox"
+                    name="excludeAllergens"
+                    value={a}
+                    defaultChecked={selected.includes(a)}
+                  />
+                  {ALLERGEN_LABELS[a]}
+                </label>
+              );
+            })}
+          </div>
+        </details>
+
         <form action="" method="get" className="flex flex-wrap items-center gap-3">
           {data.filters.cuisine ? <input type="hidden" name="cuisine" value={data.filters.cuisine} /> : null}
+          {data.filters.q ? <input type="hidden" name="q" value={data.filters.q} /> : null}
           <input
             type="search"
             name="q"
@@ -106,13 +141,7 @@ export function SearchPage({ data }: { data: SearchLoaderData }) {
         ))}
       </div>
 
-      {page.restaurants.length === 0 ? (
-        <Card className="mt-6">
-          <p className="text-sm text-stone-500">
-            No restaurants match these filters yet. Try another city or cuisine.
-          </p>
-        </Card>
-      ) : null}
+      {page.restaurants.length === 0 ? <div className="mt-6"><EmptyResults /></div> : null}
 
       {page.hasMore ? (
         <div className="mt-6 text-center">

@@ -7,8 +7,11 @@ import { useEffect, useState } from "react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Card } from "@munchmap/ui";
 import { PhotoCard } from "../components/photo-card";
+import { EmptyResults } from "../components/empty-state";
+import { SkeletonGrid } from "../components/skeletons";
 import { discoverSearchFn, type DiscoverFilters, type DiscoverResult } from "../server/discover-fns";
 import { SA_CUISINES } from "../lib/sa-cuisines";
+import { ALLERGEN_VALUES, ALLERGEN_LABELS, type AllergenValue } from "../lib/allergens";
 
 export interface DiscoverLoaderData {
   initial: DiscoverResult;
@@ -25,6 +28,12 @@ export function DiscoverPage({ data }: { data: DiscoverLoaderData }) {
 
   function setFilter(patch: Partial<DiscoverFilters>) {
     const next: DiscoverFilters = { ...current, ...patch };
+    // Allergens travel as a comma string so the URL stays tidy; the UI
+    // hands us the array and we serialize here.
+    const allergenPatch = (patch as unknown as { excludeAllergens?: unknown }).excludeAllergens;
+    if (Array.isArray(allergenPatch)) {
+      next.excludeAllergens = (allergenPatch as AllergenValue[]).join(",");
+    }
     // Clean empty values so the URL stays tidy.
     for (const key of Object.keys(next) as Array<keyof DiscoverFilters>) {
       const value = next[key];
@@ -65,6 +74,36 @@ export function DiscoverPage({ data }: { data: DiscoverLoaderData }) {
       <p className="mt-1 text-sm text-stone-500">
         Editorial picks across South Africa — filter by area, cuisine, price and fulfilment.
       </p>
+
+      {/* Exclude allergens (iteration 6 §B2): multi-select of the 13 locked
+          values; the server drops restaurants whose menu carries any of them. */}
+      <details className="mt-4 rounded-xl border border-stone-200 bg-white p-3" data-allergen-filter={true}>
+        <summary className="cursor-pointer text-sm font-medium text-stone-700">
+          Exclude allergens{current.excludeAllergens ? ` (${current.excludeAllergens.split(",").filter(Boolean).length} selected)` : ""}
+        </summary>
+        <div className="mt-2 grid grid-cols-2 gap-1 sm:grid-cols-4 lg:grid-cols-7">
+          {ALLERGEN_VALUES.map((a) => {
+            const selected: AllergenValue[] = (current.excludeAllergens ?? "").split(",").filter(Boolean) as AllergenValue[];
+            const checked = selected.includes(a);
+            return (
+              <label key={a} className="flex items-center gap-2 rounded-lg px-2 py-1 text-sm text-stone-700 hover:bg-stone-50">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={(e) => {
+                    const next = e.target.checked ? [...selected, a] : selected.filter((v) => v !== a);
+                    setFilter({ excludeAllergens: next } as unknown as Partial<DiscoverFilters>);
+                  }}
+                />
+                {ALLERGEN_LABELS[a]}
+              </label>
+            );
+          })}
+        </div>
+        <p className="mt-2 text-xs text-stone-400">
+          Kitchens whose menu lists any selected allergen are hidden entirely.
+        </p>
+      </details>
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
         <FilterSelect
@@ -139,17 +178,16 @@ export function DiscoverPage({ data }: { data: DiscoverLoaderData }) {
         {loading ? "Loading…" : `${result.restaurants.length} kitchen${result.restaurants.length === 1 ? "" : "s"}`}
       </p>
 
-      <section className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {result.restaurants.map((r) => (
-          <PhotoCard key={r.id} restaurant={r} />
-        ))}
-      </section>
-      {!loading && result.restaurants.length === 0 ? (
-        <Card className="mt-4 text-center">
-          <p className="text-sm font-medium text-stone-700">Nothing here yet</p>
-          <p className="mt-1 text-sm text-stone-500">No kitchens match these filters — try widening them.</p>
-        </Card>
-      ) : null}
+      {loading ? (
+        <div className="mt-3"><SkeletonGrid /></div>
+      ) : (
+        <section className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {result.restaurants.map((r) => (
+            <PhotoCard key={r.id} restaurant={r} />
+          ))}
+        </section>
+      )}
+      {!loading && result.restaurants.length === 0 ? <div className="mt-4"><EmptyResults /></div> : null}
     </main>
   );
 }

@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Card, Money, formatZar } from "@munchmap/ui";
+import { EmptyFavourites } from "../components/empty-state";
 import {
   loadFavourites,
   removeFavourite,
@@ -35,9 +36,11 @@ export function FavouritesPage() {
 
       <h2 className="mt-8 text-lg font-semibold text-stone-700">Restaurants</h2>
       <div className="mt-2 flex flex-col gap-2">
-        {!ready || favs.restaurants.length === 0 ? (
+        {ready && favs.restaurants.length === 0 ? (
+          <EmptyFavourites />
+        ) : !ready ? (
           <Card>
-            <p className="text-sm text-stone-500">No saved restaurants yet — tap the heart on Discover.</p>
+            <p className="text-sm text-stone-500">Loading…</p>
           </Card>
         ) : (
           favs.restaurants.map((r) => (
@@ -63,9 +66,7 @@ export function FavouritesPage() {
       <h2 className="mt-8 text-lg font-semibold text-stone-700">Meals</h2>
       <div className="mt-2 flex flex-col gap-2">
         {favs.meals.length === 0 ? (
-          <Card>
-            <p className="text-sm text-stone-500">No saved meals yet — save dishes from a restaurant's menu.</p>
-          </Card>
+          <EmptyFavourites />
         ) : (
           favs.meals.map((m) => (
             <Card key={m.id} className="flex items-center justify-between py-3">

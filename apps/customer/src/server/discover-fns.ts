@@ -17,6 +17,11 @@ import {
   fetchActivePromotions,
   superuserPb,
 } from "./browse.server";
+import {
+  parseAllergenSelection,
+  restaurantIdsContainingAllergens,
+  excludeRestaurantIds,
+} from "../lib/allergen-filter";
 
 /**
  * URL search params arrive JSON-coerced by the router (booleans as 0/1,
@@ -43,6 +48,13 @@ const inputSchema = z.object({
   dealsOnly: z.preprocess(boolish, z.boolean().optional()),
   availableOnly: z.preprocess(boolish, z.boolean().optional()),
   q: z.string().max(120).optional(),
+  /**
+   * Exclude-allergens filter (iteration 6 §B2): comma-separated allergen
+   * values. Restaurants with ANY available menu item carrying one of them
+   * are dropped server-side (menu_items.allergens fetched with the
+   * superuser client).
+   */
+  excludeAllergens: z.string().max(200).optional(),
 });
 
 export type DiscoverFilters = z.infer<typeof inputSchema>;
@@ -141,8 +153,35 @@ export const discoverSearchFn = createServerFn({ method: "GET" })
       const dealSlugs = new Set(promos.map((p) => p.restaurantSlug));
       restaurants = restaurants.filter((r) => dealSlugs.has(r.slug));
     }
+    // Iteration 6 §B2: exclude restaurants whose menu carries a selected
+    // allergen. PERFORMANCE NOTE: one getFullList over all available
+    // menu_items per query, filtered in memory (index-free) — fine for the
+    // pilot catalogue; move to a PocketBase filter or a denormalized
+    // allergen index on restaurants when the catalogue grows.
+    if (data.excludeAllergens) {
+      const selected = parseAllergenSelection(data.excludeAllergens);
+      if (selected.length > 0) {
+        const items = await fetchProjectedMenuItems(pb);
+        restaurants = excludeRestaurantIds(restaurants, restaurantIdsContainingAllergens(items, selected));
+      }
+    }
 
     return { restaurants, facets: await discoverFacets(pb) };
+  });
+
+/**
+ * Standalone exclusion-id lookup for the /search path (whose loader pages
+ * through lib/browse client-side): returns the restaurant ids to hide for a
+ * comma-separated allergen selection.
+ */
+export const allergenExcludedRestaurantIdsFn = createServerFn({ method: "GET" })
+  .validator((input: unknown) => z.object({ allergens: z.string().max(200).optional() }).parse(input))
+  .handler(async ({ data }): Promise<string[]> => {
+    const selected = parseAllergenSelection(data.allergens);
+    if (selected.length === 0) return [];
+    const pb = await superuserPb();
+    const items = await fetchProjectedMenuItems(pb);
+    return [...restaurantIdsContainingAllergens(items, selected)];
   });
 
 async function discoverFacets(pb: PocketBase): Promise<DiscoverFacets> {

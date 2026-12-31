@@ -14,6 +14,8 @@ import { z } from "zod";
 import { createRootRoute, createRoute, Link, Outlet, Scripts, redirect } from "@tanstack/react-router";
 import { Card } from "@munchmap/ui";
 import { SiteHeader } from "../components/site-header";
+import { NotFoundPage } from "../components/not-found";
+import { SupportPage } from "../pages/support";
 import { HomePage } from "../pages/home";
 import { SearchPage, type SearchLoaderData } from "../pages/search";
 import { RestaurantPage, type RestaurantLoaderData } from "../pages/restaurant";
@@ -29,11 +31,14 @@ import { CollectPage } from "../pages/collect";
 import { SignInPage } from "../pages/sign-in";
 import { RegisterPage } from "../pages/register";
 import { getPb } from "../lib/pocketbase";
+import { isSessionExpiredError, sessionExpiredRedirect } from "../lib/routing";
 import { fetchCuisineMap, fetchRestaurantsPage, mapCuisineChips, type BrowseFilters } from "../lib/browse";
 import { homeDataFn, type HomeData } from "../server/home-data";
 import { discoverSearchFn, discoverFacetsFn, parseDiscoverSearch, type DiscoverFilters } from "../server/discover-fns";
 import { collectionPageFn, type CollectionPageData } from "../server/collections-fn";
 import { fetchPublicRestaurantFn, type PublicRestaurantPageData } from "../server/public-restaurant";
+import { allergenExcludedRestaurantIdsFn } from "../server/discover-fns";
+import { parseAllergenSelection } from "../lib/allergen-filter";
 import { foodPageFn, type FoodPageData } from "../server/food-page";
 import { currentCustomerToken } from "../lib/auth";
 import { appOrigin } from "../lib/app-origin";
@@ -41,14 +46,31 @@ import { canonicalUrl, restaurantJsonLd, menuJsonLd } from "../lib/seo";
 
 function RouteError({ error }: { error: unknown }) {
   const message = error instanceof Error ? error.message : String(error ?? "Unknown error");
+  // Session expiry (iteration 6 §C): server functions throw the typed error
+  // when authRefresh 401s — offer the expired=1 sign-in handoff.
+  const expiredHref = sessionExpiredRedirect(error);
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
       <Card className="border-red-200">
         <h1 className="font-semibold text-red-700">Something went wrong</h1>
-        <p className="mt-2 text-sm text-stone-600">{message}</p>
-        <p className="mt-2 text-xs text-stone-400">
-          Is PocketBase running at VITE_POCKETBASE_URL? Public screens read it directly.
-        </p>
+        {expiredHref ? (
+          <>
+            <p className="mt-2 text-sm text-stone-600">Your session expired — sign in again to continue.</p>
+            <a
+              href={expiredHref}
+              className="mt-3 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark"
+            >
+              Sign in again
+            </a>
+          </>
+        ) : (
+          <>
+            <p className="mt-2 text-sm text-stone-600">{message}</p>
+            <p className="mt-2 text-xs text-stone-400">
+              Is PocketBase running at VITE_POCKETBASE_URL? Public screens read it directly.
+            </p>
+          </>
+        )}
         <Link to="/" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">
           Back home
         </Link>
@@ -96,16 +118,7 @@ export const rootRoute = createRootRoute({
       { name: "description", content: "Order from South Africa's local kitchens — delivery, collection and group orders with server-computed fees." },
     ],
   }),
-  notFoundComponent: () => (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <Card>
-        <h1 className="font-semibold text-stone-800">Page not found</h1>
-        <Link to="/" className="mt-2 inline-block text-sm font-medium text-brand hover:underline">
-          Back home
-        </Link>
-      </Card>
-    </main>
-  ),
+  notFoundComponent: NotFoundPage,
 });
 
 // ------------------------------------------------------------------ home
@@ -141,6 +154,9 @@ const searchParamsSchema = z.object({
   cuisine: z.string().optional(),
   q: z.string().optional(),
   sort: z.enum(["rating", "delivery", "prep"]).optional(),
+  // Exclude-allergens (iteration 6 §B2): GET form repeats the param; the
+  // loader resolves the exclusion server-side via the allergen helper fn.
+  excludeAllergens: z.union([z.string(), z.array(z.string())]).optional(),
 });
 
 export type SearchParams = z.infer<typeof searchParamsSchema>;
@@ -170,11 +186,22 @@ const searchRoute = createRoute({
     });
     const cuisineMap = await fetchCuisineMap(pb);
     const firstPage = await fetchRestaurantsPage(pb, filters, cuisineMap, 1);
+    // Allergen exclusion is resolved SERVER-SIDE (menu_items.allergens are
+    // not customer-readable per-row at scale) and passed as id list.
+    const allergenParam = Array.isArray(search.excludeAllergens)
+      ? search.excludeAllergens.join(",")
+      : search.excludeAllergens;
+    const excludeAllergens = parseAllergenSelection(allergenParam).join(",");
+    const excludedRestaurantIds = excludeAllergens
+      ? await allergenExcludedRestaurantIdsFn({ data: { allergens: excludeAllergens } })
+      : [];
     return {
       city,
       filters,
       firstPage,
       cuisines: mapCuisineChips(cuisines),
+      excludedRestaurantIds,
+      excludeAllergens,
     };
   },
   head: ({ params }: { params?: { city?: string } }) => ({
@@ -257,6 +284,8 @@ const discoverCollectionRoute = createRoute({
   },
   component: function DiscoverCollection() {
     const data = discoverCollectionRoute.useLoaderData();
+    // Unknown collection -> friendly 404 (head already noindexes it).
+    if (!data.found) return <NotFoundPage />;
     return <DiscoverCollectionPage data={data} />;
   },
   errorComponent: RouteError,
@@ -303,6 +332,8 @@ const publicRestaurantRoute = createRoute({
     const data = publicRestaurantRoute.useLoaderData();
     const r = data.restaurant;
     const origin = BASE_ORIGIN;
+    // Deep-link safety (iteration 6 §C): unknown slug -> friendly 404.
+    if (!r) return <NotFoundPage />;
     return (
       <>
         {r ? (
@@ -385,9 +416,7 @@ const restaurantRoute = createRoute({
   loader: async ({ params }): Promise<RestaurantLoaderData> => {
     const slug = decodeURIComponent(params.slug);
     const data = await fetchPublicRestaurantFn({ data: { slug } });
-    if (!data.found || !data.restaurant) {
-      throw redirect({ to: "/discover", statusCode: 302 });
-    }
+    // Iteration 6 §C: unknown slugs render the friendly 404 (no redirect).
     // The canonical public URL is /restaurants/{slug} — 301 stale slugs.
     if (data.slugIsStale && data.canonicalSlug) {
       throw redirect({
@@ -409,6 +438,7 @@ const restaurantRoute = createRoute({
   }),
   component: function Restaurant() {
     const data = restaurantRoute.useLoaderData();
+    if (!data.found || !data.restaurant) return <NotFoundPage />;
     return <RestaurantPage data={data} />;
   },
   errorComponent: RouteError,
@@ -493,13 +523,32 @@ const collectRoute = createRoute({
 
 // ----------------------------------------------------------------- auth
 
+const signInSearchSchema = z.object({
+  returnTo: z.string().optional(),
+  expired: z.string().optional(),
+});
+
 const signInRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/sign-in",
+  validateSearch: (search: Record<string, unknown>): { returnTo?: string; expired?: string } => {
+    const parsed = signInSearchSchema.safeParse(search);
+    return parsed.success ? parsed.data : {};
+  },
   head: () => ({
     meta: [{ title: "Sign in — MunchMap" }, { name: "robots", content: "noindex" }],
   }),
   component: SignInPage,
+});
+
+const supportRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/support",
+  head: () => ({
+    meta: [{ title: "Support — MunchMap" }, { name: "robots", content: "noindex" }],
+  }),
+  component: SupportPage,
+  errorComponent: RouteError,
 });
 
 const registerRoute = createRoute({
@@ -529,4 +578,5 @@ export const routeTree = rootRoute.addChildren([
   collectRoute,
   signInRoute,
   registerRoute,
+  supportRoute,
 ]);

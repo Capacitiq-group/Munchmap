@@ -103,6 +103,20 @@ export function cartItemCount(lines: CartLine[]): number {
 }
 
 /**
+ * "Cart restored" notice (iteration 6 §B8): the cart already survives
+ * reloads via sessionStorage keyed per restaurant; on mount the page toasts
+ * this line when it restored a non-empty cart. Null when there is nothing
+ * to announce (no lines, or a single line that has not changed).
+ */
+export function cartRestoreNotice(lines: CartLine[]): string | null {
+  const count = cartItemCount(lines);
+  if (count <= 0) return null;
+  return count === 1
+    ? "Cart restored — your 1 saved item is ready to check out."
+    : `Cart restored — your ${count} saved items are ready to check out.`;
+}
+
+/**
  * Delivery-fee gating helper — the ONLY fee-adjacent value the client
  * shows. Collection costs nothing; delivery shows the restaurant's own
  * listed delivery price. Everything else (low-order fee below R70,

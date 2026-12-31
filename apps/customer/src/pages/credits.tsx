@@ -8,6 +8,8 @@ import { Card, FeeLine, Money, formatZar } from "@munchmap/ui";
 import { PB_COLLECTIONS } from "@munchmap/types";
 import { getPb } from "../lib/pocketbase";
 import { useCustomerAuth } from "../lib/auth";
+import { EmptyCredits } from "../components/empty-state";
+import { SkeletonLine } from "../components/skeletons";
 
 interface LedgerEntry {
   id: string;
@@ -91,7 +93,7 @@ export function CreditsPage() {
 
       <Card className="mt-6 text-center">
         <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">Balance</p>
-        <p className="mt-1 text-4xl font-bold text-brand">
+        <p className="mt-1 text-4xl font-bold text-brand" aria-busy={loading}>
           {loading ? "…" : formatZar(balance)}
         </p>
         {active.length > 0 ? (
@@ -116,8 +118,10 @@ export function CreditsPage() {
 
       <h2 className="mt-8 text-lg font-semibold text-stone-700">Earned</h2>
       <div className="mt-2 flex flex-col gap-2">
-        {active.length === 0 ? (
-          <Card><p className="text-sm text-stone-500">No credits earned yet.</p></Card>
+        {loading ? (
+          <Card aria-busy={true}><SkeletonLine className="h-10 w-full" /></Card>
+        ) : active.length === 0 ? (
+          <EmptyCredits />
         ) : (
           active.map((e) => (
             <Card key={e.id} className="py-3">
@@ -140,7 +144,7 @@ export function CreditsPage() {
       <h2 className="mt-8 text-lg font-semibold text-stone-700">Used and expired</h2>
       <div className="mt-2 flex flex-col gap-2">
         {used.length === 0 ? (
-          <Card><p className="text-sm text-stone-500">Nothing spent yet.</p></Card>
+          <Card><p className="text-sm text-stone-500">Nothing spent yet — credits apply automatically at checkout.</p></Card>
         ) : (
           used.map((e) => (
             <Card key={e.id} className="py-3">

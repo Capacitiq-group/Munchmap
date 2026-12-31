@@ -1,6 +1,9 @@
 /**
  * Customer registration server function.
  *
+ * Sets the launch notification defaults (iteration 6 §B5): users
+ * .email_order_updates = true, users.email_promotions = false.
+ *
  * The users collection has NO public create rule (mass-assignment fix), so
  * account creation runs here with a superuser client. Referral codes are
  * PERMANENT and resolved to a referrer at signup; the welcome-credit
@@ -80,6 +83,10 @@ export const registerCustomerFn = createServerFn({ method: "POST" })
           account_type: "customer",
           emailVisibility: false,
           referral_code: ownReferralCode(),
+          // Notification defaults (iteration 6 §B5): order updates ON,
+          // promotions OFF — the account page toggles persist later.
+          email_order_updates: true,
+          email_promotions: false,
           ...(referredBy ? { referred_by: referredBy } : {}),
         });
         if (referredBy) {
