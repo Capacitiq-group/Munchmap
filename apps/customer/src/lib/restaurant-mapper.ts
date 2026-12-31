@@ -14,6 +14,8 @@ export interface RawRestaurantRecord {
   logo?: unknown;
   cover_image?: unknown;
   delivery_mode?: unknown;
+  delivery_enabled?: unknown;
+  collection_enabled?: unknown;
   delivery_price_cents?: unknown;
   estimated_preparation_minutes?: unknown;
   dine_in_enabled?: unknown;
