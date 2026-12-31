@@ -30,10 +30,29 @@ import {
   computeSettlement,
   toFeeLedgerRecord,
   isInRestaurantChannel,
+  apportionLowOrderFee,
   type Channel,
   type FeeLine,
   type TillMethod,
 } from "@munchmap/fees";
+import { validateQuoteForCheckout, QuoteError, type UberQuote } from "../delivery/uber-quotes.js";
+import {
+  computeDeliveryProcessingPassThrough,
+  allocateCreditsToShares,
+  PASS_THROUGH_DISCLOSURE_TEXT,
+  PASS_THROUGH_DISCLOSURE_VERSION,
+  PassThroughScopeError,
+  type PassThroughMethod,
+} from "../payments/pass-through.js";
+import { areNewOrdersDisabled } from "../subscriptions/subscription-service.js";
+
+function requirePassThroughScope(channel: string, deliveryMode: string): void {
+  if (channel !== "MARKETPLACE_DELIVERY" || deliveryMode !== "uber_direct") {
+    throw new PassThroughScopeError(
+      "pass-through applies only to Uber Direct marketplace delivery",
+    );
+  }
+}
 
 /** Fees-engine enums are UPPERCASE; schema select values are lowercase. */
 type EngineDeliveryMode = "UBER_DIRECT" | "RESTAURANT_COURIER" | "COLLECTION";
@@ -102,6 +121,14 @@ export interface CreateOrderInput {
   };
   creditsToApplyCents?: number;
   tillMethod?: TillMethod;
+  /**
+   * Live Uber quote (Uber Direct marketplace delivery ONLY). The flat
+   * configured-fee path for Uber was REMOVED: no quote, no order.
+   * Restaurant-courier delivery keeps the restaurant's own listed price.
+   */
+  deliveryQuote?: UberQuote;
+  /** Checkout estimate method for the delivery processing pass-through (default card). */
+  paymentMethodHint?: PassThroughMethod;
 }
 
 function validateQuantity(quantity: unknown, index: string): number {
@@ -250,8 +277,17 @@ export interface CreateOrderResult {
     coordinationFeeTotalCents: number;
     feesTotalCents: number;
     creditsAppliedCents: number;
+    deliveryProcessingFeeCents: number;
     orderTotalCents: number;
   };
+  deliveryQuoteId: string;
+  passThrough: {
+    passThroughCents: number;
+    checkoutLineLabel: string;
+    disclosureText: string;
+    disclosureVersion: string;
+  } | null;
+  lowOrderFeeShares: Record<string, number>;
   paystackSplit: {
     subaccountAmountCents: number;
     mainAccountAmountCents: number;
@@ -285,6 +321,12 @@ export async function createOrder(
   if (restaurant.status !== "active") throw new OrderValidationError("restaurant_not_live");
   if (isRestaurantBusy(restaurant)) throw new OrderValidationError("restaurant_busy");
 
+  // Billing gate: new orders are disabled ONLY after subscription grace ends
+  // (iteration-2 §7). Trial/active/grace/past_due all allow intake.
+  if (restaurant.organisation && (await areNewOrdersDisabled(pb, String(restaurant.organisation)))) {
+    throw new OrderValidationError("subscription_orders_disabled");
+  }
+
   const inRestaurant = isInRestaurantChannel(input.channel);
   const paymentCollectedBy: SchemaPaymentCollectedBy = inRestaurant
     ? (input.tillMethod ? "restaurant_counter" : "munchmap_paystack")
@@ -304,6 +346,7 @@ export async function createOrder(
   let deliveryCents = 0;
   let engineDeliveryMode: EngineDeliveryMode = "COLLECTION";
   let storedDeliveryMode: SchemaDeliveryMode = "collection";
+  let deliveryQuoteId = "";
   if (input.channel === "MARKETPLACE_DELIVERY") {
     if (input.deliveryMode !== "uber_direct" && input.deliveryMode !== "restaurant_courier") {
       throw new OrderValidationError("delivery_mode_invalid");
@@ -313,7 +356,29 @@ export async function createOrder(
     }
     engineDeliveryMode = input.deliveryMode === "uber_direct" ? "UBER_DIRECT" : "RESTAURANT_COURIER";
     storedDeliveryMode = input.deliveryMode;
-    deliveryCents = Number(restaurant.delivery_price_cents ?? 0);
+    if (input.deliveryMode === "uber_direct") {
+      // LOCKED: live quote required; the flat configured-fee path is removed.
+      if (!input.deliveryQuote) {
+        throw new OrderValidationError("delivery_quote_required", {
+          deliveryQuote: "A live Uber Direct quote is required for Uber delivery.",
+        });
+      }
+      try {
+        const quote = validateQuoteForCheckout(input.deliveryQuote);
+        deliveryCents = quote.fee_cents;
+        deliveryQuoteId = quote.quote_id;
+      } catch (error) {
+        if (error instanceof QuoteError) {
+          throw new OrderValidationError(
+            error.code === "not_deliverable" ? "delivery_unavailable" : error.code,
+          );
+        }
+        throw error;
+      }
+    } else {
+      // Restaurant's own courier: the restaurant's own listed price.
+      deliveryCents = Number(restaurant.delivery_price_cents ?? 0);
+    }
   } else if (input.channel === "MARKETPLACE_COLLECTION") {
     engineDeliveryMode = "COLLECTION";
     storedDeliveryMode = "collection";
@@ -382,6 +447,33 @@ export async function createOrder(
     tillMethod: paymentCollectedBy === "restaurant_counter" ? input.tillMethod : undefined,
   });
 
+  // Delivery processing pass-through (locked §6): Uber Direct marketplace
+  // delivery only; card/EFT-funded portion of delivery when credits used;
+  // never restaurant-courier/collection/in-restaurant; NOT fee_ledger revenue.
+  let passThroughCents = 0;
+  let passThrough: ReturnType<typeof computeDeliveryProcessingPassThrough> | null = null;
+  if (input.channel === "MARKETPLACE_DELIVERY" && input.deliveryMode === "uber_direct" && paymentCollectedBy !== "restaurant_counter" && deliveryCents > 0) {
+    const credits = allocateCreditsToShares({
+      creditsAppliedCents,
+      munchmapFeesCents: fees.totals.feesTotalCents,
+      deliveryCents,
+      foodSubtotalCents: fees.totals.foodSubtotalPostDiscountCents,
+    });
+    try {
+      requirePassThroughScope(input.channel, storedDeliveryMode);
+      passThrough = computeDeliveryProcessingPassThrough({
+        foodSubtotalCents: fees.totals.foodSubtotalPostDiscountCents,
+        munchmapFeesCents: fees.totals.feesTotalCents,
+        deliveryCents,
+        method: input.paymentMethodHint ?? "card",
+        cardFundedDeliveryCents: deliveryCents - credits.appliedToDeliveryCents,
+      });
+      passThroughCents = passThrough.passThroughCents;
+    } catch (error) {
+      if (!(error instanceof PassThroughScopeError)) throw error;
+    }
+  }
+
   // ---- write financial records (superuser client; clients have no rules) ----
   const orderReference = generateOrderReference();
   const collectionReference =
@@ -420,7 +512,11 @@ export async function createOrder(
     coordination_fee_total_cents: fees.totals.coordinationFeeTotalCents,
     fees_total_cents: fees.totals.feesTotalCents,
     credits_applied_cents: creditsAppliedCents,
-    order_total_cents: fees.totals.orderTotalCents,
+    // Separate checkout line "Payment processing fee (delivery)" — MunchMap
+    // share, NOT fee_ledger revenue.
+    delivery_processing_fee_cents: passThroughCents,
+    delivery_quote_id: deliveryQuoteId,
+    order_total_cents: fees.totals.orderTotalCents + passThroughCents,
     currency: "ZAR",
     delivery_contact_name: input.delivery?.contactName ?? "",
     delivery_contact_phone: input.delivery?.contactPhone ?? "",
@@ -432,11 +528,23 @@ export async function createOrder(
     submitted_at: new Date().toISOString(),
   });
 
+  // R6 apportionment across participants (locked §5.4): proportional by
+  // pre-discount food share, remainder to largest share; organiser never
+  // stuck with others' share.
+  const lowOrderShares = apportionLowOrderFee(
+    participantData.map((p, idx) => ({
+      participantId: `participant-${idx}`,
+      preDiscountFoodSubtotalCents: p.preDiscountFoodSubtotalCents,
+    })),
+    fees.totals.lowOrderFeeCents,
+  );
+
   // order_items with server-side snapshots
   const participantIds: string[] = [];
   for (let idx = 0; idx < participantData.length; idx++) {
     const p = participantData[idx]!;
     const feeSummary = fees.participantFees[idx]!;
+    const lowOrderShare = lowOrderShares.get(`participant-${idx}`) ?? 0;
     const participant = await pb.collection(PB_COLLECTIONS.orderParticipants).create({
       order: order.id,
       restaurant: input.restaurantId,
@@ -446,8 +554,9 @@ export async function createOrder(
       discount_allocation_cents: feeSummary.discountAllocationCents,
       post_discount_food_subtotal_cents: feeSummary.postDiscountFoodSubtotalCents,
       coordination_fee_cents: feeSummary.coordinationFeeCents,
+      low_order_fee_share_cents: lowOrderShare,
       participant_total_cents:
-        feeSummary.postDiscountFoodSubtotalCents + feeSummary.coordinationFeeCents,
+        feeSummary.postDiscountFoodSubtotalCents + feeSummary.coordinationFeeCents + lowOrderShare,
     });
     participantIds.push(participant.id);
     for (const line of p.lines) {
@@ -498,6 +607,25 @@ export async function createOrder(
     });
   }
 
+  // Kitchen ticket for in-restaurant channels (Flow B): KDS-board record;
+  // the order exists for KDS/history/reporting regardless of payment path.
+  if (inRestaurant) {
+    await pb.collection(PB_COLLECTIONS.kitchenTickets).create({
+      restaurant: input.restaurantId,
+      order: order.id,
+      status: "queued",
+      items_snapshot: participantData.flatMap((p, idx) =>
+        p.lines.map((l) => ({
+          participant: p.participantInput.displayName,
+          participantIndex: idx,
+          name: l.name,
+          quantity: l.quantity,
+          notes: l.notes,
+        })),
+      ),
+    });
+  }
+
   return {
     orderId: order.id,
     orderReference,
@@ -511,8 +639,19 @@ export async function createOrder(
       coordinationFeeTotalCents: fees.totals.coordinationFeeTotalCents,
       feesTotalCents: fees.totals.feesTotalCents,
       creditsAppliedCents,
-      orderTotalCents: fees.totals.orderTotalCents,
+      deliveryProcessingFeeCents: passThroughCents,
+      orderTotalCents: fees.totals.orderTotalCents + passThroughCents,
     },
+    deliveryQuoteId,
+    passThrough: passThrough
+      ? {
+          passThroughCents: passThrough.passThroughCents,
+          checkoutLineLabel: "Payment processing fee (delivery)",
+          disclosureText: PASS_THROUGH_DISCLOSURE_TEXT,
+          disclosureVersion: PASS_THROUGH_DISCLOSURE_VERSION,
+        }
+      : null,
+    lowOrderFeeShares: Object.fromEntries(lowOrderShares),
     paystackSplit: settlement.paystackSplit
       ? {
           subaccountAmountCents: settlement.paystackSplit.subaccountAmountCents,
@@ -561,4 +700,43 @@ export function toPublicRestaurant(
     payAtTillEnabled: Boolean(record.pay_at_till_enabled),
     cashAtTillEnabled: Boolean(record.cash_at_till_enabled),
   };
+}
+
+
+// ---------------------------------------------------------------------------
+// adjustments (immutable submissions; iteration-2 Flow C)
+// ---------------------------------------------------------------------------
+
+export type OrderAdjustmentType = "item_change" | "fee_adjustment" | "refund" | "correction";
+
+/**
+ * Records a change against a submitted order. Financial fields on the order
+ * are immutable (PocketBase hook + engine determinism); every change is an
+ * append-only order_adjustments row with the full payload for re-derivation.
+ */
+export async function createOrderAdjustment(
+  pb: PocketBase,
+  input: {
+    orderId: string;
+    restaurantId: string;
+    adjustmentType: OrderAdjustmentType;
+    amountCents: number;
+    reason: string;
+    payload?: Record<string, unknown>;
+    createdBy?: string;
+  },
+): Promise<{ adjustmentId: string }> {
+  if (!Number.isInteger(input.amountCents)) {
+    throw new OrderValidationError("invalid_adjustment_amount");
+  }
+  const record = await pb.collection(PB_COLLECTIONS.orderAdjustments).create({
+    order: input.orderId,
+    restaurant: input.restaurantId,
+    adjustment_type: input.adjustmentType,
+    amount_cents: input.amountCents,
+    reason: input.reason.slice(0, 300),
+    payload: input.payload ?? {},
+    created_by: input.createdBy ?? "",
+  });
+  return { adjustmentId: record.id };
 }

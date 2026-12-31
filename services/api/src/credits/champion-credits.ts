@@ -1,0 +1,136 @@
+/**
+ * Champion credit ledger (locked, iteration 2 decision 6).
+ *
+ * - Tiers: R20 / R30 / R40 (2000 / 3000 / 4000 cents), earned by group-order
+ *   champions.
+ * - Funded FROM the coordination fees collected on that order — issuance can
+ *   never exceed the order's coordination fee total.
+ * - Expire 30 days from issue.
+ * - Reverse on order refund: NEGATIVE entry in champion_credit_ledger.
+ * - Reverse the excess when fees fall below the issued credit (e.g. a later
+ *   adjustment reduces coordination fees below the issued tier).
+ */
+
+import { PB_COLLECTIONS } from "@munchmap/types";
+import type PocketBase from "pocketbase";
+
+export const CHAMPION_CREDIT_TIERS = [2000, 3000, 4000] as const;
+export const CHAMPION_CREDIT_EXPIRY_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export class ChampionCreditError extends Error {
+  constructor(
+    public readonly code: "credit_exceeds_fees" | "no_qualifying_fees",
+    message?: string,
+  ) {
+    super(message ?? code);
+  }
+}
+
+/**
+ * Highest champion tier the order's coordination fees can fund.
+ * Tiers must be covered entirely by fees collected on THIS order.
+ */
+export function championTierForCoordinationFees(coordinationFeeTotalCents: number): number | null {
+  if (!Number.isInteger(coordinationFeeTotalCents) || coordinationFeeTotalCents < 0) {
+    throw new Error("coordinationFeeTotalCents must be a non-negative integer");
+  }
+  let tier: number | null = null;
+  for (const t of CHAMPION_CREDIT_TIERS) {
+    if (coordinationFeeTotalCents >= t) tier = t;
+  }
+  return tier;
+}
+
+export interface IssueChampionCreditInput {
+  userId: string;
+  orderId: string;
+  coordinationFeeTotalCents: number;
+}
+
+/**
+ * Issues the champion credit for a submitted group order (if the fees cover
+ * a tier) and writes both ledger entries with a 30-day expiry.
+ */
+export async function issueChampionCredit(
+  pb: PocketBase,
+  input: IssueChampionCreditInput,
+): Promise<{ issued: boolean; amountCents: number; entryId?: string; expiresAt?: string }> {
+  const tier = championTierForCoordinationFees(input.coordinationFeeTotalCents);
+  if (tier === null) {
+    // Fees below the lowest tier fund nothing.
+    return { issued: false, amountCents: 0 };
+  }
+  if (tier > input.coordinationFeeTotalCents) {
+    throw new ChampionCreditError("credit_exceeds_fees");
+  }
+  const expiresAt = new Date(Date.now() + CHAMPION_CREDIT_EXPIRY_DAYS * DAY_MS).toISOString();
+  const entry = await pb.collection(PB_COLLECTIONS.championCreditLedger).create({
+    user: input.userId,
+    order: input.orderId,
+    entry_type: "earned",
+    amount_cents: tier,
+    expires_at: expiresAt,
+    note: `champion credit tier R${tier / 100} funded from coordination fees (${input.coordinationFeeTotalCents}c)`,
+  });
+  // Mirror into the spendable credits ledger.
+  await pb.collection(PB_COLLECTIONS.creditsLedger).create({
+    user: input.userId,
+    source: "champion_credit",
+    amount_cents: tier,
+    order: input.orderId,
+    expires_at: expiresAt,
+    note: "champion credit (from coordination fees)",
+  });
+  return { issued: true, amountCents: tier, entryId: entry.id, expiresAt };
+}
+
+/**
+ * Reverses champion credits when the order is refunded: NEGATIVE entry, and
+ * a mirrored negative credits_ledger row so the spendable balance drops.
+ * Pass `excessCents` to claw back an over-issued credit (fees fell below the
+ * issued tier after an adjustment) — the reversal is capped at what was
+ * issued for the order.
+ */
+export async function reverseChampionCredits(
+  pb: PocketBase,
+  input: { userId: string; orderId: string; amountCents?: number; excessCents?: number; reason: string },
+): Promise<{ reversedCents: number }> {
+  const issued = await pb
+    .collection(PB_COLLECTIONS.championCreditLedger)
+    .getFullList({
+      filter: `order = "${input.orderId}" && user = "${input.userId}" && entry_type = "earned"`,
+      requestKey: null,
+    });
+  const issuedTotal = issued.reduce((sum, r) => sum + Number(r.amount_cents ?? 0), 0);
+  const alreadyReversed = await pb
+    .collection(PB_COLLECTIONS.championCreditLedger)
+    .getFullList({
+      filter: `order = "${input.orderId}" && user = "${input.userId}" && entry_type = "reversed"`,
+      requestKey: null,
+    });
+  const reversedTotal = alreadyReversed.reduce((sum, r) => sum + Math.abs(Number(r.amount_cents ?? 0)), 0);
+  const stillIssued = issuedTotal - reversedTotal;
+
+  const requested = input.excessCents ?? input.amountCents ?? stillIssued;
+  const amount = Math.max(0, Math.min(Math.floor(requested), stillIssued));
+  if (amount === 0) return { reversedCents: 0 };
+
+  const expiresAt = new Date().toISOString();
+  await pb.collection(PB_COLLECTIONS.championCreditLedger).create({
+    user: input.userId,
+    order: input.orderId,
+    entry_type: "reversed",
+    amount_cents: -amount,
+    expires_at: expiresAt,
+    note: input.reason.slice(0, 200),
+  });
+  await pb.collection(PB_COLLECTIONS.creditsLedger).create({
+    user: input.userId,
+    source: "refund_reversal",
+    amount_cents: -amount,
+    order: input.orderId,
+    note: input.reason.slice(0, 200),
+  });
+  return { reversedCents: amount };
+}
