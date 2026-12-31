@@ -1,0 +1,48 @@
+# MunchMap single-restaurant PILOT stack. Secrets come from .env (never committed).
+# Start:  docker compose -f docker-compose.pilot.yml --env-file .env up -d
+# Then:   node scripts/bootstrap-pilot.mjs   (creates superuser + pilot restaurant)
+services:
+  pocketbase:
+    build:
+      context: .
+      dockerfile: deploy/pocketbase.Dockerfile
+    ports: ["8090:8090"]
+    volumes: ["pb_data:/pb/pb_data"]
+    environment:
+      # bootstrap creates the superuser; none baked into the image
+    restart: unless-stopped
+
+  app-customer:
+    build: { context: ., dockerfile: deploy/apps.Dockerfile, args: { APP: customer } }
+    ports: ["3000:3000"]
+    env_file: .env
+    environment: { POCKETBASE_URL: "http://pocketbase:8090", VITE_POCKETBASE_URL: "http://localhost:8090", PORT: "3000" }
+    depends_on: [pocketbase]
+    restart: unless-stopped
+
+  app-restaurant:
+    build: { context: ., dockerfile: deploy/apps.Dockerfile, args: { APP: restaurant } }
+    ports: ["3001:3000"]
+    env_file: .env
+    environment: { POCKETBASE_URL: "http://pocketbase:8090", VITE_POCKETBASE_URL: "http://localhost:8090", PORT: "3000", PUBLIC_APP_URL: "http://localhost:3001" }
+    depends_on: [pocketbase]
+    restart: unless-stopped
+
+  app-admin:
+    build: { context: ., dockerfile: deploy/apps.Dockerfile, args: { APP: admin } }
+    ports: ["3002:3000"]
+    env_file: .env
+    environment: { POCKETBASE_URL: "http://pocketbase:8090", VITE_POCKETBASE_URL: "http://localhost:8090", PORT: "3000", PUBLIC_APP_URL: "http://localhost:3002" }
+    depends_on: [pocketbase]
+    restart: unless-stopped
+
+  worker:
+    build: { context: ., dockerfile: deploy/worker.Dockerfile }
+    ports: ["8080:8080"]
+    env_file: .env
+    environment: { POCKETBASE_URL: "http://pocketbase:8090" }
+    depends_on: [pocketbase]
+    restart: unless-stopped
+
+volumes:
+  pb_data:

@@ -128,6 +128,16 @@ Coordination: each < R80 → R3 × 3 = R9. Fees total R15.
 - No catering service fee; catering orders carry no platform fee.
 - Canva template library is links only. Do **not** add `CATERING_SERVICE_FEE`.
 
+## Pilot promotion types (iteration 5)
+
+For the pilot, restaurant promotions support **percentage-off** and
+**fixed-amount-off whole-order discounts** only. BOGO and free-item types are
+not implemented: the schema locks `discount_type` to `percentage | fixed`
+(enforced by the schema validator), so they are impossible to create — and the
+checkout path rejects anything else with `invalid_discount_code`. Item-level
+eligibility arrives with the promotion-eligibility work (voucher
+`eligible_items` field exists but enforcement is deferred).
+
 ## Reward cost control (iteration 2/3)
 
 Monthly credit issuance is capped at a configurable percentage of MRR

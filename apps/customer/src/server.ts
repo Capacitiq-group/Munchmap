@@ -28,6 +28,13 @@ const server = {
         );
       }
     }
+    if (url.pathname === "/health") {
+      // Iteration-5 pilot: liveness endpoint (app reachable). Dependency
+      // checks live in scripts/smoke-pilot.mjs.
+      return new Response(JSON.stringify({ status: "ok", app: "customer" }), {
+        headers: { "content-type": "application/json" },
+      });
+    }
     if (url.pathname === "/robots.txt") {
       const txt = await renderRobotsTxt();
       return new Response(txt, { headers: { "content-type": "text/plain; charset=utf-8" } });
