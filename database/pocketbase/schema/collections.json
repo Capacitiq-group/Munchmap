@@ -645,6 +645,7 @@
         "values": [
           "uber_direct",
           "restaurant_courier",
+          "collection",
           "both"
         ],
         "required": true
@@ -1908,6 +1909,17 @@
       },
       {
         "type": "number",
+        "name": "delivery_processing_fee_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "text",
+        "name": "delivery_quote_id",
+        "max": 100
+      },
+      {
+        "type": "number",
         "name": "order_total_cents",
         "onlyInt": true,
         "min": 0
@@ -2127,6 +2139,12 @@
       },
       {
         "type": "number",
+        "name": "low_order_fee_share_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "number",
         "name": "participant_total_cents",
         "onlyInt": true,
         "min": 0
@@ -2188,8 +2206,7 @@
       {
         "type": "number",
         "name": "amount_cents",
-        "onlyInt": true,
-        "min": 0
+        "onlyInt": true
       },
       {
         "type": "bool",
@@ -2484,7 +2501,11 @@
           "credits_tender",
           "shortfall",
           "paystack_fee_restaurant",
-          "paystack_fee_munchmap"
+          "paystack_fee_munchmap",
+          "card_amount",
+          "restaurant_topup_from_credits",
+          "processing_fee_allocated",
+          "delivery_processing_pass_through"
         ],
         "required": true
       },
@@ -2492,8 +2513,7 @@
         "type": "number",
         "name": "amount_cents",
         "onlyInt": true,
-        "min": 0,
-        "required": true
+        "min": 0
       },
       {
         "type": "text",
@@ -2504,6 +2524,68 @@
         "type": "text",
         "name": "note",
         "max": 300
+      },
+      {
+        "type": "number",
+        "name": "card_amount_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "number",
+        "name": "credits_applied_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "number",
+        "name": "restaurant_topup_from_credits_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "number",
+        "name": "processing_fee_allocated_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "select",
+        "name": "processing_fee_pass_through_scope",
+        "maxSelect": 1,
+        "values": [
+          "none",
+          "delivery_only"
+        ]
+      },
+      {
+        "type": "number",
+        "name": "processing_fee_delivery_calculated_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "number",
+        "name": "processing_fee_delivery_actual_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "number",
+        "name": "processing_fee_delivery_variance_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "number",
+        "name": "delivery_processing_fee_customer_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "text",
+        "name": "pass_through_disclosure_version",
+        "max": 16
       },
       {
         "type": "autodate",
@@ -2597,6 +2679,11 @@
       {
         "type": "date",
         "name": "processed_at"
+      },
+      {
+        "type": "text",
+        "name": "mechanism",
+        "max": 40
       },
       {
         "type": "autodate",
@@ -2748,9 +2835,7 @@
       {
         "type": "number",
         "name": "amount_cents",
-        "onlyInt": true,
-        "min": 0,
-        "required": true
+        "onlyInt": true
       },
       {
         "type": "date",
@@ -3794,11 +3879,18 @@
     "fields": [
       {
         "type": "relation",
-        "name": "restaurant",
-        "collectionId": "o8a0c4v4a9bya93",
+        "name": "organisation",
+        "collectionId": "tsvyxi54f9xeivb",
         "maxSelect": 1,
         "cascadeDelete": true,
         "required": true
+      },
+      {
+        "type": "relation",
+        "name": "restaurant",
+        "collectionId": "o8a0c4v4a9bya93",
+        "maxSelect": 1,
+        "cascadeDelete": false
       },
       {
         "type": "select",
@@ -3890,7 +3982,7 @@
       }
     ],
     "indexes": [
-      "CREATE UNIQUE INDEX idx_subscriptions_restaurant ON subscriptions (restaurant)"
+      "CREATE UNIQUE INDEX idx_subscriptions_organisation ON subscriptions (organisation)"
     ],
     "id": "vh3pomiaazmrmx1"
   },
@@ -3961,6 +4053,45 @@
       {
         "type": "number",
         "name": "quote_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "text",
+        "name": "provider_quote_id",
+        "max": 100
+      },
+      {
+        "type": "date",
+        "name": "quote_expires_at"
+      },
+      {
+        "type": "number",
+        "name": "quote_eta_minutes",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "number",
+        "name": "cost_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "number",
+        "name": "wait_time_fee_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "number",
+        "name": "cancellation_fee_cents",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "number",
+        "name": "return_trip_fee_cents",
         "onlyInt": true,
         "min": 0
       },

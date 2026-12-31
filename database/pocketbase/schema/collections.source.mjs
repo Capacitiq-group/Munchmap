@@ -354,7 +354,7 @@ export const collections = [
       text("description", { max: 500 }),
       file("logo", { maxSize: 5 * 1024 * 1024, mimeTypes: ["image/jpeg", "image/png", "image/webp"] }),
       file("cover_image", { maxSize: 10 * 1024 * 1024, mimeTypes: ["image/jpeg", "image/png", "image/webp"] }),
-      select("delivery_mode", ["uber_direct", "restaurant_courier", "both"], { required: true }),
+      select("delivery_mode", ["uber_direct", "restaurant_courier", "collection", "both"], { required: true }),
       cents("delivery_price_cents"),
       num("estimated_preparation_minutes", { onlyInt: true, min: 0, max: 240 }),
       // In-restaurant flags (locked commercial rules)
@@ -748,6 +748,10 @@ export const collections = [
       cents("coordination_fee_total_cents"),
       cents("fees_total_cents"),
       cents("credits_applied_cents"),
+      // Separate checkout line "Payment processing fee (delivery)" — MunchMap
+      // share, NOT fee_ledger revenue; zero unless Uber Direct + card/EFT.
+      cents("delivery_processing_fee_cents"),
+      text("delivery_quote_id", { max: 100 }),
       cents("order_total_cents"),
       text("currency", { max: 3 }),
       // Delivery details (public-safe snapshot)
@@ -816,6 +820,8 @@ export const collections = [
       cents("discount_allocation_cents"),
       cents("post_discount_food_subtotal_cents"),
       cents("coordination_fee_cents"),
+      // R6 low-order fee apportioned by pre-discount food share (remainder to largest share).
+      cents("low_order_fee_share_cents"),
       cents("participant_total_cents"),
     ],
     indexes: ["CREATE INDEX idx_order_participants_order ON order_participants (order)"],
@@ -841,7 +847,8 @@ export const collections = [
         ["GROUP_ORDER_COORDINATION_FEE", "LOW_ORDER_FEE", "RESTAURANT_COMMISSION", "INDIVIDUAL_SERVICE_FEE"],
         { required: true },
       ),
-      cents("amount_cents"),
+      // Signed: order_submission rows are >= 0; refund adjustments are negative.
+      num("amount_cents", { onlyInt: true }),
       bool("charged"),
       select("belongs_to", ["munchmap", "restaurant"], { required: true }),
       text("basis", { max: 300 }),
@@ -928,12 +935,26 @@ export const collections = [
       rel("payment", "payments", { cascadeDelete: true }),
       select(
         "leg",
-        ["restaurant_food", "restaurant_delivery", "munchmap_fees", "munchmap_delivery", "credits_tender", "shortfall", "paystack_fee_restaurant", "paystack_fee_munchmap"],
+        ["restaurant_food", "restaurant_delivery", "munchmap_fees", "munchmap_delivery", "credits_tender", "shortfall", "paystack_fee_restaurant", "paystack_fee_munchmap", "card_amount", "restaurant_topup_from_credits", "processing_fee_allocated", "delivery_processing_pass_through"],
         { required: true },
       ),
-      cents("amount_cents", { required: true }),
+      // 0-value legs are legitimate (e.g. munchmap_fees = 0) — PB `required`
+      // rejects numeric 0, so this field is optional-but-always-written.
+      cents("amount_cents"),
       text("settled_via", { max: 60 }),
       text("note", { max: 300 }),
+      // Credits offset fees-first + restaurant top-up (iteration-2 decision):
+      cents("card_amount_cents"),
+      cents("credits_applied_cents"),
+      cents("restaurant_topup_from_credits_cents"),
+      cents("processing_fee_allocated_cents"),
+      // Delivery processing pass-through (locked, NOT fee_ledger revenue):
+      select("processing_fee_pass_through_scope", ["none", "delivery_only"]),
+      cents("processing_fee_delivery_calculated_cents"),
+      cents("processing_fee_delivery_actual_cents"),
+      cents("processing_fee_delivery_variance_cents"),
+      cents("delivery_processing_fee_customer_cents"),
+      text("pass_through_disclosure_version", { max: 16 }),
     ],
     indexes: ["CREATE INDEX idx_payment_breakdowns_order ON payment_breakdowns (order)"],
   },
@@ -958,6 +979,8 @@ export const collections = [
       rel("initiated_by", "users"),
       date("initiated_at"),
       date("processed_at"),
+      // How the money came back: paystack_refund | paystack_reversal | clawback | invoice | settlement_hold
+      text("mechanism", { max: 40 }),
     ],
     indexes: ["CREATE INDEX idx_refunds_order ON refunds (order)"],
   },
@@ -1001,7 +1024,8 @@ export const collections = [
       rel("user", "users", { required: true, cascadeDelete: true }),
       rel("order", "orders"),
       select("entry_type", ["earned", "spent", "expired", "reversed"], { required: true }),
-      cents("amount_cents", { required: true }),
+      // Signed: reversals are negative entries.
+      num("amount_cents", { onlyInt: true }),
       date("expires_at"),
       text("note", { max: 200 }),
     ],
@@ -1338,7 +1362,9 @@ export const collections = [
     updateRule: null,
     deleteRule: null,
     fields: [
-      rel("restaurant", "restaurants", { required: true, cascadeDelete: true }),
+      // Org-anchored billing (one subscription per organisation, not per location).
+      rel("organisation", "organisations", { required: true, cascadeDelete: true }),
+      rel("restaurant", "restaurants"),
       select("plan_id", ["starter", "growth", "business", "enterprise"], { required: true }),
       select("status", ["trial", "active", "past_due", "grace", "cancelled", "expired"], { required: true }),
       select("billing_cycle", ["monthly"], { required: true }),
@@ -1353,7 +1379,7 @@ export const collections = [
       secretText("paystack_subscription_code", { max: 64 }),
     ],
     indexes: [
-      "CREATE UNIQUE INDEX idx_subscriptions_restaurant ON subscriptions (restaurant)",
+      "CREATE UNIQUE INDEX idx_subscriptions_organisation ON subscriptions (organisation)",
     ],
   },
 
@@ -1383,6 +1409,14 @@ export const collections = [
         { required: true },
       ),
       cents("quote_cents"),
+      text("provider_quote_id", { max: 100 }),
+      date("quote_expires_at"),
+      num("quote_eta_minutes", { onlyInt: true, min: 0 }),
+      // Actual Uber cost (internal; never deducted from restaurant settlement).
+      cents("cost_cents"),
+      cents("wait_time_fee_cents"),
+      cents("cancellation_fee_cents"),
+      cents("return_trip_fee_cents"),
       cents("customer_delivery_cents"),
       json("pickup_address"),
       json("dropoff_address"),
