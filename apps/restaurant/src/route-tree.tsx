@@ -87,7 +87,14 @@ async function redirectForStatus(status: PortalStatus): Promise<never> {
 async function guardAuthPage(): Promise<void> {
   const res = await portalStatusFn();
   if (!res.ok) return; // let the page render; submit-time errors surface there
-  await redirectForStatus(res.data.status);
+  const { status } = res.data;
+  // Authenticated statuses leave; unauthenticated / mfa_required stay on the
+  // auth page. (redirectForStatus would send "unauthenticated" to /auth/login,
+  // looping these routes onto themselves once auth env is configured.)
+  if (status === "active" || status === "suspended") throw redirect({ to: "/app/dashboard" });
+  if (status === "no_restaurant_access") throw redirect({ to: "/app/onboarding" });
+  if (status === "mfa_setup_required") throw redirect({ to: "/auth/mfa-setup" });
+  if (status === "unverified") throw redirect({ to: "/auth/verify-email" });
 }
 
 /** Layout gate: allows active, no_restaurant_access and suspended. */

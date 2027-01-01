@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NUMO — Static UI Preview (seeded data)</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="preview-bar.css">
+<style>
+  :root {
+    --coquelicot: #ff4000;
+    --penn-blue: #0a1045;
+    --off-white: #f5f5f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--off-white);
+    color: #1c1917;
+    font-family: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+    padding-top: 37px;
+  }
+  header {
+    background: var(--penn-blue);
+    color: var(--off-white);
+    padding: 40px 24px 34px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header .logo-row { display: flex; align-items: center; gap: 16px; }
+  header img { width: 64px; height: 64px; }
+  header h1 {
+    font-family: "Bebas Neue", Impact, sans-serif;
+    font-weight: 400;
+    font-size: 44px;
+    letter-spacing: 0.04em;
+    margin: 0;
+    text-transform: uppercase;
+  }
+  header h1 span { color: var(--coquelicot); }
+  header p { margin: 10px 0 0; font-size: 15px; max-width: 60ch; color: #d8d8d2; }
+  header .warn {
+    display: inline-block;
+    margin-top: 14px;
+    background: rgba(255, 64, 0, 0.14);
+    border: 1px solid var(--coquelicot);
+    color: #ffd9c9;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  section { max-width: 1080px; margin: 34px auto; padding: 0 24px; }
+  h2 { font-family: "Bebas Neue", Impact, sans-serif; font-weight: 400; font-size: 30px; letter-spacing: 0.04em; margin: 0; color: var(--penn-blue); text-transform: uppercase; }
+  h2 .count { font-family: "Montserrat", sans-serif; font-size: 12.5px; font-weight: 600; color: var(--coquelicot); vertical-align: middle; margin-left: 8px; }
+  .blurb { margin: 6px 0 16px; color: #57534e; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .card {
+    display: block; background: #fff; border: 1px solid #e7e5e4; border-radius: 14px;
+    padding: 14px 16px; text-decoration: none; color: inherit;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  a.card:hover { border-color: var(--coquelicot); transform: translateY(-2px); }
+  .card .label { font-weight: 600; font-size: 14.5px; color: var(--penn-blue); }
+  .card .note { display: block; margin-top: 6px; font-size: 12px; color: #78716c; }
+  .card .app { display: none; }
+  .card.missing { opacity: .55; border-style: dashed; }
+  footer { max-width: 1080px; margin: 10px auto 46px; padding: 0 24px; color: #78716c; font-size: 12.5px; }
+  footer img { width: 30px; height: 30px; vertical-align: middle; margin-right: 8px; }
+  @media (max-width: 640px) {
+    header h1 { font-size: 32px; }
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo-row">
+      <img src="brand/logo.png" alt="NUMO logo">
+      <h1>NUMO <span>Static UI Preview</span></h1>
+    </div>
+    <p>Snapshot of the real components with seeded demo data — 53 screens across the marketing website, customer app, restaurant portal and admin console.</p>
+    <span class="warn">Not interactive — static snapshots. Real-time flows, payments and push work after backend deployment (see README).</span>
+  </div>
+</header>
+
+  <section id="website">
+    <h2>Marketing website <span class="count">10 screens</span></h2>
+    <p class="blurb">numo.co.za — SSR marketing site, legal pages and lead capture.</p>
+    <div class="grid">
+      <a class="card" href="website/home.html"><div class="label">Home</div><span class="app">Marketing website</span></a>
+      <a class="card" href="website/for-restaurants.html"><div class="label">For restaurants</div><span class="app">Marketing website</span></a>
+      <a class="card" href="website/pricing.html"><div class="label">Pricing</div><span class="app">Marketing website</span></a>
+      <a class="card" href="website/how-it-works.html"><div class="label">How it works</div><span class="app">Marketing website</span></a>
+      <a class="card" href="website/contact.html"><div class="label">Contact</div><span class="app">Marketing website</span></a>
+      <a class="card" href="website/waitlist.html"><div class="label">Waitlist</div><span class="app">Marketing website</span></a>
+      <a class="card" href="website/legal-terms.html"><div class="label">Legal — Terms</div><span class="app">Marketing website</span></a>
+      <a class="card" href="website/legal-privacy.html"><div class="label">Legal — Privacy</div><span class="app">Marketing website</span></a>
+      <a class="card" href="website/legal-paia.html"><div class="label">Legal — PAIA</div><span class="app">Marketing website</span></a>
+      <a class="card" href="website/legal-refund.html"><div class="label">Legal — Refunds</div><span class="app">Marketing website</span></a>
+    </div>
+  </section>
+
+  <section id="customer">
+    <h2>Customer app <span class="count">17 screens</span></h2>
+    <p class="blurb">Ordering surface — marketplace, profiles, collection QR, credits.</p>
+    <div class="grid">
+      <a class="card" href="customer/home.html"><div class="label">Home</div><span class="note">busy banner: demo-kitchen busy_mode=true</span><span class="app">Customer app</span></a>
+      <a class="card" href="customer/discover.html"><div class="label">Discover</div><span class="app">Customer app</span></a>
+      <a class="card" href="customer/discover-collection.html"><div class="label">Discover collection</div><span class="app">Customer app</span></a>
+      <a class="card" href="customer/search-cape-town.html"><div class="label">Search (city)</div><span class="app">Customer app</span></a>
+      <a class="card" href="customer/restaurant-contemporary.html"><div class="label">Profile — contemporary preset</div><span class="note">layout_preset=contemporary + busy banner</span><span class="app">Customer app</span></a>
+      <a class="card" href="customer/restaurant-editorial.html"><div class="label">Profile — editorial preset</div><span class="note">layout_preset=editorial</span><span class="app">Customer app</span></a>
+      <a class="card" href="customer/restaurant-menu-first.html"><div class="label">Profile — menu-first preset</div><span class="note">layout_preset=menu_first</span><span class="app">Customer app</span></a>
+      <a class="card" href="customer/restaurant-gallery.html"><div class="label">Profile — gallery preset</div><span class="note">layout_preset=gallery</span><span class="app">Customer app</span></a>
+      <a class="card" href="customer/sign-in.html"><div class="label">Sign in</div><span class="app">Customer app</span></a>
+      <a class="card" href="customer/register.html"><div class="label">Register</div><span class="app">Customer app</span></a>
+      <a class="card" href="customer/support.html"><div class="label">Support</div><span class="app">Customer app</span></a>
+      <a class="card" href="customer/credits.html"><div class="label">Credits</div><span class="note">auth: customer@numo.demo via UI login</span><span class="app">Customer app</span></a>
+      <a class="card" href="customer/account.html"><div class="label">Account</div><span class="note">auth</span><span class="app">Customer app</span></a>
+      <a class="card" href="customer/order-status.html"><div class="label">My orders</div><span class="note">auth: 6 seeded orders</span><span class="app">Customer app</span></a>
+      <a class="card" href="customer/favourites.html"><div class="label">Favourites</div><span class="note">auth</span><span class="app">Customer app</span></a>
+      <a class="card" href="customer/collect-order.html"><div class="label">Collection QR</div><span class="note">auth: collection code 1041 for NM-1041</span><span class="app">Customer app</span></a>
+      <a class="card" href="customer/group-order.html"><div class="label">Group order</div><span class="note">auth: live draft group order GRP-3001</span><span class="app">Customer app</span></a>
+    </div>
+  </section>
+
+  <section id="restaurant">
+    <h2>Restaurant portal <span class="count">11 screens</span></h2>
+    <p class="blurb">Owner dashboard — orders, KDS, menu, website editor, billing.</p>
+    <div class="grid">
+      <a class="card" href="restaurant/dashboard.html"><div class="label">Dashboard</div><span class="note">auth: owner@numo.demo via UI login</span><span class="app">Restaurant portal</span></a>
+      <a class="card" href="restaurant/orders.html"><div class="label">Orders</div><span class="app">Restaurant portal</span></a>
+      <a class="card" href="restaurant/kds.html"><div class="label">Kitchen display</div><span class="note">6 live orders in KDS states</span><span class="app">Restaurant portal</span></a>
+      <a class="card" href="restaurant/menu.html"><div class="label">Menu manager</div><span class="app">Restaurant portal</span></a>
+      <a class="card" href="restaurant/website-editor.html"><div class="label">Website editor</div><span class="app">Restaurant portal</span></a>
+      <a class="card" href="restaurant/settings.html"><div class="label">Settings</div><span class="app">Restaurant portal</span></a>
+      <a class="card" href="restaurant/billing-subscription.html"><div class="label">Billing / subscription</div><span class="app">Restaurant portal</span></a>
+      <a class="card" href="restaurant/promotions.html"><div class="label">Promotions</div><span class="app">Restaurant portal</span></a>
+      <a class="card" href="restaurant/reviews.html"><div class="label">Reviews</div><span class="app">Restaurant portal</span></a>
+      <a class="card" href="restaurant/counter.html"><div class="label">Counter</div><span class="app">Restaurant portal</span></a>
+      <a class="card" href="restaurant/staff.html"><div class="label">Staff</div><span class="app">Restaurant portal</span></a>
+    </div>
+  </section>
+
+  <section id="admin">
+    <h2>Admin console <span class="count">15 screens</span></h2>
+    <p class="blurb">NUMO staff console — verification, refunds, fees, leads.</p>
+    <div class="grid">
+      <a class="card" href="admin/login.html"><div class="label">Sign in</div><span class="app">Admin console</span></a>
+      <a class="card" href="admin/dashboard.html"><div class="label">Verification queue</div><span class="note">auth: staff@numo.demo via UI login</span><span class="app">Admin console</span></a>
+      <a class="card" href="admin/leads.html"><div class="label">Leads</div><span class="note">3 seeded website leads</span><span class="app">Admin console</span></a>
+      <a class="card" href="admin/refunds.html"><div class="label">Refunds</div><span class="app">Admin console</span></a>
+      <a class="card" href="admin/users.html"><div class="label">Users</div><span class="app">Admin console</span></a>
+      <a class="card" href="admin/fee-report.html"><div class="label">Fee report</div><span class="app">Admin console</span></a>
+      <a class="card" href="admin/reports.html"><div class="label">Reports</div><span class="app">Admin console</span></a>
+      <a class="card" href="admin/subscriptions.html"><div class="label">Subscriptions</div><span class="app">Admin console</span></a>
+      <a class="card" href="admin/restaurants-detail.html"><div class="label">Restaurant detail</div><span class="note">demo-kitchen detail</span><span class="app">Admin console</span></a>
+      <a class="card" href="admin/vouchers-promotions.html"><div class="label">Vouchers &amp; promotions</div><span class="app">Admin console</span></a>
+      <a class="card" href="admin/credits-dashboard.html"><div class="label">Credit budget</div><span class="app">Admin console</span></a>
+      <a class="card" href="admin/disputes.html"><div class="label">Disputes</div><span class="app">Admin console</span></a>
+      <a class="card" href="admin/abuse-appeals.html"><div class="label">Abuse appeals</div><span class="app">Admin console</span></a>
+      <a class="card" href="admin/support.html"><div class="label">Support</div><span class="app">Admin console</span></a>
+      <a class="card" href="admin/champion-credits.html"><div class="label">Champion credits</div><span class="app">Admin console</span></a>
+    </div>
+  </section>
+
+<footer>
+  <img src="brand/logo.png" alt=""> NUMO &middot; numo.co.za &middot; Preview build 2027-01-01 &middot; typography: Bebas Neue + Montserrat (self-hosted in fonts/)
+</footer>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 
 /**
@@ -87,6 +88,10 @@ export default defineConfig({
     port: 3000,
   },
   plugins: [
+    // Tailwind must run BEFORE tanstackStart so utility classes are generated
+    // for the CSS the Start plugin collects (matching the other three apps —
+    // this was missing, which shipped the portal with zero utilities).
+    tailwindcss(),
     tanstackStart({
       router: {
         enableRouteGeneration: false,

@@ -6,16 +6,27 @@
  * server never knows), and signed-out visitors bounce back to the exact
  * page after login.
  */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { buildSignInRedirect, parseReturnTo } from "../lib/routing";
 
 export function AuthGate({ currentPath }: { currentPath: string }) {
   const target = buildSignInRedirect(parseReturnTo(currentPath).path);
+  // The gate renders during SSR/hydration, when the localStorage-backed auth
+  // store has not re-synced yet (getServerSnapshot returns null). Redirecting
+  // on that first commit races the store update and bounces SIGNED-IN users
+  // to /sign-in on a hard refresh. Give hydration one settle window: if the
+  // parent re-renders with a session, this component unmounts and no
+  // redirect fires.
+  const [settled, setSettled] = useState(false);
   useEffect(() => {
-    if (!target.ok) return;
+    const t = setTimeout(() => setSettled(true), 300);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (!settled || !target.ok) return;
     // Client-side redirect; SSR visitors see the prompt below.
     window.location.assign(target.href);
-  }, [target.ok]);
+  }, [settled, target.ok]);
   const href = target.ok ? target.href : "/sign-in";
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">

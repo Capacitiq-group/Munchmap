@@ -521,7 +521,10 @@ const collectRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/collect/$orderId",
   validateSearch: (search: Record<string, unknown>): { code?: string } => ({
-    ...(typeof search.code === "string" ? { code: search.code } : {}),
+    // Coerce explicitly: the router's search parsing hands numeric-looking
+    // values through as numbers, and the serverFn validator requires a
+    // string — numeric collection codes like "1041" failed validation.
+    ...(search.code != null ? { code: String(search.code) } : {}),
   }),
   head: () => ({
     meta: [{ title: "Counter collection — NUMO" }, { name: "robots", content: "noindex" }],
