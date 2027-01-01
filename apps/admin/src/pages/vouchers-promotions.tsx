@@ -46,8 +46,8 @@ export function VouchersPromotionsPage() {
   }, [load]);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Vouchers &amp; promotions</h1>
+    <main className="page admin-page">
+      <h1 className="page-title text-stone-800">Vouchers &amp; promotions</h1>
       <p className="mt-1 text-sm text-stone-500">
         Read-only inspection of restaurant promotions and platform vouchers. This console cannot create, edit or pause
         campaigns.
@@ -55,7 +55,7 @@ export function VouchersPromotionsPage() {
       {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
 
       <Card className="mt-5 overflow-x-auto p-0">
-        <h2 className="px-4 pt-4 font-semibold text-stone-800">Promotions</h2>
+        <h2 className="px-4 pt-4 panel-title text-stone-800">Promotions</h2>
         <table className="mt-3 w-full text-sm">
           <thead>
             <tr className="border-b border-stone-200 text-left text-stone-500">
@@ -99,7 +99,7 @@ export function VouchersPromotionsPage() {
       </Card>
 
       <Card className="mt-4 overflow-x-auto p-0">
-        <h2 className="px-4 pt-4 font-semibold text-stone-800">Vouchers</h2>
+        <h2 className="px-4 pt-4 panel-title text-stone-800">Vouchers</h2>
         <table className="mt-3 w-full text-sm">
           <thead>
             <tr className="border-b border-stone-200 text-left text-stone-500">

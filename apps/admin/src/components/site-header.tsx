@@ -56,15 +56,15 @@ export function SiteHeader() {
 
   return (
     <header className="bg-brand-dark text-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <Link to="/" className="flex items-center gap-2 font-display text-2xl text-white"><img src={BRAND.assets.logo} alt="NUMO" width={40} height={40} className="h-10 w-10 object-contain" />Staff</Link>
-        <nav className="flex flex-wrap items-center gap-1 text-sm">
+      <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 sm:px-6 lg:px-8">
+        <Link to="/" className="flex w-fit items-center gap-2 font-display text-2xl text-white"><img src={BRAND.assets.logo} alt="NUMO" width={40} height={40} className="h-10 w-10 object-contain" />Staff</Link>
+        <nav aria-label="Staff sections" className="flex min-w-0 items-center gap-1 overflow-x-auto whitespace-nowrap text-sm">
           {LINKS.map((l) => (
             <Link
               key={l.to}
               to={l.to}
-              className="rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10"
-              activeProps={{ className: "bg-white/15 text-[#FF4000] font-medium" }}
+              className="rounded-lg px-3 py-3 text-white/80 hover:bg-white/10"
+              activeProps={{ className: "bg-white font-semibold !text-[#0A1045]" }}
             >
               {l.label}
             </Link>
@@ -88,7 +88,7 @@ export function SiteHeader() {
           ) : (
             <Link
               to="/login"
-              className="rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10"
+              className="rounded-lg px-3 py-3 text-white/80 hover:bg-white/10"
               activeProps={{ className: "bg-white/15" }}
             >
               Sign in

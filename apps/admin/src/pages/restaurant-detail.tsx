@@ -149,7 +149,7 @@ function HoursTab({ data, onChanged }: { data: RestaurantDetailData; onChanged: 
   return (
     <div className="mt-4 flex flex-col gap-4">
       <Card>
-        <h2 className="font-semibold text-stone-800">Operating hours (weekly template)</h2>
+        <h2 className="panel-title text-stone-800">Operating hours (weekly template)</h2>
         {data.operatingHours.length === 0 ? (
           <div className="mt-3">
             <EmptyState title="No operating hours configured." hint="The owner sets these from the restaurant portal." />
@@ -184,7 +184,7 @@ function HoursTab({ data, onChanged }: { data: RestaurantDetailData; onChanged: 
       </Card>
 
       <Card>
-        <h2 className="font-semibold text-stone-800">Special hours (admin override)</h2>
+        <h2 className="panel-title text-stone-800">Special hours (admin override)</h2>
         <p className="mt-1 text-sm text-stone-500">
           Add or delete date-specific overrides — public hours resolution applies these over the weekly template.
         </p>
@@ -320,7 +320,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
 
   if (loadError) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-10">
+      <main className="page page-narrow">
         <Card className="border-red-200">
           <p className="text-sm text-red-600">{loadError}</p>
           <button
@@ -336,8 +336,8 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
 
   if (!data) {
     return (
-      <main className="mx-auto max-w-5xl px-4 py-8">
-        <h1 className="text-2xl font-bold text-stone-800">Restaurant detail</h1>
+      <main className="page admin-page">
+        <h1 className="page-title text-stone-800">Restaurant detail</h1>
         <div className="mt-4">
           <CardSkeleton lines={8} />
         </div>
@@ -410,9 +410,9 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
   const r = data.restaurant;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="page admin-page">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-stone-800">{r.name}</h1>
+        <h1 className="page-title text-stone-800">{r.name}</h1>
         <div className="flex items-center gap-2">
           <StatusBadge status={r.status} />
           <StatusBadge status={r.verificationStatus} />
@@ -451,7 +451,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
       {tab === "overview" ? (
         <div className="mt-4 flex flex-col gap-4">
           <Card>
-            <h2 className="font-semibold text-stone-800">Profile</h2>
+            <h2 className="panel-title text-stone-800">Profile</h2>
             <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
               <dt className="text-stone-500">Name</dt>
               <dd className="text-stone-800">{r.name}</dd>
@@ -475,7 +475,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
           </Card>
 
           <Card>
-            <h2 className="font-semibold text-stone-800">KYC status</h2>
+            <h2 className="panel-title text-stone-800">KYC status</h2>
             {data.kyc ? (
               <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
                 <dt className="text-stone-500">Trader type</dt>
@@ -514,7 +514,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
 
           {/* Manual KYC override — audited, banner warns it is temporary */}
           <Card className="border-amber-300">
-            <h2 className="font-semibold text-stone-800">Manual KYC override</h2>
+            <h2 className="panel-title text-stone-800">Manual KYC override</h2>
             <div className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
               Manual overrides are temporary — revert when Didit is live.
             </div>
@@ -561,7 +561,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
           </Card>
 
           <Card>
-            <h2 className="font-semibold text-stone-800">Documents</h2>
+            <h2 className="panel-title text-stone-800">Documents</h2>
             {data.kyc ? (
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 {[
@@ -611,7 +611,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
           </Card>
 
           <Card>
-            <h2 className="font-semibold text-stone-800">Payout account</h2>
+            <h2 className="panel-title text-stone-800">Payout account</h2>
             {data.payout ? (
               <div className="mt-2 text-sm text-stone-700">
                 <div>
@@ -630,7 +630,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
           </Card>
 
           <Card>
-            <h2 className="font-semibold text-stone-800">Approval requirements</h2>
+            <h2 className="panel-title text-stone-800">Approval requirements</h2>
             <ul className="mt-3 flex flex-col gap-1.5 text-sm">
               {data.checks.map((check) => (
                 <li key={check.requirement} className="flex items-start gap-2">
@@ -645,7 +645,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
           </Card>
 
           <Card>
-            <h2 className="font-semibold text-stone-800">Final decision</h2>
+            <h2 className="panel-title text-stone-800">Final decision</h2>
             <div className="mt-3 flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-3">
                 <Button onClick={() => void decide("approve")}>Approve restaurant</Button>
@@ -698,7 +698,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
 
           {r.status !== "suspended" ? (
             <Card>
-              <h2 className="font-semibold text-stone-800">Suspend restaurant</h2>
+              <h2 className="panel-title text-stone-800">Suspend restaurant</h2>
               <p className="mt-1 text-sm text-stone-500">
                 Suspends trading immediately (restaurants.status = suspended) and records the reason on the KYC record.
               </p>
@@ -731,7 +731,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
       {/* -------------------------------------------------------- MENU */}
       {tab === "menu" ? (
         <Card className="mt-4">
-          <h2 className="font-semibold text-stone-800">Menu summary</h2>
+          <h2 className="panel-title text-stone-800">Menu summary</h2>
           <p className="mt-1 text-sm text-stone-500">
             {data.menu.categoriesCount} categories · {data.menu.itemsCount} items (newest {data.menu.sample.length}{" "}
             sampled)
@@ -825,7 +825,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
               ) : null}
               {data.subscription ? (
                 <Card className="mb-3">
-                  <h2 className="font-semibold text-stone-800">Subscription state</h2>
+                  <h2 className="panel-title text-stone-800">Subscription state</h2>
                   <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
                     <dt className="text-stone-500">Plan</dt>
                     <dd className="capitalize text-stone-800">{data.subscription.planId}</dd>
@@ -876,7 +876,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
         <div className="mt-4 flex flex-col gap-4">
           <Card className="overflow-x-auto p-0">
             <div className="border-b border-stone-200 px-4 py-3">
-              <h2 className="font-semibold text-stone-800">Chargebacks</h2>
+              <h2 className="panel-title text-stone-800">Chargebacks</h2>
             </div>
             <table className="w-full text-sm">
               <thead>
@@ -915,7 +915,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
 
           <Card className="overflow-x-auto p-0">
             <div className="border-b border-stone-200 px-4 py-3">
-              <h2 className="font-semibold text-stone-800">Moderation reports</h2>
+              <h2 className="panel-title text-stone-800">Moderation reports</h2>
             </div>
             <table className="w-full text-sm">
               <thead>
@@ -956,7 +956,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
       {tab === "audit" ? (
         <Card className="mt-4 overflow-x-auto p-0">
           <div className="border-b border-stone-200 px-4 py-3">
-            <h2 className="font-semibold text-stone-800">Admin audit log</h2>
+            <h2 className="panel-title text-stone-800">Admin audit log</h2>
             <p className="text-xs text-stone-400">
               Append-only entries targeting this restaurant or its organisation (actor, action, reason are required).
             </p>

@@ -3,3 +3,14 @@
 /* Shared NUMO colour system (navy + coquelicot + off-white, Montserrat /
    Bebas Neue). One source for all four apps: packages/ui/src/theme.css. */
 @import "../../../packages/ui/src/theme.css";
+
+/* Admin: wide, readable data screens. */
+.admin-page { max-width: 80rem; }
+@layer base {
+  .admin-page input:not([type="checkbox"], [type="radio"]), .admin-page select, .admin-page textarea, .admin-page button { min-height: 2.75rem; }
+  @media (max-width: 639px) { .admin-page :is(input, select, textarea) { font-size: 1rem; } }
+  .admin-page th, .admin-page td { padding: 0.875rem 1rem; text-align: left; vertical-align: top; }
+  .admin-page th { white-space: nowrap; font-weight: 600; }
+  .admin-page tbody tr:hover { background: color-mix(in srgb, #0A1045 4%, transparent); }
+  .admin-page div:has(> table) { overflow-x: auto; }
+}

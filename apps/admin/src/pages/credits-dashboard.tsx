@@ -50,8 +50,8 @@ export function CreditsDashboardPage() {
   const barColor = view?.paused ? "bg-red-600" : view && view.percentUsed >= 90 ? "bg-amber-500" : "bg-ink";
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Credits budget dashboard</h1>
+    <main className="page admin-page">
+      <h1 className="page-title text-stone-800">Credits budget dashboard</h1>
       <p className="mt-1 text-sm text-stone-500">
         Monthly credit issuance against the budget cap — cap = max(R200 floor, 5% of MRR from active/trial
         subscriptions). When the cap is hit, NEW issuances pause; existing credits stay spendable.
@@ -61,7 +61,7 @@ export function CreditsDashboardPage() {
       {view ? (
         <Card className="mt-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-semibold text-stone-800">Issuance budget — {view.monthKey}</h2>
+            <h2 className="panel-title text-stone-800">Issuance budget — {view.monthKey}</h2>
             <span className="text-sm text-stone-500">
               MRR <Money cents={view.mrrCents} className="text-stone-700" />
             </span>
@@ -90,7 +90,7 @@ export function CreditsDashboardPage() {
 
       {data ? (
         <Card className="mt-4">
-          <h2 className="font-semibold text-stone-800">Issuance this month by source</h2>
+          <h2 className="panel-title text-stone-800">Issuance this month by source</h2>
           <div className="mt-3 flex flex-col gap-2">
             {data.issuanceBySource.map((row) => (
               <div key={row.source} className="flex items-center justify-between py-0.5 text-sm">
@@ -107,7 +107,7 @@ export function CreditsDashboardPage() {
 
       {data ? (
         <Card className="mt-4 overflow-x-auto p-0">
-          <h2 className="px-4 pt-4 font-semibold text-stone-800">Recent credits_ledger entries</h2>
+          <h2 className="px-4 pt-4 panel-title text-stone-800">Recent credits_ledger entries</h2>
           <table className="mt-3 w-full text-sm">
             <thead>
               <tr className="border-b border-stone-200 text-left text-stone-500">

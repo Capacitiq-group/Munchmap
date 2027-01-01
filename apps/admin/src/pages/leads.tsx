@@ -134,8 +134,8 @@ export function LeadsPage() {
   const now = Date.now();
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Leads</h1>
+    <main className="page admin-page">
+      <h1 className="page-title text-stone-800">Leads</h1>
       <p className="mt-1 text-sm text-stone-500">
         Marketing-site intake: restaurant applications, customer waitlist sign-ups and contact
         messages. Created by the website's server functions only — this collection accepts no

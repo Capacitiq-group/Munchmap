@@ -140,8 +140,8 @@ export function ReportsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Content reports</h1>
+    <main className="page admin-page">
+      <h1 className="page-title text-stone-800">Content reports</h1>
       <p className="mt-1 text-sm text-stone-500">
         Moderation reports on restaurant media, menu items and reviews. Hiding sets the media's
         moderation_status (never deletes); review reports can be unpublished; suspension is reserved for

@@ -210,8 +210,8 @@ export function SupportPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Support tickets</h1>
+    <main className="page admin-page">
+      <h1 className="page-title text-stone-800">Support tickets</h1>
       <p className="mt-1 text-sm text-stone-500">
         Customer-submitted tickets (category, description, optional order link). Responding writes the response and
         marks the ticket responded; the customer is emailed via Resend when RESEND_API_KEY is configured — otherwise

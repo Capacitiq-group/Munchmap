@@ -88,8 +88,8 @@ export function FeeReportPage() {
     : null;
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Fee report</h1>
+    <main className="page page-narrow">
+      <h1 className="page-title text-stone-800">Fee report</h1>
       <p className="mt-1 text-sm text-stone-500">{FEE_REPORT_NOTE}</p>
 
       <Card className="mt-5">

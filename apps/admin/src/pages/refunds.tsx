@@ -137,8 +137,8 @@ export function RefundsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Refunds</h1>
+    <main className="page admin-page">
+      <h1 className="page-title text-stone-800">Refunds</h1>
       <p className="mt-1 text-sm text-stone-500">
         Initiate a refund by order reference, work the pending-refund queue, and track chargebacks. Refunds start{" "}
         <span className="font-medium">pending</span> and complete via Paystack. There is no wallet on this platform —{" "}
@@ -154,7 +154,7 @@ export function RefundsPage() {
       </p>
 
       <Card className="mt-5">
-        <h2 className="font-semibold text-stone-800">Initiate a refund</h2>
+        <h2 className="panel-title text-stone-800">Initiate a refund</h2>
         <form className="mt-3 flex items-end gap-3" onSubmit={findOrder}>
           <Field label="Order reference">
             <Input
@@ -234,7 +234,7 @@ export function RefundsPage() {
       </Card>
 
       {/* ------------------------------------------------ refund queue */}
-      <h2 className="mt-8 text-xl font-bold text-stone-800">Refund queue</h2>
+      <h2 className="mt-12 mb-4 panel-title text-stone-800">Refund queue</h2>
       <p className="mt-1 text-sm text-stone-500">
         Every refunds row with its mechanism and status. Pending rows can be approved (runs the refund through the
         admin-service path) or rejected (recorded as failed with your note).
@@ -341,7 +341,7 @@ export function RefundsPage() {
       {queueLoading ? <p className="mt-3 text-xs text-stone-400">Loading queue…</p> : null}
 
       {/* ------------------------------------------------- chargebacks */}
-      <h2 className="mt-8 text-xl font-bold text-stone-800">Chargebacks</h2>
+      <h2 className="mt-12 mb-4 panel-title text-stone-800">Chargebacks</h2>
       <p className="mt-1 text-sm text-stone-500">
         Read-only tracking of Paystack disputes (status open | under_review | won | lost | resolved) with stage and
         evidence deadlines.

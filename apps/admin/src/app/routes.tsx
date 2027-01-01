@@ -28,7 +28,7 @@ import { LeadsPage } from "../pages/leads";
 function RouteError({ error }: { error: unknown }) {
   const message = error instanceof Error ? error.message : String(error ?? "Unknown error");
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
+    <main className="page page-narrow">
       <Card className="border-red-200">
         <h1 className="font-semibold text-red-700">Something went wrong</h1>
         <p className="mt-2 text-sm text-stone-600">{message}</p>
@@ -72,7 +72,7 @@ export const rootRoute = createRootRoute({
   component: RootDocument,
   errorComponent: RouteError,
   notFoundComponent: () => (
-    <main className="mx-auto max-w-2xl px-4 py-10">
+    <main className="page page-narrow">
       <Card>
         <h1 className="font-semibold text-stone-800">Page not found</h1>
         <Link to="/" className="mt-2 inline-block text-sm font-medium text-ink hover:underline">

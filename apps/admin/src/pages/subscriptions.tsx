@@ -33,8 +33,8 @@ export function SubscriptionsPage() {
   }, [load]);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Subscriptions</h1>
+    <main className="page admin-page">
+      <h1 className="page-title text-stone-800">Subscriptions</h1>
       <p className="mt-1 text-sm text-stone-500">
         One subscription per organisation (monthly in advance). Trial → active → past_due → grace; after grace new
         orders are disabled until payment succeeds. Cancellation keeps access until the paid period ends.

@@ -56,9 +56,9 @@ export function DashboardPage() {
 
   if (!user) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-10">
+      <main className="page page-narrow">
         <Card className="text-center">
-          <h1 className="text-xl font-semibold text-stone-800">NUMO staff console</h1>
+          <h1 className="page-title text-stone-800">NUMO staff console</h1>
           <p className="mt-2 text-sm text-stone-500">Sign in to work the verification queue.</p>
           <Link to="/login" className="mt-4 inline-block text-sm font-medium text-ink hover:underline">
             Go to sign-in
@@ -69,8 +69,8 @@ export function DashboardPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Verification queue</h1>
+    <main className="page admin-page">
+      <h1 className="page-title text-stone-800">Verification queue</h1>
       <div className="mt-4 flex flex-wrap gap-2">
         {STATUS_TABS.map((tab) => (
           <button

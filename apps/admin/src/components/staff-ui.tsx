@@ -51,9 +51,9 @@ export function useStaffErrorRedirect(): (err: unknown) => boolean {
 export function SignInPrompt({ title = "Staff sign-in required" }: { title?: string }) {
   const location = useLocation();
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
+    <main className="page page-narrow">
       <Card className="text-center">
-        <h1 className="text-xl font-semibold text-stone-800">{title}</h1>
+        <h1 className="page-title text-stone-800">{title}</h1>
         <p className="mt-2 text-sm text-stone-500">
           This console area is restricted to NUMO platform staff (re-verified server-side on
           every operation).

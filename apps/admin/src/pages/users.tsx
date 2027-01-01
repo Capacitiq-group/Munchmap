@@ -93,7 +93,7 @@ function UserDetail({ row, onClose }: { row: UserRow; onClose: () => void }) {
   return (
     <Card className="border-ink/40">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-stone-800">
+        <h2 className="panel-title text-stone-800">
           {data?.user.name || row.name || "—"} <span className="text-sm font-normal text-stone-500">{row.email}</span>
         </h2>
         <Button variant="ghost" onClick={onClose}>
@@ -241,8 +241,8 @@ export function UsersPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Users</h1>
+    <main className="page admin-page">
+      <h1 className="page-title text-stone-800">Users</h1>
       <p className="mt-1 text-sm text-stone-500">
         All accounts (customers, restaurant owners, staff) with email search and activity summaries. Suspension is
         audit-only — see the limitation note on each user: users has no suspended field, so there is no login

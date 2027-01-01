@@ -60,8 +60,8 @@ export function AbuseAppealsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Abuse appeals</h1>
+    <main className="page admin-page">
+      <h1 className="page-title text-stone-800">Abuse appeals</h1>
       <p className="mt-1 text-sm text-stone-500">
         Appeals from users flagged by abuse checks (welcome credit / referral abuse). Fingerprints stay sealed; only
         key versions and reason codes are shown. Uphold confirms the flag, rejecting it restores the user's credits

@@ -193,8 +193,8 @@ export function DisputesPage() {
   const visible = statusFilter === "open" ? rows.filter((r) => OPEN_STATUSES.includes(r.status)) : rows;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Disputes &amp; chargebacks</h1>
+    <main className="page admin-page">
+      <h1 className="page-title text-stone-800">Disputes &amp; chargebacks</h1>
       <p className="mt-1 text-sm text-stone-500">
         Paystack disputes with the linked order, payment and refunds. Record a decision (won | lost | resolved) with a
         required note — the decision is stored on the chargebacks row (the audit log covers manual overrides only).

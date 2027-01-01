@@ -44,8 +44,8 @@ export function ChampionCreditsPage() {
   }, [load, entryType]);
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Champion credit ledger</h1>
+    <main className="page admin-page">
+      <h1 className="page-title text-stone-800">Champion credit ledger</h1>
       <p className="mt-1 text-sm text-stone-500">
         Group-order champion credit entries (R20 / R30 / R40 tiers, funded from coordination fees, expiring 30 days
         after issue). Amounts are signed — earned is positive; spent, expired and reversed entries are negative.
