@@ -36,6 +36,14 @@ services:
     depends_on: [pocketbase]
     restart: unless-stopped
 
+  website:
+    build: { context: ., dockerfile: deploy/apps.Dockerfile, args: { APP: website } }
+    ports: ["3004:3004"]
+    env_file: .env
+    environment: { POCKETBASE_URL: "http://pocketbase:8090", PORT: "3004", PUBLIC_SITE_URL: "https://numo.co.za", PUBLIC_APP_URL: "https://app.numo.co.za" }
+    depends_on: [pocketbase]
+    restart: unless-stopped
+
   worker:
     build: { context: ., dockerfile: deploy/worker.Dockerfile }
     ports: ["8080:8080"]
@@ -46,3 +54,21 @@ services:
 
 volumes:
   pb_data:
+
+  caddy:
+    image: caddy:2.8
+    ports: ["80:80", "443:443"]
+    environment:
+      ADMIN_BASIC_AUTH_USER: ${ADMIN_BASIC_AUTH_USER}
+      ADMIN_BASIC_AUTH_HASH: ${ADMIN_BASIC_AUTH_HASH}
+    volumes:
+      - ./deploy/caddy/Caddyfile.example:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [website, app-customer, app-restaurant, app-admin, pocketbase]
+    restart: unless-stopped
+
+volumes:
+  pb_data:
+  caddy_data:
+  caddy_config:

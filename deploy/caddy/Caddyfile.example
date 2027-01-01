@@ -1,0 +1,61 @@
+# NUMO production topology — single Contabo VPS, Caddy auto-HTTPS.
+# Copy to /etc/caddy/Caddyfile (or run Caddy as a compose service with this
+# file mounted at /etc/caddy/Caddyfile). Admin auth hash: caddy hash-password.
+
+{
+	email ops@numo.co.za
+}
+
+# Marketing website
+numo.co.za, www.numo.co.za {
+	reverse_proxy website:3004
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
+
+# Customer app (PWA + push — HTTPS required)
+app.numo.co.za {
+	reverse_proxy app-customer:3001
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
+
+# Restaurant portal
+restaurant.numo.co.za {
+	reverse_proxy app-restaurant:3002
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
+
+# Admin console — basic auth on top of app auth (defence in depth)
+admin.numo.co.za {
+	basic_auth {
+		{$ADMIN_BASIC_AUTH_USER} {$ADMIN_BASIC_AUTH_HASH}
+	}
+	reverse_proxy app-admin:3003
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
+
+# PocketBase (data API + realtime; Caddy passes WebSockets by default)
+api.numo.co.za {
+	reverse_proxy pocketbase:8090
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options nosniff
+	}
+}
+
+# worker is NOT exposed (internal only)
