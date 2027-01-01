@@ -27,7 +27,8 @@ if (!Array.isArray(collections) || collections.length === 0) {
 // --- deterministic 15-char collection IDs ---------------------------------
 function collectionIdFor(name) {
   // base36 of md5, lowercase, first 15 chars — always [a-z0-9]{15}.
-  const hex = createHash("md5").update(`numo:${name}`).digest("hex");
+  // Salt frozen pre-rename ("munchmap:"): IDs must stay stable across brand renames.
+  const hex = createHash("md5").update(`munchmap:${name}`).digest("hex");
   let n = BigInt("0x" + hex);
   let out = "";
   while (out.length < 15) {
