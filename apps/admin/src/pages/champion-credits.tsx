@@ -114,7 +114,7 @@ export function ChampionCreditsPage() {
           </tbody>
         </table>
       </Card>
-      {loading ? <p className="mt-3 text-xs text-stone-400">Loading…</p> : null}
+      {loading ? <p className="mt-3 text-xs text-amber-700">Loading…</p> : null}
     </main>
   );
 }

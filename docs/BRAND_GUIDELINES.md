@@ -5,6 +5,10 @@
 - Penn Blue #0A1045 — navy surfaces, dark backgrounds, header/footer
 - Off-White #F5F5F0 — body background, cards on dark
 
+- Red #C8102E — errors
+- Green #137A4B — success
+- Yellow #F5B700 — pending and loading
+
 ## Fonts
 - Bebas Neue — display headings, wordmark
 - Montserrat — body, UI, prices (tabular numerals)

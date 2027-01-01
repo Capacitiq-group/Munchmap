@@ -1,3 +1,4 @@
+import { BrandFooter } from "@numo/ui";
 /**
  * CODE-BASED route tree for the staff console (no file-routing codegen in
  * the data path). All privileged data flows through server functions that
@@ -59,9 +60,7 @@ function RootDocument() {
       <body className="min-h-screen bg-stone-50 text-stone-900">
         <SiteHeader />
         <Outlet />
-        <footer className="border-t border-stone-200 py-6 text-center text-xs text-stone-400">
-          NUMO staff console — every operation is re-authorised server-side.
-        </footer>
+        <BrandFooter note="NUMO staff console — every operation is re-authorised server-side." />
         <PwaBoot />
         <Scripts />
       </body>

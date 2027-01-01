@@ -1,21 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,400..700;1,400..700&display=swap");
 @import "tailwindcss";
-
-@theme {
-  --color-brand: #0c453c;
-  --color-brand-dark: #071e8c;
-  --color-brand-soft: #e7f0ee;
-}
-
-html,
-body {
-  margin: 0;
-  background: #fafaf9;
-  color: #1c1917;
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
-}
+/* Shared NUMO colour system (navy + coquelicot + off-white, Montserrat /
+   Bebas Neue). One source for all four apps: packages/ui/src/theme.css. */
+@import "../../../packages/ui/src/theme.css";

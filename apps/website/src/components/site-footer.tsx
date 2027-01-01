@@ -1,19 +1,20 @@
+import { BRAND } from "@numo/ui";
 import { Link } from "@tanstack/react-router";
 import { contactEmail, privacyEmail, supportEmail } from "../lib/site";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-stone-200 bg-white">
+    <footer className="bg-brand-dark text-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
         <div>
-          <p className="font-display text-xl font-bold text-[#FF4000]">NUMO</p>
-          <p className="mt-2 max-w-xs text-sm text-stone-600">
+          <img src={BRAND.assets.logo} alt="NUMO" width={64} height={64} className="h-16 w-16 object-contain" />
+          <p className="mt-2 max-w-xs text-sm text-white/80">
             Local food, fair to restaurants. A subscription, not a commission.
           </p>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">Explore</p>
-          <ul className="mt-2 space-y-1 text-sm text-stone-600">
+          <p className="text-xs font-semibold uppercase tracking-wide text-white/60">Explore</p>
+          <ul className="mt-2 space-y-1 text-sm text-white/80">
             <li><Link to="/for-restaurants" className="hover:text-[#FF4000] hover:underline">For restaurants</Link></li>
             <li><Link to="/pricing" className="hover:text-[#FF4000] hover:underline">Pricing</Link></li>
             <li><Link to="/how-it-works" className="hover:text-[#FF4000] hover:underline">How it works</Link></li>
@@ -22,8 +23,8 @@ export function SiteFooter() {
           </ul>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">Legal &amp; contact</p>
-          <ul className="mt-2 space-y-1 text-sm text-stone-600">
+          <p className="text-xs font-semibold uppercase tracking-wide text-white/60">Legal &amp; contact</p>
+          <ul className="mt-2 space-y-1 text-sm text-white/80">
             <li><Link to="/legal/terms" className="hover:text-[#FF4000] hover:underline">Terms</Link></li>
             <li><Link to="/legal/privacy" className="hover:text-[#FF4000] hover:underline">Privacy</Link></li>
             <li><Link to="/legal/paia" className="hover:text-[#FF4000] hover:underline">PAIA</Link></li>
@@ -34,7 +35,7 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-stone-100 py-4 text-center text-xs text-stone-400">
+      <div className="border-t border-white/15 py-4 text-center text-xs text-white/60">
         © {new Date().getFullYear()} NUMO · South Africa · Restaurants keep 100% of food revenue. We charge a subscription, not commission.
       </div>
     </footer>

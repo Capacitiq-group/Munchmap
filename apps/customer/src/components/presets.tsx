@@ -831,7 +831,7 @@ export function MenuFirstPreset({ ctx, orderPanel }: { ctx: PresetContext; order
       {has("hero") ? (
         <Section id="hero" className="relative px-4 pt-6 sm:px-6">
           <div className="relative mx-auto max-w-4xl">
-            <div className="relative h-72 overflow-hidden rounded-3xl bg-[#efe7d6] sm:h-80">
+            <div className="relative h-72 overflow-hidden rounded-3xl bg-[#F5F5F0] sm:h-80">
               {heroImage ? (
                 <img src={heroImage} alt={r.name} className="h-full w-full object-cover" />
               ) : (
@@ -1256,7 +1256,7 @@ export function ContemporaryPreset({ ctx, orderPanel }: { ctx: PresetContext; or
             ctx={ctx}
             dark={true}
             renderItem={(item) => (
-              <div key={item.id} className="flex items-center justify-between gap-4 rounded-2xl bg-[#1f1f1f] p-4">
+              <div key={item.id} className="flex items-center justify-between gap-4 rounded-2xl bg-[#0A1045] p-4">
                 <div className="min-w-0">
                   <button type="button" onClick={() => ctx.openItem(item)} className="font-serif text-lg font-bold text-white hover:text-[#FF4000]">
                     {item.name}
@@ -1290,7 +1290,7 @@ export function ContemporaryPreset({ ctx, orderPanel }: { ctx: PresetContext; or
                 <h3 className="text-xs font-bold uppercase tracking-[0.25em] text-[#FF4000]">{group.name}</h3>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   {group.items.map((item) => (
-                    <div key={item.id} className="flex flex-col gap-2 rounded-2xl bg-[#1f1f1f] p-4">
+                    <div key={item.id} className="flex flex-col gap-2 rounded-2xl bg-[#0A1045] p-4">
                       <div className="flex items-start justify-between gap-3">
                         <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-serif text-lg font-bold text-white hover:text-[#FF4000]">
                           {item.name}

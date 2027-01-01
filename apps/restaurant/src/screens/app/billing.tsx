@@ -120,8 +120,8 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
 
       {/* PILOT WAIVER (iteration 6): pilot restaurants never get subscription
           rows — say so plainly instead of showing an empty billing state. */}
-      <div className="mt-4 rounded-lg border-2 border-lime-600 bg-lime-50 px-4 py-3 dark:border-lime-700 dark:bg-lime-900/20">
-        <p className="text-base font-semibold text-lime-900 dark:text-lime-200">
+      <div className="mt-4 rounded-lg border-2 border-emerald-600 bg-emerald-50 px-4 py-3 dark:border-lime-700 dark:bg-emerald-900/20">
+        <p className="text-base font-semibold text-emerald-900 dark:text-emerald-200">
           Pilot waiver active — no subscription billing during the pilot
         </p>
         <p className="mt-1 text-sm text-lime-800 dark:text-lime-300/80">

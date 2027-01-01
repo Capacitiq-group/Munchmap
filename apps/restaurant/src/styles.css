@@ -1,40 +1,17 @@
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,400..700;1,400..700&display=swap");
 @import "tailwindcss";
+@import "../../../packages/ui/src/theme.css";
 
-@theme {
-  --color-brand: #0c453c;
-  --color-brand-dark: #071e8c;
-}
-
-/* Class-based dark mode (the theme hook toggles .dark on <html>). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/*
- * Printable receipt (iteration 6): when the order drawer's "Print receipt"
- * button calls window.print(), the ONLY visible content is the .receipt-print
- * block inside the drawer — chrome, sidebar and drawer shell are hidden.
- * Everything stays on-screen exactly as before; print output only changes.
- */
 @media print {
-  body * {
-    visibility: hidden !important;
-  }
-  .receipt-print,
-  .receipt-print * {
+  body * { visibility: hidden !important; }
+  .receipt-print, .receipt-print * {
     visibility: visible !important;
-    color: #000 !important;
+    color: #0A1045 !important;
     background: transparent !important;
   }
-  .receipt-print {
-    position: absolute !important;
-    left: 0;
-    top: 0;
-    width: 100%;
-    padding: 16px;
-  }
-  /* Dark-mode surfaces print as white paper. */
-  html,
-  body {
-    background: #fff !important;
-  }
+  .receipt-print { position: absolute !important; left: 0; top: 0; width: 100%; padding: 16px; }
+  .receipt-print .receipt-band { background: #0A1045 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { background: #F5F5F0 !important; }
 }
-

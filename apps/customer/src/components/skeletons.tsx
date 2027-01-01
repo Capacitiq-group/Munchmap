@@ -4,7 +4,7 @@
  * SSR-safe (aria-busy + no animation on the server path).
  */
 export function SkeletonLine({ className = "" }: { className?: string }) {
-  return <div aria-hidden={true} className={`animate-pulse rounded bg-stone-200 ${className}`} />;
+  return <div aria-hidden={true} className={`animate-pulse rounded bg-amber-100 ${className}`} />;
 }
 
 export function SkeletonCard() {

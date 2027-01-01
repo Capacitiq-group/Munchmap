@@ -40,7 +40,7 @@ export function FavouritesPage() {
           <EmptyFavourites />
         ) : !ready ? (
           <Card>
-            <p className="text-sm text-stone-500">Loading…</p>
+            <p className="text-sm text-amber-700">Loading…</p>
           </Card>
         ) : (
           favs.restaurants.map((r) => (

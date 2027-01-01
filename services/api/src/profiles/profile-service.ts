@@ -82,10 +82,10 @@ export interface BrandTokenOption {
 export const APPROVED_BRAND_TOKENS: BrandTokenOption[] = [
   { token: "munch-green", hex: "#0A1045" },
   { token: "munch-cream", hex: "#F5F5F0" },
-  { token: "munch-charcoal", hex: "#222222" },
-  { token: "munch-sun", hex: "#F2A93B" },
-  { token: "munch-tomato", hex: "#C63D2F" },
-  { token: "munch-sky", hex: "#2D6A9F" },
+  { token: "munch-charcoal", hex: "#050822" },
+  { token: "munch-sun", hex: "#F5B700" },
+  { token: "munch-tomato", hex: "#FF4000" },
+  { token: "munch-sky", hex: "#3A4272" },
 ];
 
 /** Typography presets: serif display + sans body; tabular numerals for prices. */

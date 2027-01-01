@@ -73,9 +73,9 @@ export function CardSkeleton({ lines = 6 }: { lines?: number }) {
   return (
     <Card>
       <div className="animate-pulse" role="status" aria-label="Loading">
-        <div className="h-4 w-40 rounded bg-stone-200" />
+        <div className="h-4 w-40 rounded bg-amber-100" />
         {Array.from({ length: lines }).map((_, i) => (
-          <div key={i} className="mt-3 h-3 w-full rounded bg-stone-100" style={{ width: `${92 - (i % 4) * 12}%` }} />
+          <div key={i} className="mt-3 h-3 w-full rounded bg-amber-100" style={{ width: `${92 - (i % 4) * 12}%` }} />
         ))}
         <span className="sr-only">Loading…</span>
       </div>
@@ -89,7 +89,7 @@ export function TableSkeleton({ rows = 5, cols = 4 }: { rows?: number; cols?: nu
       <div className="animate-pulse" role="status" aria-label="Loading">
         <div className="flex gap-4 border-b border-stone-200 px-4 py-3">
           {Array.from({ length: cols }).map((_, i) => (
-            <div key={i} className="h-3 flex-1 rounded bg-stone-200" />
+            <div key={i} className="h-3 flex-1 rounded bg-amber-100" />
           ))}
         </div>
         {Array.from({ length: rows }).map((_, r) => (
@@ -97,7 +97,7 @@ export function TableSkeleton({ rows = 5, cols = 4 }: { rows?: number; cols?: nu
             {Array.from({ length: cols }).map((_, c) => (
               <div
                 key={c}
-                className="h-3 flex-1 rounded bg-stone-100"
+                className="h-3 flex-1 rounded bg-amber-100"
                 style={{ opacity: 1 - r * 0.12 }}
               />
             ))}

@@ -1,3 +1,4 @@
+import { BRAND } from "@numo/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@numo/ui";
 import { signOut, useCustomerAuth } from "../lib/auth";
@@ -7,34 +8,32 @@ export function SiteHeader() {
   const navigate = useNavigate();
 
   return (
-    <header className="border-b border-stone-200 bg-white">
+    <header className="bg-brand-dark text-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-        <Link to="/" className="text-lg font-bold tracking-tight text-[#FF4000]">
-          NUMO
-        </Link>
+        <Link to="/" className="flex items-center gap-2 font-display text-2xl text-white"><img src={BRAND.assets.logo} alt="NUMO" width={40} height={40} className="h-10 w-10 object-contain" /></Link>
         <nav className="flex items-center gap-1 text-sm">
-          <Link to="/discover" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100" activeProps={{ className: "bg-stone-100" }}>
+          <Link to="/discover" className="rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10" activeProps={{ className: "bg-white/15" }}>
             Discover
           </Link>
-          <Link to="/order-status" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100" activeProps={{ className: "bg-stone-100" }}>
+          <Link to="/order-status" className="rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10" activeProps={{ className: "bg-white/15" }}>
             My orders
           </Link>
-          <Link to="/credits" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100" activeProps={{ className: "bg-stone-100" }}>
+          <Link to="/credits" className="rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10" activeProps={{ className: "bg-white/15" }}>
             Credits
           </Link>
-          <Link to="/favourites" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100" activeProps={{ className: "bg-stone-100" }}>
+          <Link to="/favourites" className="rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10" activeProps={{ className: "bg-white/15" }}>
             Favourites
           </Link>
-          <Link to="/support" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100" activeProps={{ className: "bg-stone-100" }}>
+          <Link to="/support" className="rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10" activeProps={{ className: "bg-white/15" }}>
             Support
           </Link>
           {user ? (
             <>
-              <Link to="/account" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100" activeProps={{ className: "bg-stone-100" }}>
+              <Link to="/account" className="rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10" activeProps={{ className: "bg-white/15" }}>
                 {user.name || user.email}
               </Link>
               <Button
-                variant="ghost"
+                variant="onDark"
                 onClick={() => {
                   signOut();
                   void navigate({ to: "/" });
@@ -47,8 +46,8 @@ export function SiteHeader() {
             <>
               <Link
                 to="/sign-in"
-                className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100"
-                activeProps={{ className: "bg-stone-100" }}
+                className="rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10"
+                activeProps={{ className: "bg-white/15" }}
               >
                 Sign in
               </Link>

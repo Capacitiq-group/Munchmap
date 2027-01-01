@@ -29,7 +29,7 @@ export function DiscoverCollectionPage({
   }
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
-      <header className="rounded-2xl bg-gradient-to-br from-[#0A1045] to-[#0a5a4b] px-6 py-10 text-white">
+      <header className="rounded-2xl bg-gradient-to-br from-[#0A1045] to-[#1B2470] px-6 py-10 text-white">
         <p className="text-xs font-semibold uppercase tracking-widest text-[#FF4000]">Curated collection</p>
         <h1 className="mt-1 text-3xl font-bold">{data.definition.title}</h1>
         <p className="mt-2 max-w-2xl text-sm text-white/80">{data.definition.description}</p>

@@ -1,3 +1,4 @@
+import { BrandFooter } from "@numo/ui";
 /**
  * CODE-BASED route tree — routes are declared here with createRoute/
  * createRootRoute and composed with addChildren; there is no file-routing
@@ -102,9 +103,7 @@ function RootDocument() {
       <body className="min-h-screen bg-stone-50 text-stone-900">
         <SiteHeader />
         <Outlet />
-        <footer className="border-t border-stone-200 py-6 text-center text-xs text-stone-400">
-          NUMO customer portal — fees and totals are computed server-side.
-        </footer>
+        <BrandFooter note="NUMO customer portal — fees and totals are computed server-side." />
         <PwaBoot />
         <InstallBanner />
         <Scripts />

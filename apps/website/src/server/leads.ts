@@ -81,7 +81,7 @@ function notificationHtml(input: {
   return `<h2>New website lead</h2><table>${rows
     .map(
       ([k, v]) =>
-        `<tr><td style="padding:4px 12px 4px 0;color:#555;"><strong>${k}</strong></td><td style="padding:4px 0;">${String(v).replace(/</g, "&lt;")}</td></tr>`,
+        `<tr><td style="padding:4px 12px 4px 0;color:#555B80;"><strong>${k}</strong></td><td style="padding:4px 0;">${String(v).replace(/</g, "&lt;")}</td></tr>`,
     )
     .join("")}</table><p>Review in the NUMO staff console: Leads.</p>`;
 }

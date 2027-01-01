@@ -89,7 +89,7 @@ export function MfaSetupScreen() {
   if (step === "starting") {
     return (
       <AuthShell title="Two-factor setup" subtitle="Preparing your authenticator enrolment…">
-        <p className="text-sm text-stone-500 dark:text-stone-400">Loading…</p>
+        <p className="text-sm text-stone-500 dark:text-amber-700">Loading…</p>
       </AuthShell>
     );
   }
@@ -176,7 +176,7 @@ export function MfaSetupScreen() {
           </form>
         </div>
       ) : (
-        <p className="text-sm text-stone-500 dark:text-stone-400">Loading…</p>
+        <p className="text-sm text-stone-500 dark:text-amber-700">Loading…</p>
       )}
     </AuthShell>
   );

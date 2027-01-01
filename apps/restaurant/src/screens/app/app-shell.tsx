@@ -1,3 +1,4 @@
+import { BRAND } from "@numo/ui";
 /**
  * Protected /app chrome: sidebar navigation + top bar with sign-out. The
  * layout route guards the session before this renders.
@@ -95,8 +96,8 @@ export function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-stone-200 bg-white px-6 py-3 dark:border-stone-800 dark:bg-stone-900">
           <div className="md:hidden">
-            <Link to="/" className="font-bold text-[#FF4000] dark:text-emerald-300">
-              NUMO
+            <Link to="/" className="inline-flex rounded-lg bg-brand-dark p-1">
+              <img src={BRAND.assets.logo} alt="NUMO" width={32} height={32} className="h-8 w-8 object-contain" />
             </Link>
           </div>
           <nav className="flex flex-wrap gap-2 md:hidden" aria-label="Portal navigation">

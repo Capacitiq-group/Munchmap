@@ -1,3 +1,4 @@
+import { BRAND } from "@numo/ui";
 /**
  * Order intake (iteration 3 + iteration 6): incoming marketplace orders with
  * accept / reject, the status-flow buttons (confirmed → preparing → ready →
@@ -127,7 +128,7 @@ function Drawer({
             ) : null}
 
             {detail.tableSession ? (
-              <p className="rounded-lg bg-lime-50 px-3 py-2 text-sm text-lime-900 dark:bg-lime-900/20 dark:text-lime-200">
+              <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900 dark:bg-emerald-900/20 dark:text-emerald-200">
                 Table <span className="font-semibold">{detail.tableSession.tableLabel}</span> · session{" "}
                 {detail.tableSession.status}
               </p>
@@ -330,8 +331,11 @@ function ReceiptPrint({
   if (!detail) return null;
   return (
     <div className="receipt-print p-4 text-black">
+      <div className="receipt-band mb-3 flex justify-center bg-brand-dark py-3">
+        <img src={BRAND.assets.logo} alt="NUMO" width={56} height={56} />
+      </div>
       <p className="text-center text-lg font-bold">{restaurantName || "Restaurant"}</p>
-      <p className="mt-1 text-center text-xs uppercase tracking-wide">Receipt · NUMO</p>
+      <p className="mt-1 text-center text-xs uppercase tracking-wide text-[#FF4000]">Receipt · NUMO</p>
       <p className="mt-2 text-center font-mono text-sm">{detail.orderReference}</p>
       <p className="text-center text-xs">
         {detail.submittedAt ? formatUtc(detail.submittedAt) : ""} · {detail.channel.replace(/_/g, " ")}

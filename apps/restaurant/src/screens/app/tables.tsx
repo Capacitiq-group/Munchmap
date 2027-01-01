@@ -26,7 +26,7 @@ function PrintSheetButton() {
       const win = window.open("", "_blank");
       if (!win) return;
       win.document.write(
-        `<html><head><title>Table QR codes</title><style>body{font-family:sans-serif;padding:24px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.card{border:1px solid #ddd;border-radius:10px;padding:16px;text-align:center;page-break-inside:avoid}.card img{width:140px;height:140px}.card p{font-size:14px;font-weight:600;margin:8px 0 0}@media print{.noprint{display:none}}</style></head><body><h1>Table QR codes</h1><div class="cards">` +
+        `<html><head><title>Table QR codes</title><style>body{font-family:sans-serif;padding:24px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.card{border:1px solid #DCDCE0;border-radius:10px;padding:16px;text-align:center;page-break-inside:avoid}.card img{width:140px;height:140px}.card p{font-size:14px;font-weight:600;margin:8px 0 0}@media print{.noprint{display:none}}</style></head><body><h1>Table QR codes</h1><div class="cards">` +
         result.tables
           .map((t) => `<div class="card"><img src="${t.dataUrl}" alt="QR for table ${t.label}"/><p>${t.label}</p></div>`)
           .join("") +

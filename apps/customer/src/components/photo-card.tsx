@@ -41,7 +41,7 @@ export function PhotoCard({
 
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
-      <div className="relative h-48 w-full bg-gradient-to-br from-[#0A1045] via-[#0a5a4b] to-[#FF4000]/60">
+      <div className="relative h-48 w-full bg-gradient-to-br from-[#0A1045] via-[#1B2470] to-[#FF4000]/60">
         {restaurant.coverImageUrl ? (
           <img
             src={restaurant.coverImageUrl}

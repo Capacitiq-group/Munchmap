@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
+from html import escape
 from typing import Any
 
 import httpx
@@ -49,15 +50,44 @@ class EmailRequest:
     tags: dict[str, str] = field(default_factory=dict)
 
 
+_NAVY, _ORANGE, _CREAM = "#0A1045", "#FF4000", "#F5F5F0"
+_SUCCESS, _PENDING, _ERROR = "#137A4B", "#F5B700", "#C8102E"
+_CDN = "https://res.cloudinary.com/dewvhnks3/image/upload"
+_LOGO = f"{_CDN}/v1798801317/1000141650_hqmves.png"
+
+
+def _layout(title: str, body: str, accent: str = _ORANGE) -> str:
+    def logo(size: int) -> str:
+        return (f'<a href="https://numo.co.za"><img src="{_LOGO}" alt="NUMO" width="{size}" '
+                'style="vertical-align:middle;border:0;"></a>')
+
+    return (
+        f'<!doctype html><html><head><meta charset="utf-8"></head>'
+        f'<body style="margin:0;padding:24px;background:{_CREAM};color:{_NAVY};font-family:Montserrat,Arial,sans-serif;">'
+        f'<div style="max-width:520px;margin:0 auto;">'
+        f'<div style="background:{_NAVY};padding:20px;text-align:center;">{logo(96)}</div>'
+        f'<div style="height:6px;background:{accent};"></div>'
+        f'<div style="padding:32px;"><h1 style="font-size:24px;margin:0 0 16px;">{escape(title)}</h1>{body}</div>'
+        f'<div style="background:{_NAVY};color:{_CREAM};padding:20px;text-align:center;font-size:12px;">'
+        f'Powered by {logo(40)}<br><a href="mailto:hello@numo.co.za" style="color:{_CREAM};">hello@numo.co.za</a>'
+        f'</div></div></body></html>'
+    )
+
+
+def _button(url: str, label: str) -> str:
+    return (f'<p><a href="{escape(url)}" style="display:inline-block;background:{_ORANGE};color:{_NAVY};'
+            f'padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700;">{label}</a></p>')
+
+
 def build_password_reset_email(to: str, reset_url: str) -> EmailRequest:
     return EmailRequest(
         to=to,
         subject="Reset your Numo password",
-        html=(
+        html=_layout("Reset your password", (
             f'<p>We received a request to reset your Numo password.</p>'
-            f'<p><a href="{reset_url}">Reset your password</a></p>'
+            f"{_button(reset_url, 'Reset your password')}"
             f'<p>If you did not request this, you can ignore this email.</p>'
-        ),
+        )),
         tags={"template": EmailTemplate.PASSWORD_RESET.value},
     )
 
@@ -68,11 +98,11 @@ def build_order_confirmation_email(
     return EmailRequest(
         to=to,
         subject=f"Your order from {restaurant_name} is confirmed",
-        html=(
-            f"<p>Your order reference is <strong>{order_reference}</strong>.</p>"
+        html=_layout("Order confirmed", (
+            f"<p>Your order reference is <strong>{escape(order_reference)}</strong>.</p>"
             f"{order_summary_html}"
-            f'<p><a href="{tracking_url}">Track your order</a></p>'
-        ),
+            f"{_button(tracking_url, 'Track your order')}"
+        ), _SUCCESS),
         reply_to=_SUPPORT_REPLY_TO,
         tags={"template": EmailTemplate.CUSTOMER_ORDER_CONFIRMATION.value},
     )
@@ -83,11 +113,11 @@ def build_welcome_credit_earned_email(to: str) -> EmailRequest:
     return EmailRequest(
         to=to,
         subject="Your R50 Numo Credits have landed",
-        html=(
+        html=_layout("Your credits have landed", (
             "<p>Welcome to Numo!</p>"
             "<p>Your <strong>R50 Numo Credits</strong> have been added to your account "
             "and are ready to use on your next order from any participating restaurant.</p>"
-        ),
+        ), _SUCCESS),
         tags={"template": EmailTemplate.WELCOME_CREDIT_EARNED.value},
     )
 
@@ -97,11 +127,11 @@ def build_referral_credit_earned_email(to: str) -> EmailRequest:
     return EmailRequest(
         to=to,
         subject="You earned R25 Numo Credits",
-        html=(
+        html=_layout("You earned credits", (
             "<p>Someone you referred just placed their first order - nice one!</p>"
             "<p><strong>R25 Numo Credits</strong> have been added to your account "
             "and are ready to use on your next order.</p>"
-        ),
+        ), _SUCCESS),
         tags={"template": EmailTemplate.REFERRAL_CREDIT_EARNED.value},
     )
 
@@ -110,11 +140,11 @@ def build_verification_approved_email(to: str, restaurant_name: str, listing_url
     return EmailRequest(
         to=to,
         subject="Your Numo listing is live",
-        html=(
-            f"<p>Hi {restaurant_name},</p>"
+        html=_layout("Your listing is live", (
+            f"<p>Hi {escape(restaurant_name)},</p>"
             f"<p>Your documents have been verified and your listing is now live.</p>"
-            f'<p><a href="{listing_url}">View your listing</a></p>'
-        ),
+            f"{_button(listing_url, 'View your listing')}"
+        ), _SUCCESS),
         tags={"template": EmailTemplate.RESTAURANT_VERIFICATION_APPROVED.value},
     )
 
@@ -123,11 +153,11 @@ def build_verification_rejected_email(to: str, restaurant_name: str, reason: str
     return EmailRequest(
         to=to,
         subject="We need something else from you before you go live",
-        html=(
-            f"<p>Hi {restaurant_name},</p>"
-            f"<p>We were not able to verify your listing yet: {reason}</p>"
+        html=_layout("Action needed", (
+            f"<p>Hi {escape(restaurant_name)},</p>"
+            f"<p>We were not able to verify your listing yet: {escape(reason)}</p>"
             f"<p>Please update your documents in the portal and we will review again.</p>"
-        ),
+        ), _ERROR),
         reply_to=_SUPPORT_REPLY_TO,
         tags={"template": EmailTemplate.RESTAURANT_VERIFICATION_REJECTED.value},
     )

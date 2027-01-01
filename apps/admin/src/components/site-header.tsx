@@ -1,3 +1,4 @@
+import { BRAND } from "@numo/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@numo/ui";
 import { signOut, useStaffAuth } from "../lib/auth";
@@ -32,13 +33,13 @@ export function SiteHeader() {
   const pushControls = user ? (
     <span className="flex items-center gap-2" data-push-optin={true}>
       {pushOutcome && pushOutcome.status !== "enabled" ? (
-        <span className="text-xs text-stone-400">{pushOutcome.message}</span>
+        <span className="text-xs text-white/70">{pushOutcome.message}</span>
       ) : null}
       {pushOutcome?.status === "enabled" ? (
-        <span className="text-xs text-emerald-700">Notifications on</span>
+        <span className="text-xs text-emerald-300">Notifications on</span>
       ) : (
         <Button
-          variant="ghost"
+          variant="onDark"
           disabled={pushBusy}
           onClick={() => {
             setPushBusy(true);
@@ -54,28 +55,26 @@ export function SiteHeader() {
   ) : null;
 
   return (
-    <header className="border-b border-stone-200 bg-white">
+    <header className="bg-brand-dark text-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <Link to="/" className="text-lg font-bold tracking-tight text-[#FF4000]">
-          NUMO Staff
-        </Link>
+        <Link to="/" className="flex items-center gap-2 font-display text-2xl text-white"><img src={BRAND.assets.logo} alt="NUMO" width={40} height={40} className="h-10 w-10 object-contain" />Staff</Link>
         <nav className="flex flex-wrap items-center gap-1 text-sm">
           {LINKS.map((l) => (
             <Link
               key={l.to}
               to={l.to}
-              className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100"
-              activeProps={{ className: "bg-brand-soft text-[#FF4000] font-medium" }}
+              className="rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10"
+              activeProps={{ className: "bg-white/15 text-[#FF4000] font-medium" }}
             >
               {l.label}
             </Link>
           ))}
           {user ? (
             <>
-              <span className="px-2 text-stone-500">{user.name || user.email}</span>
+              <span className="px-2 text-white/70">{user.name || user.email}</span>
               {pushControls}
               <Button
-                variant="ghost"
+                variant="onDark"
                 onClick={() => {
                   void pushCleanupOnSignOut().finally(() => {
                     signOut();
@@ -89,8 +88,8 @@ export function SiteHeader() {
           ) : (
             <Link
               to="/login"
-              className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100"
-              activeProps={{ className: "bg-stone-100" }}
+              className="rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10"
+              activeProps={{ className: "bg-white/15" }}
             >
               Sign in
             </Link>

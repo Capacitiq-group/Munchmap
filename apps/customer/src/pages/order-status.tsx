@@ -1,3 +1,4 @@
+import { BRAND } from "@numo/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Card, FeeLine, Money, StatusBadge } from "@numo/ui";
@@ -276,7 +277,10 @@ function OrderCard({
 
       {expanded && receipt?.ok ? (
         <div className="rounded-lg bg-stone-50 p-3">
-          <h3 className="text-sm font-semibold text-stone-700">Receipt — line items</h3>
+          <div className="flex items-center gap-2 rounded-lg bg-brand-dark px-3 py-2">
+            <img src={BRAND.assets.logo} alt="NUMO" width={32} height={32} />
+            <h3 className="text-sm font-semibold text-white">Receipt — line items</h3>
+          </div>
           <div className="mt-2 flex flex-col gap-1">
             {receipt.items.map((item) => (
               <div key={item.id} className="flex items-center justify-between text-sm">

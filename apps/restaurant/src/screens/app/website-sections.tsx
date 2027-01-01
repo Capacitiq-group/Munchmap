@@ -39,10 +39,10 @@ export interface SectionRendererData {
 const FALLBACK_HEX: Record<string, string> = {
   "munch-green": "#0A1045",
   "munch-cream": "#F5F5F0",
-  "munch-charcoal": "#222222",
-  "munch-sun": "#F2A93B",
-  "munch-tomato": "#C63D2F",
-  "munch-sky": "#2D6A9F",
+  "munch-charcoal": "#050822",
+  "munch-sun": "#F5B700",
+  "munch-tomato": "#FF4000",
+  "munch-sky": "#3A4272",
 };
 
 function hexFor(tokens: BrandTokenOptionDto[], token: string | undefined, fallback: string): string {
@@ -71,7 +71,7 @@ export function WebsiteSectionRenderer({
   brandTokenOptions: BrandTokenOptionDto[];
 }) {
   const primary = hexFor(brandTokenOptions, data.brandTokens.primaryToken, "#0A1045");
-  const accent = hexFor(brandTokenOptions, data.brandTokens.accentToken, "#F2A93B");
+  const accent = hexFor(brandTokenOptions, data.brandTokens.accentToken, "#F5B700");
   const background = hexFor(brandTokenOptions, data.brandTokens.backgroundToken, "#F5F5F0");
 
   switch (section) {
@@ -141,7 +141,7 @@ export function WebsiteSectionRenderer({
     case "promotions":
       return (
         <SectionShell label="promotions">
-          <div className="rounded-lg px-4 py-3 text-center text-sm font-medium" style={{ backgroundColor: accent, color: "#222222" }}>
+          <div className="rounded-lg px-4 py-3 text-center text-sm font-medium" style={{ backgroundColor: accent, color: "#050822" }}>
             Ask about today's special
           </div>
         </SectionShell>
@@ -251,7 +251,7 @@ function EditorialHero({ data }: { data: SectionRendererData }) {
     <div className="border-b border-stone-200 px-5 pb-6 pt-6 dark:border-stone-800" style={{ backgroundColor: TOKENS.cream }}>
       <p
         className="text-[10px] font-semibold uppercase tracking-[0.2em]"
-        style={{ color: TOKENS.lime === "#FF4000" ? "#7da30e" : TOKENS.lime }}
+        style={{ color: TOKENS.lime === "#FF4000" ? "#FF4000" : TOKENS.lime }}
       >
         Editorial · NUMO
       </p>
@@ -283,7 +283,7 @@ function MenuFirstQuoteCard({ data }: { data: SectionRendererData }) {
         className="rounded-xl border border-stone-200 bg-white p-4 shadow-md dark:border-stone-700 dark:bg-stone-800"
         style={{ boxShadow: TOKENS.shadow.card }}
       >
-        <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: "#7da30e" }}>
+        <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: "#FF4000" }}>
           Diners say
         </p>
         <p className="mt-1 text-sm" style={{ fontFamily: TOKENS.font.display, color: TOKENS.textPrimary }}>

@@ -288,7 +288,7 @@ export function SupportPage() {
               <TicketDetail row={rows.find((r) => r.id === openId)!} onChanged={() => void load()} />
             </div>
           ) : null}
-          {loading ? <p className="px-4 py-2 text-xs text-stone-400">Loading…</p> : null}
+          {loading ? <p className="px-4 py-2 text-xs text-amber-700">Loading…</p> : null}
         </Card>
       )}
     </main>
