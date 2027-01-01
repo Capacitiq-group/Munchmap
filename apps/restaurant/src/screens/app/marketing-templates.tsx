@@ -1,11 +1,22 @@
 /** Library of free Canva templates, filtered by category. */
-import { useState } from "react";
-import { MARKETING_TEMPLATES, TEMPLATE_CATEGORIES, type TemplateCategory } from "../../lib/marketing-templates";
+import { useEffect, useState } from "react";
+import { TEMPLATE_CATEGORIES, type MarketingTemplate } from "@numo/types";
+import { marketingTemplatesFn } from "../../server/marketing-templates.js";
 
 export function MarketingTemplatesScreen() {
-  const [category, setCategory] = useState<TemplateCategory | "All">("All");
-  const shown = MARKETING_TEMPLATES.filter((t) => category === "All" || t.category === category);
-  const used = TEMPLATE_CATEGORIES.filter((c) => MARKETING_TEMPLATES.some((t) => t.category === c));
+  const [category, setCategory] = useState<string>("All");
+  const [templates, setTemplates] = useState<MarketingTemplate[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    marketingTemplatesFn()
+      .then((res) => (res.ok ? setTemplates(res.data) : setFailed(true)))
+      .catch(() => setFailed(true));
+  }, []);
+
+  const all = templates ?? [];
+  const shown = all.filter((t) => category === "All" || t.category === category);
+  const used = TEMPLATE_CATEGORIES.filter((c) => all.some((t) => t.category === c));
 
   return (
     <div>
@@ -34,7 +45,7 @@ export function MarketingTemplatesScreen() {
 
       {shown.length === 0 ? (
         <p className="mt-8 rounded-2xl border border-dashed border-stone-300 p-10 text-center text-stone-500 dark:border-stone-700">
-          Templates are on the way. Check back soon.
+          {failed ? "Templates could not be loaded. Refresh to try again." : templates === null ? "Loading templates…" : "Templates are on the way. Check back soon."}
         </p>
       ) : (
         <ul className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">

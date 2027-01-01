@@ -24,6 +24,7 @@ import { UsersPage } from "../pages/users";
 import { DisputesPage } from "../pages/disputes";
 import { SupportPage } from "../pages/support";
 import { LeadsPage } from "../pages/leads";
+import { TemplatesPage } from "../pages/templates";
 
 function RouteError({ error }: { error: unknown }) {
   const message = error instanceof Error ? error.message : String(error ?? "Unknown error");
@@ -133,6 +134,12 @@ const leadsRoute = createRoute({
   component: LeadsPage,
 });
 
+const templatesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/templates",
+  component: TemplatesPage,
+});
+
 const refundsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/refunds",
@@ -197,4 +204,5 @@ export const routeTree = rootRoute.addChildren([
   disputesRoute,
   supportRoute,
   leadsRoute,
+  templatesRoute,
 ]);

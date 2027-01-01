@@ -1050,6 +1050,27 @@ export const collections = [
   },
 
   {
+    name: "marketing_templates",
+    type: "base",
+    // Free Canva templates. Staff write through the admin server (superuser);
+    // signed-in users can read the published ones.
+    listRule: "@request.auth.id != \"\" && active = true",
+    viewRule: "@request.auth.id != \"\" && active = true",
+    createRule: null,
+    updateRule: null,
+    deleteRule: null,
+    fields: [
+      text("title", { required: true, max: 80 }),
+      text("description", { required: true, max: 300 }),
+      text("category", { required: true, max: 40 }),
+      url("canva_url", { required: true }),
+      url("thumbnail_url", { required: true }),
+      bool("active"),
+    ],
+    indexes: [],
+  },
+
+  {
     name: "meet_to_connect_templates",
     type: "base",
     // Restaurant-configured outreach template (iteration-9 §5).

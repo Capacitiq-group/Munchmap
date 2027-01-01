@@ -67,6 +67,7 @@ export const PB_COLLECTIONS = {
   reliabilityEvents: "reliability_events",
   pushSubscriptions: "push_subscriptions",
   notificationLog: "notification_log",
+  marketingTemplates: "marketing_templates",
   meetToConnectTemplates: "meet_to_connect_templates",
   meetToConnectQueue: "meet_to_connect_queue",
   meetToConnectMessages: "meet_to_connect_messages",
