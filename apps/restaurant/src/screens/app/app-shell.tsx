@@ -7,6 +7,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@munchmap/ui";
 import { signOutFn } from "../../server/api.js";
+import { PushOptInButton } from "../../components/pwa-boot.js";
+import { pushCleanupOnSignOut } from "../../lib/pwa.js";
 import type { AuthSessionUser } from "@munchmap/api";
 
 export interface AppShellRestaurant {
@@ -48,6 +50,9 @@ export function AppShell({
   async function handleSignOut() {
     setSigningOut(true);
     try {
+      // Best-effort push cleanup (iteration-9): deactivate this device's
+      // subscription before the session cookie is dropped.
+      await pushCleanupOnSignOut();
       await signOutFn();
     } finally {
       setSigningOut(false);
@@ -107,7 +112,12 @@ export function AppShell({
           </nav>
           <div className="ml-auto flex items-center gap-3">
             {user ? (
-              <span className="hidden text-sm text-stone-500 dark:text-stone-400 sm:block">{user.email}</span>
+              <>
+                <span className="hidden text-sm text-stone-500 dark:text-stone-400 sm:block">{user.email}</span>
+                {/* Push opt-in (iteration-9): a no-op with an honest message
+                    when the deployment has no VAPID keys. */}
+                <PushOptInButton />
+              </>
             ) : null}
             <Button variant="secondary" onClick={() => void handleSignOut()} disabled={signingOut}>
               {signingOut ? "Signing out…" : "Sign out"}

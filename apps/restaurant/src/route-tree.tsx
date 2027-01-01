@@ -67,6 +67,7 @@ import { SettingsScreen } from "./screens/app/settings.js";
 import { StaffScreen } from "./screens/app/staff.js";
 import { PromotionsScreen } from "./screens/app/promotions.js";
 import { KdsSkeleton, MenuSkeleton, OrdersSkeleton } from "./screens/app/skeletons.js";
+import { PwaBoot } from "./components/pwa-boot.js";
 import { buildReturnTo, notFoundCopy, parseReturnTo } from "./lib/routing.js";
 
 // ---------------------------------------------------------------------------
@@ -162,6 +163,7 @@ function RootDocument() {
         </head>
         <body className="min-h-screen bg-stone-100 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
           <Outlet />
+          <PwaBoot />
           <Scripts />
         </body>
       </html>
@@ -179,8 +181,19 @@ export const rootRoute = createRootRoute({
         name: "description",
         content: "MunchMap restaurant portal: manage your menu, orders and account.",
       },
+      // PWA (iteration-9): manifest + iOS home-screen meta. The service
+      // worker and push require HTTPS in production (localhost is exempt).
+      { name: "theme_color", content: "#0C453C" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "MunchMap Restaurants" },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/icons/icon-192.png" },
+    ],
   }),
   component: RootDocument,
   notFoundComponent: NotFoundScreen,

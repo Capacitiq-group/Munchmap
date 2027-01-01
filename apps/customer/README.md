@@ -138,3 +138,37 @@ documented rather than fixed:
    "-created"` etc.) fails with a PB 400. The customer app does not rely
    on them (orders sort by the explicit `submitted_at` field).
 
+
+## PWA + web push (iteration-9)
+
+The customer app is a PWA: `public/manifest.webmanifest` (name "MunchMap",
+theme `#0C453C`, portrait), `public/sw.js` (module service worker served at
+`/sw.js`), and `public/offline.html` (offline fallback for navigation
+failures). Icons are generated 192/512 PNGs plus maskable variants under
+`public/icons/`.
+
+Cache strategy (shared rules in `public/pwa-shared.js`, imported by `sw.js`
+and by the vitest suite so they cannot drift): the app shell (offline page,
+manifest, icons) is precached; same-origin static assets are
+stale-while-revalidate; HTML navigations are network-first (pages are SSR'd
+and session-aware, so HTML is never cached); API and TanStack server-function
+paths (`/api/`, `/_serverFn/`) and all cross-origin traffic are NEVER cached.
+
+Push: the SW registers on boot; a "new version available — Refresh" banner
+appears when a worker is waiting. Web push is opt-in per device (Account →
+Notification preferences → "Order updates (push) on this device"). The VAPID
+public key is fetched from `getVapidPublicKeyFn`
+(`process.env.VAPID_PUBLIC_KEY ?? ""`) — when it is empty (this build), push
+registration is skipped as a quiet no-op and the UI says so honestly; the app
+never breaks when push is unconfigured. Subscriptions are persisted through
+`savePushSubscriptionFn` → services/api `PushService.subscribe` with the
+signed-in user id (token re-validated server-side); sign-out calls
+`unsubscribePushFn`. `pushsubscriptionchange` re-subscribes silently when
+permission was already granted. The "Install MunchMap" banner handles
+`beforeinstallprompt`; a dismissal is remembered for 30 days (localStorage).
+
+**HTTPS requirement:** PWA installability (manifest + service worker) and web
+push require HTTPS in production — browsers only expose them on secure
+origins (or `localhost` for development). Behind the pilot's TLS proxy this
+is satisfied; plain-HTTP staging hosts will get no SW registration and no
+push.

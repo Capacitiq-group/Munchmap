@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>You're offline — MunchMap Restaurants</title>
+    <style>
+      :root { color-scheme: light; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f5f5f4;
+        color: #1c1917;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      .card {
+        max-width: 26rem;
+        margin: 1.5rem;
+        padding: 2rem;
+        text-align: center;
+        border: 1px solid #e7e5e4;
+        border-radius: 1rem;
+        background: #ffffff;
+      }
+      .logo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3.5rem;
+        height: 3.5rem;
+        border-radius: 1rem;
+        background: #0c453c;
+        color: #ffffff;
+        font-size: 1.75rem;
+        font-weight: 700;
+      }
+      h1 { margin: 1rem 0 0.5rem; font-size: 1.25rem; }
+      p { margin: 0; color: #57534e; font-size: 0.875rem; line-height: 1.5; }
+      button {
+        margin-top: 1.25rem;
+        padding: 0.5rem 1.25rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: #0c453c;
+        color: #ffffff;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover { background: #0a3a31; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <span class="logo" aria-hidden="true">M</span>
+      <h1>You're offline</h1>
+      <p>
+        The restaurant portal needs a connection to reach the kitchen data.
+        Pending tickets stay queued on this device — reconnect and try again.
+      </p>
+      <button onclick="window.location.reload()">Try again</button>
+    </main>
+  </body>
+</html>

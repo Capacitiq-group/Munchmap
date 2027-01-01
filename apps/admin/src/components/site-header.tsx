@@ -1,6 +1,8 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@munchmap/ui";
 import { signOut, useStaffAuth } from "../lib/auth";
+import { enablePush, pushCleanupOnSignOut, type PushEnableOutcome } from "../lib/pwa";
+import { useState } from "react";
 
 const LINKS = [
   { to: "/", label: "Verification queue" },
@@ -20,6 +22,35 @@ const LINKS = [
 export function SiteHeader() {
   const { user } = useStaffAuth();
   const navigate = useNavigate();
+  const [pushOutcome, setPushOutcome] = useState<PushEnableOutcome | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
+
+  // Push opt-in + logout cleanup (iteration-9): subscribe with the staff
+  // token (requireStaff re-verifies the role server-side); cleanup deactivates
+  // this device's subscription before the local token is cleared.
+  const pushControls = user ? (
+    <span className="flex items-center gap-2" data-push-optin={true}>
+      {pushOutcome && pushOutcome.status !== "enabled" ? (
+        <span className="text-xs text-stone-400">{pushOutcome.message}</span>
+      ) : null}
+      {pushOutcome?.status === "enabled" ? (
+        <span className="text-xs text-emerald-700">Notifications on</span>
+      ) : (
+        <Button
+          variant="ghost"
+          disabled={pushBusy}
+          onClick={() => {
+            setPushBusy(true);
+            void enablePush()
+              .then(setPushOutcome)
+              .finally(() => setPushBusy(false));
+          }}
+        >
+          {pushBusy ? "Enabling…" : "Notifications"}
+        </Button>
+      )}
+    </span>
+  ) : null;
 
   return (
     <header className="border-b border-stone-200 bg-white">
@@ -41,11 +72,14 @@ export function SiteHeader() {
           {user ? (
             <>
               <span className="px-2 text-stone-500">{user.name || user.email}</span>
+              {pushControls}
               <Button
                 variant="ghost"
                 onClick={() => {
-                  signOut();
-                  void navigate({ to: "/login" });
+                  void pushCleanupOnSignOut().finally(() => {
+                    signOut();
+                    void navigate({ to: "/login" });
+                  });
                 }}
               >
                 Sign out

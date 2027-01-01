@@ -25,6 +25,7 @@ import {
 } from "../lib/addresses";
 import { updateNotificationPrefsFn } from "../server/notifications";
 import { isSessionExpiredError, sessionExpiredRedirect } from "../lib/routing";
+import { enablePush, pushCleanupOnSignOut, type PushEnableOutcome } from "../lib/pwa";
 
 const CARD_VAULTING_NOTICE =
   "Each payment re-enters card details via Paystack unless you check out with a saved card. Card data is vaulted by Paystack — MunchMap stores only the last 4 digits, brand and expiry.";
@@ -275,6 +276,10 @@ export function AccountPage() {
           </button>
           {prefsMessage ? <p className="text-sm text-stone-600">{prefsMessage}</p> : null}
         </div>
+
+        {/* Push notifications (iteration-9): opt-in per device; skipped
+            quietly when the deployment has no VAPID keys configured. */}
+        <PushEnableRow />
       </Card>
 
       <Card className="mt-4">
@@ -445,7 +450,7 @@ export function AccountPage() {
 
       <button
         type="button"
-        onClick={() => signOut()}
+        onClick={() => void signOutWithPushCleanup()}
         className="mt-6 rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
       >
         Sign out
@@ -456,3 +461,53 @@ export function AccountPage() {
 
 // makeAddressRecord is re-exported for hosts/tests that map raw rows.
 export { makeAddressRecord };
+
+/**
+ * Deactivates the device's push subscription server-side before the local
+ * sign-out. Best effort — sign-out always proceeds (iteration-9).
+ */
+async function signOutWithPushCleanup(): Promise<void> {
+  await pushCleanupOnSignOut();
+  signOut();
+}
+
+/**
+ * Push opt-in row (iteration-9): one device-level switch inside the
+ * notification preferences card. The outcome label is honest about every
+ * state, including "push not configured on this deployment" (no VAPID keys).
+ */
+function PushEnableRow() {
+  const [outcome, setOutcome] = useState<PushEnableOutcome | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <div className="mt-4 border-t border-stone-200 pt-3" data-push-optin={true}>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-sm text-stone-700">Order updates (push) — on this device</p>
+          <p className="text-xs text-stone-400">One notification per status change while an order is active.</p>
+        </div>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            setBusy(true);
+            void enablePush()
+              .then(setOutcome)
+              .finally(() => setBusy(false));
+          }}
+          className="shrink-0 rounded-lg border border-brand px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand-soft disabled:opacity-50"
+        >
+          {busy ? "Enabling…" : "Enable"}
+        </button>
+      </div>
+      {outcome ? (
+        <p className="mt-2 text-xs text-stone-600" data-push-outcome={outcome.status}>
+          {outcome.status === "enabled"
+            ? "Push notifications are enabled for this device."
+            : (outcome.message ?? `Push could not be enabled (${outcome.status}).`)}
+        </p>
+      ) : null}
+    </div>
+  );
+}

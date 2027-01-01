@@ -15,6 +15,7 @@ import { createRootRoute, createRoute, Link, Outlet, Scripts, redirect } from "@
 import { Card } from "@munchmap/ui";
 import { SiteHeader } from "../components/site-header";
 import { NotFoundPage } from "../components/not-found";
+import { PwaBoot, InstallBanner } from "../components/pwa-boot";
 import { SupportPage } from "../pages/support";
 import { HomePage } from "../pages/home";
 import { SearchPage, type SearchLoaderData } from "../pages/search";
@@ -87,6 +88,15 @@ function RootDocument() {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* PWA (iteration-9): manifest + iOS home-screen meta. Push and the
+            service worker require HTTPS in production (localhost is exempt). */}
+        <meta name="theme_color" content="#0C453C" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="MunchMap" />
         <HeadContentTags />
       </head>
       <body className="min-h-screen bg-stone-50 text-stone-900">
@@ -95,6 +105,8 @@ function RootDocument() {
         <footer className="border-t border-stone-200 py-6 text-center text-xs text-stone-400">
           MunchMap customer portal — fees and totals are computed server-side.
         </footer>
+        <PwaBoot />
+        <InstallBanner />
         <Scripts />
       </body>
     </html>

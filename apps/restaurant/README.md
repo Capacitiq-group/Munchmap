@@ -121,3 +121,31 @@ features that arrive in a later build.
    clean, vitest green, dev SSR + production fetch handler both return the
    expected redirects (`/` → `/auth/login`, `/app/*` → `/auth/login` while
    unauthenticated) and render the auth pages (200).
+
+## PWA + web push (iteration-9)
+
+The restaurant portal is a PWA: `public/manifest.webmanifest` (name
+"MunchMap Restaurants", theme `#0C453C`), `public/sw.js` (module service
+worker at `/sw.js`), `public/offline.html`, generated icons under
+`public/icons/`. Cache rules live in `public/pwa-shared.js` (imported by
+`sw.js` and by the vitest suite): app shell precached, static assets
+stale-while-revalidate, HTML navigations network-first with the offline
+fallback, `/api/` + `/_serverFn/` + cross-origin never cached.
+
+Push is opt-in per device (header "Notifications" button). The VAPID key
+comes from `getVapidPublicKeyFn` (`process.env.VAPID_PUBLIC_KEY ?? ""`) —
+when unset (this build) the button reports the honest "Push is not
+configured on this deployment" and nothing else happens. Subscriptions are
+persisted through `savePushSubscriptionFn` (portal session cookie →
+services/api `PushService.subscribe`); sign-out calls `unsubscribePushFn`.
+
+**Real push path (iteration-9 proof):** `updateOrderStatusFn`
+(`src/server/floor.ts`) sends one customer push after a successful floor
+flip — "preparing" ("Your order … is being prepared") and "collected" — to
+`order.champion_user` via services/api `PushService.sendToUser` with
+`pushSenderFromEnv()` (mock-safe: `vapid_not_configured` when unset, logged
+and written to `notification_log`; a push failure never fails the order
+update). Payload copy is built by the pure helper `src/lib/push-payload.ts`.
+
+**HTTPS requirement:** PWA installability and web push require HTTPS in
+production (`localhost` is exempt for development).

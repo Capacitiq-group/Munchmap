@@ -157,3 +157,23 @@ documented):
    rate-limiting or login-event recording (verifyMfaChallenge does; the
    admin MFA step is deliberately thinner, reusing only verifyTotpCode per
    the iteration-3 brief).
+
+## PWA + web push (iteration-9)
+
+The staff console is a PWA: `public/manifest.webmanifest` (name "MunchMap
+Admin", theme `#0C453C`, dark `#161616` background), `public/sw.js` (module
+service worker at `/sw.js`), `public/offline.html`, generated icons under
+`public/icons/`. Cache rules live in `public/pwa-shared.js` (imported by
+`sw.js` and by the vitest suite): app shell precached, static assets
+stale-while-revalidate, HTML navigations network-first with the offline
+fallback, `/api/` + `/_serverFn/` + cross-origin never cached.
+
+Push is opt-in per device (header "Notifications" button). The VAPID key
+comes from `getVapidPublicKeyFn` (`process.env.VAPID_PUBLIC_KEY ?? ""`) —
+when unset (this build) the button reports the honest "Push is not
+configured on this deployment". Subscriptions are persisted through
+`savePushSubscriptionFn` (staff token → `requireStaff` re-verification →
+services/api `PushService.subscribe`); sign-out calls `unsubscribePushFn`.
+
+**HTTPS requirement:** PWA installability and web push require HTTPS in
+production (`localhost` is exempt for development).

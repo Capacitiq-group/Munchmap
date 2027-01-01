@@ -11,7 +11,10 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { PB_COLLECTIONS } from "@munchmap/types";
+import { PushService, pushSenderFromEnv } from "@munchmap/api";
+import type PocketBase from "pocketbase";
 import { GuardError, fnError, fnOk, num, parseJson, requireMembership, str, toFnError } from "./fn-kit.js";
+import { buildOrderStatusPushPayload } from "../lib/push-payload.js";
 
 const ORDER_STATUS_TRANSITIONS: Record<string, string[]> = {
   draft: ["submitted"],
@@ -32,6 +35,40 @@ const ORDER_STATUS_TRANSITIONS: Record<string, string[]> = {
 
 function canTransition(from: string, to: string): boolean {
   return (ORDER_STATUS_TRANSITIONS[from] ?? []).includes(to);
+}
+
+/**
+ * Real push send for customer-facing floor events (iteration-9).
+ *
+ * After a successful status update the champion (ordering user) gets one
+ * notification — "preparing" and "collected" only; every other status has
+ * no customer copy and sends nothing. The sender comes from pushSenderFromEnv:
+ * when VAPID_* env vars are unset it answers vapid_not_configured honestly
+ * (logged + written to notification_log via PushService), never throws, and
+ * a push failure NEVER fails the order update.
+ */
+async function sendOrderStatusPush(
+  suPb: PocketBase,
+  record: Record<string, unknown>,
+  status: string,
+): Promise<void> {
+  const payload = buildOrderStatusPushPayload({
+    status,
+    orderId: String(record.id ?? ""),
+    orderReference: str(record, "order_reference"),
+  });
+  const champion = str(record, "champion_user");
+  if (!payload || !champion) return;
+  try {
+    const push = new PushService(suPb, pushSenderFromEnv());
+    const result = await push.sendToUser(champion, `order.${status}`, payload);
+    const vapidHint = process.env.VAPID_PUBLIC_KEY ? "" : " (vapid_not_configured)";
+    console.log(
+      `[push] order ${str(record, "order_reference") || record.id} → ${status}: sent=${result.sent} failed=${result.failed}${result.noSubscription ? " no_subscription" : vapidHint}`,
+    );
+  } catch (error) {
+    console.warn("[push] order status push skipped:", error instanceof Error ? error.message : error);
+  }
 }
 
 const MAX_ITEMS_PER_TICKET = 60;
@@ -210,6 +247,11 @@ export const updateOrderStatusFn = createServerFn({ method: "POST" })
         });
         adjustmentId = adjustment.id;
       }
+
+      // Iteration-9 proof-of-path: one customer push per floor event
+      // ("preparing" / "collected"). Best-effort — never fails the update.
+      await sendOrderStatusPush(guard.suPb, record, data.status);
+
       return fnOk({ updated: true, status: data.status, adjustmentId });
     } catch (error) {
       if (error instanceof GuardError) return fnError(error.code, error.details);
