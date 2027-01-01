@@ -5135,6 +5135,110 @@
     "id": "gq2sy4x6kr4htnv"
   },
   {
+    "name": "website_leads",
+    "type": "base",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "select",
+        "name": "type",
+        "maxSelect": 1,
+        "values": [
+          "customer_waitlist",
+          "restaurant_application",
+          "contact"
+        ],
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "name",
+        "required": true,
+        "max": 120
+      },
+      {
+        "type": "email",
+        "name": "email",
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "phone",
+        "max": 32
+      },
+      {
+        "type": "text",
+        "name": "restaurant_name",
+        "max": 160
+      },
+      {
+        "type": "text",
+        "name": "area",
+        "max": 100
+      },
+      {
+        "type": "json",
+        "name": "cuisines"
+      },
+      {
+        "type": "text",
+        "name": "message",
+        "max": 2000
+      },
+      {
+        "type": "bool",
+        "name": "consent",
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "source",
+        "max": 40
+      },
+      {
+        "type": "select",
+        "name": "status",
+        "maxSelect": 1,
+        "values": [
+          "new",
+          "contacted",
+          "closed"
+        ],
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "ip_hash",
+        "max": 80
+      },
+      {
+        "type": "text",
+        "name": "user_agent",
+        "max": 300
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE INDEX idx_website_leads_ip_created ON website_leads (ip_hash, created)",
+      "CREATE INDEX idx_website_leads_type_status ON website_leads (type, status)"
+    ],
+    "id": "h6vzwuebwogg1t8"
+  },
+  {
     "name": "delivery_jobs",
     "type": "base",
     "listRule": "@request.auth.id != \"\" && @collection.restaurant_members:m.restaurant ?= restaurant_ref && @collection.restaurant_members:m.user ?= @request.auth.id && @collection.restaurant_members:m.status ?= \"active\"",

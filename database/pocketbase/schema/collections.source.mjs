@@ -1761,6 +1761,42 @@ export const collections = [
     ],
   },
 
+  {
+    name: "website_leads",
+    type: "base",
+    // Marketing-site intake (waitlist, restaurant applications, contact
+    // messages). ALL rules are null — including create — so the public
+    // website can never write directly: leads are created ONLY through the
+    // website app's server functions with the superuser client, which apply
+    // validation, a 5/hour per ip_hash rate limit and duplicate-window
+    // checks first. Reads/status changes are staff operations (apps/admin).
+    listRule: null,
+    viewRule: null,
+    createRule: null,
+    updateRule: null,
+    deleteRule: null,
+    fields: [
+      select("type", ["customer_waitlist", "restaurant_application", "contact"], { required: true }),
+      text("name", { required: true, max: 120 }),
+      email("email", { required: true }),
+      text("phone", { max: 32 }),
+      text("restaurant_name", { max: 160 }),
+      text("area", { max: 100 }),
+      json("cuisines"),
+      text("message", { max: 2000 }),
+      bool("consent", { required: true }),
+      text("source", { max: 40 }),
+      select("status", ["new", "contacted", "closed"], { required: true }),
+      // Abuse-protection metadata (salted hash — never the raw IP).
+      text("ip_hash", { max: 80 }),
+      text("user_agent", { max: 300 }),
+    ],
+    indexes: [
+      "CREATE INDEX idx_website_leads_ip_created ON website_leads (ip_hash, created)",
+      "CREATE INDEX idx_website_leads_type_status ON website_leads (type, status)",
+    ],
+  },
+
   // ============================= DELIVERY ================================
 
   {

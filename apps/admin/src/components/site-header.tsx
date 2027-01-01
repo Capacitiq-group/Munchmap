@@ -11,6 +11,7 @@ const LINKS = [
   { to: "/reports", label: "Reports" },
   { to: "/abuse-appeals", label: "Abuse appeals" },
   { to: "/support", label: "Support" },
+  { to: "/leads", label: "Leads" },
   { to: "/users", label: "Users" },
   { to: "/fee-report", label: "Fee report" },
   { to: "/champion-credits", label: "Champion credits" },
