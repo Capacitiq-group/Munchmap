@@ -1,0 +1,94 @@
+@source ".";
+
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --font-sans: "Montserrat", sans-serif;
+  --font-serif: "Montserrat", sans-serif;
+  --font-mono: "Montserrat", sans-serif;
+  --font-display: "Bebas Neue", sans-serif;
+
+  --color-white: #F5F5F0;
+  --color-black: #0A1045;
+  --color-brand: #FF4000;
+  --color-brand-dark: #0A1045;
+  --color-brand-soft: color-mix(in srgb, #FF4000 12%, #F5F5F0);
+  --color-lime: #FF4000;
+  --color-cream: #F5F5F0;
+
+  --color-stone-50: color-mix(in srgb, #0A1045 3%, #F5F5F0);
+  --color-stone-100: color-mix(in srgb, #0A1045 7%, #F5F5F0);
+  --color-stone-200: color-mix(in srgb, #0A1045 14%, #F5F5F0);
+  --color-stone-300: color-mix(in srgb, #0A1045 24%, #F5F5F0);
+  --color-stone-400: color-mix(in srgb, #0A1045 60%, #F5F5F0);
+  --color-stone-500: color-mix(in srgb, #0A1045 72%, #F5F5F0);
+  --color-stone-600: color-mix(in srgb, #0A1045 82%, #F5F5F0);
+  --color-stone-700: color-mix(in srgb, #0A1045 90%, #F5F5F0);
+  --color-stone-800: #0A1045;
+  --color-stone-900: #0A1045;
+  --color-stone-950: #0A1045;
+  --color-neutral-400: var(--color-stone-400);
+
+  /* success and info use the navy scale */
+  --color-green-50: var(--color-stone-50);
+  --color-green-100: var(--color-stone-100);
+  --color-green-200: var(--color-stone-200);
+  --color-green-300: var(--color-stone-300);
+  --color-green-600: #0A1045;
+  --color-green-700: #0A1045;
+  --color-green-800: #0A1045;
+  --color-green-900: #0A1045;
+  --color-green-950: #0A1045;
+  --color-emerald-50: var(--color-stone-50);
+  --color-emerald-100: var(--color-stone-100);
+  --color-emerald-200: var(--color-stone-200);
+  --color-emerald-300: var(--color-stone-300);
+  --color-emerald-500: #0A1045;
+  --color-emerald-600: #0A1045;
+  --color-emerald-700: #0A1045;
+  --color-emerald-800: #0A1045;
+  --color-emerald-900: #0A1045;
+  --color-blue-100: var(--color-stone-100);
+  --color-blue-800: #0A1045;
+  --color-sky-50: var(--color-stone-50);
+  --color-sky-100: var(--color-stone-100);
+  --color-sky-200: var(--color-stone-200);
+  --color-sky-800: #0A1045;
+  --color-sky-900: #0A1045;
+  --color-indigo-100: var(--color-stone-100);
+  --color-indigo-200: var(--color-stone-200);
+  --color-indigo-500: #0A1045;
+  --color-indigo-800: #0A1045;
+  --color-indigo-900: #0A1045;
+
+  /* warnings and errors use the orange scale */
+  --color-red-50: color-mix(in srgb, #FF4000 8%, #F5F5F0);
+  --color-red-100: color-mix(in srgb, #FF4000 15%, #F5F5F0);
+  --color-red-200: color-mix(in srgb, #FF4000 28%, #F5F5F0);
+  --color-red-300: color-mix(in srgb, #FF4000 45%, #F5F5F0);
+  --color-red-400: color-mix(in srgb, #FF4000 75%, #F5F5F0);
+  --color-red-500: #FF4000;
+  --color-red-600: #FF4000;
+  --color-red-700: color-mix(in srgb, #FF4000 70%, #0A1045);
+  --color-red-800: color-mix(in srgb, #FF4000 55%, #0A1045);
+  --color-red-900: color-mix(in srgb, #FF4000 40%, #0A1045);
+  --color-red-950: color-mix(in srgb, #FF4000 25%, #0A1045);
+  --color-amber-50: var(--color-red-50);
+  --color-amber-100: var(--color-red-100);
+  --color-amber-200: var(--color-red-200);
+  --color-amber-300: var(--color-red-300);
+  --color-amber-500: #FF4000;
+  --color-amber-600: #FF4000;
+  --color-amber-700: var(--color-red-700);
+  --color-amber-800: var(--color-red-800);
+  --color-amber-900: var(--color-red-900);
+  --color-amber-950: var(--color-red-950);
+}
+
+@layer base {
+  html, body { margin: 0; background: #F5F5F0; color: #0A1045; font-family: var(--font-sans); }
+  h1, h2, h3 { font-family: var(--font-display); font-synthesis: none; letter-spacing: 0.02em; }
+}
+
+.font-display { font-family: var(--font-display); font-synthesis: none; }
+.tabular { font-variant-numeric: tabular-nums; }
