@@ -189,185 +189,213 @@
     "bytes": 10559
   },
   {
-    "app": "restaurant",
-    "name": "dashboard",
-    "ok": true,
-    "note": "auth: owner@numo.demo via UI login",
-    "bytes": 10862
-  },
-  {
-    "app": "restaurant",
-    "name": "orders",
-    "ok": true,
-    "note": "",
-    "bytes": 25486
-  },
-  {
-    "app": "restaurant",
-    "name": "kds",
-    "ok": true,
-    "note": "6 live orders in KDS states",
-    "bytes": 12841
-  },
-  {
-    "app": "restaurant",
-    "name": "menu",
-    "ok": true,
-    "note": "",
-    "bytes": 17284
-  },
-  {
-    "app": "restaurant",
-    "name": "website-editor",
-    "ok": true,
-    "note": "",
-    "bytes": 38510
-  },
-  {
-    "app": "restaurant",
-    "name": "settings",
-    "ok": true,
-    "note": "",
-    "bytes": 15202
-  },
-  {
-    "app": "restaurant",
-    "name": "billing-subscription",
-    "ok": true,
-    "note": "",
-    "bytes": 15008
-  },
-  {
-    "app": "restaurant",
-    "name": "promotions",
-    "ok": true,
-    "note": "",
-    "bytes": 12857
-  },
-  {
-    "app": "restaurant",
-    "name": "reviews",
-    "ok": true,
-    "note": "",
-    "bytes": 11928
-  },
-  {
-    "app": "restaurant",
-    "name": "counter",
-    "ok": true,
-    "note": "",
-    "bytes": 13524
-  },
-  {
-    "app": "restaurant",
-    "name": "staff",
-    "ok": true,
-    "note": "",
-    "bytes": 12416
-  },
-  {
     "app": "admin",
     "name": "login",
     "ok": true,
     "note": "",
-    "bytes": 7100
+    "bytes": 7354
   },
   {
     "app": "admin",
     "name": "dashboard",
     "ok": true,
     "note": "auth: staff@numo.demo via UI login",
-    "bytes": 8202
+    "bytes": 8307
   },
   {
     "app": "admin",
     "name": "leads",
     "ok": true,
     "note": "3 seeded website leads",
-    "bytes": 10727
+    "bytes": 10805
   },
   {
     "app": "admin",
     "name": "refunds",
     "ok": true,
     "note": "",
-    "bytes": 9409
+    "bytes": 9748
   },
   {
     "app": "admin",
     "name": "users",
     "ok": true,
     "note": "",
-    "bytes": 10506
+    "bytes": 10807
   },
   {
     "app": "admin",
     "name": "fee-report",
     "ok": true,
     "note": "",
-    "bytes": 8577
+    "bytes": 8716
   },
   {
     "app": "admin",
     "name": "reports",
     "ok": true,
     "note": "",
-    "bytes": 7850
+    "bytes": 7961
   },
   {
     "app": "admin",
     "name": "subscriptions",
     "ok": true,
     "note": "",
-    "bytes": 7306
+    "bytes": 7442
   },
   {
     "app": "admin",
     "name": "restaurants-detail",
     "ok": true,
     "note": "demo-kitchen detail",
-    "bytes": 14498
+    "bytes": 14811
   },
   {
     "app": "admin",
     "name": "vouchers-promotions",
     "ok": true,
     "note": "",
-    "bytes": 7931
+    "bytes": 8071
   },
   {
     "app": "admin",
     "name": "credits-dashboard",
     "ok": true,
     "note": "",
-    "bytes": 8953
+    "bytes": 9097
   },
   {
     "app": "admin",
     "name": "disputes",
     "ok": true,
     "note": "",
-    "bytes": 10306
+    "bytes": 7545
   },
   {
     "app": "admin",
     "name": "abuse-appeals",
     "ok": true,
     "note": "",
-    "bytes": 6849
+    "bytes": 6985
   },
   {
     "app": "admin",
     "name": "support",
     "ok": true,
     "note": "",
-    "bytes": 10111
+    "bytes": 10234
   },
   {
     "app": "admin",
     "name": "champion-credits",
     "ok": true,
     "note": "",
-    "bytes": 8081
+    "bytes": 8198
+  },
+  {
+    "app": "admin",
+    "name": "templates",
+    "ok": true,
+    "note": "",
+    "bytes": 9064
+  },
+  {
+    "app": "restaurant",
+    "name": "dashboard",
+    "ok": true,
+    "note": "auth: owner@numo.demo via UI login",
+    "bytes": 10202
+  },
+  {
+    "app": "restaurant",
+    "name": "orders",
+    "ok": true,
+    "note": "",
+    "bytes": 11923
+  },
+  {
+    "app": "restaurant",
+    "name": "kds",
+    "ok": true,
+    "note": "6 live orders in KDS states",
+    "bytes": 11015
+  },
+  {
+    "app": "restaurant",
+    "name": "menu",
+    "ok": true,
+    "note": "",
+    "bytes": 14204
+  },
+  {
+    "app": "restaurant",
+    "name": "website-editor",
+    "ok": true,
+    "note": "",
+    "bytes": 38162
+  },
+  {
+    "app": "restaurant",
+    "name": "settings",
+    "ok": true,
+    "note": "",
+    "bytes": 12644
+  },
+  {
+    "app": "restaurant",
+    "name": "billing-subscription",
+    "ok": true,
+    "note": "",
+    "bytes": 14616
+  },
+  {
+    "app": "restaurant",
+    "name": "promotions",
+    "ok": true,
+    "note": "",
+    "bytes": 12180
+  },
+  {
+    "app": "restaurant",
+    "name": "reviews",
+    "ok": true,
+    "note": "",
+    "bytes": 9386
+  },
+  {
+    "app": "restaurant",
+    "name": "counter",
+    "ok": true,
+    "note": "",
+    "bytes": 12049
+  },
+  {
+    "app": "restaurant",
+    "name": "staff",
+    "ok": true,
+    "note": "",
+    "bytes": 11753
+  },
+  {
+    "app": "restaurant",
+    "name": "tables",
+    "ok": true,
+    "note": "",
+    "bytes": 10693
+  },
+  {
+    "app": "restaurant",
+    "name": "waiter",
+    "ok": true,
+    "note": "",
+    "bytes": 12478
+  },
+  {
+    "app": "restaurant",
+    "name": "marketing-templates",
+    "ok": true,
+    "note": "",
+    "bytes": 8647
   }
 ]
