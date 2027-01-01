@@ -60,7 +60,7 @@ export function DashboardPage() {
         <Card className="text-center">
           <h1 className="text-xl font-semibold text-stone-800">NUMO staff console</h1>
           <p className="mt-2 text-sm text-stone-500">Sign in to work the verification queue.</p>
-          <Link to="/login" className="mt-4 inline-block text-sm font-medium text-brand hover:underline">
+          <Link to="/login" className="mt-4 inline-block text-sm font-medium text-[#FF4000] hover:underline">
             Go to sign-in
           </Link>
         </Card>
@@ -80,7 +80,7 @@ export function DashboardPage() {
             className={`rounded-full px-3 py-1.5 text-sm transition ${
               status === tab.value
                 ? "bg-brand text-white"
-                : "border border-stone-300 bg-white text-stone-700 hover:border-brand"
+                : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
             }`}
           >
             {tab.label}
@@ -110,7 +110,7 @@ export function DashboardPage() {
                   <Link
                     to="/restaurants/$id"
                     params={{ id: row.id }}
-                    className="font-medium text-brand hover:underline"
+                    className="font-medium text-[#FF4000] hover:underline"
                   >
                     {row.name}
                   </Link>

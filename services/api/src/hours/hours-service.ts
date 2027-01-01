@@ -39,13 +39,14 @@ export function parseTimeToMinutes(value: string): number | null {
  * Africa/Johannesburg — UTC+2, no DST). Special hours override regular hours
  * on their date. No hours rows at all → open (documented default).
  */
+/** Iteration-11 §4.1: timezone offset from marketConfig (default UTC+2 for ZA). */
 export function computeIsCurrentlyOpen(
   hours: DayHours[],
   specialDays: SpecialDay[],
   now: Date = new Date(),
+  timezoneOffsetMinutes: number = 120,
 ): { open: boolean; source: "special_open" | "special_closed" | "regular" | "unconfigured"; reason: string } {
-  // Johannesburg = UTC+2 always.
-  const jhb = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+  const jhb = new Date(now.getTime() + timezoneOffsetMinutes * 60 * 1000);
   const dayOfWeek = jhb.getUTCDay();
   const minutesNow = jhb.getUTCHours() * 60 + jhb.getUTCMinutes();
   const todayIso = jhb.toISOString().slice(0, 10);

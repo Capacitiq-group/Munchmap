@@ -180,6 +180,8 @@ export const fetchPublicRestaurantFn = createServerFn({ method: "GET" })
       dineInEnabled: Boolean(record.dine_in_enabled),
       payAtTillEnabled: Boolean(record.pay_at_till_enabled),
       cashAtTillEnabled: Boolean(record.cash_at_till_enabled),
+    busyMode: Boolean(record.busy_mode),
+    busyModeSetAt: record.busy_mode_set_at ? String(record.busy_mode_set_at) : undefined,
     };
     // Full busy-window logic only needs the record; recompute precisely.
     const busyUntil = record.busy_until ? new Date(String(record.busy_until)).getTime() : NaN;

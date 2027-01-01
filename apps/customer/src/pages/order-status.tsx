@@ -230,7 +230,7 @@ function OrderCard({
     <Card className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="font-mono font-semibold text-brand">{order.orderReference}</div>
+          <div className="font-mono font-semibold text-[#FF4000]">{order.orderReference}</div>
           <div className="text-sm text-stone-600">
             {order.restaurantName} · {order.isCollection ? "Collection" : "Delivery"}
             {order.submittedAt ? ` · ${new Date(order.submittedAt).toLocaleString()}` : ""}
@@ -240,7 +240,7 @@ function OrderCard({
       </div>
 
       {order.isCollection && order.collectionReference ? (
-        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-brand">
+        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-[#FF4000]">
           Collection reference: <span className="font-mono font-bold">{order.collectionReference}</span>
         </p>
       ) : null}
@@ -270,7 +270,7 @@ function OrderCard({
             : null}
         <div className="mt-1 flex items-center justify-between border-t border-stone-200 pt-2 font-semibold">
           <span className="text-stone-800">Total</span>
-          <Money cents={order.orderTotalCents} className="text-brand" />
+          <Money cents={order.orderTotalCents} className="text-[#FF4000]" />
         </div>
       </div>
 

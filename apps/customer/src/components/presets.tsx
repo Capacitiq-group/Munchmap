@@ -10,16 +10,16 @@
  * document on every template. Only the VISUAL arrangement differs:
  *
  *  - editorial:    photo-led destination-restaurant feel. Asymmetric collage
- *                  hero (cover + gallery), lime #B8E62E chips/underlines,
+ *                  hero (cover + gallery), lime #FF4000 chips/underlines,
  *                  serif display headings, cuisine filter chips near the top,
  *                  hearts on menu items, "Local Favourites" tagline strip,
  *                  generous whitespace.
- *  - menu_first:   cream #F6F1E7 takeaway feel. Hero photo with an
+ *  - menu_first:   cream #F5F5F0 takeaway feel. Hero photo with an
  *                  OVERLAPPING serif review-quote card, CTAs prominent at
  *                  the top, collapsible categories, dish rows.
  *  - gallery:      café/bakery feel. Dense 5x2 photo grid filling the top,
  *                  name/logo + quick actions BELOW the grid, then menu.
- *  - contemporary: modern fast-casual. Full-bleed dark #161616 hero with a
+ *  - contemporary: modern fast-casual. Full-bleed dark #0A1045 hero with a
  *                  big serif brand-statement overlay, one-large-two-stacked
  *                  image arrangement, high-contrast buttons, bold menu cards.
  *
@@ -33,7 +33,7 @@
  */
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Money, formatZar } from "@numo/ui";
+import { Money, formatZar, PoweredBy } from "@numo/ui";
 import type { PublicRestaurantDto } from "@numo/types";
 import type {
   PublicGalleryImage,
@@ -154,6 +154,7 @@ function AllergenChipsPreset({ item, dark = false }: { item: PublicMenuItemWithA
           </span>
         ))
       )}
+      <PoweredBy className="mt-auto" />
     </div>
   );
 }
@@ -163,7 +164,7 @@ function AiChip({ dark = false }: { dark?: boolean }) {
     <span
       title="This restaurant discloses AI-generated media"
       className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${
-        dark ? "border-[#B8E62E] text-[#B8E62E]" : "border-[#B8E62E] bg-[#B8E62E]/10 text-[#0C453C]"
+        dark ? "border-[#FF4000] text-[#FF4000]" : "border-[#FF4000] bg-[#FF4000]/10 text-[#0A1045]"
       }`}
     >
       AI
@@ -183,7 +184,7 @@ function OpenBadgeChip({ status, dark = false }: { status: HoursStatusLike | nul
           ? dark
             ? "bg-stone-700 text-stone-300"
             : "bg-stone-300 text-stone-700"
-          : "bg-[#B8E62E] text-[#0C453C]"
+          : "bg-[#FF4000] text-[#0A1045]"
       }`}
     >
       {badge.label}
@@ -204,7 +205,7 @@ export function SpecialTodayBanner({
     <p
       data-special-today={message}
       className={`rounded-xl px-3 py-2 text-sm font-medium ${
-        dark ? "bg-stone-800 text-stone-200" : "bg-brand-soft text-brand"
+        dark ? "bg-stone-800 text-stone-200" : "bg-brand-soft text-[#FF4000]"
       }`}
     >
       {message}
@@ -255,17 +256,17 @@ function CtaCluster({ ctx, tone = "light" }: { ctx: PresetContext; tone?: "light
     light: {
       primary: `${base} bg-brand text-white hover:bg-brand-dark`,
       secondary: `${base} border border-stone-300 bg-white text-stone-700 hover:bg-stone-50`,
-      lime: `${base} bg-[#B8E62E] text-[#0C453C] hover:brightness-95`,
+      lime: `${base} bg-[#FF4000] text-[#0A1045] hover:brightness-95`,
     },
     cream: {
       primary: `${base} bg-brand text-white hover:bg-brand-dark`,
-      secondary: `${base} border border-[#0C453C]/25 bg-white text-[#0C453C] hover:bg-white/70`,
+      secondary: `${base} border border-[#0A1045]/25 bg-white text-[#0A1045] hover:bg-white/70`,
       lime: `${base} bg-brand text-white hover:bg-brand-dark`,
     },
     dark: {
-      primary: `${base} bg-[#B8E62E] text-[#161616] hover:brightness-95`,
+      primary: `${base} bg-[#FF4000] text-[#0A1045] hover:brightness-95`,
       secondary: `${base} border border-white/30 bg-transparent text-white hover:bg-white/10`,
-      lime: `${base} bg-white text-[#161616] hover:bg-stone-200`,
+      lime: `${base} bg-white text-[#0A1045] hover:bg-stone-200`,
     },
   } as const;
   const s = styles[tone];
@@ -327,7 +328,7 @@ function PromotionsSection({ ctx, dark = false }: { ctx: PresetContext; dark?: b
             <span
               key={p.code}
               className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-                dark ? "border-[#B8E62E]/50 text-[#B8E62E]" : "border-[#B8E62E] bg-[#B8E62E]/10 text-[#0C453C]"
+                dark ? "border-[#FF4000]/50 text-[#FF4000]" : "border-[#FF4000] bg-[#FF4000]/10 text-[#0A1045]"
               }`}
             >
               {p.code} — {p.label}
@@ -612,7 +613,7 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
               {collage[0] ? (
                 <img src={collage[0]!} alt={`${r.name} cover`} className="h-72 w-full object-cover md:h-full md:min-h-[420px]" />
               ) : (
-                <div className="flex h-72 items-center justify-center bg-gradient-to-br from-[#0C453C] to-[#B8E62E]/50 text-4xl font-serif text-white md:h-full">
+                <div className="flex h-72 items-center justify-center bg-gradient-to-br from-[#0A1045] to-[#FF4000]/50 text-4xl font-serif text-white md:h-full">
                   {r.name}
                 </div>
               )}
@@ -634,7 +635,7 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
             <div className="max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
                 {r.cuisines.slice(0, 3).map((c) => (
-                  <span key={c} className="rounded-full bg-[#B8E62E] px-2.5 py-0.5 text-xs font-bold text-[#0C453C]">
+                  <span key={c} className="rounded-full bg-[#FF4000] px-2.5 py-0.5 text-xs font-bold text-[#0A1045]">
                     {c}
                   </span>
                 ))}
@@ -651,7 +652,7 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
                   <a
                     key={c}
                     href={cuisineHref(c)}
-                    className="rounded-full border border-stone-300 px-3 py-1 text-xs font-medium text-stone-600 hover:border-[#B8E62E] hover:bg-[#B8E62E]/10"
+                    className="rounded-full border border-stone-300 px-3 py-1 text-xs font-medium text-stone-600 hover:border-[#FF4000] hover:bg-[#FF4000]/10"
                   >
                     {c} →
                   </a>
@@ -662,7 +663,7 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
               <ReportButton onClick={ctx.reportProfile} label="Report profile" />
             </div>
           </div>
-          <div className="mt-4 border-b-2 border-[#B8E62E] pb-4">
+          <div className="mt-4 border-b-2 border-[#FF4000] pb-4">
             <CtaCluster ctx={ctx} />
           </div>
         </Section>
@@ -672,9 +673,9 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
 
       {/* Editorial collection label strip — "Local Favourites" style tagline */}
       <div className="my-6 rounded-2xl bg-brand-soft px-6 py-5 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">NUMO collection</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FF4000]">NUMO collection</p>
         <p className="mt-1 font-serif text-2xl italic text-stone-800">A local favourite worth the trip</p>
-        <Link to="/discover/$collection" params={{ collection: "local_favourites" }} className="mt-2 inline-block text-sm font-medium text-brand underline underline-offset-4">
+        <Link to="/discover/$collection" params={{ collection: "local_favourites" }} className="mt-2 inline-block text-sm font-medium text-[#FF4000] underline underline-offset-4">
           See more Local Favourites →
         </Link>
       </div>
@@ -685,7 +686,7 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
           renderItem={(item) => (
             <div key={item.id} className="flex items-start justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-3">
               <div className="min-w-0">
-                <button type="button" onClick={() => ctx.openItem(item)} className="font-serif text-base font-semibold text-stone-800 hover:text-brand">
+                <button type="button" onClick={() => ctx.openItem(item)} className="font-serif text-base font-semibold text-stone-800 hover:text-[#FF4000]">
                   {item.name}
                 </button>
                 <p className="mt-0.5 text-sm text-stone-500">{item.description}</p>
@@ -697,7 +698,7 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
                   type="button"
                   disabled={ctx.closed}
                   onClick={() => ctx.addItem(item)}
-                  className="rounded-lg bg-[#B8E62E] px-3 py-1.5 text-sm font-semibold text-[#0C453C] hover:brightness-95 disabled:opacity-40"
+                  className="rounded-lg bg-[#FF4000] px-3 py-1.5 text-sm font-semibold text-[#0A1045] hover:brightness-95 disabled:opacity-40"
                 >
                   Add
                 </button>
@@ -728,11 +729,11 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
                         ) : null}
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-brand">
+                            <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-[#FF4000]">
                               {item.name}
                             </button>
                             {item.isFeatured ? (
-                              <span className="rounded-full bg-[#B8E62E] px-2 py-0.5 text-[11px] font-bold text-[#0C453C]">Featured</span>
+                              <span className="rounded-full bg-[#FF4000] px-2 py-0.5 text-[11px] font-bold text-[#0A1045]">Featured</span>
                             ) : null}
                           </div>
                           {item.description ? <p className="mt-0.5 text-sm text-stone-500">{item.description}</p> : null}
@@ -825,7 +826,7 @@ export function MenuFirstPreset({ ctx, orderPanel }: { ctx: PresetContext; order
   const heroImage = r.coverImageUrl ?? r.logoUrl ?? ctx.data.gallery[0]?.url;
 
   return (
-    <div data-preset="menu_first" className={`${presetRootClass("menu_first")} min-h-screen bg-[#F6F1E7] pb-16`}>
+    <div data-preset="menu_first" className={`${presetRootClass("menu_first")} min-h-screen bg-[#F5F5F0] pb-16`}>
       {/* HERO — cream, photo with OVERLAPPING review-quote card, CTAs on top */}
       {has("hero") ? (
         <Section id="hero" className="relative px-4 pt-6 sm:px-6">
@@ -834,7 +835,7 @@ export function MenuFirstPreset({ ctx, orderPanel }: { ctx: PresetContext; order
               {heroImage ? (
                 <img src={heroImage} alt={r.name} className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full items-center justify-center font-serif text-4xl text-[#0C453C]">{r.name}</div>
+                <div className="flex h-full items-center justify-center font-serif text-4xl text-[#0A1045]">{r.name}</div>
               )}
               <div className="absolute left-4 top-4 flex items-center gap-2">
                 <OpenBadgeChip status={ctx.hoursStatus} />
@@ -846,10 +847,10 @@ export function MenuFirstPreset({ ctx, orderPanel }: { ctx: PresetContext; order
             </div>
 
             {/* Overlapping quote card */}
-            <figure className="preset-menufirst-quote relative z-10 mx-auto -mt-16 max-w-xl rounded-2xl border border-[#0C453C]/10 bg-white p-5 shadow-lg">
+            <figure className="preset-menufirst-quote relative z-10 mx-auto -mt-16 max-w-xl rounded-2xl border border-[#0A1045]/10 bg-white p-5 shadow-lg">
               <blockquote className="font-serif text-lg italic leading-snug text-stone-800">“{quote.text}”</blockquote>
               <figcaption className="mt-3 flex items-center gap-2">
-                <AvatarInitials name={r.name} className="h-8 w-8 bg-[#B8E62E] text-[#0C453C]" />
+                <AvatarInitials name={r.name} className="h-8 w-8 bg-[#FF4000] text-[#0A1045]" />
                 <span className="text-sm font-medium text-amber-600">★ {r.averageRating.toFixed(1)}</span>
                 <span className="text-xs text-stone-500">({r.reviewCount} reviews)</span>
                 <span className="ml-auto text-[11px] font-semibold uppercase tracking-wide text-stone-400">{quote.attribution}</span>
@@ -897,9 +898,9 @@ export function MenuFirstPreset({ ctx, orderPanel }: { ctx: PresetContext; order
           <FeaturedDishesSection
             ctx={ctx}
             renderItem={(item) => (
-              <div key={item.id} className="flex items-center justify-between gap-4 rounded-xl border border-[#0C453C]/10 bg-white p-3">
+              <div key={item.id} className="flex items-center justify-between gap-4 rounded-xl border border-[#0A1045]/10 bg-white p-3">
                 <div className="min-w-0">
-                  <button type="button" onClick={() => ctx.openItem(item)} className="font-serif font-semibold text-stone-800 hover:text-brand">
+                  <button type="button" onClick={() => ctx.openItem(item)} className="font-serif font-semibold text-stone-800 hover:text-[#FF4000]">
                     {item.name}
                   </button>
                   <p className="text-sm text-stone-500">{item.description}</p>
@@ -955,7 +956,7 @@ export function MenuFirstPreset({ ctx, orderPanel }: { ctx: PresetContext; order
 /** Collapsible category with dish rows (thumbnail + name + description + price). */
 function MenuFirstCategory({ group, ctx }: { group: MenuCategoryGroup; ctx: PresetContext }) {
   return (
-    <details className="group overflow-hidden rounded-2xl border border-[#0C453C]/10 bg-white shadow-sm" open={true}>
+    <details className="group overflow-hidden rounded-2xl border border-[#0A1045]/10 bg-white shadow-sm" open={true}>
       <summary className="flex cursor-pointer items-center justify-between px-4 py-3 font-serif text-lg font-semibold text-stone-800">
         {group.name}
         <span className="text-sm font-normal text-stone-400 group-open:hidden">Show ({group.items.length})</span>
@@ -971,7 +972,7 @@ function MenuFirstCategory({ group, ctx }: { group: MenuCategoryGroup; ctx: Pres
                 </button>
               ) : null}
               <div className="min-w-0">
-                <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-brand">
+                <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-[#FF4000]">
                   {item.name}
                 </button>
                 {item.description ? <p className="text-sm text-stone-500">{item.description}</p> : null}
@@ -1091,7 +1092,7 @@ export function GalleryPreset({ ctx, orderPanel }: { ctx: PresetContext; orderPa
                     </button>
                   ) : null}
                   <div className="min-w-0">
-                    <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-brand">
+                    <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-[#FF4000]">
                       {item.name}
                     </button>
                     <p className="truncate text-sm text-stone-500">{item.description}</p>
@@ -1132,7 +1133,7 @@ export function GalleryPreset({ ctx, orderPanel }: { ctx: PresetContext; orderPa
                           </button>
                         ) : null}
                         <div className="min-w-0">
-                          <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-brand">
+                          <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-[#FF4000]">
                             {item.name}
                           </button>
                           {item.description ? <p className="truncate text-sm text-stone-500">{item.description}</p> : null}
@@ -1196,20 +1197,20 @@ export function ContemporaryPreset({ ctx, orderPanel }: { ctx: PresetContext; or
         : "Fast. Fresh. Properly made.";
 
   return (
-    <div data-preset="contemporary" className={`${presetRootClass("contemporary")} min-h-screen bg-[#161616] pb-16 text-stone-100`}>
+    <div data-preset="contemporary" className={`${presetRootClass("contemporary")} min-h-screen bg-[#0A1045] pb-16 text-stone-100`}>
       {/* Bold full-bleed DARK hero with big serif brand statement */}
       {has("hero") ? (
         <Section id="hero" className="preset-contemporary-hero relative">
-          <div className="relative min-h-[420px] overflow-hidden bg-[#161616]">
+          <div className="relative min-h-[420px] overflow-hidden bg-[#0A1045]">
             {r.coverImageUrl ? (
               <img src={r.coverImageUrl} alt={r.name} className="absolute inset-0 h-full w-full object-cover opacity-40" />
             ) : null}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#161616] via-[#161616]/60 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0A1045] via-[#0A1045]/60 to-transparent" />
             <div className="relative flex min-h-[420px] flex-col justify-end px-6 py-10 sm:px-10">
               <div className="flex flex-wrap items-center gap-2">
                 <OpenBadgeChip status={ctx.hoursStatus} dark={true} />
                 {ctx.aiBadge ? <AiChip dark={true} /> : null}
-                {r.city ? <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#B8E62E]">{r.city}</span> : null}
+                {r.city ? <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#FF4000]">{r.city}</span> : null}
               </div>
               <h1 className="mt-3 max-w-3xl font-serif text-5xl font-black leading-tight text-white sm:text-6xl">{r.name}</h1>
               <p className="mt-2 max-w-xl font-serif text-xl italic text-stone-200">{brandStatement}</p>
@@ -1257,7 +1258,7 @@ export function ContemporaryPreset({ ctx, orderPanel }: { ctx: PresetContext; or
             renderItem={(item) => (
               <div key={item.id} className="flex items-center justify-between gap-4 rounded-2xl bg-[#1f1f1f] p-4">
                 <div className="min-w-0">
-                  <button type="button" onClick={() => ctx.openItem(item)} className="font-serif text-lg font-bold text-white hover:text-[#B8E62E]">
+                  <button type="button" onClick={() => ctx.openItem(item)} className="font-serif text-lg font-bold text-white hover:text-[#FF4000]">
                     {item.name}
                   </button>
                   <p className="text-sm text-stone-400">{item.description}</p>
@@ -1269,7 +1270,7 @@ export function ContemporaryPreset({ ctx, orderPanel }: { ctx: PresetContext; or
                     type="button"
                     disabled={ctx.closed}
                     onClick={() => ctx.addItem(item)}
-                    className="rounded-lg bg-[#B8E62E] px-4 py-2 text-sm font-bold text-[#161616] hover:brightness-95 disabled:opacity-40"
+                    className="rounded-lg bg-[#FF4000] px-4 py-2 text-sm font-bold text-[#0A1045] hover:brightness-95 disabled:opacity-40"
                   >
                     Add
                   </button>
@@ -1286,12 +1287,12 @@ export function ContemporaryPreset({ ctx, orderPanel }: { ctx: PresetContext; or
             {ctx.groups.length === 0 ? <p className="mt-2 text-sm text-stone-500">The menu is not published yet.</p> : null}
             {ctx.groups.map((group) => (
               <div key={group.id} className="mt-5">
-                <h3 className="text-xs font-bold uppercase tracking-[0.25em] text-[#B8E62E]">{group.name}</h3>
+                <h3 className="text-xs font-bold uppercase tracking-[0.25em] text-[#FF4000]">{group.name}</h3>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   {group.items.map((item) => (
                     <div key={item.id} className="flex flex-col gap-2 rounded-2xl bg-[#1f1f1f] p-4">
                       <div className="flex items-start justify-between gap-3">
-                        <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-serif text-lg font-bold text-white hover:text-[#B8E62E]">
+                        <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-serif text-lg font-bold text-white hover:text-[#FF4000]">
                           {item.name}
                         </button>
                         <Money cents={item.priceCents} className="text-white" />
@@ -1315,7 +1316,7 @@ export function ContemporaryPreset({ ctx, orderPanel }: { ctx: PresetContext; or
                           disabled={ctx.closed}
                           title={ctx.closed ? "Currently closed" : undefined}
                           onClick={() => ctx.addItem(item)}
-                          className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-[#161616] hover:bg-stone-200 disabled:opacity-40"
+                          className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-[#0A1045] hover:bg-stone-200 disabled:opacity-40"
                         >
                           Add
                         </button>

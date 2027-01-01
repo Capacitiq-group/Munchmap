@@ -519,7 +519,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
               className={
                 "rounded-xl border-2 p-3 text-left transition " +
                 (draft.layoutPreset === preset
-                  ? "border-brand bg-emerald-50 dark:bg-stone-800"
+                  ? "border-[#FF4000] bg-emerald-50 dark:bg-stone-800"
                   : "border-stone-200 hover:border-stone-400 dark:border-stone-700")
               }
             >

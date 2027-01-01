@@ -125,7 +125,7 @@ features that arrive in a later build.
 ## PWA + web push (iteration-9)
 
 The restaurant portal is a PWA: `public/manifest.webmanifest` (name
-"NUMO Restaurants", theme `#0C453C`), `public/sw.js` (module service
+"NUMO Restaurants", theme `#0A1045`), `public/sw.js` (module service
 worker at `/sw.js`), `public/offline.html`, generated icons under
 `public/icons/`. Cache rules live in `public/pwa-shared.js` (imported by
 `sw.js` and by the vitest suite): app shell precached, static assets

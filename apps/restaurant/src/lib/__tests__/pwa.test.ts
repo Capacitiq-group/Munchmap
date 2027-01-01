@@ -20,7 +20,7 @@ describe("manifest.webmanifest", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.manifest.name).toBe("NUMO Restaurants");
-    expect(result.manifest.theme_color).toBe("#0C453C");
+    expect(result.manifest.theme_color).toBe("#0A1045");
     expect(result.manifest.background_color).toBe("#FFFFFF");
     expect(result.manifest.display).toBe("standalone");
     expect(result.manifest.start_url).toBe("/");
@@ -31,7 +31,7 @@ describe("manifest.webmanifest", () => {
       name: "NUMO Restaurants",
       short_name: "Restaurants",
       display: "browser",
-      theme_color: "#0C453C",
+      theme_color: "#0A1045",
       background_color: "#FFFFFF",
       icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
     });

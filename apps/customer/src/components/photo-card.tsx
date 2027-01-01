@@ -41,7 +41,7 @@ export function PhotoCard({
 
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
-      <div className="relative h-48 w-full bg-gradient-to-br from-[#0C453C] via-[#0a5a4b] to-[#B8E62E]/60">
+      <div className="relative h-48 w-full bg-gradient-to-br from-[#0A1045] via-[#0a5a4b] to-[#FF4000]/60">
         {restaurant.coverImageUrl ? (
           <img
             src={restaurant.coverImageUrl}
@@ -65,14 +65,14 @@ export function PhotoCard({
           </span>
         ) : null}
         {restaurant.collectionEnabled && restaurant.deliveryEnabled ? (
-          <span className="absolute bottom-3 left-3 rounded-full bg-[#B8E62E] px-2.5 py-1 text-xs font-semibold text-[#0C453C]">
+          <span className="absolute bottom-3 left-3 rounded-full bg-[#FF4000] px-2.5 py-1 text-xs font-semibold text-[#0A1045]">
             Delivery + Collection
           </span>
         ) : null}
       </div>
       <div className="flex flex-col gap-1 p-4">
         <div className="flex items-baseline justify-between gap-2">
-          <Link to={href} className="text-lg font-semibold text-[#0C453C] hover:underline">
+          <Link to={href} className="text-lg font-semibold text-[#0A1045] hover:underline">
             {restaurant.name}
           </Link>
           <span className="shrink-0 text-sm font-medium text-amber-600">

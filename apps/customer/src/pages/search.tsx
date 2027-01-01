@@ -73,7 +73,7 @@ export function SearchPage({ data }: { data: SearchLoaderData }) {
               className={`rounded-full px-3 py-1.5 text-sm transition ${
                 c.name === data.filters.cuisine
                   ? "bg-brand text-white"
-                  : "border border-stone-300 bg-white text-stone-700 hover:border-brand"
+                  : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
               }`}
             >
               {c.name}
@@ -113,7 +113,7 @@ export function SearchPage({ data }: { data: SearchLoaderData }) {
             name="q"
             defaultValue={data.filters.q ?? ""}
             placeholder="Search by name…"
-            className="w-full max-w-xs rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-brand"
+            className="w-full max-w-xs rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#FF4000]"
           />
           <select
             name="sort"

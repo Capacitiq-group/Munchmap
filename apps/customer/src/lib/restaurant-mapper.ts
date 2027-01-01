@@ -29,6 +29,8 @@ export interface RawRestaurantRecord {
   delivery_mode?: unknown;
   delivery_enabled?: unknown;
   collection_enabled?: unknown;
+  busy_mode?: unknown;
+  busy_mode_set_at?: unknown;
   delivery_price_cents?: unknown;
   estimated_preparation_minutes?: unknown;
   dine_in_enabled?: unknown;
@@ -70,6 +72,8 @@ export function mapPublicRestaurant(
     isOpen,
     deliveryEnabled: Boolean(record.delivery_enabled),
     collectionEnabled: Boolean(record.collection_enabled),
+    busyMode: Boolean(record.busy_mode),
+    busyModeSetAt: record.busy_mode_set_at ? String(record.busy_mode_set_at) : undefined,
     deliveryMode: String(record.delivery_mode ?? "collection") as PublicRestaurantDto["deliveryMode"],
     deliveryPriceCents: Number(record.delivery_price_cents ?? 0),
     estimatedPreparationMinutes: Number(record.estimated_preparation_minutes ?? 0),

@@ -181,12 +181,12 @@ export function GroupOrderPage({ orderId }: { orderId: string }) {
                 <div
                   key={p.participantId}
                   className={`rounded-lg border p-3 text-sm ${
-                    myParticipant?.participantId === p.participantId ? "border-[#B8E62E] bg-[#B8E62E]/10" : "border-stone-200"
+                    myParticipant?.participantId === p.participantId ? "border-[#FF4000] bg-[#FF4000]/10" : "border-stone-200"
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-stone-800">{p.displayName}</span>
-                    <Money cents={p.runningTotalCents} className="font-semibold text-brand" />
+                    <Money cents={p.runningTotalCents} className="font-semibold text-[#FF4000]" />
                   </div>
                   <p className="mt-1 text-xs text-stone-500">
                     {p.items.map((i) => `${i.quantity} × ${i.name}`).join(", ") || "Nothing yet"}
@@ -195,7 +195,7 @@ export function GroupOrderPage({ orderId }: { orderId: string }) {
               ))}
             </div>
             {myParticipant ? (
-              <p className="mt-3 rounded-lg bg-brand-soft px-3 py-2 text-sm text-brand">
+              <p className="mt-3 rounded-lg bg-brand-soft px-3 py-2 text-sm text-[#FF4000]">
                 Your running total: <Money cents={myParticipant.runningTotalCents} className="font-bold" />
               </p>
             ) : null}

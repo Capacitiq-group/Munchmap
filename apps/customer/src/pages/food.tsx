@@ -11,8 +11,8 @@ export function FoodPage({ data }: { data: FoodPageData }) {
     <main className="mx-auto max-w-5xl px-4 py-8">
       {data.hasSupply ? (
         <>
-          <header className="rounded-2xl bg-gradient-to-br from-[#0C453C] to-[#0a5a4b] px-6 py-10 text-white">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#B8E62E]">
+          <header className="rounded-2xl bg-gradient-to-br from-[#0A1045] to-[#0a5a4b] px-6 py-10 text-white">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#FF4000]">
               {data.cuisineName} in {data.area}
             </p>
             <h1 className="mt-1 text-3xl font-bold">
@@ -40,7 +40,7 @@ export function FoodPage({ data }: { data: FoodPageData }) {
               ? "Nothing here yet — no live kitchens for this cuisine in this area."
               : "Nothing here yet — that combination isn't on the map."}
           </p>
-          <Link to="/discover" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">
+          <Link to="/discover" className="mt-3 inline-block text-sm font-medium text-[#FF4000] hover:underline">
             Browse Discover
           </Link>
         </div>

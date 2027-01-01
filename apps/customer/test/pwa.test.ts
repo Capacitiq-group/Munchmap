@@ -28,7 +28,7 @@ describe("manifest.webmanifest", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.manifest.name).toBe("NUMO");
-    expect(result.manifest.theme_color).toBe("#0C453C");
+    expect(result.manifest.theme_color).toBe("#0A1045");
     expect(result.manifest.background_color).toBe("#FFFFFF");
     expect(result.manifest.display).toBe("standalone");
     expect(result.manifest.orientation).toBe("portrait");

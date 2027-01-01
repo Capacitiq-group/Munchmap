@@ -77,7 +77,7 @@ export function CollectPage({ orderId, code }: CollectPageProps) {
         ) : preview?.ok ? (
           <div className="mt-4 flex flex-col gap-3">
             <p className="text-sm text-stone-600">
-              Order <span className="font-mono font-semibold text-brand">{preview.orderReference}</span> —{" "}
+              Order <span className="font-mono font-semibold text-[#FF4000]">{preview.orderReference}</span> —{" "}
               {preview.restaurantName}
             </p>
             <div className="rounded-lg border border-stone-200 px-3 py-2 text-sm">

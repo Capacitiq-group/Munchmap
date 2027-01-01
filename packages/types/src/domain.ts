@@ -169,6 +169,9 @@ export interface PublicRestaurantDto {
   dineInEnabled: boolean;
   payAtTillEnabled: boolean;
   cashAtTillEnabled: boolean;
+  /** Busy Mode (iteration-11 §4.2): advisory banner + extended ETA. */
+  busyMode: boolean;
+  busyModeSetAt?: string;
 }
 
 /**

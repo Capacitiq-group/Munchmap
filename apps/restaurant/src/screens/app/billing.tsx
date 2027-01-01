@@ -270,7 +270,7 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
 
       <h2 className="mt-8 text-base font-semibold text-stone-900 dark:text-stone-100">Plans</h2>
       <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Card className="border-2 border-brand dark:border-emerald-600 dark:bg-stone-900">
+        <Card className="border-2 border-[#FF4000] dark:border-emerald-600 dark:bg-stone-900">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">{currentPlan.name}</p>
             <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">

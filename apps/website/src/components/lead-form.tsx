@@ -130,7 +130,7 @@ export function LeadForm({ form, fields, source, submitLabel, consentLabel, show
                 onChange={(e) => set(field, e.target.value)}
                 rows={5}
                 maxLength={2000}
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0C453C] focus:ring-1 focus:ring-[#0C453C]"
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045] focus:ring-1 focus:ring-[#0A1045]"
               />
             ) : (
               <input
@@ -139,7 +139,7 @@ export function LeadForm({ form, fields, source, submitLabel, consentLabel, show
                 onChange={(e) => set(field, e.target.value)}
                 required={required}
                 maxLength={field === "restaurant_name" ? 160 : 120}
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0C453C] focus:ring-1 focus:ring-[#0C453C]"
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045] focus:ring-1 focus:ring-[#0A1045]"
               />
             )}
           </label>
@@ -164,8 +164,8 @@ export function LeadForm({ form, fields, source, submitLabel, consentLabel, show
                   }
                   className={`rounded-full border px-3 py-1.5 text-xs transition ${
                     checked
-                      ? "border-brand bg-brand text-white"
-                      : "border-stone-300 bg-white text-stone-700 hover:border-brand"
+                      ? "border-[#FF4000] bg-brand text-white"
+                      : "border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
                   }`}
                 >
                   {name}
@@ -182,7 +182,7 @@ export function LeadForm({ form, fields, source, submitLabel, consentLabel, show
           <select
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0C453C] focus:ring-1 focus:ring-[#0C453C]"
+            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045] focus:ring-1 focus:ring-[#0A1045]"
           >
             {CONTACT_ROLES.map((r) => (
               <option key={r} value={r}>

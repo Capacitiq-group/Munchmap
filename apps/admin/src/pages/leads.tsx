@@ -51,7 +51,7 @@ function LeadDetail({ row, onChanged }: { row: LeadRow; onChanged: () => void })
           <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Contact</h3>
           <p className="mt-1 text-stone-800">{row.name}</p>
           <p>
-            <a href={`mailto:${row.email}`} className="text-brand hover:underline">
+            <a href={`mailto:${row.email}`} className="text-[#FF4000] hover:underline">
               {row.email}
             </a>
             {row.phone ? <span className="text-stone-600"> · {row.phone}</span> : null}
@@ -152,7 +152,7 @@ export function LeadsPage() {
               className={`rounded-full px-3 py-1.5 text-sm transition ${
                 typeFilter === f.value
                   ? "bg-brand text-white"
-                  : "border border-stone-300 bg-white text-stone-700 hover:border-brand"
+                  : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
               }`}
             >
               {f.label}
@@ -168,7 +168,7 @@ export function LeadsPage() {
               className={`rounded-full px-3 py-1.5 text-sm transition ${
                 statusFilter === f.value
                   ? "bg-brand text-white"
-                  : "border border-stone-300 bg-white text-stone-700 hover:border-brand"
+                  : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
               }`}
             >
               {f.label}
@@ -209,14 +209,14 @@ export function LeadsPage() {
                     <button
                       type="button"
                       onClick={() => setOpenId(openId === row.id ? null : row.id)}
-                      className="font-medium text-brand hover:underline"
+                      className="font-medium text-[#FF4000] hover:underline"
                     >
                       {row.name}
                     </button>
                     <div className="text-xs text-stone-500">{row.email}</div>
                     <div className="text-xs text-stone-400">
                       {openId === row.id ? "hide detail" : "view + triage"}
-                      {isNewLead(row.status, row.createdAt, now) ? <span className="ml-2 rounded-full bg-lime/40 px-2 py-0.5 text-[10px] font-semibold text-brand">FRESH</span> : null}
+                      {isNewLead(row.status, row.createdAt, now) ? <span className="ml-2 rounded-full bg-lime/40 px-2 py-0.5 text-[10px] font-semibold text-[#FF4000]">FRESH</span> : null}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-stone-600">

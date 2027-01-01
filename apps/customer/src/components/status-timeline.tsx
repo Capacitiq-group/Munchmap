@@ -24,7 +24,7 @@ export function StatusTimeline({ status, deliveryMode }: { status: string; deliv
               step.current
                 ? "bg-brand text-white"
                 : step.done
-                  ? "bg-brand-soft text-brand"
+                  ? "bg-brand-soft text-[#FF4000]"
                   : "border border-stone-300 bg-white text-stone-300"
             }`}
           >

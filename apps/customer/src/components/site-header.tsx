@@ -9,7 +9,7 @@ export function SiteHeader() {
   return (
     <header className="border-b border-stone-200 bg-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-        <Link to="/" className="text-lg font-bold tracking-tight text-brand">
+        <Link to="/" className="text-lg font-bold tracking-tight text-[#FF4000]">
           NUMO
         </Link>
         <nav className="flex items-center gap-1 text-sm">

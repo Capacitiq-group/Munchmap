@@ -142,7 +142,7 @@ documented rather than fixed:
 ## PWA + web push (iteration-9)
 
 The customer app is a PWA: `public/manifest.webmanifest` (name "NUMO",
-theme `#0C453C`, portrait), `public/sw.js` (module service worker served at
+theme `#0A1045`, portrait), `public/sw.js` (module service worker served at
 `/sw.js`), and `public/offline.html` (offline fallback for navigation
 failures). Icons are generated 192/512 PNGs plus maskable variants under
 `public/icons/`.

@@ -25,14 +25,14 @@ export function PlanCard({ plan, compact = false }: { plan: (typeof PLANS)[numbe
     <div
       data-plan={plan.id}
       className={`flex flex-col rounded-xl border bg-white p-6 ${
-        available ? "border-brand shadow-md" : "border-stone-200"
+        available ? "border-[#FF4000] shadow-md" : "border-stone-200"
       }`}
     >
       <div className="flex items-center justify-between">
-        <h3 className="font-display text-2xl font-bold text-brand">{plan.name}</h3>
+        <h3 className="font-display text-2xl font-bold text-[#FF4000]">{plan.name}</h3>
         <span
           className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-            available ? "bg-lime/30 text-brand" : "bg-stone-100 text-stone-500"
+            available ? "bg-lime/30 text-[#FF4000]" : "bg-stone-100 text-stone-500"
           }`}
         >
           {available ? "Available now" : "Coming soon"}
@@ -46,7 +46,7 @@ export function PlanCard({ plan, compact = false }: { plan: (typeof PLANS)[numbe
       <ul className={`mt-4 space-y-1.5 text-sm text-stone-600 ${compact ? "" : "flex-1"}`}>
         {plan.features.map((f) => (
           <li key={f} className="flex gap-2">
-            <span aria-hidden className="text-brand">✓</span>
+            <span aria-hidden className="text-[#FF4000]">✓</span>
             {f}
           </li>
         ))}
@@ -60,8 +60,8 @@ export function ForRestaurantsPage() {
     <main>
       <section className="bg-cream py-14">
         <div className="mx-auto max-w-4xl px-4 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-brand">For restaurants</p>
-          <h1 className="mt-3 font-display text-4xl font-bold text-brand sm:text-5xl">
+          <p className="text-sm font-semibold uppercase tracking-widest text-[#FF4000]">For restaurants</p>
+          <h1 className="mt-3 font-display text-4xl font-bold text-[#FF4000] sm:text-5xl">
             Your kitchen, every channel — one subscription, 0% commission.
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-stone-600">
@@ -73,11 +73,11 @@ export function ForRestaurantsPage() {
 
       {/* ------------------------------------------------------ features */}
       <section className="mx-auto max-w-6xl px-4 py-14">
-        <h2 className="font-display text-3xl font-bold text-brand">Everything in the box</h2>
+        <h2 className="font-display text-3xl font-bold text-[#FF4000]">Everything in the box</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
             <div key={f.title} className="rounded-xl border border-stone-200 bg-white p-5">
-              <h3 className="font-semibold text-brand">{f.title}</h3>
+              <h3 className="font-semibold text-[#FF4000]">{f.title}</h3>
               <p className="mt-2 text-sm text-stone-600">{f.body}</p>
             </div>
           ))}
@@ -87,10 +87,10 @@ export function ForRestaurantsPage() {
       {/* ------------------------------------------------- pricing cards */}
       <section className="bg-white py-14">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="font-display text-3xl font-bold text-brand">Simple monthly plans</h2>
+          <h2 className="font-display text-3xl font-bold text-[#FF4000]">Simple monthly plans</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {LOCKED_PLAN_ASSURANCES.map((a) => (
-              <p key={a} className="rounded-lg bg-brand-soft px-4 py-3 text-sm font-medium text-brand">
+              <p key={a} className="rounded-lg bg-brand-soft px-4 py-3 text-sm font-medium text-[#FF4000]">
                 {a}
               </p>
             ))}
@@ -109,7 +109,7 @@ export function ForRestaurantsPage() {
 
       {/* --------------------------------------------- application form */}
       <section className="mx-auto max-w-2xl px-4 py-14" id="apply">
-        <h2 className="font-display text-3xl font-bold text-brand">List your restaurant</h2>
+        <h2 className="font-display text-3xl font-bold text-[#FF4000]">List your restaurant</h2>
         <p className="mt-2 text-sm text-stone-600">
           Tell us about your kitchen — we review applications within two working days.
         </p>

@@ -38,10 +38,10 @@ tokens, HTML-stripped story). What actually differs:
 
 | Preset | Visual signature | Notes |
 |---|---|---|
-| **Editorial** | asymmetric photo-collage hero (cover + gallery), lime `#B8E62E` chips/underlines, serif display, cuisine filter chips at top, hearts on menu rows, "Local Favourites" tagline strip | destination-restaurant feel |
-| **Menu-first** | cream `#F6F1E7` page, hero photo with an OVERLAPPING review-quote card (real top review or rating summary — never fabricated), CTAs prominent up top, collapsible categories, thumbnail dish rows | takeaway/delivery feel |
+| **Editorial** | asymmetric photo-collage hero (cover + gallery), lime `#FF4000` chips/underlines, serif display, cuisine filter chips at top, hearts on menu rows, "Local Favourites" tagline strip | destination-restaurant feel |
+| **Menu-first** | cream `#F5F5F0` page, hero photo with an OVERLAPPING review-quote card (real top review or rating summary — never fabricated), CTAs prominent up top, collapsible categories, thumbnail dish rows | takeaway/delivery feel |
 | **Gallery** | dense ≤10-photo grid (5×2 desktop / 2-col mobile) filling the top; name + quick actions BELOW; then menu | café/bakery feel |
-| **Contemporary** | full-bleed dark `#161616` hero with big serif brand-statement overlay, one-large-two-stacked images, high-contrast buttons, bold card menu | fast-casual feel |
+| **Contemporary** | full-bleed dark `#0A1045` hero with big serif brand-statement overlay, one-large-two-stacked images, high-contrast buttons, bold card menu | fast-casual feel |
 
 Shared across all four (same semantics, SEO unchanged): `data-section` hooks for
 hero/story/featured_dishes/menu_categories/gallery/promotions/reviews/

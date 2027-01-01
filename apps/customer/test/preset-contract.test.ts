@@ -32,8 +32,8 @@ describe("resolveProfileDesign", () => {
   });
 
   it("accepts only safe hex brand tokens", () => {
-    const design = resolveProfileDesign({ brand_tokens: { accent: "#B8E62E", surface: "url(evil)" } });
-    expect(design.brandTokens).toEqual({ accent: "#B8E62E" });
+    const design = resolveProfileDesign({ brand_tokens: { accent: "#FF4000", surface: "url(evil)" } });
+    expect(design.brandTokens).toEqual({ accent: "#FF4000" });
   });
 
   it("strips the editor story markup", () => {

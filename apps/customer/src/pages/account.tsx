@@ -284,7 +284,7 @@ export function AccountPage() {
 
       <Card className="mt-4">
         <h2 className="text-lg font-semibold text-stone-800">Referral code</h2>
-        <p className="mt-2 font-mono text-xl font-bold text-brand">{referralCode || "—"}</p>
+        <p className="mt-2 font-mono text-xl font-bold text-[#FF4000]">{referralCode || "—"}</p>
         <p className="mt-1 text-xs text-stone-500">
           Friends who register with this code get matched to you when they place qualifying orders.
         </p>
@@ -300,7 +300,7 @@ export function AccountPage() {
                 setDraft(EMPTY_DRAFT);
                 setEditingAddress(true);
               }}
-              className="rounded-lg border border-brand px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand-soft"
+              className="rounded-lg border border-[#FF4000] px-3 py-1.5 text-sm font-medium text-[#FF4000] hover:bg-brand-soft"
             >
               Add address
             </button>
@@ -321,7 +321,7 @@ export function AccountPage() {
                 <p className="font-medium text-stone-800">
                   {a.label}
                   {a.isDefault ? (
-                    <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand">Default</span>
+                    <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-[#FF4000]">Default</span>
                   ) : null}
                 </p>
                 <p className="text-stone-500">
@@ -337,7 +337,7 @@ export function AccountPage() {
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {!a.isDefault ? (
-                  <button type="button" onClick={() => void makeDefault(a.id)} className="text-xs font-medium text-brand hover:underline">
+                  <button type="button" onClick={() => void makeDefault(a.id)} className="text-xs font-medium text-[#FF4000] hover:underline">
                     Set default
                   </button>
                 ) : null}
@@ -496,7 +496,7 @@ function PushEnableRow() {
               .then(setOutcome)
               .finally(() => setBusy(false));
           }}
-          className="shrink-0 rounded-lg border border-brand px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand-soft disabled:opacity-50"
+          className="shrink-0 rounded-lg border border-[#FF4000] px-3 py-1.5 text-sm font-medium text-[#FF4000] hover:bg-brand-soft disabled:opacity-50"
         >
           {busy ? "Enabling…" : "Enable"}
         </button>

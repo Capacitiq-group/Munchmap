@@ -216,13 +216,13 @@ function FilterSelect({
           value={value}
           placeholder={textPlaceholder}
           onChange={(e) => onChange(e.target.value)}
-          className="mt-1 w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm text-stone-800 outline-none focus:border-[#0C453C]"
+          className="mt-1 w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm text-stone-800 outline-none focus:border-[#0A1045]"
         />
       ) : (
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="mt-1 w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm text-stone-800 outline-none focus:border-[#0C453C]"
+          className="mt-1 w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm text-stone-800 outline-none focus:border-[#0A1045]"
         >
           {options.map((o) => (
             <option key={o.value} value={o.value}>

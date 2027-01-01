@@ -33,7 +33,7 @@ function RouteError({ error }: { error: unknown }) {
       <div className="rounded-xl border border-red-200 bg-white p-5">
         <h1 className="font-semibold text-red-700">Something went wrong</h1>
         <p className="mt-2 text-sm text-stone-600">{message}</p>
-        <Link to="/" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">
+        <Link to="/" className="mt-3 inline-block text-sm font-medium text-[#FF4000] hover:underline">
           Back home
         </Link>
       </div>
@@ -44,7 +44,7 @@ function RouteError({ error }: { error: unknown }) {
 function NotFound() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-16 text-center">
-      <h1 className="font-display text-5xl font-bold text-brand">404</h1>
+      <h1 className="font-display text-5xl font-bold text-[#FF4000]">404</h1>
       <p className="mt-3 text-sm text-stone-600">That page doesn't exist — the kitchen may have moved.</p>
       <Link to="/" className="mt-4 inline-block rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-dark">
         Back home
@@ -59,7 +59,7 @@ function RootDocument() {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme_color" content="#0C453C" />
+        <meta name="theme_color" content="#0A1045" />
         <HeadContent />
       </head>
       <body className="min-h-screen bg-cream text-stone-900">

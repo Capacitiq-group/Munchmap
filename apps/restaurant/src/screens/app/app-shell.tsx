@@ -63,7 +63,7 @@ export function AppShell({
   return (
     <div className="flex min-h-screen bg-stone-100 dark:bg-stone-950">
       <aside className="hidden w-60 shrink-0 flex-col border-r border-stone-200 bg-white px-4 py-6 dark:border-stone-800 dark:bg-stone-900 md:flex">
-        <Link to="/" className="px-2 text-lg font-bold tracking-tight text-brand dark:text-emerald-300">
+        <Link to="/" className="px-2 text-lg font-bold tracking-tight text-[#FF4000] dark:text-emerald-300">
           NUMO
         </Link>
         <p className="mb-6 px-2 text-xs uppercase tracking-wide text-stone-400 dark:text-stone-500">
@@ -95,7 +95,7 @@ export function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-stone-200 bg-white px-6 py-3 dark:border-stone-800 dark:bg-stone-900">
           <div className="md:hidden">
-            <Link to="/" className="font-bold text-brand dark:text-emerald-300">
+            <Link to="/" className="font-bold text-[#FF4000] dark:text-emerald-300">
               NUMO
             </Link>
           </div>

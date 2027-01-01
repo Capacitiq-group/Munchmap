@@ -68,7 +68,8 @@ function makeData(preset: LayoutPreset, overrides: Partial<PublicRestaurantPageD
     restaurant: {
       id: "r1", name: "The Kitchen", slug: "the-kitchen", description: "A destination kitchen.",
       city: "Cape Town", cuisines: ["Braai & Grills"], averageRating: 4.5, reviewCount: 12,
-      isOpen: true, deliveryEnabled: true, collectionEnabled: true, deliveryMode: "restaurant_courier",
+      isOpen: true,
+    busyMode: false, deliveryEnabled: true, collectionEnabled: true, deliveryMode: "restaurant_courier",
       deliveryPriceCents: 2500, estimatedPreparationMinutes: 25, dineInEnabled: true,
       payAtTillEnabled: false, cashAtTillEnabled: false,
       logoUrl: undefined, coverImageUrl: "https://img.example/cover.jpg",
@@ -160,7 +161,7 @@ describe("menu_first preset", () => {
   it("renders the cream takeaway layout with the overlapping quote card", () => {
     expect(html).toContain('data-preset="menu_first"');
     expect(html).toContain("preset-menufirst-quote");
-    expect(html).toContain("bg-[#F6F1E7]");
+    expect(html).toContain("bg-[#F5F5F0]");
   });
 
   it("leads with the menu (collapsible categories + dish rows) and no reservation CTA", () => {
@@ -190,7 +191,7 @@ describe("contemporary preset", () => {
   it("renders the full-bleed dark hero with the brand statement", () => {
     expect(html).toContain('data-preset="contemporary"');
     expect(html).toContain("preset-contemporary-hero");
-    expect(html).toContain("bg-[#161616]");
+    expect(html).toContain("bg-[#0A1045]");
     expect(html).toContain("Done properly."); // serif brand statement overlay
   });
 });

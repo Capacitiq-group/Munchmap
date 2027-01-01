@@ -20,7 +20,7 @@ export class ReviewError extends Error {
 /** Orders whose status qualifies for a review (locked: completed experiences). */
 export const REVIEWABLE_STATUSES = ["completed", "delivered", "collected"] as const;
 
-/** Author edit window (proposed 24h — confirmed as the default). */
+/** @deprecated use marketConfig.review_edit_window_hours via getMarketConfig(). Kept for backward compat. */
 export const REVIEW_EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 export interface CreateReviewInput {

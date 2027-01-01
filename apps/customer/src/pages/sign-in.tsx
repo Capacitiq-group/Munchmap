@@ -69,7 +69,7 @@ export function SignInPage() {
         </form>
         <p className="mt-4 text-sm text-stone-500">
           New here?{" "}
-          <a href="/register" className="font-medium text-brand hover:underline">
+          <a href="/register" className="font-medium text-[#FF4000] hover:underline">
             Create an account
           </a>
         </p>

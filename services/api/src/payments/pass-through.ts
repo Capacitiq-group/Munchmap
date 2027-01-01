@@ -36,6 +36,7 @@ export const PASS_THROUGH_DISCLOSURE_TEXT =
 export type PassThroughMethod = "card" | "eft" | "international";
 
 /** Paystack published rates (checkout ESTIMATE only; local ZA pricing). */
+/** @deprecated ZA seed values; runtime reads via marketConfig.processing_fee_pass_through.rates. */
 export const PUBLISHED_RATES: Record<PassThroughMethod, { percent: number; fixedCents: number }> = {
   card: { percent: 0.029, fixedCents: 100 },
   eft: { percent: 0.02, fixedCents: 0 },

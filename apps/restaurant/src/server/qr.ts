@@ -23,7 +23,7 @@ export const tableQrFn = createServerFn({ method: "POST" })
         type: "image/png",
         width: 320,
         margin: 2,
-        color: { dark: "#0C453C", light: "#FFFFFF" },
+        color: { dark: "#0A1045", light: "#FFFFFF" },
       });
       return { ok: true, dataUrl, targetUrl };
     } catch (error) {
@@ -50,7 +50,7 @@ export const tableQrSheetFn = createServerFn({ method: "POST" })
         out.push({
           id: t.id,
           label: String(t.label),
-          dataUrl: await QRCode.toDataURL(targetUrl, { type: "image/png", width: 320, margin: 2, color: { dark: "#0C453C", light: "#FFFFFF" } }),
+          dataUrl: await QRCode.toDataURL(targetUrl, { type: "image/png", width: 320, margin: 2, color: { dark: "#0A1045", light: "#FFFFFF" } }),
         });
       }
       return { ok: true, tables: out };

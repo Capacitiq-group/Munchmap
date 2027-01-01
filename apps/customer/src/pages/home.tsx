@@ -59,7 +59,7 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
                   <Link
                     to="/restaurant/$slug"
                     params={{ slug: data.lastCompletedOrder.restaurantSlug }}
-                    className="rounded-lg bg-[#B8E62E] px-4 py-2 text-sm font-semibold text-[#0C453C] hover:brightness-95"
+                    className="rounded-lg bg-[#FF4000] px-4 py-2 text-sm font-semibold text-[#0A1045] hover:brightness-95"
                   >
                     Order again
                   </Link>
@@ -139,9 +139,9 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
               key={c.slug}
               to="/discover"
               search={{ cuisineSlug: c.slug }}
-              className="group rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition hover:border-[#B8E62E] hover:shadow"
+              className="group rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition hover:border-[#FF4000] hover:shadow"
             >
-              <span className="block font-semibold text-stone-800 group-hover:text-brand">{c.name}</span>
+              <span className="block font-semibold text-stone-800 group-hover:text-[#FF4000]">{c.name}</span>
               <span className="mt-0.5 block text-xs text-stone-500">{c.blurb}</span>
             </Link>
           ))}
@@ -160,14 +160,14 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
             {data.deals.slice(0, 10).map((deal) => (
               <div
                 key={`${deal.kind}-${deal.code}`}
-                className="min-w-56 shrink-0 rounded-xl border border-[#B8E62E]/60 bg-white p-4 shadow-sm"
+                className="min-w-56 shrink-0 rounded-xl border border-[#FF4000]/60 bg-white p-4 shadow-sm"
               >
-                <span className="rounded-full bg-[#B8E62E]/30 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#0C453C]">
+                <span className="rounded-full bg-[#FF4000]/30 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#0A1045]">
                   {deal.kind === "promotion" ? "Restaurant promo" : "Voucher"}
                 </span>
                 <p className="mt-2 font-semibold text-stone-800">{deal.label}</p>
                 {deal.kind === "promotion" && deal.restaurantSlug ? (
-                  <Link to="/restaurant/$slug" params={{ slug: deal.restaurantSlug }} className="text-sm text-brand hover:underline">
+                  <Link to="/restaurant/$slug" params={{ slug: deal.restaurantSlug }} className="text-sm text-[#FF4000] hover:underline">
                     {deal.restaurantName}
                   </Link>
                 ) : (
@@ -208,13 +208,13 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
 function ActiveOrderCard({ order }: { order: HomeActiveOrder }) {
   const isCollection = order.deliveryMode === "collection";
   return (
-    <section className="rounded-2xl border-2 border-[#B8E62E] bg-white px-6 py-6 shadow">
+    <section className="rounded-2xl border-2 border-[#FF4000] bg-white px-6 py-6 shadow">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">Your active order</p>
           <h1 className="mt-0.5 text-2xl font-bold text-stone-800">
             {order.restaurantName}
-            <span className="ml-2 font-mono text-base font-semibold text-brand">{order.orderReference}</span>
+            <span className="ml-2 font-mono text-base font-semibold text-[#FF4000]">{order.orderReference}</span>
           </h1>
           <p className="mt-1 text-sm text-stone-500">
             {isCollection ? "Collection" : "Delivery"}
@@ -223,7 +223,7 @@ function ActiveOrderCard({ order }: { order: HomeActiveOrder }) {
         </div>
         <div className="flex flex-col items-end gap-2">
           <StatusBadge status={order.status} />
-          <Link to="/order-status" className="text-sm font-medium text-brand hover:underline">
+          <Link to="/order-status" className="text-sm font-medium text-[#FF4000] hover:underline">
             Track order
           </Link>
         </div>

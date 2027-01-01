@@ -148,6 +148,23 @@ export async function sendMeetMessages(
     const text = personalise
       ? personalise(name, body)
       : body.replace(/\{name\}/g, name);
+    // Email via Resend (§4.4): fire-and-forget, never blocks the message.
+    try {
+      const { sendEmail } = await import("../email/resend.js");
+      const { getResendConfig } = await import("../env.js");
+      const customerRow = await pb.collection(PB_COLLECTIONS.users).getOne(String(queueRow.customer), { requestKey: null });
+      const customerEmail = String(customerRow.email ?? "");
+      if (customerEmail) {
+        await sendEmail(getResendConfig(), {
+          to: customerEmail,
+          subject: `A restaurant sent you a message on NUMO`,
+          html: `<p>${text}</p>`,
+          text: text,
+        });
+      }
+    } catch {
+      // advisory
+    }
     await pb.collection(PB_COLLECTIONS.meetToConnectMessages).create({
       restaurant: restaurantId,
       customer: String(queueRow.customer),

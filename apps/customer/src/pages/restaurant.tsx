@@ -397,7 +397,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
           <div className="mt-3 flex items-center justify-between">
             <span className="text-sm text-stone-500">{cartItemCount(lines)} items</span>
             {cartRestoredToast ? (
-              <span role="status" data-cart-restored={cartRestoredToast} className="rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand">
+              <span role="status" data-cart-restored={cartRestoredToast} className="rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-[#FF4000]">
                 {cartRestoredToast}
               </span>
             ) : null}
@@ -500,7 +500,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                       setQuote(null);
                       setTimeout(() => void checkQuote(), 0);
                     }}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0C453C]"
+                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045]"
                   >
                     <option value="">Choose a saved address…</option>
                     {savedAddresses.map((a) => (
@@ -548,7 +548,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                 type="button"
                 onClick={() => void checkQuote()}
                 disabled={quoteLoading || !delivery.addressLine1.trim() || !delivery.city.trim()}
-                className="rounded-lg border border-brand px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand-soft disabled:opacity-50"
+                className="rounded-lg border border-[#FF4000] px-3 py-1.5 text-sm font-medium text-[#FF4000] hover:bg-brand-soft disabled:opacity-50"
               >
                 {quoteLoading ? "Getting quote…" : quote?.ok ? "Refresh delivery quote" : "Check delivery availability"}
               </button>
@@ -580,7 +580,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                       setCodeInput(p.code);
                       setDiscount(applyDiscountSelection(discount, { source: "code", code: p.code }));
                     }}
-                    className="rounded-full border border-[#B8E62E] px-3 py-1 text-xs font-medium text-[#0C453C] hover:bg-[#B8E62E]/20 disabled:opacity-40"
+                    className="rounded-full border border-[#FF4000] px-3 py-1 text-xs font-medium text-[#0A1045] hover:bg-[#FF4000]/20 disabled:opacity-40"
                   >
                     {p.code} — {p.label}
                   </button>
@@ -660,7 +660,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                   <span
                     title={data.hours!.openReason}
                     className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                      badge.grey ? "bg-stone-200 text-stone-600" : "bg-[#B8E62E] text-[#0C453C]"
+                      badge.grey ? "bg-stone-200 text-stone-600" : "bg-[#FF4000] text-[#0A1045]"
                     }`}
                   >
                     {badge.label}
@@ -708,7 +708,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
         <div className="pointer-events-none fixed inset-x-0 top-16 z-40 flex justify-center px-4">
           <span
             role="status"
-            className="rounded-full bg-[#161616] px-4 py-2 text-sm font-medium text-white shadow-lg"
+            className="rounded-full bg-[#0A1045] px-4 py-2 text-sm font-medium text-white shadow-lg"
           >
             {cartRestoredToast}
           </span>
@@ -805,7 +805,7 @@ function CheckoutResult({
           <h3 className="font-semibold text-stone-800">Order created — payment required</h3>
         </>
       )}
-      <p className="mt-1 font-mono text-lg font-bold text-brand">{result.orderReference}</p>
+      <p className="mt-1 font-mono text-lg font-bold text-[#FF4000]">{result.orderReference}</p>
       {/* Gap 1: what the server actually applied — kind badge + saving. */}
       {result.appliedDiscount ? (
         <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
@@ -813,7 +813,7 @@ function CheckoutResult({
             className={`rounded-full px-2 py-0.5 text-xs font-bold ${
               result.appliedDiscount.kind === "voucher"
                 ? "bg-indigo-100 text-indigo-800"
-                : "bg-[#B8E62E]/30 text-[#0C453C]"
+                : "bg-[#FF4000]/30 text-[#0A1045]"
             }`}
           >
             {result.appliedDiscount.kind === "voucher" ? "Voucher" : "Promotion"}
@@ -871,7 +871,7 @@ function CheckoutResult({
             ) : null}
             <div className="mt-2 flex items-center justify-between border-t border-stone-200 pt-2 font-semibold">
               <span>Total</span>
-              <Money cents={result.totals.orderTotalCents} className="text-brand" />
+              <Money cents={result.totals.orderTotalCents} className="text-[#FF4000]" />
             </div>
             {result.paystackSplit ? (
               <p className="mt-2 text-xs text-stone-400">
@@ -914,7 +914,7 @@ function PaymentResultCard({
     <Card className="border-stone-200">
       <h3 className="font-semibold text-stone-800">Redirecting to Paystack…</h3>
       {result.authorizationUrl ? (
-        <a href={result.authorizationUrl} className="mt-1 block break-all text-sm text-brand underline">
+        <a href={result.authorizationUrl} className="mt-1 block break-all text-sm text-[#FF4000] underline">
           {result.authorizationUrl}
         </a>
       ) : null}

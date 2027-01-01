@@ -60,7 +60,7 @@ export function RegisterScreen() {
         <FormActions>
           <a
             href="/auth/verify-email"
-            className="text-center text-sm font-medium text-brand dark:text-emerald-300"
+            className="text-center text-sm font-medium text-[#FF4000] dark:text-emerald-300"
           >
             Already confirmed? Go to sign-in
           </a>
@@ -76,7 +76,7 @@ export function RegisterScreen() {
       footer={
         <p>
           Already registered?{" "}
-          <a href="/auth/login" className="font-medium text-brand dark:text-emerald-300">
+          <a href="/auth/login" className="font-medium text-[#FF4000] dark:text-emerald-300">
             Sign in
           </a>
         </p>

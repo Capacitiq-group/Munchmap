@@ -93,7 +93,7 @@ export function CreditsPage() {
 
       <Card className="mt-6 text-center">
         <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">Balance</p>
-        <p className="mt-1 text-4xl font-bold text-brand" aria-busy={loading}>
+        <p className="mt-1 text-4xl font-bold text-[#FF4000]" aria-busy={loading}>
           {loading ? "…" : formatZar(balance)}
         </p>
         {active.length > 0 ? (

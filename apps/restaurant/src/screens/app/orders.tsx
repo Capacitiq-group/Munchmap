@@ -631,7 +631,7 @@ export function OrdersScreen({ data }: { data: OrdersListDto }) {
                     <td className="py-2 pr-4">
                       <button
                         type="button"
-                        className="font-mono text-xs text-stone-800 underline decoration-dotted hover:text-brand dark:text-stone-200"
+                        className="font-mono text-xs text-stone-800 underline decoration-dotted hover:text-[#FF4000] dark:text-stone-200"
                         onClick={() => openDrawer(order.id)}
                       >
                         {order.orderReference}

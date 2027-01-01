@@ -45,7 +45,7 @@ export function ForgotPasswordScreen() {
       footer={
         <p>
           Remembered it?{" "}
-          <a href="/auth/login" className="font-medium text-brand dark:text-emerald-300">
+          <a href="/auth/login" className="font-medium text-[#FF4000] dark:text-emerald-300">
             Back to sign-in
           </a>
         </p>

@@ -6,7 +6,7 @@ export function SiteFooter() {
     <footer className="border-t border-stone-200 bg-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
         <div>
-          <p className="font-display text-xl font-bold text-brand">NUMO</p>
+          <p className="font-display text-xl font-bold text-[#FF4000]">NUMO</p>
           <p className="mt-2 max-w-xs text-sm text-stone-600">
             Local food, fair to restaurants. A subscription, not a commission.
           </p>
@@ -14,23 +14,23 @@ export function SiteFooter() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">Explore</p>
           <ul className="mt-2 space-y-1 text-sm text-stone-600">
-            <li><Link to="/for-restaurants" className="hover:text-brand hover:underline">For restaurants</Link></li>
-            <li><Link to="/pricing" className="hover:text-brand hover:underline">Pricing</Link></li>
-            <li><Link to="/how-it-works" className="hover:text-brand hover:underline">How it works</Link></li>
-            <li><Link to="/waitlist" className="hover:text-brand hover:underline">Join the waitlist</Link></li>
-            <li><Link to="/contact" className="hover:text-brand hover:underline">Contact</Link></li>
+            <li><Link to="/for-restaurants" className="hover:text-[#FF4000] hover:underline">For restaurants</Link></li>
+            <li><Link to="/pricing" className="hover:text-[#FF4000] hover:underline">Pricing</Link></li>
+            <li><Link to="/how-it-works" className="hover:text-[#FF4000] hover:underline">How it works</Link></li>
+            <li><Link to="/waitlist" className="hover:text-[#FF4000] hover:underline">Join the waitlist</Link></li>
+            <li><Link to="/contact" className="hover:text-[#FF4000] hover:underline">Contact</Link></li>
           </ul>
         </div>
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">Legal &amp; contact</p>
           <ul className="mt-2 space-y-1 text-sm text-stone-600">
-            <li><Link to="/legal/terms" className="hover:text-brand hover:underline">Terms</Link></li>
-            <li><Link to="/legal/privacy" className="hover:text-brand hover:underline">Privacy</Link></li>
-            <li><Link to="/legal/paia" className="hover:text-brand hover:underline">PAIA</Link></li>
-            <li><Link to="/legal/refund" className="hover:text-brand hover:underline">Refund policy</Link></li>
-            <li><a href={`mailto:${contactEmail()}`} className="hover:text-brand hover:underline">{contactEmail()}</a></li>
-            <li><a href={`mailto:${supportEmail()}`} className="hover:text-brand hover:underline">{supportEmail()}</a></li>
-            <li><a href={`mailto:${privacyEmail()}`} className="hover:text-brand hover:underline">{privacyEmail()}</a></li>
+            <li><Link to="/legal/terms" className="hover:text-[#FF4000] hover:underline">Terms</Link></li>
+            <li><Link to="/legal/privacy" className="hover:text-[#FF4000] hover:underline">Privacy</Link></li>
+            <li><Link to="/legal/paia" className="hover:text-[#FF4000] hover:underline">PAIA</Link></li>
+            <li><Link to="/legal/refund" className="hover:text-[#FF4000] hover:underline">Refund policy</Link></li>
+            <li><a href={`mailto:${contactEmail()}`} className="hover:text-[#FF4000] hover:underline">{contactEmail()}</a></li>
+            <li><a href={`mailto:${supportEmail()}`} className="hover:text-[#FF4000] hover:underline">{supportEmail()}</a></li>
+            <li><a href={`mailto:${privacyEmail()}`} className="hover:text-[#FF4000] hover:underline">{privacyEmail()}</a></li>
           </ul>
         </div>
       </div>

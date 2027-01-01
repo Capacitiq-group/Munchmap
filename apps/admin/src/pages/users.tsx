@@ -91,7 +91,7 @@ function UserDetail({ row, onClose }: { row: UserRow; onClose: () => void }) {
   }
 
   return (
-    <Card className="border-brand/40">
+    <Card className="border-[#FF4000]/40">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-stone-800">
           {data?.user.name || row.name || "—"} <span className="text-sm font-normal text-stone-500">{row.email}</span>
@@ -315,7 +315,7 @@ export function UsersPage() {
                     <button
                       type="button"
                       onClick={() => setOpenUserId(openUserId === row.id ? null : row.id)}
-                      className="text-left font-medium text-brand hover:underline"
+                      className="text-left font-medium text-[#FF4000] hover:underline"
                     >
                       {row.email || "(no email)"}
                     </button>

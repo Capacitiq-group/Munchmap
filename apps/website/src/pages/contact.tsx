@@ -8,7 +8,7 @@ import { privacyEmail, supportEmail } from "../lib/site";
 export function ContactPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-14">
-      <h1 className="font-display text-4xl font-bold text-brand">Contact NUMO</h1>
+      <h1 className="font-display text-4xl font-bold text-[#FF4000]">Contact NUMO</h1>
       <p className="mt-2 text-sm text-stone-600">
         Questions about orders, listings or this policy? Send us a message.
       </p>
@@ -18,14 +18,14 @@ export function ContactPage() {
           href={`mailto:${supportEmail()}`}
           className="rounded-xl border border-stone-200 bg-white p-4 text-sm hover:shadow-sm"
         >
-          <span className="block font-semibold text-brand">Customer support</span>
+          <span className="block font-semibold text-[#FF4000]">Customer support</span>
           <span className="mt-1 block text-stone-600">{supportEmail()}</span>
         </a>
         <a
           href={`mailto:${privacyEmail()}`}
           className="rounded-xl border border-stone-200 bg-white p-4 text-sm hover:shadow-sm"
         >
-          <span className="block font-semibold text-brand">Privacy &amp; data requests</span>
+          <span className="block font-semibold text-[#FF4000]">Privacy &amp; data requests</span>
           <span className="mt-1 block text-stone-600">{privacyEmail()}</span>
         </a>
       </div>

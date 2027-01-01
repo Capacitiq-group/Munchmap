@@ -46,7 +46,7 @@ export function FavouritesPage() {
           favs.restaurants.map((r) => (
             <Card key={r.id} className="flex items-center justify-between py-3">
               <div>
-                <Link to="/restaurant/$slug" params={{ slug: r.slug }} className="font-medium text-brand hover:underline">
+                <Link to="/restaurant/$slug" params={{ slug: r.slug }} className="font-medium text-[#FF4000] hover:underline">
                   {r.name}
                 </Link>
                 {r.city ? <p className="text-xs text-stone-500">{r.city}</p> : null}
@@ -71,7 +71,7 @@ export function FavouritesPage() {
           favs.meals.map((m) => (
             <Card key={m.id} className="flex items-center justify-between py-3">
               <div>
-                <Link to="/restaurant/$slug" params={{ slug: m.restaurantSlug }} className="font-medium text-stone-800 hover:text-brand">
+                <Link to="/restaurant/$slug" params={{ slug: m.restaurantSlug }} className="font-medium text-stone-800 hover:text-[#FF4000]">
                   {m.name}
                 </Link>
                 <p className="text-xs text-stone-500">{m.restaurantName}</p>

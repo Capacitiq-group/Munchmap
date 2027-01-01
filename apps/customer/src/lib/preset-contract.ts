@@ -145,22 +145,22 @@ export const PRESET_THEME: Record<
 > = {
   editorial: {
     id: "editorial",
-    accent: "bg-[#B8E62E]",
-    accentText: "text-[#0C453C]",
+    accent: "bg-[#FF4000]",
+    accentText: "text-[#0A1045]",
     pageBg: "bg-white",
     display: "font-serif",
   },
   menu_first: {
     id: "menu_first",
-    accent: "bg-[#0C453C]",
-    accentText: "text-[#0C453C]",
-    pageBg: "bg-[#F6F1E7]",
+    accent: "bg-[#0A1045]",
+    accentText: "text-[#0A1045]",
+    pageBg: "bg-[#F5F5F0]",
     display: "font-serif",
   },
   gallery: {
     id: "gallery",
-    accent: "bg-[#B8E62E]",
-    accentText: "text-[#0C453C]",
+    accent: "bg-[#FF4000]",
+    accentText: "text-[#0A1045]",
     pageBg: "bg-stone-50",
     display: "font-sans",
   },
@@ -168,7 +168,7 @@ export const PRESET_THEME: Record<
     id: "contemporary",
     accent: "bg-white",
     accentText: "text-white",
-    pageBg: "bg-[#161616] text-stone-100",
+    pageBg: "bg-[#0A1045] text-stone-100",
     display: "font-serif",
   },
 };

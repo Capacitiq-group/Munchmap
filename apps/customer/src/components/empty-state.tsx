@@ -29,7 +29,7 @@ export function EmptyState({
     >
       <span
         aria-hidden={true}
-        className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-soft text-3xl text-brand"
+        className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-soft text-3xl text-[#FF4000]"
       >
         {glyph}
       </span>

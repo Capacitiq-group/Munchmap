@@ -42,7 +42,7 @@
 
 ## §3 PWA — per app ✅
 
-Each app has: `public/manifest.webmanifest` (customer portrait/#FFFFFF; admin #161616; all standalone, `#0C453C` theme, 192/512 + maskable icons), `sw.js` at root (app-shell precache, SWR static assets, network-first navigations with offline fallback, **`/api/` + server-fn + cross-origin NEVER cached**), `offline.html`, `pwa-shared.js` (cache rules shared between the worker AND the tests), generated icons, iOS meta tags, boot registration with "new version available — refresh" banner. Customer-only: beforeinstallprompt install banner with 30-day dismissal. HTTPS-required documented per app README. Bonus: `scripts/start.mjs` now serves `.webmanifest` with the correct content-type (installability requirement). Lighthouse installability itself requires an HTTPS-hosted origin — ⚠️ UNVERIFIED (artifact shape + served content-types verified).
+Each app has: `public/manifest.webmanifest` (customer portrait/#FFFFFF; admin #0A1045; all standalone, `#0A1045` theme, 192/512 + maskable icons), `sw.js` at root (app-shell precache, SWR static assets, network-first navigations with offline fallback, **`/api/` + server-fn + cross-origin NEVER cached**), `offline.html`, `pwa-shared.js` (cache rules shared between the worker AND the tests), generated icons, iOS meta tags, boot registration with "new version available — refresh" banner. Customer-only: beforeinstallprompt install banner with 30-day dismissal. HTTPS-required documented per app README. Bonus: `scripts/start.mjs` now serves `.webmanifest` with the correct content-type (installability requirement). Lighthouse installability itself requires an HTTPS-hosted origin — ⚠️ UNVERIFIED (artifact shape + served content-types verified).
 
 ## §4 Push — infrastructure + events ✅
 

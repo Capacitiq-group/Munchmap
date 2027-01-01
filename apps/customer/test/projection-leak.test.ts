@@ -56,6 +56,8 @@ describe("public projection never leaks private fields", () => {
         "logoUrl",
         "coverImageUrl",
         "averageRating",
+      "busyMode",
+      "busyModeSetAt",
         "reviewCount",
         "isOpen",
         "deliveryEnabled",

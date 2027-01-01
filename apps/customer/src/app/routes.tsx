@@ -72,7 +72,7 @@ function RouteError({ error }: { error: unknown }) {
             </p>
           </>
         )}
-        <Link to="/" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">
+        <Link to="/" className="mt-3 inline-block text-sm font-medium text-[#FF4000] hover:underline">
           Back home
         </Link>
       </Card>
@@ -90,7 +90,7 @@ function RootDocument() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* PWA (iteration-9): manifest + iOS home-screen meta. Push and the
             service worker require HTTPS in production (localhost is exempt). */}
-        <meta name="theme_color" content="#0C453C" />
+        <meta name="theme_color" content="#0A1045" />
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/icons/icon-192.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

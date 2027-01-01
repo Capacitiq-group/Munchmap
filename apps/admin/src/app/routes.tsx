@@ -31,7 +31,7 @@ function RouteError({ error }: { error: unknown }) {
       <Card className="border-red-200">
         <h1 className="font-semibold text-red-700">Something went wrong</h1>
         <p className="mt-2 text-sm text-stone-600">{message}</p>
-        <Link to="/" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">
+        <Link to="/" className="mt-3 inline-block text-sm font-medium text-[#FF4000] hover:underline">
           Back to queue
         </Link>
       </Card>
@@ -48,7 +48,7 @@ function RootDocument() {
         <title>NUMO Staff Console</title>
         {/* PWA (iteration-9): manifest + iOS home-screen meta. The service
             worker and push require HTTPS in production (localhost is exempt). */}
-        <meta name="theme_color" content="#0C453C" />
+        <meta name="theme_color" content="#0A1045" />
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/icons/icon-192.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -76,7 +76,7 @@ export const rootRoute = createRootRoute({
     <main className="mx-auto max-w-2xl px-4 py-10">
       <Card>
         <h1 className="font-semibold text-stone-800">Page not found</h1>
-        <Link to="/" className="mt-2 inline-block text-sm font-medium text-brand hover:underline">
+        <Link to="/" className="mt-2 inline-block text-sm font-medium text-[#FF4000] hover:underline">
           Back to queue
         </Link>
       </Card>

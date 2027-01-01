@@ -113,7 +113,7 @@ export function SupportPage() {
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0C453C]"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045]"
             >
               {SUPPORT_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -129,7 +129,7 @@ export function SupportPage() {
               rows={5}
               maxLength={2000}
               required
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0C453C]"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045]"
               placeholder="Describe the issue…"
             />
           </Field>
@@ -177,7 +177,7 @@ export function SupportPage() {
               </div>
               <p className="text-sm text-stone-600">{t.description}</p>
               {t.status !== "open" ? (
-                <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-brand">
+                <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-[#FF4000]">
                   {t.response ? t.response : `${SUPPORT_STATUS_LABELS[t.status] ?? t.status} — no written response yet.`}
                 </p>
               ) : null}

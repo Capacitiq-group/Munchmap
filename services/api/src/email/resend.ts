@@ -16,7 +16,7 @@ export type EmailResult = { ok: true; id: string } | { ok: false; reason: "not_c
 function layout(title: string, bodyHtml: string): string {
   return `<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;background:#f4f6f5;padding:24px;">
   <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;">
-    <h1 style="color:#0C453C;font-size:18px;margin:0 0 16px;">NUMO</h1>
+    <h1 style="color:#0A1045;font-size:18px;margin:0 0 16px;">NUMO</h1>
     <h2 style="font-size:16px;margin:0 0 12px;">${title}</h2>
     ${bodyHtml}
     <p style="color:#777;font-size:12px;margin-top:24px;">You received this because someone used this address for a NUMO account.</p>
@@ -24,7 +24,7 @@ function layout(title: string, bodyHtml: string): string {
 }
 
 function button(url: string, label: string): string {
-  return `<p><a href="${url}" style="display:inline-block;background:#0C453C;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none;">${label}</a></p>`;
+  return `<p><a href="${url}" style="display:inline-block;background:#0A1045;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none;">${label}</a></p>`;
 }
 
 export function verificationEmail(name: string, link: string): SendEmailInput {

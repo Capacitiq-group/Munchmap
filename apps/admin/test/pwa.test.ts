@@ -20,8 +20,8 @@ describe("manifest.webmanifest", () => {
     if (!result.ok) return;
     expect(result.manifest.name).toBe("NUMO Admin");
     expect(result.manifest.short_name).toBe("Admin");
-    expect(result.manifest.theme_color).toBe("#0C453C");
-    expect(result.manifest.background_color).toBe("#161616");
+    expect(result.manifest.theme_color).toBe("#0A1045");
+    expect(result.manifest.background_color).toBe("#0A1045");
     expect(result.manifest.display).toBe("standalone");
     expect(result.manifest.start_url).toBe("/");
   });
@@ -30,8 +30,8 @@ describe("manifest.webmanifest", () => {
     const result = validateManifest({
       short_name: "Admin",
       display: "standalone",
-      theme_color: "#0C453C",
-      background_color: "#161616",
+      theme_color: "#0A1045",
+      background_color: "#0A1045",
       icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
     });
     expect(result.ok).toBe(false);

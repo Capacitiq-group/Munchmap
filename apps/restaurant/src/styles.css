@@ -2,7 +2,7 @@
 
 @theme {
   --color-brand: #0c453c;
-  --color-brand-dark: #0a3a31;
+  --color-brand-dark: #071e8c;
 }
 
 /* Class-based dark mode (the theme hook toggles .dark on <html>). */

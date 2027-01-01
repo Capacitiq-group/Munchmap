@@ -32,13 +32,19 @@ import { getFingerprintHmacKey } from "../env.js";
 
 // ------------------------------------------------------------- constants
 
-export const WELCOME_CREDIT_CENTS = 5000; // R50
-export const REFERRAL_CREDIT_CENTS = 2500; // R25
+// Iteration-11 §4.1: deprecated as constants — values come from market_config.
+// Kept as exports for backward compat with tests. Runtime reads via getMarketConfig().
+/** @deprecated use marketConfig.welcome_credit.amount_minor */
+export const WELCOME_CREDIT_CENTS = 5000;
+/** @deprecated use marketConfig.referral.reward_each_minor */
+export const REFERRAL_CREDIT_CENTS = 2500;
+/** @deprecated use marketConfig.welcome_credit.min_orders */
 export const WELCOME_MIN_ORDERS = 2;
-export const WELCOME_MIN_COMBINED_FOOD_CENTS = 40000; // R400
+/** @deprecated use marketConfig.welcome_credit.combined_minor */
+export const WELCOME_MIN_COMBINED_FOOD_CENTS = 40000;
 export const WELCOME_WINDOW_DAYS = 30;
-export const REFERRAL_MIN_FIRST_ORDER_CENTS = 20000; // R200
-export const REFERRAL_REFERRER_MONTH_MIN_CENTS = 20000; // R200
+export const REFERRAL_MIN_FIRST_ORDER_CENTS = 20000;
+export const REFERRAL_REFERRER_MONTH_MIN_CENTS = 20000;
 export const REFERRAL_WINDOW_DAYS = 30;
 export const REFERRAL_MONTHLY_CAP = 5;
 export const CREDIT_EXPIRY_DAYS = 30;
@@ -185,6 +191,18 @@ export interface AwardCreditsInput {
  * running balance is computed from the ledger (no wallet table).
  */
 export async function awardCredits(pb: PocketBase, input: AwardCreditsInput): Promise<{ entryId: string; expiresAt: string }> {
+  // Push call site (§4.3): fire-and-forget, never blocks credit issuance.
+  try {
+    const { PushService, pushSenderFromEnv } = await import("../push/push-service.js");
+    const push = new PushService(pb, pushSenderFromEnv());
+    await push.sendToUser(input.userId, `credits_${input.source}`, {
+      title: "Numo Credits earned",
+      body: `R${(input.amountCents / 100).toFixed(2)} in Numo Credits has been added to your account.`,
+      tag: `credits_${input.source}_${Date.now()}`,
+    });
+  } catch {
+    // advisory only
+  }
   const expiresAt = new Date(Date.now() + CREDIT_EXPIRY_DAYS * DAY_MS).toISOString();
   const balance = await getCreditsBalanceCents(pb, input.userId);
   const entry = await pb.collection(PB_COLLECTIONS.creditsLedger).create({

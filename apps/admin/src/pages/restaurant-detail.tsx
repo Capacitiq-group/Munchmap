@@ -196,7 +196,7 @@ function HoursTab({ data, onChanged }: { data: RestaurantDetailData; onChanged: 
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value === "open" ? "open" : "closed")}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0C453C] focus:ring-1 focus:ring-[#0C453C]"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045] focus:ring-1 focus:ring-[#0A1045]"
             >
               <option value="closed">Closed</option>
               <option value="open">Open</option>
@@ -325,7 +325,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
           <p className="text-sm text-red-600">{loadError}</p>
           <button
             onClick={() => void navigate({ to: "/" })}
-            className="mt-3 text-sm font-medium text-brand hover:underline"
+            className="mt-3 text-sm font-medium text-[#FF4000] hover:underline"
           >
             Back to queue
           </button>
@@ -439,7 +439,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
             type="button"
             onClick={() => setTab(t.value)}
             className={`rounded-full px-3 py-1.5 text-sm transition ${
-              tab === t.value ? "bg-brand text-white" : "border border-stone-300 bg-white text-stone-700 hover:border-brand"
+              tab === t.value ? "bg-brand text-white" : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
             }`}
           >
             {t.label}
@@ -530,7 +530,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
                   placeholder="e.g. Didit outage blocking pilot launch — approved manually, revert when Didit is live"
                   rows={3}
                   maxLength={500}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0C453C] focus:ring-1 focus:ring-[#0C453C]"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045] focus:ring-1 focus:ring-[#0A1045]"
                 />
               </Field>
               <div className="mt-3">

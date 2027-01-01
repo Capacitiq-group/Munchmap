@@ -80,8 +80,8 @@ export interface BrandTokenOption {
 
 /** Approved colour tokens — restaurants pick from these, never raw hex. */
 export const APPROVED_BRAND_TOKENS: BrandTokenOption[] = [
-  { token: "munch-green", hex: "#0C453C" },
-  { token: "munch-cream", hex: "#F6F1E7" },
+  { token: "munch-green", hex: "#0A1045" },
+  { token: "munch-cream", hex: "#F5F5F0" },
   { token: "munch-charcoal", hex: "#222222" },
   { token: "munch-sun", hex: "#F2A93B" },
   { token: "munch-tomato", hex: "#C63D2F" },

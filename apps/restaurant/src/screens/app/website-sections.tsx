@@ -37,8 +37,8 @@ export interface SectionRendererData {
 }
 
 const FALLBACK_HEX: Record<string, string> = {
-  "munch-green": "#0C453C",
-  "munch-cream": "#F6F1E7",
+  "munch-green": "#0A1045",
+  "munch-cream": "#F5F5F0",
   "munch-charcoal": "#222222",
   "munch-sun": "#F2A93B",
   "munch-tomato": "#C63D2F",
@@ -70,9 +70,9 @@ export function WebsiteSectionRenderer({
   data: SectionRendererData;
   brandTokenOptions: BrandTokenOptionDto[];
 }) {
-  const primary = hexFor(brandTokenOptions, data.brandTokens.primaryToken, "#0C453C");
+  const primary = hexFor(brandTokenOptions, data.brandTokens.primaryToken, "#0A1045");
   const accent = hexFor(brandTokenOptions, data.brandTokens.accentToken, "#F2A93B");
-  const background = hexFor(brandTokenOptions, data.brandTokens.backgroundToken, "#F6F1E7");
+  const background = hexFor(brandTokenOptions, data.brandTokens.backgroundToken, "#F5F5F0");
 
   switch (section) {
     case "hero":
@@ -251,7 +251,7 @@ function EditorialHero({ data }: { data: SectionRendererData }) {
     <div className="border-b border-stone-200 px-5 pb-6 pt-6 dark:border-stone-800" style={{ backgroundColor: TOKENS.cream }}>
       <p
         className="text-[10px] font-semibold uppercase tracking-[0.2em]"
-        style={{ color: TOKENS.lime === "#B8E62E" ? "#7da30e" : TOKENS.lime }}
+        style={{ color: TOKENS.lime === "#FF4000" ? "#7da30e" : TOKENS.lime }}
       >
         Editorial · NUMO
       </p>

@@ -81,7 +81,7 @@ function QrLink({ table }: { table: TablesOverviewDto["tables"][number] }) {
       <p className="text-[10px] font-medium uppercase tracking-wide text-stone-400">QR target</p>
       <a
         href={href}
-        className="mt-0.5 block truncate font-mono text-xs text-brand underline decoration-dotted hover:text-brand-dark dark:text-emerald-300"
+        className="mt-0.5 block truncate font-mono text-xs text-[#FF4000] underline decoration-dotted hover:text-[#FF4000]-dark dark:text-emerald-300"
         title={href}
       >
         {href}

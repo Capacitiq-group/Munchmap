@@ -56,7 +56,7 @@ export function SiteHeader() {
   return (
     <header className="border-b border-stone-200 bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <Link to="/" className="text-lg font-bold tracking-tight text-brand">
+        <Link to="/" className="text-lg font-bold tracking-tight text-[#FF4000]">
           NUMO Staff
         </Link>
         <nav className="flex flex-wrap items-center gap-1 text-sm">
@@ -65,7 +65,7 @@ export function SiteHeader() {
               key={l.to}
               to={l.to}
               className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100"
-              activeProps={{ className: "bg-brand-soft text-brand font-medium" }}
+              activeProps={{ className: "bg-brand-soft text-[#FF4000] font-medium" }}
             >
               {l.label}
             </Link>

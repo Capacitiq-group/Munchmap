@@ -113,7 +113,7 @@ export function InstallBanner() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-brand-soft bg-white px-4 py-3 shadow-lg"
+      className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-[#FF4000]-soft bg-white px-4 py-3 shadow-lg"
     >
       <div>
         <p className="text-sm font-medium text-stone-800">Install NUMO</p>

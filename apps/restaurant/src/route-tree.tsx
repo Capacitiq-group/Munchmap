@@ -183,7 +183,7 @@ export const rootRoute = createRootRoute({
       },
       // PWA (iteration-9): manifest + iOS home-screen meta. The service
       // worker and push require HTTPS in production (localhost is exempt).
-      { name: "theme_color", content: "#0C453C" },
+      { name: "theme_color", content: "#0A1045" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
