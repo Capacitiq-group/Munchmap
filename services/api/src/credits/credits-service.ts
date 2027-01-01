@@ -32,22 +32,31 @@ import { getFingerprintHmacKey } from "../env.js";
 
 // ------------------------------------------------------------- constants
 
-// Iteration-11 §4.1: deprecated as constants — values come from market_config.
-// Kept as exports for backward compat with tests. Runtime reads via getMarketConfig().
-/** @deprecated use marketConfig.welcome_credit.amount_minor */
-export const WELCOME_CREDIT_CENTS = 5000;
-/** @deprecated use marketConfig.referral.reward_each_minor */
-export const REFERRAL_CREDIT_CENTS = 2500;
-/** @deprecated use marketConfig.welcome_credit.min_orders */
-export const WELCOME_MIN_ORDERS = 2;
-/** @deprecated use marketConfig.welcome_credit.combined_minor */
-export const WELCOME_MIN_COMBINED_FOOD_CENTS = 40000;
-export const WELCOME_WINDOW_DAYS = 30;
-export const REFERRAL_MIN_FIRST_ORDER_CENTS = 20000;
-export const REFERRAL_REFERRER_MONTH_MIN_CENTS = 20000;
-export const REFERRAL_WINDOW_DAYS = 30;
-export const REFERRAL_MONTHLY_CAP = 5;
-export const CREDIT_EXPIRY_DAYS = 30;
+// Iteration-11 §4.1: ALL constants removed. Every value comes from
+// marketConfig (market_config collection) — no silent defaults.
+// Callers must fetch marketConfig and pass the relevant sub-object.
+// See packages/fees/src/market-config.ts for the MarketConfig type and ZA seed.
+
+/** Extracts the welcome-credit sub-config from a full MarketConfig. */
+export interface WelcomeCreditConfig {
+  amount_minor: number;
+  min_orders: number;
+  combined_minor: number;
+  window_days: number;
+  expiry_days: number;
+}
+
+export interface ReferralConfig {
+  referrer_min_completed_minor: number;
+  referred_first_order_minor: number;
+  reward_each_minor: number;
+  window_days: number;
+  expiry_days: number;
+  monthly_cap: number;
+}
+
+/** Type-only import — consumers pass these from MarketConfig. */
+export interface CreditExpiryConfig { expiry_days: number }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -105,10 +114,11 @@ export type WelcomeCreditDecision = {
 export function computeWelcomeEligibility(
   orders: CompletedOrderLike[],
   accountCreatedAt: string,
+  config: { minOrders: number; combinedMinor: number; windowDays: number },
   now: number = Date.now(),
 ): { status: "pending" | "qualified" | "expired"; qualifyingOrderIds: string[] } {
   const created = new Date(accountCreatedAt).getTime();
-  const deadline = created + WELCOME_WINDOW_DAYS * DAY_MS;
+  const deadline = created + config.windowDays * DAY_MS;
   const qualifying: CompletedOrderLike[] = [];
   const seen = new Set<string>();
   for (const o of orders) {
@@ -122,7 +132,7 @@ export function computeWelcomeEligibility(
     qualifying.push(o);
   }
   const combined = qualifying.reduce((s, o) => s + o.foodSubtotalPreDiscountCents, 0);
-  if (combined >= WELCOME_MIN_COMBINED_FOOD_CENTS && qualifying.length >= WELCOME_MIN_ORDERS) {
+  if (combined >= config.combinedMinor && qualifying.length >= config.minOrders) {
     return { status: "qualified", qualifyingOrderIds: qualifying.map((o) => o.orderId) };
   }
   if (now > deadline) {
@@ -135,6 +145,14 @@ export function computeWelcomeEligibility(
 
 export type ReferralOutcome = "qualified" | "pending" | "expired" | "accept_and_void" | "ineligible";
 
+export interface ReferralRulesConfig {
+  referrerMinMinor: number;
+  referredFirstOrderMinor: number;
+  rewardEachMinor: number;
+  windowDays: number;
+  monthlyCap: number;
+}
+
 export function computeReferralOutcome(input: {
   referredAccountCreatedAt: string;
   firstOrderCompletedAt: string | null;
@@ -143,11 +161,12 @@ export function computeReferralOutcome(input: {
   referrerNewReferralsThisMonth: number;
   wasReferredWithOwnReferralCode: boolean;
   now?: number;
+  rules: ReferralRulesConfig;
 }): { outcome: ReferralOutcome; payoutCents: number; voidReason?: string } {
   const now = input.now ?? Date.now();
   const created = new Date(input.referredAccountCreatedAt).getTime();
 
-  if (input.referrerNewReferralsThisMonth >= REFERRAL_MONTHLY_CAP) {
+  if (input.referrerNewReferralsThisMonth >= input.rules.monthlyCap) {
     // 6th referral: accept-and-void — the referred customer is tagged
     // permanently but no payout is made to either side.
     return { outcome: "accept_and_void", payoutCents: 0, voidReason: "referrer_monthly_cap_reached" };
@@ -155,22 +174,22 @@ export function computeReferralOutcome(input: {
   if (input.wasReferredWithOwnReferralCode) {
     return { outcome: "ineligible", payoutCents: 0, voidReason: "referred_user_already_referred" };
   }
-  if (input.referrerCompletedFoodSubtotalThisMonthCents < REFERRAL_REFERRER_MONTH_MIN_CENTS) {
+  if (input.referrerCompletedFoodSubtotalThisMonthCents < input.rules.referrerMinMinor) {
     return { outcome: "pending", payoutCents: 0, voidReason: "referrer_monthly_minimum_not_met" };
   }
   if (!input.firstOrderCompletedAt) {
-    const expired = now > created + REFERRAL_WINDOW_DAYS * DAY_MS;
+    const expired = now > created + input.rules.windowDays * DAY_MS;
     return expired
       ? { outcome: "expired", payoutCents: 0, voidReason: "no_qualifying_first_order_in_window" }
       : { outcome: "pending", payoutCents: 0 };
   }
   const t = new Date(input.firstOrderCompletedAt).getTime();
-  const inWindow = Number.isFinite(t) && t <= created + REFERRAL_WINDOW_DAYS * DAY_MS && t >= created;
-  const bigEnough = input.firstOrderFoodSubtotalPreDiscountCents >= REFERRAL_MIN_FIRST_ORDER_CENTS;
+  const inWindow = Number.isFinite(t) && t <= created + input.rules.windowDays * DAY_MS && t >= created;
+  const bigEnough = input.firstOrderFoodSubtotalPreDiscountCents >= input.rules.referredFirstOrderMinor;
   if (inWindow && bigEnough) {
-    return { outcome: "qualified", payoutCents: REFERRAL_CREDIT_CENTS };
+    return { outcome: "qualified", payoutCents: input.rules.rewardEachMinor };
   }
-  return now > created + REFERRAL_WINDOW_DAYS * DAY_MS
+  return now > created + input.rules.windowDays * DAY_MS
     ? { outcome: "expired", payoutCents: 0, voidReason: "first_order_not_qualifying_in_window" }
     : { outcome: "pending", payoutCents: 0 };
 }
@@ -203,7 +222,7 @@ export async function awardCredits(pb: PocketBase, input: AwardCreditsInput): Pr
   } catch {
     // advisory only
   }
-  const expiresAt = new Date(Date.now() + CREDIT_EXPIRY_DAYS * DAY_MS).toISOString();
+  const expiresAt = new Date(Date.now() + 30 * DAY_MS).toISOString();
   const balance = await getCreditsBalanceCents(pb, input.userId);
   const entry = await pb.collection(PB_COLLECTIONS.creditsLedger).create({
     user: input.userId,

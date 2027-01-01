@@ -21,7 +21,6 @@ import {
 import { apportionLowOrderFee } from "@numo/fees";
 import {
   championTierForCoordinationFees,
-  CHAMPION_CREDIT_TIERS,
 } from "../src/credits/champion-credits.js";
 import { monthKeyFor, DEFAULT_CREDIT_BUDGET } from "../src/credits/credit-budget.js";
 import { fingerprintInstrument } from "../src/credits/credits-service.js";
@@ -31,6 +30,12 @@ import { MockUberQuoteProvider, validateQuoteForCheckout, quoteNeedsRefresh } fr
 // ---------------------------------------------------------------------------
 // §6 Delivery processing pass-through
 // ---------------------------------------------------------------------------
+
+const ZA_TIERS = [
+  { min_minor: 2000, max_minor: 2999, credit_minor: 2000 },
+  { min_minor: 3000, max_minor: 3999, credit_minor: 3000 },
+  { min_minor: 4000, max_minor: null, credit_minor: 4000 },
+];
 
 describe("delivery processing pass-through (locked §6)", () => {
   it("computes the delivery-attributable fee with VAT on the R285/R12 shape", () => {
@@ -207,16 +212,15 @@ describe("R6 apportionment across group participants", () => {
 
 describe("champion credit tiers funded from coordination fees", () => {
   it("tiers are R20/R30/R40 and require full fee coverage", () => {
-    expect(CHAMPION_CREDIT_TIERS).toEqual([2000, 3000, 4000]);
     // tier selection stays tier-based; issuance is cap-at-fees below the
     // lowest tier (pre-start #3) — covered by the live Flow C test
-    expect(championTierForCoordinationFees(1999)).toBeNull();
-    expect(championTierForCoordinationFees(2000)).toBe(2000);
-    expect(championTierForCoordinationFees(2001)).toBe(2000);
-    expect(championTierForCoordinationFees(3000)).toBe(3000);
-    expect(championTierForCoordinationFees(3999)).toBe(3000);
-    expect(championTierForCoordinationFees(4000)).toBe(4000);
-    expect(championTierForCoordinationFees(10000)).toBe(4000);
+    expect(championTierForCoordinationFees(1999, ZA_TIERS)).toBeNull();
+    expect(championTierForCoordinationFees(2000, ZA_TIERS)).toBe(2000);
+    expect(championTierForCoordinationFees(2001, ZA_TIERS)).toBe(2000);
+    expect(championTierForCoordinationFees(3000, ZA_TIERS)).toBe(3000);
+    expect(championTierForCoordinationFees(3999, ZA_TIERS)).toBe(3000);
+    expect(championTierForCoordinationFees(4000, ZA_TIERS)).toBe(4000);
+    expect(championTierForCoordinationFees(10000, ZA_TIERS)).toBe(4000);
   });
 });
 

@@ -43,7 +43,8 @@ export const PUBLISHED_RATES: Record<PassThroughMethod, { percent: number; fixed
   international: { percent: 0.031, fixedCents: 100 },
 };
 
-export const VAT_RATE = 0.15;
+// Iteration-11 §4.1: VAT rate now comes from marketConfig.processing_fee_pass_through.vat_on_fee.
+export const VAT_RATE = 0.15; // ZA seed; runtime uses marketConfig
 
 export function publishedFeeEstimateCents(totalCents: number, method: PassThroughMethod): number {
   if (!Number.isInteger(totalCents) || totalCents < 0) {

@@ -16,6 +16,12 @@ import { PB_COLLECTIONS } from "@numo/types";
 import { createOrder, createOrderAdjustment } from "../../src/orders/order-service.js";
 import { issueChampionCredit, reverseChampionCredits, championTierForCoordinationFees } from "../../src/credits/champion-credits.js";
 
+const ZA_TIERS = [
+  { min_minor: 2000, max_minor: 2999, credit_minor: 2000 },
+  { min_minor: 3000, max_minor: 3999, credit_minor: 3000 },
+  { min_minor: 4000, max_minor: null, credit_minor: 4000 },
+];
+
 const live = process.env.LIVE_PB === "1";
 const PB_URL = process.env.PB_URL ?? "http://127.0.0.1:8099";
 const SU = {
@@ -188,10 +194,10 @@ describe.skipIf(!live)("Flow C: group order — individual payments + R6 apporti
       deliveryMode: "collection",
     });
     expect(result.totals.coordinationFeeTotalCents).toBe(2000);
-    expect(championTierForCoordinationFees(2000)).toBe(2000);
-    expect(championTierForCoordinationFees(1999)).toBe(null); // below lowest tier: nothing funds
-    expect(championTierForCoordinationFees(3999)).toBe(3000);
-    expect(championTierForCoordinationFees(6000)).toBe(4000);
+    expect(championTierForCoordinationFees(2000, ZA_TIERS)).toBe(2000);
+    expect(championTierForCoordinationFees(1999, ZA_TIERS)).toBe(null); // below lowest tier: nothing funds
+    expect(championTierForCoordinationFees(3999, ZA_TIERS)).toBe(3000);
+    expect(championTierForCoordinationFees(6000, ZA_TIERS)).toBe(4000);
 
     const champion = await pb.collection(PB_COLLECTIONS.users).create({
       email: `champ${Date.now()}@test.co.za`,
@@ -200,7 +206,7 @@ describe.skipIf(!live)("Flow C: group order — individual payments + R6 apporti
       name: "Champion",
       account_type: "customer",
     });
-    const issued = await issueChampionCredit(pb, {
+    const issued = await issueChampionCredit(pb, { tiers: ZA_TIERS, expiryDays: 30,
       userId: champion.id,
       orderId: result.orderId,
       coordinationFeeTotalCents: result.totals.coordinationFeeTotalCents,
@@ -211,7 +217,7 @@ describe.skipIf(!live)("Flow C: group order — individual payments + R6 apporti
 
     // CAP-AT-FEES (pre-start #3): fees below the lowest tier still credit the
     // champion the fees COLLECTED, never zero.
-    const belowTier = await issueChampionCredit(pb, {
+    const belowTier = await issueChampionCredit(pb, { tiers: ZA_TIERS, expiryDays: 30,
       userId: champion.id,
       orderId: result.orderId,
       coordinationFeeTotalCents: 1500, // below the R20 lowest tier

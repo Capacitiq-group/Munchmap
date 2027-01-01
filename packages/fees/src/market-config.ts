@@ -82,10 +82,13 @@ export const ZA_MARKET_CONFIG: MarketConfig = {
     monthly_cap: 5,
   },
   champion: {
+    // Tiers based on the COORDINATION FEE AMOUNT collected on the order
+    // (not food subtotal). A business only earns the credit if its
+    // coordination fees reach the tier threshold.
     tiers: [
-      { min_minor: 40000, max_minor: 69999, credit_minor: 2000 },
-      { min_minor: 70000, max_minor: 99999, credit_minor: 3000 },
-      { min_minor: 100000, max_minor: null, credit_minor: 4000 },
+      { min_minor: 2000, max_minor: 2999, credit_minor: 2000 },
+      { min_minor: 3000, max_minor: 3999, credit_minor: 3000 },
+      { min_minor: 4000, max_minor: null, credit_minor: 4000 },
     ],
     expiry_days: 30,
     cap_at_fees: true,

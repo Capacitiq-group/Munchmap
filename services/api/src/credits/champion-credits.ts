@@ -14,8 +14,9 @@
 import { PB_COLLECTIONS } from "@numo/types";
 import type PocketBase from "pocketbase";
 
-export const CHAMPION_CREDIT_TIERS = [2000, 3000, 4000] as const;
-export const CHAMPION_CREDIT_EXPIRY_DAYS = 30;
+// Iteration-11 §4.1: tiers now come from marketConfig.champion.tiers.
+// Kept as type-only export for backward compat.
+export interface ChampionTier { min_minor: number; max_minor: number | null; credit_minor: number }
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export class ChampionCreditError extends Error {
@@ -33,13 +34,18 @@ export class ChampionCreditError extends Error {
  * champion still receives the fees COLLECTED (cap-at-fees, pre-start #3):
  * see issueChampionCredit, which credits `fees` instead of issuing nothing.
  */
-export function championTierForCoordinationFees(coordinationFeeTotalCents: number): number | null {
+export function championTierForCoordinationFees(
+  coordinationFeeTotalCents: number,
+  tiers: Array<{ min_minor: number; max_minor: number | null; credit_minor: number }>,
+): number | null {
   if (!Number.isInteger(coordinationFeeTotalCents) || coordinationFeeTotalCents < 0) {
     throw new Error("coordinationFeeTotalCents must be a non-negative integer");
   }
   let tier: number | null = null;
-  for (const t of CHAMPION_CREDIT_TIERS) {
-    if (coordinationFeeTotalCents >= t) tier = t;
+  for (const t of tiers) {
+    if (coordinationFeeTotalCents >= t.min_minor && (t.max_minor === null || coordinationFeeTotalCents <= t.max_minor)) {
+      tier = t.credit_minor;
+    }
   }
   return tier;
 }
@@ -56,9 +62,9 @@ export interface IssueChampionCreditInput {
  */
 export async function issueChampionCredit(
   pb: PocketBase,
-  input: IssueChampionCreditInput,
+  input: IssueChampionCreditInput & { tiers: Array<{ min_minor: number; max_minor: number | null; credit_minor: number }>; expiryDays: number },
 ): Promise<{ issued: boolean; amountCents: number; entryId?: string; expiresAt?: string }> {
-  const tier = championTierForCoordinationFees(input.coordinationFeeTotalCents);
+  const tier = championTierForCoordinationFees(input.coordinationFeeTotalCents, input.tiers);
   // CAP-AT-FEES (pre-start #3): below the lowest tier the champion still
   // receives the coordination fees collected on the order — never zero.
   const amount =
@@ -71,7 +77,7 @@ export async function issueChampionCredit(
   if (amount > input.coordinationFeeTotalCents) {
     throw new ChampionCreditError("credit_exceeds_fees");
   }
-  const expiresAt = new Date(Date.now() + CHAMPION_CREDIT_EXPIRY_DAYS * DAY_MS).toISOString();
+  const expiresAt = new Date(Date.now() + input.expiryDays * DAY_MS).toISOString();
   const note =
     tier === null
       ? `champion credit capped at fees collected (${input.coordinationFeeTotalCents}c, below lowest tier)`

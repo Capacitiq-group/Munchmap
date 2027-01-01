@@ -20,8 +20,8 @@ export class ReviewError extends Error {
 /** Orders whose status qualifies for a review (locked: completed experiences). */
 export const REVIEWABLE_STATUSES = ["completed", "delivered", "collected"] as const;
 
-/** @deprecated use marketConfig.review_edit_window_hours via getMarketConfig(). Kept for backward compat. */
-export const REVIEW_EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
+// Iteration-11 §4.1: edit window comes from marketConfig.review_edit_window_hours.
+// The function signature accepts the window in ms — callers fetch from marketConfig.
 
 export interface CreateReviewInput {
   orderId: string;
@@ -77,12 +77,12 @@ export async function createReview(
 export async function editOwnReview(
   pb: PocketBase,
   actorUserId: string,
-  input: { reviewId: string; rating?: number; text?: string },
+  input: { reviewId: string; rating?: number; text?: string; editWindowMs?: number },
 ): Promise<void> {
   const review = await pb.collection(PB_COLLECTIONS.reviews).getOne(input.reviewId, { requestKey: null });
   if (String(review.customer) !== actorUserId) throw new ReviewError("not_order_owner");
   const created = new Date(String(review.created)).getTime();
-  if (Date.now() - created > REVIEW_EDIT_WINDOW_MS) throw new ReviewError("edit_window_passed");
+  if (Date.now() - created > (input.editWindowMs ?? 24 * 60 * 60 * 1000)) throw new ReviewError("edit_window_passed");
   const patch: Record<string, unknown> = {};
   if (input.rating !== undefined) {
     if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5) {

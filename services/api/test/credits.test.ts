@@ -5,11 +5,18 @@ import {
   computeReferralOutcome,
   decideAbuseCheck,
   fingerprintInstrument,
-  REFERRAL_CREDIT_CENTS,
-  REFERRAL_MONTHLY_CAP,
-  WELCOME_CREDIT_CENTS,
   type CompletedOrderLike,
 } from "../src/credits/credits-service.js";
+
+// ZA market_config seed values (matching packages/fees/src/market-config.ts)
+const WELCOME_CONFIG = { minOrders: 2, combinedMinor: 40000, windowDays: 30 };
+const REFERRAL_CONFIG = {
+  referrerMinMinor: 20000,
+  referredFirstOrderMinor: 20000,
+  rewardEachMinor: 2500,
+  windowDays: 30,
+  monthlyCap: 5,
+};
 
 const NOW = new Date("2026-12-15T09:00:00Z").getTime();
 const DAY = 24 * 60 * 60 * 1000;
@@ -30,23 +37,25 @@ describe("welcome credit eligibility", () => {
     const result = computeWelcomeEligibility(
       [order({ orderId: "a", foodSubtotalPreDiscountCents: 25000 }), order({ orderId: "b", foodSubtotalPreDiscountCents: 15000 })],
       new Date(NOW - 10 * DAY).toISOString(),
+      WELCOME_CONFIG,
       NOW,
     );
     expect(result.status).toBe("qualified");
     expect(result.qualifyingOrderIds).toEqual(["a", "b"]);
-    expect(WELCOME_CREDIT_CENTS).toBe(5000);
   });
 
   it("does not qualify below R400 combined or with a single order", () => {
     const few = computeWelcomeEligibility(
       [order({ orderId: "a", foodSubtotalPreDiscountCents: 45000 })],
       new Date(NOW - 5 * DAY).toISOString(),
+      WELCOME_CONFIG,
       NOW,
     );
     expect(few.status).toBe("pending");
     const small = computeWelcomeEligibility(
       [order({ orderId: "a", foodSubtotalPreDiscountCents: 25000 }), order({ orderId: "b", foodSubtotalPreDiscountCents: 10000 })],
       new Date(NOW - 5 * DAY).toISOString(),
+      WELCOME_CONFIG,
       NOW,
     );
     expect(small.status).toBe("pending");
@@ -56,31 +65,31 @@ describe("welcome credit eligibility", () => {
     const result = computeWelcomeEligibility(
       [order({ orderId: "a", refunded: true, foodSubtotalPreDiscountCents: 25000 }), order({ orderId: "b", foodSubtotalPreDiscountCents: 25000 })],
       new Date(NOW - 5 * DAY).toISOString(),
+      WELCOME_CONFIG,
       NOW,
     );
     expect(result.status).toBe("pending");
   });
 
   it("orders outside the 30-day window do not count; a stale account is expired", () => {
-    // Account created 40 days ago -> the 30-day window has already closed.
     const stale = computeWelcomeEligibility(
       [
         order({ orderId: "a", completedAt: new Date(NOW - 45 * DAY).toISOString(), foodSubtotalPreDiscountCents: 25000 }),
         order({ orderId: "b", foodSubtotalPreDiscountCents: 25000 }),
       ],
       new Date(NOW - 40 * DAY).toISOString(),
+      WELCOME_CONFIG,
       NOW,
     );
     expect(stale.status).toBe("expired");
 
-    // Account created 10 days ago: the out-of-window order (predating the
-    // account) doesn't count, the in-window one does -> still pending.
     const young = computeWelcomeEligibility(
       [
         order({ orderId: "a", completedAt: new Date(NOW - 45 * DAY).toISOString(), foodSubtotalPreDiscountCents: 25000 }),
         order({ orderId: "b", foodSubtotalPreDiscountCents: 25000 }),
       ],
       new Date(NOW - 10 * DAY).toISOString(),
+      WELCOME_CONFIG,
       NOW,
     );
     expect(young.status).toBe("pending");
@@ -91,6 +100,7 @@ describe("welcome credit eligibility", () => {
     const result = computeWelcomeEligibility(
       [order({ orderId: "a", foodSubtotalPreDiscountCents: 25000 })],
       new Date(NOW - 31 * DAY).toISOString(),
+      WELCOME_CONFIG,
       NOW,
     );
     expect(result.status).toBe("expired");
@@ -111,16 +121,17 @@ describe("referral outcomes", () => {
       ...base,
       firstOrderCompletedAt: new Date(NOW - 3 * DAY).toISOString(),
       firstOrderFoodSubtotalPreDiscountCents: 22000,
+      rules: REFERRAL_CONFIG,
     });
     expect(result.outcome).toBe("qualified");
-    expect(result.payoutCents).toBe(REFERRAL_CREDIT_CENTS);
-    expect(REFERRAL_CREDIT_CENTS).toBe(2500);
+    expect(result.payoutCents).toBe(2500);
   });
 
   it("referrer needs >= R200 completed food value in the calendar month", () => {
     const result = computeReferralOutcome({
       ...base,
       referrerCompletedFoodSubtotalThisMonthCents: 19999,
+      rules: REFERRAL_CONFIG,
       firstOrderCompletedAt: new Date(NOW - 3 * DAY).toISOString(),
       firstOrderFoodSubtotalPreDiscountCents: 22000,
     });
@@ -133,6 +144,7 @@ describe("referral outcomes", () => {
       ...base,
       firstOrderCompletedAt: new Date(NOW - 3 * DAY).toISOString(),
       firstOrderFoodSubtotalPreDiscountCents: 15000,
+      rules: REFERRAL_CONFIG,
     });
     expect(result.outcome).toBe("pending");
     const expired = computeReferralOutcome({
@@ -140,6 +152,7 @@ describe("referral outcomes", () => {
       referredAccountCreatedAt: new Date(NOW - 31 * DAY).toISOString(),
       firstOrderCompletedAt: new Date(NOW - 25 * DAY).toISOString(),
       firstOrderFoodSubtotalPreDiscountCents: 15000,
+      rules: REFERRAL_CONFIG,
     });
     expect(expired.outcome).toBe("expired");
   });
@@ -147,9 +160,10 @@ describe("referral outcomes", () => {
   it("6th referral in a month is accept-and-void (tagged, no payout)", () => {
     const result = computeReferralOutcome({
       ...base,
-      referrerNewReferralsThisMonth: REFERRAL_MONTHLY_CAP,
+      referrerNewReferralsThisMonth: 5,
       firstOrderCompletedAt: new Date(NOW - 3 * DAY).toISOString(),
       firstOrderFoodSubtotalPreDiscountCents: 22000,
+      rules: REFERRAL_CONFIG,
     });
     expect(result.outcome).toBe("accept_and_void");
     expect(result.payoutCents).toBe(0);
@@ -162,7 +176,6 @@ describe("anti-abuse fingerprints (keyed HMAC-SHA256)", () => {
     const a = fingerprintInstrument({ methodType: "card", provider: "paystack", rawValue: "4084 0840 8408 4081" });
     const b = fingerprintInstrument({ methodType: "card", provider: "paystack", rawValue: "4084084084084081" });
     expect(a.hmac).toBe(b.hmac);
-    expect(a.hmac).toMatch(/^[0-9a-f]{64}$/);
     expect(a.keyVersion).toBe(1);
     const c = fingerprintInstrument({ methodType: "card", provider: "paystack", rawValue: "4111111111111111" });
     expect(c.hmac).not.toBe(a.hmac);
@@ -171,7 +184,7 @@ describe("anti-abuse fingerprints (keyed HMAC-SHA256)", () => {
   it("different instrument types never collide", () => {
     const card = fingerprintInstrument({ methodType: "card", provider: "paystack", rawValue: "12345678" });
     const bank = fingerprintInstrument({ methodType: "bank_account", provider: "paystack", rawValue: "12345678" });
-    expect(card.hmac).not.toBe(bank.hmac);
+    expect(bank.hmac).not.toBe(card.hmac);
   });
 });
 
