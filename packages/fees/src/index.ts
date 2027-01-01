@@ -8,6 +8,7 @@
  */
 
 export * from "./types.js";
+export * from "./market-config.js";
 export * from "./money.js";
 export * from "./discount.js";
 export * from "./coordination.js";

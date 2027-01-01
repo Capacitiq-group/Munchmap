@@ -45,6 +45,7 @@ import {
   type PassThroughMethod,
 } from "../payments/pass-through.js";
 import { areNewOrdersDisabled } from "../subscriptions/subscription-service.js";
+import { getMarketConfig } from "../market/market-config-service.js";
 
 function requirePassThroughScope(channel: string, deliveryMode: string): void {
   if (channel !== "MARKETPLACE_DELIVERY" || deliveryMode !== "uber_direct") {
@@ -651,7 +652,9 @@ export async function createOrder(
     ? { recordId: discount.recordId, code: discount.code, totalDiscountCents: discount.totalDiscountCents, restaurantFunded: discount.restaurantFunded as true }
     : null;
 
-  // Fees — server-side engine, never the client.
+  // Fees — server-side engine, never the client. Iteration-10 §3.3: reads
+  // thresholds/tiers from market_config (fail-loud, no defaults).
+  const marketConfig = await getMarketConfig(pb);
   const fees = computeOrderFees({
     channel: input.channel,
     isGroupOrder: input.isGroupOrder,
@@ -662,7 +665,7 @@ export async function createOrder(
     // The ONE resolved discount (promotion OR voucher) drives the fee basis.
     orderDiscountCents: discount?.totalDiscountCents ?? 0,
     deliveryCents,
-  });
+  }, marketConfig);
 
   // Credits are a payment tender, not a discount.
   const creditsAppliedCents = Math.max(0, Math.floor(input.creditsToApplyCents ?? 0));
@@ -744,6 +747,7 @@ export async function createOrder(
     // share, NOT fee_ledger revenue.
     delivery_processing_fee_cents: passThroughCents,
     delivery_quote_id: deliveryQuoteId,
+    market_config_version: marketConfig.version,
     order_total_cents: fees.totals.orderTotalCents + passThroughCents,
     currency: "ZAR",
     delivery_contact_name: input.delivery?.contactName ?? "",

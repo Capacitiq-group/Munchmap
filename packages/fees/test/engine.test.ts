@@ -11,7 +11,8 @@ import {
   LOW_ORDER_FEE_CENTS,
   lowOrderFeeForOrder,
   LOW_ORDER_FEE_THRESHOLD_CENTS,
-} from "../src/index.js";
+} from "../src/index.js"
+import { ZA_MARKET_CONFIG } from "../src/market-config.js";
 
 describe("coordination fee tiers", () => {
   it("charges R3 below R80", () => {
@@ -75,7 +76,7 @@ describe("computeOrderFees — worked examples from the brief", () => {
       isGroupOrder: false,
       participants: [{ participantId: "p1", preDiscountFoodSubtotalCents: 28500 }],
       deliveryCents: 1200,
-    });
+    }, ZA_MARKET_CONFIG);
     expect(result.totals.lowOrderFeeCents).toBe(0);
     expect(result.totals.coordinationFeeTotalCents).toBe(0);
     expect(result.totals.feesTotalCents).toBe(0);
@@ -91,7 +92,7 @@ describe("computeOrderFees — worked examples from the brief", () => {
       isGroupOrder: false,
       participants: [{ participantId: "p1", preDiscountFoodSubtotalCents: 5500 }],
       deliveryCents: 1200,
-    });
+    }, ZA_MARKET_CONFIG);
     expect(result.totals.lowOrderFeeCents).toBe(600);
     expect(result.totals.orderTotalCents).toBe(5500 + 1200 + 600);
     const lowOrder = result.feeLines.find((l) => l.identifier === "LOW_ORDER_FEE")!;
@@ -108,7 +109,7 @@ describe("computeOrderFees — worked examples from the brief", () => {
       isGroupOrder: false,
       participants: [{ participantId: "p1", preDiscountFoodSubtotalCents: 7500 }],
       orderDiscountCents: 1000,
-    });
+    }, ZA_MARKET_CONFIG);
     expect(discounted.totals.lowOrderFeeCents).toBe(600);
 
     // R80 food with R10 discount -> R70 post-discount -> boundary, no fee.
@@ -117,7 +118,7 @@ describe("computeOrderFees — worked examples from the brief", () => {
       isGroupOrder: false,
       participants: [{ participantId: "p1", preDiscountFoodSubtotalCents: 8000 }],
       orderDiscountCents: 1000,
-    });
+    }, ZA_MARKET_CONFIG);
     expect(atBoundary.totals.lowOrderFeeCents).toBe(0);
   });
 
@@ -129,7 +130,7 @@ describe("computeOrderFees — worked examples from the brief", () => {
         { participantId: "champion", preDiscountFoodSubtotalCents: 28500 },
         { participantId: "p2", preDiscountFoodSubtotalCents: 5500 },
       ],
-    });
+    }, ZA_MARKET_CONFIG);
     expect(result.totals.coordinationFeeTotalCents).toBe(500 + 300);
     expect(result.totals.lowOrderFeeCents).toBe(0); // consolidated R340 >= R70
     expect(result.totals.feesTotalCents).toBe(800);
@@ -156,7 +157,7 @@ describe("computeOrderFees — worked examples from the brief", () => {
       ],
       orderDiscountCents: 5000,
       deliveryCents: 1500,
-    });
+    }, ZA_MARKET_CONFIG);
     const [p1, p2] = result.participantFees;
     expect(p1!.postDiscountFoodSubtotalCents).toBe(11428); // R4 tier
     expect(p2!.postDiscountFoodSubtotalCents).toBe(4572); // R3 tier
@@ -176,7 +177,7 @@ describe("computeOrderFees — worked examples from the brief", () => {
         { participantId: "b", preDiscountFoodSubtotalCents: 2000 },
         { participantId: "c", preDiscountFoodSubtotalCents: 1000 },
       ],
-    });
+    }, ZA_MARKET_CONFIG);
     const lowOrderLines = result.feeLines.filter((l) => l.identifier === "LOW_ORDER_FEE");
     expect(lowOrderLines).toHaveLength(1);
     expect(result.totals.lowOrderFeeCents).toBe(600);
@@ -188,7 +189,7 @@ describe("computeOrderFees — worked examples from the brief", () => {
       channel: "MARKETPLACE_DELIVERY",
       isGroupOrder: false,
       participants: [{ participantId: "p1", preDiscountFoodSubtotalCents: 28500 }],
-    });
+    }, ZA_MARKET_CONFIG);
     expect(solo.totals.coordinationFeeTotalCents).toBe(0);
     expect(
       solo.feeLines.filter((l) => l.identifier === "GROUP_ORDER_COORDINATION_FEE"),
@@ -202,7 +203,7 @@ describe("computeOrderFees — zero commission and in-restaurant channels", () =
       channel: "MARKETPLACE_DELIVERY",
       isGroupOrder: true,
       participants: [{ participantId: "p1", preDiscountFoodSubtotalCents: 28500 }],
-    });
+    }, ZA_MARKET_CONFIG);
     const commission = result.feeLines.find((l) => l.identifier === "RESTAURANT_COMMISSION")!;
     expect(commission.amountCents).toBe(0);
     expect(commission.charged).toBe(false);
@@ -219,7 +220,7 @@ describe("computeOrderFees — zero commission and in-restaurant channels", () =
         channel,
         isGroupOrder: true, // even group orders at the table carry no platform fee
         participants: [{ participantId: "p1", preDiscountFoodSubtotalCents: 5500 }],
-      });
+      }, ZA_MARKET_CONFIG);
       expect(result.context.platformFeesApplicable).toBe(false);
       expect(result.totals.feesTotalCents).toBe(0);
       expect(result.totals.lowOrderFeeCents).toBe(0);
@@ -234,7 +235,7 @@ describe("computeOrderFees — zero commission and in-restaurant channels", () =
       channel: "CATERING",
       isGroupOrder: false,
       participants: [{ participantId: "p1", preDiscountFoodSubtotalCents: 250000 }],
-    });
+    }, ZA_MARKET_CONFIG);
     expect(result.totals.feesTotalCents).toBe(0);
     expect(
       result.feeLines.filter((l) => l.identifier === "GROUP_ORDER_COORDINATION_FEE"),
@@ -249,14 +250,14 @@ describe("computeOrderFees — validation and determinism", () => {
         channel: "TELEPATHY" as never,
         isGroupOrder: false,
         participants: [{ participantId: "p", preDiscountFoodSubtotalCents: 1000 }],
-      }),
+      }, ZA_MARKET_CONFIG),
     ).toThrow(FeeEngineError);
     expect(() =>
       computeOrderFees({
         channel: "MARKETPLACE_DELIVERY",
         isGroupOrder: false,
         participants: [],
-      }),
+      }, ZA_MARKET_CONFIG),
     ).toThrow(FeeEngineError);
     expect(() =>
       computeOrderFees({
@@ -264,14 +265,14 @@ describe("computeOrderFees — validation and determinism", () => {
         isGroupOrder: false,
         participants: [{ participantId: "p", preDiscountFoodSubtotalCents: 1000 }],
         deliveryCents: -5,
-      }),
+      }, ZA_MARKET_CONFIG),
     ).toThrow(/non-negative integer/);
     expect(() =>
       computeOrderFees({
         channel: "MARKETPLACE_DELIVERY",
         isGroupOrder: false,
         participants: [{ participantId: "p", preDiscountFoodSubtotalCents: 1000.5 }],
-      }),
+      }, ZA_MARKET_CONFIG),
     ).toThrow();
   });
 
@@ -286,7 +287,9 @@ describe("computeOrderFees — validation and determinism", () => {
       orderDiscountCents: 2500,
       deliveryCents: 1200,
     };
-    expect(JSON.stringify(computeOrderFees(input))).toBe(JSON.stringify(computeOrderFees(input)));
+    expect(JSON.stringify(computeOrderFees(input, ZA_MARKET_CONFIG))).toBe(
+      JSON.stringify(computeOrderFees(input, ZA_MARKET_CONFIG)),
+    );
   });
 
   it("formats fee bases in ZAR for the ledger", () => {
@@ -294,7 +297,7 @@ describe("computeOrderFees — validation and determinism", () => {
       channel: "MARKETPLACE_DELIVERY",
       isGroupOrder: false,
       participants: [{ participantId: "p1", preDiscountFoodSubtotalCents: 5500 }],
-    });
+    }, ZA_MARKET_CONFIG);
     const lowOrder = result.feeLines.find((l) => l.identifier === "LOW_ORDER_FEE")!;
     expect(lowOrder.basis).toContain(formatZar(5500));
   });

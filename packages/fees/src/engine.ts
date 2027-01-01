@@ -23,8 +23,8 @@
  */
 
 import { allocateGroupDiscount, type DiscountParticipant } from "./discount.js";
-import { coordinationFeeForParticipant } from "./coordination.js";
-import { lowOrderFeeForOrder } from "./low-order.js";
+import { coordinationFeeFromConfig } from "./market-config.js";
+import type { MarketConfig } from "./market-config.js";
 import { assertNonNegativeCents, formatZar } from "./money.js";
 import type { FeeLine } from "./fee-ledger.js";
 import {
@@ -123,7 +123,13 @@ function zeroAuditLines(): FeeLine[] {
  * identical outputs, so the result can be hashed/stored at submission and
  * diffed to produce adjustment records later.
  */
-export function computeOrderFees(input: ComputeFeesInput): ComputeFeesResult {
+/**
+ * Computes all fees for an order. `marketConfig` is REQUIRED — no fallback
+ * defaults (iteration-10 §3.3): every threshold/fee/tier comes from
+ * market_config; rules (identifiers, one-discount, allocation, immutability)
+ * stay constants.
+ */
+export function computeOrderFees(input: ComputeFeesInput, marketConfig: MarketConfig): ComputeFeesResult {
   if (!ORDER_CHANNELS.includes(input.channel)) {
     throw new FeeEngineError(`unknown channel: ${String(input.channel)}`);
   }
@@ -160,7 +166,7 @@ export function computeOrderFees(input: ComputeFeesInput): ComputeFeesResult {
   let coordinationFeeTotalCents = 0;
   if (platformFeesApplicable && input.isGroupOrder) {
     for (const line of allocation) {
-      const fee = coordinationFeeForParticipant(line.postDiscountFoodSubtotalCents);
+      const fee = coordinationFeeFromConfig(line.postDiscountFoodSubtotalCents, marketConfig);
       coordinationFeeTotalCents += fee;
       feeLines.push({
         identifier: "GROUP_ORDER_COORDINATION_FEE",
@@ -180,7 +186,10 @@ export function computeOrderFees(input: ComputeFeesInput): ComputeFeesResult {
   // --- low-order fee (consolidated post-discount food subtotal, once per order) ---
   let lowOrderFeeCents = 0;
   if (platformFeesApplicable) {
-    lowOrderFeeCents = lowOrderFeeForOrder(foodSubtotalPostDiscountCents);
+    lowOrderFeeCents =
+      foodSubtotalPostDiscountCents < marketConfig.low_order_fee_threshold_minor
+        ? marketConfig.low_order_fee_amount_minor
+        : 0;
     if (lowOrderFeeCents > 0) {
       feeLines.push({
         identifier: "LOW_ORDER_FEE",
@@ -202,7 +211,7 @@ export function computeOrderFees(input: ComputeFeesInput): ComputeFeesResult {
   const participantFees: ParticipantFeeSummary[] = allocation.map((line) => {
     const coordinationFeeCents =
       platformFeesApplicable && input.isGroupOrder
-        ? coordinationFeeForParticipant(line.postDiscountFoodSubtotalCents)
+        ? coordinationFeeFromConfig(line.postDiscountFoodSubtotalCents, marketConfig)
         : 0;
     return {
       participantId: line.participantId,

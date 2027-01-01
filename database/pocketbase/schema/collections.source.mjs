@@ -381,6 +381,19 @@ export const collections = [
       // Founding Restaurant badge (iteration-9 §5): admin-set cohort flag.
       bool("is_founding"),
       date("founding_cohort_at"),
+      num("founding_slot_number", { onlyInt: true, min: 1, max: 30 }),
+      select("founding_status", ["applied", "approved", "onboarding", "live", "graduated", "churned"]),
+      date("founding_applied_at"),
+      date("founding_approved_at"),
+      date("founding_live_at"),
+      date("founding_graduated_at"),
+      date("founding_ends_at"),
+      num("founding_phase", { onlyInt: true, min: 1, max: 4 }),
+      date("founding_phase_updated_at"),
+      date("founding_marketing_toolkit_sent_at"),
+      date("founding_social_featured_at"),
+      bool("founding_converted_to_paid"),
+      date("founding_price_locked_until"),
       // Busy mode (self-expiring, read-time check)
       bool("is_busy"),
       date("busy_until"),
@@ -778,6 +791,7 @@ export const collections = [
       text("delivery_quote_id", { max: 100 }),
       cents("order_total_cents"),
       text("currency", { max: 3 }),
+      num("market_config_version", { onlyInt: true, min: 1 }),
       // Delivery details (public-safe snapshot)
       text("delivery_contact_name", { max: 120 }),
       text("delivery_contact_phone", { max: 32 }),
@@ -907,6 +921,67 @@ export const collections = [
       rel("created_by", "users"),
     ],
     indexes: ["CREATE INDEX idx_order_adjustments_order ON order_adjustments (order)"],
+  },
+
+  {
+    name: "market_config",
+    type: "base",
+    // Single-market configuration (iteration-10 §3). ZA seed only; the blob
+    // carries the full MarketConfig document (see packages/fees).
+    listRule: "",
+    viewRule: "",
+    createRule: null,
+    updateRule: null,
+    deleteRule: null,
+    fields: [
+      text("code", { required: true, max: 8 }),
+      json("config", { required: true }),
+      num("version", { required: true, onlyInt: true, min: 1 }),
+    ],
+    indexes: ["CREATE UNIQUE INDEX idx_market_config_code ON market_config (code)"],
+  },
+
+  {
+    name: "founding_programme",
+    type: "base",
+    // Founding 30 singleton (iteration-10 §6.2). slots_used/remaining computed
+    // at read from restaurants.founding_slot_number.
+    listRule: "",
+    viewRule: "",
+    createRule: null,
+    updateRule: null,
+    deleteRule: null,
+    fields: [
+      num("max_slots", { required: true, onlyInt: true, min: 1 }),
+      num("free_period_days", { required: true, onlyInt: true, min: 1 }),
+      num("price_protection_months", { required: true, onlyInt: true, min: 1 }),
+      num("conversion_price_minor", { required: true, onlyInt: true, min: 0 }),
+      bool("programme_active"),
+      num("customer_early_access_target", { onlyInt: true, min: 0 }),
+    ],
+    indexes: ["CREATE UNIQUE INDEX idx_founding_programme_singleton ON founding_programme (programme_active)"],
+  },
+
+  {
+    name: "founding_programme_events",
+    type: "base",
+    // Append-only founding-partner event log (iteration-10 §6.3).
+    listRule: null,
+    viewRule: null,
+    createRule: null,
+    updateRule: null,
+    deleteRule: null,
+    fields: [
+      rel("restaurant", "restaurants", { required: true, cascadeDelete: true }),
+      select(
+        "event_type",
+        ["phase_1_completed", "phase_2_completed", "phase_3_completed", "phase_4_completed", "spotlight_published", "toolkit_sent", "day_30_reminder_sent", "converted_to_paid", "churned"],
+        { required: true },
+      ),
+      text("note", { max: 300 }),
+      rel("actor", "users"),
+    ],
+    indexes: ["CREATE INDEX idx_founding_events_restaurant ON founding_programme_events (restaurant)"],
   },
 
   {
@@ -1067,6 +1142,7 @@ export const collections = [
       text("paystack_reference", { required: true, max: 100 }),
       cents("amount_cents", { required: true }),
       text("currency", { max: 3 }),
+      num("market_config_version", { onlyInt: true, min: 1 }),
       select("status", ["initialized", "pending", "success", "failed", "reversed"], { required: true }),
       cents("paystack_fee_cents"),
       cents("fee_restaurant_bearer_cents"),
@@ -1895,7 +1971,7 @@ export const collections = [
     deleteRule: null,
     fields: [
       text("title", { required: true, max: 160 }),
-      select("category", ["social_post", "menu_board", "flyer", "packaging"], { required: true }),
+      select("category", ["social_post", "menu_board", "flyer", "packaging", "announcement", "ordering", "product", "event", "appreciation"], { required: true }),
       url("url", { required: true }),
       url("thumbnail_url"),
       text("language", { max: 8 }),

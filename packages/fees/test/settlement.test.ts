@@ -7,7 +7,8 @@ import {
   PAYSTACK_BEARER_TYPE,
   recordActualPaystackFee,
   SettlementError,
-} from "../src/index.js";
+} from "../src/index.js"
+import { ZA_MARKET_CONFIG } from "../src/market-config.js";
 
 function marketplaceFees(participantCents: number, deliveryCents: number, discount = 0) {
   return computeOrderFees({
@@ -16,7 +17,7 @@ function marketplaceFees(participantCents: number, deliveryCents: number, discou
     participants: [{ participantId: "p1", preDiscountFoodSubtotalCents: participantCents }],
     deliveryCents,
     orderDiscountCents: discount,
-  });
+  }, ZA_MARKET_CONFIG);
 }
 
 describe("computeSettlement — delivery modes", () => {
@@ -56,7 +57,7 @@ describe("computeSettlement — delivery modes", () => {
       channel: "MARKETPLACE_COLLECTION",
       isGroupOrder: false,
       participants: [{ participantId: "p1", preDiscountFoodSubtotalCents: 5500 }],
-    });
+    }, ZA_MARKET_CONFIG);
     const result = computeSettlement({
       fees,
       deliveryMode: "COLLECTION",
@@ -125,7 +126,7 @@ describe("computeSettlement — pay-at-till", () => {
       channel: "QR_TABLE",
       isGroupOrder: false,
       participants: [{ participantId: "p1", preDiscountFoodSubtotalCents: 28500 }],
-    });
+    }, ZA_MARKET_CONFIG);
     const result = computeSettlement({
       fees,
       deliveryMode: "COLLECTION",
@@ -151,7 +152,7 @@ describe("computeSettlement — pay-at-till", () => {
       channel: "COUNTER",
       isGroupOrder: false,
       participants: [{ participantId: "p1", preDiscountFoodSubtotalCents: 10000 }],
-    });
+    }, ZA_MARKET_CONFIG);
     for (const tillMethod of ["till_cash", "till_card", "till_wallet", "till_other"] as const) {
       const result = computeSettlement({
         fees,

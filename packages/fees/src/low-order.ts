@@ -15,6 +15,7 @@ import { assertNonNegativeCents } from "./money.js";
  * (delivery excluded) is below R70, otherwise 0. At most one low-order fee
  * per order, no matter how many participants.
  */
+/** @deprecated engine reads thresholds from marketConfig (computeOrderFees). Kept for ZA-seed reference. */
 export function lowOrderFeeForOrder(consolidatedFoodSubtotalCents: number): number {
   assertNonNegativeCents(consolidatedFoodSubtotalCents, "consolidatedFoodSubtotalCents");
   if (consolidatedFoodSubtotalCents < LOW_ORDER_FEE_THRESHOLD_CENTS) {

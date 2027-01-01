@@ -714,6 +714,73 @@
         "name": "founding_cohort_at"
       },
       {
+        "type": "number",
+        "name": "founding_slot_number",
+        "onlyInt": true,
+        "min": 1,
+        "max": 30
+      },
+      {
+        "type": "select",
+        "name": "founding_status",
+        "maxSelect": 1,
+        "values": [
+          "applied",
+          "approved",
+          "onboarding",
+          "live",
+          "graduated",
+          "churned"
+        ]
+      },
+      {
+        "type": "date",
+        "name": "founding_applied_at"
+      },
+      {
+        "type": "date",
+        "name": "founding_approved_at"
+      },
+      {
+        "type": "date",
+        "name": "founding_live_at"
+      },
+      {
+        "type": "date",
+        "name": "founding_graduated_at"
+      },
+      {
+        "type": "date",
+        "name": "founding_ends_at"
+      },
+      {
+        "type": "number",
+        "name": "founding_phase",
+        "onlyInt": true,
+        "min": 1,
+        "max": 4
+      },
+      {
+        "type": "date",
+        "name": "founding_phase_updated_at"
+      },
+      {
+        "type": "date",
+        "name": "founding_marketing_toolkit_sent_at"
+      },
+      {
+        "type": "date",
+        "name": "founding_social_featured_at"
+      },
+      {
+        "type": "bool",
+        "name": "founding_converted_to_paid"
+      },
+      {
+        "type": "date",
+        "name": "founding_price_locked_until"
+      },
+      {
         "type": "bool",
         "name": "is_busy"
       },
@@ -1991,6 +2058,12 @@
         "max": 3
       },
       {
+        "type": "number",
+        "name": "market_config_version",
+        "onlyInt": true,
+        "min": 1
+      },
+      {
         "type": "text",
         "name": "delivery_contact_name",
         "max": 120
@@ -2405,6 +2478,177 @@
       "CREATE INDEX idx_order_adjustments_order ON order_adjustments (order)"
     ],
     "id": "58w1wowlsjr6qg4"
+  },
+  {
+    "name": "market_config",
+    "type": "base",
+    "listRule": "",
+    "viewRule": "",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "text",
+        "name": "code",
+        "required": true,
+        "max": 8
+      },
+      {
+        "type": "json",
+        "name": "config",
+        "required": true
+      },
+      {
+        "type": "number",
+        "name": "version",
+        "required": true,
+        "onlyInt": true,
+        "min": 1
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_market_config_code ON market_config (code)"
+    ],
+    "id": "8tk65wipx8uyaum"
+  },
+  {
+    "name": "founding_programme",
+    "type": "base",
+    "listRule": "",
+    "viewRule": "",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "number",
+        "name": "max_slots",
+        "required": true,
+        "onlyInt": true,
+        "min": 1
+      },
+      {
+        "type": "number",
+        "name": "free_period_days",
+        "required": true,
+        "onlyInt": true,
+        "min": 1
+      },
+      {
+        "type": "number",
+        "name": "price_protection_months",
+        "required": true,
+        "onlyInt": true,
+        "min": 1
+      },
+      {
+        "type": "number",
+        "name": "conversion_price_minor",
+        "required": true,
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "bool",
+        "name": "programme_active"
+      },
+      {
+        "type": "number",
+        "name": "customer_early_access_target",
+        "onlyInt": true,
+        "min": 0
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_founding_programme_singleton ON founding_programme (programme_active)"
+    ],
+    "id": "7h0n88s5agkm146"
+  },
+  {
+    "name": "founding_programme_events",
+    "type": "base",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "relation",
+        "name": "restaurant",
+        "collectionId": "o8a0c4v4a9bya93",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "select",
+        "name": "event_type",
+        "maxSelect": 1,
+        "values": [
+          "phase_1_completed",
+          "phase_2_completed",
+          "phase_3_completed",
+          "phase_4_completed",
+          "spotlight_published",
+          "toolkit_sent",
+          "day_30_reminder_sent",
+          "converted_to_paid",
+          "churned"
+        ],
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "note",
+        "max": 300
+      },
+      {
+        "type": "relation",
+        "name": "actor",
+        "collectionId": "_pb_users_auth_",
+        "maxSelect": 1,
+        "cascadeDelete": false
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE INDEX idx_founding_events_restaurant ON founding_programme_events (restaurant)"
+    ],
+    "id": "8i352w1e9uefx5o"
   },
   {
     "name": "reliability_events",
@@ -2860,6 +3104,12 @@
         "type": "text",
         "name": "currency",
         "max": 3
+      },
+      {
+        "type": "number",
+        "name": "market_config_version",
+        "onlyInt": true,
+        "min": 1
       },
       {
         "type": "select",
@@ -5546,7 +5796,12 @@
           "social_post",
           "menu_board",
           "flyer",
-          "packaging"
+          "packaging",
+          "announcement",
+          "ordering",
+          "product",
+          "event",
+          "appreciation"
         ],
         "required": true
       },

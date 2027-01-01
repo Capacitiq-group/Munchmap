@@ -18,6 +18,8 @@ export * from "./orders/order-service.js";
 export * from "./lifecycle/lifecycle-service.js";
 export * from "./push/push-service.js";
 export * from "./features/restaurant-features.js";
+export * from "./founding/founding-service.js";
+export * from "./market/market-config-service.js";
 export * from "./reviews/reviews-service.js";
 export * from "./hours/hours-service.js";
 export * from "./delivery/uber-quotes.js";
