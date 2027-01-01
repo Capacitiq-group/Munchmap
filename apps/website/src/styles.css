@@ -1,31 +1,3 @@
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,400..700;1,400..700&display=swap");
 @import "tailwindcss";
-
-@theme {
-  --color-brand: #0c453c;
-  --color-brand-dark: #08302a;
-  --color-brand-soft: #e7f0ee;
-  --color-lime: #b8e62e;
-  --color-cream: #f6f1e7;
-}
-
-html,
-body {
-  margin: 0;
-  background: #f6f1e7;
-  color: #1c1917;
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
-}
-
-.font-display {
-  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
-}
-
-.tabular {
-  font-variant-numeric: tabular-nums;
-}
+@import "../../../packages/ui/src/theme.css";
