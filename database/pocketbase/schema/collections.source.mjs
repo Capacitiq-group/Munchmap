@@ -374,6 +374,13 @@ export const collections = [
       bool("pay_at_till_enabled"),
       bool("cash_at_till_enabled"),
       bool("group_order_enabled"),
+      // Busy Mode (iteration-9 §5): advisory — orders allowed with an ETA
+      // warning; auto-off after 2h unless re-toggled.
+      bool("busy_mode"),
+      date("busy_mode_set_at"),
+      // Founding Restaurant badge (iteration-9 §5): admin-set cohort flag.
+      bool("is_founding"),
+      date("founding_cohort_at"),
       // Busy mode (self-expiring, read-time check)
       bool("is_busy"),
       date("busy_until"),
@@ -780,6 +787,9 @@ export const collections = [
       text("delivery_notes", { max: 300 }),
       // Collection code (10 chars, counter verification)
       text("collection_reference", { max: 12 }),
+      // "I'm Heading to Collect" signal (iteration-9 §2 Decision 3): advisory
+      // only — never changes status. Settable in preparing/ready.
+      date("customer_en_route_at"),
       date("submitted_at"),
     ],
     indexes: [
@@ -897,6 +907,144 @@ export const collections = [
       rel("created_by", "users"),
     ],
     indexes: ["CREATE INDEX idx_order_adjustments_order ON order_adjustments (order)"],
+  },
+
+  {
+    name: "reliability_events",
+    type: "base",
+    // Restaurant reliability signals (iteration-9 §2 Decision 2):
+    // auto_cancel_timeout etc. Admin visibility only.
+    listRule: null,
+    viewRule: null,
+    createRule: null,
+    updateRule: null,
+    deleteRule: null,
+    fields: [
+      rel("order", "orders", { required: true, cascadeDelete: true }),
+      rel("restaurant", "restaurants", { required: true, cascadeDelete: true }),
+      select("event_type", ["auto_cancel_timeout", "manual_reject"], { required: true }),
+      text("detail", { max: 300 }),
+    ],
+    indexes: [
+      "CREATE INDEX idx_reliability_events_restaurant ON reliability_events (restaurant, event_type)",
+    ],
+  },
+
+  {
+    name: "push_subscriptions",
+    type: "base",
+    // Web-push subscriptions (iteration-9 §4): endpoint is the dedupe key.
+    listRule: "@request.auth.id != \"\" && user = @request.auth.id",
+    viewRule: "@request.auth.id != \"\" && user = @request.auth.id",
+    createRule: "@request.auth.id != \"\" && user = @request.auth.id",
+    updateRule: "@request.auth.id != \"\" && user = @request.auth.id",
+    deleteRule: "@request.auth.id != \"\" && user = @request.auth.id",
+    fields: [
+      rel("user", "users", { required: true, cascadeDelete: true }),
+      text("endpoint", { required: true, max: 500 }),
+      secretText("p256dh", { required: true, max: 200 }),
+      secretText("auth", { required: true, max: 200 }),
+      select("platform", ["web_chrome", "web_firefox", "web_safari", "ios_web_app"], { required: true }),
+      text("user_agent", { max: 300 }),
+      bool("active"),
+    ],
+    indexes: [
+      "CREATE UNIQUE INDEX idx_push_subscriptions_endpoint ON push_subscriptions (endpoint)",
+      "CREATE INDEX idx_push_subscriptions_user ON push_subscriptions (user, active)",
+    ],
+  },
+
+  {
+    name: "notification_log",
+    type: "base",
+    // Push send log (iteration-9 §4): debugging + analytics; no client rules.
+    listRule: null,
+    viewRule: null,
+    createRule: null,
+    updateRule: null,
+    deleteRule: null,
+    fields: [
+      rel("user", "users", { required: true }),
+      text("type", { required: true, max: 60 }),
+      text("payload_summary", { max: 500 }),
+      date("sent_at"),
+      text("provider_response", { max: 300 }),
+      select("delivery_status", ["sent", "failed", "no_subscription"], { required: true }),
+    ],
+    indexes: ["CREATE INDEX idx_notification_log_user ON notification_log (user, type)"],
+  },
+
+  {
+    name: "meet_to_connect_templates",
+    type: "base",
+    // Restaurant-configured outreach template (iteration-9 §5).
+    listRule: "@request.auth.id != \"\" && @collection.restaurant_members:o.restaurant ?= restaurant && @collection.restaurant_members:o.user ?= @request.auth.id",
+    viewRule: "@request.auth.id != \"\" && @collection.restaurant_members:o.restaurant ?= restaurant && @collection.restaurant_members:o.user ?= @request.auth.id",
+    createRule: null,
+    updateRule: "@request.auth.id != \"\" && @collection.restaurant_members:o.restaurant ?= restaurant && @collection.restaurant_members:o.user ?= @request.auth.id",
+    deleteRule: null,
+    fields: [
+      rel("restaurant", "restaurants", { required: true, cascadeDelete: true }),
+      text("message_body", { required: true, max: 1000 }),
+      bool("has_action"),
+      text("action_label", { max: 80 }),
+      url("action_url"),
+      text("action_details", { max: 500 }),
+      date("action_deadline"),
+    ],
+    indexes: [
+      "CREATE UNIQUE INDEX idx_mtc_templates_restaurant ON meet_to_connect_templates (restaurant)",
+    ],
+  },
+
+  {
+    name: "meet_to_connect_queue",
+    type: "base",
+    // First-time customers surfaced to the restaurant after a completed order.
+    listRule: "@request.auth.id != \"\" && @collection.restaurant_members:o.restaurant ?= restaurant && @collection.restaurant_members:o.user ?= @request.auth.id",
+    viewRule: "@request.auth.id != \"\" && @collection.restaurant_members:o.restaurant ?= restaurant && @collection.restaurant_members:o.user ?= @request.auth.id",
+    createRule: null,
+    updateRule: null,
+    deleteRule: null,
+    fields: [
+      rel("restaurant", "restaurants", { required: true, cascadeDelete: true }),
+      rel("customer", "users", { required: true, cascadeDelete: true }),
+      rel("first_order", "orders", { required: true, cascadeDelete: true }),
+      date("surfaced_at"),
+      bool("sent"),
+    ],
+    indexes: [
+      "CREATE UNIQUE INDEX idx_mtc_queue_unique ON meet_to_connect_queue (restaurant, customer, first_order)",
+    ],
+  },
+
+  {
+    name: "meet_to_connect_messages",
+    type: "base",
+    // Sent outreach messages. Customer reads their own inbox; restaurants
+    // read what they sent.
+    listRule: "@request.auth.id != \"\" && (customer = @request.auth.id || @collection.restaurant_members:o.restaurant ?= restaurant && @collection.restaurant_members:o.user ?= @request.auth.id)",
+    viewRule: "@request.auth.id != \"\" && (customer = @request.auth.id || @collection.restaurant_members:o.restaurant ?= restaurant && @collection.restaurant_members:o.user ?= @request.auth.id)",
+    createRule: null,
+    updateRule: null,
+    deleteRule: null,
+    fields: [
+      rel("restaurant", "restaurants", { required: true, cascadeDelete: true }),
+      rel("customer", "users", { required: true, cascadeDelete: true }),
+      rel("first_order", "orders"),
+      text("message_text", { required: true, max: 1200 }),
+      bool("has_action"),
+      text("action_label", { max: 80 }),
+      url("action_url"),
+      text("action_details", { max: 500 }),
+      date("action_deadline"),
+      bool("action_taken"),
+      date("read_at"),
+      date("sent_at"),
+    ],
+    indexes: [
+      "CREATE INDEX idx_mtc_messages_customer ON meet_to_connect_messages (customer, sent_at)",
+    ],
   },
 
   // ============================== PAYMENTS ===============================

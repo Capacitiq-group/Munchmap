@@ -17,11 +17,13 @@
     "otpauth": "^9.5.1",
     "pocketbase": "^0.26.2",
     "qrcode": "^1.5.4",
+    "web-push": "^4.0.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
     "@types/qrcode": "^1.5.5",
+    "@types/web-push": "^3.6.4",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
   }

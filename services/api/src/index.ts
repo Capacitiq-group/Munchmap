@@ -15,6 +15,9 @@ export * from "./auth/validation.js";
 export * from "./auth/service.js";
 
 export * from "./orders/order-service.js";
+export * from "./lifecycle/lifecycle-service.js";
+export * from "./push/push-service.js";
+export * from "./features/restaurant-features.js";
 export * from "./reviews/reviews-service.js";
 export * from "./hours/hours-service.js";
 export * from "./delivery/uber-quotes.js";

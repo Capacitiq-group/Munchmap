@@ -699,6 +699,22 @@
       },
       {
         "type": "bool",
+        "name": "busy_mode"
+      },
+      {
+        "type": "date",
+        "name": "busy_mode_set_at"
+      },
+      {
+        "type": "bool",
+        "name": "is_founding"
+      },
+      {
+        "type": "date",
+        "name": "founding_cohort_at"
+      },
+      {
+        "type": "bool",
         "name": "is_busy"
       },
       {
@@ -2011,6 +2027,10 @@
       },
       {
         "type": "date",
+        "name": "customer_en_route_at"
+      },
+      {
+        "type": "date",
         "name": "submitted_at"
       },
       {
@@ -2385,6 +2405,413 @@
       "CREATE INDEX idx_order_adjustments_order ON order_adjustments (order)"
     ],
     "id": "58w1wowlsjr6qg4"
+  },
+  {
+    "name": "reliability_events",
+    "type": "base",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "relation",
+        "name": "order",
+        "collectionId": "0b4r3esc2d45enz",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "relation",
+        "name": "restaurant",
+        "collectionId": "o8a0c4v4a9bya93",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "select",
+        "name": "event_type",
+        "maxSelect": 1,
+        "values": [
+          "auto_cancel_timeout",
+          "manual_reject"
+        ],
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "detail",
+        "max": 300
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE INDEX idx_reliability_events_restaurant ON reliability_events (restaurant, event_type)"
+    ],
+    "id": "i19keyl34xiwxiq"
+  },
+  {
+    "name": "push_subscriptions",
+    "type": "base",
+    "listRule": "@request.auth.id != \"\" && user = @request.auth.id",
+    "viewRule": "@request.auth.id != \"\" && user = @request.auth.id",
+    "createRule": "@request.auth.id != \"\" && user = @request.auth.id",
+    "updateRule": "@request.auth.id != \"\" && user = @request.auth.id",
+    "deleteRule": "@request.auth.id != \"\" && user = @request.auth.id",
+    "fields": [
+      {
+        "type": "relation",
+        "name": "user",
+        "collectionId": "_pb_users_auth_",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "endpoint",
+        "required": true,
+        "max": 500
+      },
+      {
+        "type": "text",
+        "name": "p256dh",
+        "hidden": true,
+        "required": true,
+        "max": 200
+      },
+      {
+        "type": "text",
+        "name": "auth",
+        "hidden": true,
+        "required": true,
+        "max": 200
+      },
+      {
+        "type": "select",
+        "name": "platform",
+        "maxSelect": 1,
+        "values": [
+          "web_chrome",
+          "web_firefox",
+          "web_safari",
+          "ios_web_app"
+        ],
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "user_agent",
+        "max": 300
+      },
+      {
+        "type": "bool",
+        "name": "active"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_push_subscriptions_endpoint ON push_subscriptions (endpoint)",
+      "CREATE INDEX idx_push_subscriptions_user ON push_subscriptions (user, active)"
+    ],
+    "id": "ijrqxdb1jwms3qy"
+  },
+  {
+    "name": "notification_log",
+    "type": "base",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "relation",
+        "name": "user",
+        "collectionId": "_pb_users_auth_",
+        "maxSelect": 1,
+        "cascadeDelete": false,
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "type",
+        "required": true,
+        "max": 60
+      },
+      {
+        "type": "text",
+        "name": "payload_summary",
+        "max": 500
+      },
+      {
+        "type": "date",
+        "name": "sent_at"
+      },
+      {
+        "type": "text",
+        "name": "provider_response",
+        "max": 300
+      },
+      {
+        "type": "select",
+        "name": "delivery_status",
+        "maxSelect": 1,
+        "values": [
+          "sent",
+          "failed",
+          "no_subscription"
+        ],
+        "required": true
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE INDEX idx_notification_log_user ON notification_log (user, type)"
+    ],
+    "id": "fei7d973fgr62mm"
+  },
+  {
+    "name": "meet_to_connect_templates",
+    "type": "base",
+    "listRule": "@request.auth.id != \"\" && @collection.restaurant_members:o.restaurant ?= restaurant && @collection.restaurant_members:o.user ?= @request.auth.id",
+    "viewRule": "@request.auth.id != \"\" && @collection.restaurant_members:o.restaurant ?= restaurant && @collection.restaurant_members:o.user ?= @request.auth.id",
+    "createRule": null,
+    "updateRule": "@request.auth.id != \"\" && @collection.restaurant_members:o.restaurant ?= restaurant && @collection.restaurant_members:o.user ?= @request.auth.id",
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "relation",
+        "name": "restaurant",
+        "collectionId": "o8a0c4v4a9bya93",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "text",
+        "name": "message_body",
+        "required": true,
+        "max": 1000
+      },
+      {
+        "type": "bool",
+        "name": "has_action"
+      },
+      {
+        "type": "text",
+        "name": "action_label",
+        "max": 80
+      },
+      {
+        "type": "url",
+        "name": "action_url"
+      },
+      {
+        "type": "text",
+        "name": "action_details",
+        "max": 500
+      },
+      {
+        "type": "date",
+        "name": "action_deadline"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_mtc_templates_restaurant ON meet_to_connect_templates (restaurant)"
+    ],
+    "id": "1a2ith1uu4ylogl"
+  },
+  {
+    "name": "meet_to_connect_queue",
+    "type": "base",
+    "listRule": "@request.auth.id != \"\" && @collection.restaurant_members:o.restaurant ?= restaurant && @collection.restaurant_members:o.user ?= @request.auth.id",
+    "viewRule": "@request.auth.id != \"\" && @collection.restaurant_members:o.restaurant ?= restaurant && @collection.restaurant_members:o.user ?= @request.auth.id",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "relation",
+        "name": "restaurant",
+        "collectionId": "o8a0c4v4a9bya93",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "relation",
+        "name": "customer",
+        "collectionId": "_pb_users_auth_",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "relation",
+        "name": "first_order",
+        "collectionId": "0b4r3esc2d45enz",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "date",
+        "name": "surfaced_at"
+      },
+      {
+        "type": "bool",
+        "name": "sent"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_mtc_queue_unique ON meet_to_connect_queue (restaurant, customer, first_order)"
+    ],
+    "id": "f2q6e1792op74z2"
+  },
+  {
+    "name": "meet_to_connect_messages",
+    "type": "base",
+    "listRule": "@request.auth.id != \"\" && (customer = @request.auth.id || @collection.restaurant_members:o.restaurant ?= restaurant && @collection.restaurant_members:o.user ?= @request.auth.id)",
+    "viewRule": "@request.auth.id != \"\" && (customer = @request.auth.id || @collection.restaurant_members:o.restaurant ?= restaurant && @collection.restaurant_members:o.user ?= @request.auth.id)",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "relation",
+        "name": "restaurant",
+        "collectionId": "o8a0c4v4a9bya93",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "relation",
+        "name": "customer",
+        "collectionId": "_pb_users_auth_",
+        "maxSelect": 1,
+        "cascadeDelete": true,
+        "required": true
+      },
+      {
+        "type": "relation",
+        "name": "first_order",
+        "collectionId": "0b4r3esc2d45enz",
+        "maxSelect": 1,
+        "cascadeDelete": false
+      },
+      {
+        "type": "text",
+        "name": "message_text",
+        "required": true,
+        "max": 1200
+      },
+      {
+        "type": "bool",
+        "name": "has_action"
+      },
+      {
+        "type": "text",
+        "name": "action_label",
+        "max": 80
+      },
+      {
+        "type": "url",
+        "name": "action_url"
+      },
+      {
+        "type": "text",
+        "name": "action_details",
+        "max": 500
+      },
+      {
+        "type": "date",
+        "name": "action_deadline"
+      },
+      {
+        "type": "bool",
+        "name": "action_taken"
+      },
+      {
+        "type": "date",
+        "name": "read_at"
+      },
+      {
+        "type": "date",
+        "name": "sent_at"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [
+      "CREATE INDEX idx_mtc_messages_customer ON meet_to_connect_messages (customer, sent_at)"
+    ],
+    "id": "6km6k45p79lxcu8"
   },
   {
     "name": "payments",
