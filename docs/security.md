@@ -2,7 +2,7 @@
 
 ## Threat-model fixes inherited from the source repos
 
-| Source bug | Fix in munchmap |
+| Source bug | Fix in numo |
 |---|---|
 | Mass-assignment on restaurant creation (client could set `verification.isLive`) | Client-facing create rules are null; services/api maps explicit fields only. `restaurants.status` additionally locked via `@request.body.status:isset = false` — verified live (owner self-activation returns 4xx). |
 | Public endpoints returned full restaurant records (bank/KYC) | Bank/KYC/paystack data moved to separate superuser-only collections (`restaurant_payout_accounts`, `kyc_verifications`) with hidden fields; public responses use an explicit projection (`PublicRestaurantDto`). |

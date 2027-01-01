@@ -12,7 +12,7 @@
  */
 import { z } from "zod";
 import { createRootRoute, createRoute, Link, Outlet, Scripts, redirect } from "@tanstack/react-router";
-import { Card } from "@munchmap/ui";
+import { Card } from "@numo/ui";
 import { SiteHeader } from "../components/site-header";
 import { NotFoundPage } from "../components/not-found";
 import { PwaBoot, InstallBanner } from "../components/pwa-boot";
@@ -96,14 +96,14 @@ function RootDocument() {
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="MunchMap" />
+        <meta name="apple-mobile-web-app-title" content="NUMO" />
         <HeadContentTags />
       </head>
       <body className="min-h-screen bg-stone-50 text-stone-900">
         <SiteHeader />
         <Outlet />
         <footer className="border-t border-stone-200 py-6 text-center text-xs text-stone-400">
-          MunchMap customer portal — fees and totals are computed server-side.
+          NUMO customer portal — fees and totals are computed server-side.
         </footer>
         <PwaBoot />
         <InstallBanner />
@@ -126,7 +126,7 @@ export const rootRoute = createRootRoute({
   errorComponent: RouteError,
   head: () => ({
     meta: [
-      { title: "MunchMap — order local" },
+      { title: "NUMO — order local" },
       { name: "description", content: "Order from South Africa's local kitchens — delivery, collection and group orders with server-computed fees." },
     ],
   }),
@@ -143,7 +143,7 @@ const indexRoute = createRoute({
   },
   head: ({ loaderData }: { loaderData?: HomeData }) => ({
     meta: [
-      { title: "MunchMap — order from local kitchens near you" },
+      { title: "NUMO — order from local kitchens near you" },
       {
         name: "description",
         content: "Browse South African kitchens by cuisine and city, grab active deals, and check out with server-computed fees.",
@@ -218,7 +218,7 @@ const searchRoute = createRoute({
   },
   head: ({ params }: { params?: { city?: string } }) => ({
     meta: [
-      { title: `Restaurants in ${params?.city ?? "South Africa"} — MunchMap search` },
+      { title: `Restaurants in ${params?.city ?? "South Africa"} — NUMO search` },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -252,7 +252,7 @@ const discoverRoute = createRoute({
   },
   head: () => ({
     meta: [
-      { title: "Discover kitchens across South Africa — MunchMap" },
+      { title: "Discover kitchens across South Africa — NUMO" },
       { name: "description", content: "Editorial picks: local favourites, hidden gems, deals and more — filter by area, cuisine, price and fulfilment." },
       { name: "robots", content: "noindex, follow" },
     ],
@@ -274,8 +274,8 @@ const discoverCollectionRoute = createRoute({
   },
   head: ({ loaderData }: { loaderData?: CollectionPageData }) => {
     const title = loaderData?.found
-      ? `${loaderData.definition.title} — curated by MunchMap`
-      : "Collection not found — MunchMap";
+      ? `${loaderData.definition.title} — curated by NUMO`
+      : "Collection not found — NUMO";
     const path = `/discover/${loaderData?.definition.id ?? ""}`;
     return {
       meta: [
@@ -285,7 +285,7 @@ const discoverCollectionRoute = createRoute({
           content:
             loaderData?.found && loaderData.definition.description
               ? loaderData.definition.description
-              : "Curated restaurant collections on MunchMap.",
+              : "Curated restaurant collections on NUMO.",
         },
         ...(loaderData?.found && loaderData.restaurants.length > 0
           ? []
@@ -327,13 +327,13 @@ const publicRestaurantRoute = createRoute({
     return {
       meta: [
         {
-          title: r ? `${r.name} — order online on MunchMap` : "Restaurant not found — MunchMap",
+          title: r ? `${r.name} — order online on NUMO` : "Restaurant not found — NUMO",
         },
         {
           name: "description",
           content: r
-            ? r.description || `Order from ${r.name}${r.city ? ` in ${r.city}` : ""} on MunchMap — delivery, collection and group orders.`
-            : "Restaurant not found on MunchMap.",
+            ? r.description || `Order from ${r.name}${r.city ? ` in ${r.city}` : ""} on NUMO — delivery, collection and group orders.`
+            : "Restaurant not found on NUMO.",
         },
         { name: "robots", content: indexable ? "index, follow" : "noindex, nofollow" },
       ],
@@ -396,7 +396,7 @@ const foodRoute = createRoute({
   head: ({ loaderData }: { loaderData?: FoodPageData }) => {
     const path = `/food/${loaderData?.cuisineSlug ?? ""}/${loaderData?.area ?? ""}`;
     const supplyTitle = loaderData?.hasSupply
-      ? `${loaderData.cuisineName} delivery in ${loaderData.area} — MunchMap`
+      ? `${loaderData.cuisineName} delivery in ${loaderData.area} — NUMO`
       : `${loaderData?.cuisineName ?? "Cuisine"} in ${loaderData?.area ?? "area"} — coming soon`;
     return {
       meta: [
@@ -404,8 +404,8 @@ const foodRoute = createRoute({
         {
           name: "description",
           content: loaderData?.hasSupply
-            ? `Order ${loaderData.cuisineName.toLowerCase()} from live kitchens in ${loaderData.area} on MunchMap.`
-            : `Find ${loaderData?.cuisineName?.toLowerCase() ?? "food"} in ${loaderData?.area ?? "your area"} on MunchMap.`,
+            ? `Order ${loaderData.cuisineName.toLowerCase()} from live kitchens in ${loaderData.area} on NUMO.`
+            : `Find ${loaderData?.cuisineName?.toLowerCase() ?? "food"} in ${loaderData?.area ?? "your area"} on NUMO.`,
         },
         // Rendered only with real supply; empty pages are noindex.
         { name: "robots", content: loaderData?.hasSupply ? "index, follow" : "noindex, nofollow" },
@@ -441,7 +441,7 @@ const restaurantRoute = createRoute({
   },
   head: ({ loaderData }: { loaderData?: PublicRestaurantPageData }) => ({
     meta: [
-      { title: loaderData?.restaurant ? `${loaderData.restaurant.name} — order on MunchMap` : "Restaurant — MunchMap" },
+      { title: loaderData?.restaurant ? `${loaderData.restaurant.name} — order on NUMO` : "Restaurant — NUMO" },
       { name: "robots", content: "noindex" },
     ],
     links: loaderData?.restaurant
@@ -462,7 +462,7 @@ const groupOrderRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/group/$orderId",
   head: () => ({
-    meta: [{ title: "Group order — MunchMap" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Group order — NUMO" }, { name: "robots", content: "noindex" }],
   }),
   component: function GroupOrder() {
     const { orderId } = groupOrderRoute.useParams();
@@ -477,7 +477,7 @@ const orderStatusRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/order-status",
   head: () => ({
-    meta: [{ title: "My orders — MunchMap" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "My orders — NUMO" }, { name: "robots", content: "noindex" }],
   }),
   component: OrderStatusPage,
 });
@@ -488,7 +488,7 @@ const creditsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/credits",
   head: () => ({
-    meta: [{ title: "Munch Credits — MunchMap" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Numo Credits — NUMO" }, { name: "robots", content: "noindex" }],
   }),
   component: CreditsPage,
 });
@@ -499,7 +499,7 @@ const favouritesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/favourites",
   head: () => ({
-    meta: [{ title: "Favourites — MunchMap" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Favourites — NUMO" }, { name: "robots", content: "noindex" }],
   }),
   component: FavouritesPage,
 });
@@ -510,7 +510,7 @@ const accountRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/account",
   head: () => ({
-    meta: [{ title: "Account — MunchMap" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Account — NUMO" }, { name: "robots", content: "noindex" }],
   }),
   component: AccountPage,
 });
@@ -524,7 +524,7 @@ const collectRoute = createRoute({
     ...(typeof search.code === "string" ? { code: search.code } : {}),
   }),
   head: () => ({
-    meta: [{ title: "Counter collection — MunchMap" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Counter collection — NUMO" }, { name: "robots", content: "noindex" }],
   }),
   component: function Collect() {
     const { orderId } = collectRoute.useParams();
@@ -548,7 +548,7 @@ const signInRoute = createRoute({
     return parsed.success ? parsed.data : {};
   },
   head: () => ({
-    meta: [{ title: "Sign in — MunchMap" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Sign in — NUMO" }, { name: "robots", content: "noindex" }],
   }),
   component: SignInPage,
 });
@@ -557,7 +557,7 @@ const supportRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/support",
   head: () => ({
-    meta: [{ title: "Support — MunchMap" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Support — NUMO" }, { name: "robots", content: "noindex" }],
   }),
   component: SupportPage,
   errorComponent: RouteError,
@@ -567,7 +567,7 @@ const registerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/register",
   head: () => ({
-    meta: [{ title: "Create an account — MunchMap" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Create an account — NUMO" }, { name: "robots", content: "noindex" }],
   }),
   component: RegisterPage,
 });

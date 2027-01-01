@@ -12,7 +12,7 @@
  */
 
 import { useState } from "react";
-import { Button, Card, Money, StatusBadge } from "@munchmap/ui";
+import { Button, Card, Money, StatusBadge } from "@numo/ui";
 import { promotionsListFn, savePromotionFn, setPromotionStatusFn } from "../../server/promotions.js";
 import {
   buildPromotionPayload,

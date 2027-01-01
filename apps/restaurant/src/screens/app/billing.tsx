@@ -13,9 +13,9 @@
  */
 
 import { useState } from "react";
-import { SUBSCRIPTION_PLANS } from "@munchmap/types";
+import { SUBSCRIPTION_PLANS } from "@numo/types";
 import { billingOverviewFn, requestManualRenewalFn, savePaymentMethodFn } from "../../server/billing.js";
-import { Button, Card, Money, StatusBadge } from "@munchmap/ui";
+import { Button, Card, Money, StatusBadge } from "@numo/ui";
 
 function describeError(error: { code: string; details?: Record<string, string>; message?: string }): string {
   if (error.message) return error.message;
@@ -125,7 +125,7 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
           Pilot waiver active — no subscription billing during the pilot
         </p>
         <p className="mt-1 text-sm text-lime-800 dark:text-lime-300/80">
-          MunchMap is not charging subscription fees while the pilot runs. The state below only appears if a
+          NUMO is not charging subscription fees while the pilot runs. The state below only appears if a
           subscription record exists for your organisation.
         </p>
       </div>
@@ -137,7 +137,7 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
             <div>
               <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Manual renewal</h2>
               <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                Real renewals happen in the MunchMap admin app while the pilot waiver is active.
+                Real renewals happen in the NUMO admin app while the pilot waiver is active.
               </p>
             </div>
             <span title="Admin-only during pilot">
@@ -308,7 +308,7 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
       </div>
       <p className="mt-4 text-xs text-stone-400">
         Plans differ by software features only — never by fees (commission is 0 on every plan). Enterprise
-        pricing is handled by the MunchMap sales team.
+        pricing is handled by the NUMO sales team.
       </p>
     </section>
   );

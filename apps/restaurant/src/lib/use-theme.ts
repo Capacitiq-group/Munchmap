@@ -1,6 +1,6 @@
 /**
  * Light/dark/system theme hook. Persisted to localStorage under
- * "munchmap-portal-theme"; system follows prefers-color-scheme live.
+ * "numo-portal-theme"; system follows prefers-color-scheme live.
  *
  * The stored value is read after mount (never during the first render) so SSR
  * and the first client render always agree and hydration never mismatches.
@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from "react";
 export type ThemeChoice = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
 
-const STORAGE_KEY = "munchmap-portal-theme";
+const STORAGE_KEY = "numo-portal-theme";
 
 function readStoredTheme(): ThemeChoice {
   try {

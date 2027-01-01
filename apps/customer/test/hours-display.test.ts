@@ -5,7 +5,7 @@ import {
   orderingDisabled,
   type HoursStatusLike,
 } from "../src/lib/hours";
-import type { DayHours, SpecialDay } from "@munchmap/api";
+import type { DayHours, SpecialDay } from "@numo/api";
 
 /**
  * The badge/CTA/rows helpers run on computeIsCurrentlyOpen-shaped results

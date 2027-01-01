@@ -13,9 +13,9 @@ import {
   getPaystackConfig,
   getPocketbaseEnv,
   OrderValidationError,
-} from "@munchmap/api";
-import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@munchmap/types";
-import type { OrderChannel, DeliveryMode } from "@munchmap/types";
+} from "@numo/api";
+import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@numo/types";
+import type { OrderChannel, DeliveryMode } from "@numo/types";
 
 const inputSchema = z.object({
   restaurantId: z.string().min(1),
@@ -41,7 +41,7 @@ const inputSchema = z.object({
     .optional(),
   discountCode: z.string().max(40).optional(),
   creditsToApplyCents: z.number().int().min(0).optional(),
-  /** Live Uber Direct quote (shape per @munchmap/api UberQuote). */
+  /** Live Uber Direct quote (shape per @numo/api UberQuote). */
   deliveryQuote: z
     .object({
       quote_id: z.string().min(1),

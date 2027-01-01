@@ -1,11 +1,11 @@
 /**
  * Client-safe shared types for the portal's server-function results.
  *
- * No runtime imports from server-only packages here — the only @munchmap/api
+ * No runtime imports from server-only packages here — the only @numo/api
  * references are `import type`, which compile away.
  */
 
-import type { AuthErrorCode, AuthSessionUser, PortalSessionState } from "@munchmap/api";
+import type { AuthErrorCode, AuthSessionUser, PortalSessionState } from "@numo/api";
 
 export type PortalStatus = PortalSessionState["status"];
 

@@ -4,7 +4,7 @@
  */
 
 import { useState } from "react";
-import { Button, Field, Input } from "@munchmap/ui";
+import { Button, Field, Input } from "@numo/ui";
 import { forgotPasswordFn } from "../../server/api.js";
 import { authErrorMessage } from "../../lib/messages.js";
 import { validateEmail, type FieldErrors } from "../../lib/validation.js";

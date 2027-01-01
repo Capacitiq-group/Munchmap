@@ -14,7 +14,7 @@
  * day-of-week rows with weeklyFromRows / weeklyToRows.
  */
 
-import { SECTION_ORDER_BY_PRESET, type LayoutPreset, type ProfileSection } from "@munchmap/types";
+import { SECTION_ORDER_BY_PRESET, type LayoutPreset, type ProfileSection } from "@numo/types";
 import type { DayHours, DayKey, WeeklyHours } from "./api-types.js";
 
 // ---------------------------------------------------------------------------

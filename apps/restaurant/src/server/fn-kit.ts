@@ -4,7 +4,7 @@
  * Every function:
  *  1. reads the encrypted session cookie (session.server.ts),
  *  2. loads the PocketBase membership with the superuser client (read-only
- *     domain logic in @munchmap/api decides whether the user has access),
+ *     domain logic in @numo/api decides whether the user has access),
  *  3. only then touches data — superuser client for locked collections
  *     (orders, restaurant_profiles, media_assets, subscriptions), the
  *     user's own token for rule-filtered reads/writes (menu, tables, tickets).
@@ -17,11 +17,11 @@
 
 import type PocketBase from "pocketbase";
 import type { FnError } from "../lib/api-types.js";
-import type { AuthSessionRestaurant } from "@munchmap/api";
+import type { AuthSessionRestaurant } from "@numo/api";
 import type { PortalSessionPayload } from "../lib/session-core.js";
 
 interface ServerDepsShape {
-  api: typeof import("@munchmap/api");
+  api: typeof import("@numo/api");
   session: typeof import("../lib/session.server.js");
   pb: typeof import("./pb.server.js");
   req: typeof import("../lib/request.server.js");
@@ -29,7 +29,7 @@ interface ServerDepsShape {
 
 export async function loadServerDeps(): Promise<ServerDepsShape> {
   const [api, session, pb, req] = await Promise.all([
-    import("@munchmap/api"),
+    import("@numo/api"),
     import("../lib/session.server.js"),
     import("./pb.server.js"),
     import("../lib/request.server.js"),
@@ -91,7 +91,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /** Maps any thrown value onto a stable, serialisable failed FnResult payload. */
 export async function toFnError(error: unknown): Promise<{ ok: false; error: FnError }> {
   const { ProfileValidationError, OrderValidationError, SubscriptionError } = await import(
-    "@munchmap/api"
+    "@numo/api"
   );
 
   if (error instanceof GuardError) {

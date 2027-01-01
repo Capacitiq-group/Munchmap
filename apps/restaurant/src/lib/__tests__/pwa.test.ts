@@ -19,7 +19,7 @@ describe("manifest.webmanifest", () => {
     const result = validateManifest(JSON.parse(raw));
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.manifest.name).toBe("MunchMap Restaurants");
+    expect(result.manifest.name).toBe("NUMO Restaurants");
     expect(result.manifest.theme_color).toBe("#0C453C");
     expect(result.manifest.background_color).toBe("#FFFFFF");
     expect(result.manifest.display).toBe("standalone");
@@ -28,7 +28,7 @@ describe("manifest.webmanifest", () => {
 
   it("rejects an invalid display mode", () => {
     const result = validateManifest({
-      name: "MunchMap Restaurants",
+      name: "NUMO Restaurants",
       short_name: "Restaurants",
       display: "browser",
       theme_color: "#0C453C",
@@ -45,14 +45,14 @@ describe("service worker cache rules", () => {
   it("never caches API or server-function paths", () => {
     expect(isNeverCachePath("/api/orders")).toBe(true);
     expect(isNeverCachePath("/_serverFn/updateOrderStatusFn")).toBe(true);
-    expect(shouldAttemptCache(fakeRequest("https://portal.munchmap.example/_serverFn/ordersFn"), "https://portal.munchmap.example")).toBe(false);
+    expect(shouldAttemptCache(fakeRequest("https://portal.numo.example/_serverFn/ordersFn"), "https://portal.numo.example")).toBe(false);
     expect(isNeverCachePath("/assets/app.js")).toBe(false);
   });
 
   it("caches only same-origin GET static assets", () => {
-    expect(shouldAttemptCache(fakeRequest("https://portal.munchmap.example/assets/kds-abc123.js"), "https://portal.munchmap.example")).toBe(true);
-    expect(shouldAttemptCache(fakeRequest("https://portal.munchmap.example/_serverFn/ordersFn", "POST"), "https://portal.munchmap.example")).toBe(false);
-    expect(shouldAttemptCache(fakeRequest("https://pb.example/api/collections/records"), "https://portal.munchmap.example")).toBe(false);
+    expect(shouldAttemptCache(fakeRequest("https://portal.numo.example/assets/kds-abc123.js"), "https://portal.numo.example")).toBe(true);
+    expect(shouldAttemptCache(fakeRequest("https://portal.numo.example/_serverFn/ordersFn", "POST"), "https://portal.numo.example")).toBe(false);
+    expect(shouldAttemptCache(fakeRequest("https://pb.example/api/collections/records"), "https://portal.numo.example")).toBe(false);
   });
 });
 

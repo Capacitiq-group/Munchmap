@@ -10,7 +10,7 @@
 
 import { beforeAll, describe, expect, it } from "vitest";
 import PocketBase from "pocketbase";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import { createOrder } from "../../src/orders/order-service.js";
 import { createReview, unpublishReview, publicReviews } from "../../src/reviews/reviews-service.js";
 import { computeIsCurrentlyOpen, saveOperatingHours, loadHours } from "../../src/hours/hours-service.js";
@@ -202,7 +202,7 @@ describe.skipIf(!live)("Gap 2 — reviews", () => {
       restaurant: restaurantId, champion_user: customer1,
       order_reference: `MM-I4R-${Date.now().toString(36).toUpperCase().slice(0, 6)}`,
       channel: "MARKETPLACE_COLLECTION", status: "completed", payment_status: "paid",
-      payment_collected_by: "munchmap_paystack", payment_method: "card", delivery_mode: "collection",
+      payment_collected_by: "numo_paystack", payment_method: "card", delivery_mode: "collection",
       is_group_order: false, food_subtotal_pre_discount_cents: 8500, discount_total_cents: 0,
       food_subtotal_post_discount_cents: 8500, delivery_cents: 0, low_order_fee_cents: 600,
       coordination_fee_total_cents: 0, fees_total_cents: 600, credits_applied_cents: 0,

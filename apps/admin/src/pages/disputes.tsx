@@ -10,7 +10,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Button, Card, Field, Input, Money, StatusBadge } from "@munchmap/ui";
+import { Button, Card, Field, Input, Money, StatusBadge } from "@numo/ui";
 import { humanizeRefundStatus } from "../lib/validation";
 import { currentStaffToken, useStaffAuth } from "../lib/auth";
 import { chargebacksFn, type ChargebackRow } from "../server/data";

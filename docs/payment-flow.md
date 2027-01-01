@@ -6,26 +6,26 @@ Status: implemented in `packages/fees/src/settlement.ts` (pure, tested) and
 ## Principles
 
 1. **Split with Paystack**, `bearer_type: "all-proportional"` where supported:
-   restaurants bear the processing cost on their share; MunchMap bears it on its fees.
+   restaurants bear the processing cost on their share; NUMO bears it on its fees.
 2. **Record the ACTUAL fee** Paystack returns per transaction
    (`payments.paystack_fee_cents` + per-party allocation). Never hardcode 2.9% + R1
    for accounting. (The mock adapter's 2.9% + R1 model is a test stand-in only.)
 3. **No restaurant wallet.** Settlement information lives in `payment_breakdowns`.
 4. **No cash on delivery. No card on delivery at launch.**
-5. Payment methods at launch: **card, EFT, Munch Credits** (combinable with card).
+5. Payment methods at launch: **card, EFT, Numo Credits** (combinable with card).
    Apple Pay / Google Pay are optional/deferred (Google first).
-6. Munch Credits are a **payment tender, not a discount**.
+6. Numo Credits are a **payment tender, not a discount**.
 
 ## Delivery modes and where the delivery money goes
 
-| Mode | Customer pays delivery to | Restaurant share includes delivery? | MunchMap share includes delivery? |
+| Mode | Customer pays delivery to | Restaurant share includes delivery? | NUMO share includes delivery? |
 |---|---|---|---|
-| `UBER_DIRECT` | MunchMap (in its split share) | No | **Yes** — MunchMap pays Uber separately from `delivery_jobs.quote_cents`. Uber is **not** a Paystack subaccount. |
+| `UBER_DIRECT` | NUMO (in its split share) | No | **Yes** — NUMO pays Uber separately from `delivery_jobs.quote_cents`. Uber is **not** a Paystack subaccount. |
 | `RESTAURANT_COURIER` | Restaurant (in its split share) | **Yes** | No |
 | `COLLECTION` | — (no delivery) | — | — |
 
 Delivery is **excluded from fee calculations** and **never deducted from restaurant
-settlement** — the internal courier cost (`delivery_jobs.quote_cents`) is MunchMap's
+settlement** — the internal courier cost (`delivery_jobs.quote_cents`) is NUMO's
 own cost line, invisible to the restaurant's settlement.
 
 ## Split payload construction
@@ -35,9 +35,9 @@ Computed by `computeSettlement()`:
 ```
 restaurant_receivable = post-discount food subtotal
                       + (delivery if RESTAURANT_COURIER)
-munchmap_receivable   = charged platform fees
+numo_receivable   = charged platform fees
                       + (delivery if UBER_DIRECT)
-customer_payable      = restaurant_receivable + munchmap_receivable − credits_applied
+customer_payable      = restaurant_receivable + numo_receivable − credits_applied
 ```
 
 Paystack transaction (`POST /transaction/initialize`):
@@ -59,15 +59,15 @@ Paystack transaction (`POST /transaction/initialize`):
 - `subaccountAmountCents = min(restaurant_receivable, customer_payable)` — the
   restaurant subaccount is funded first.
 - `mainAccountAmountCents = customer_payable − subaccountAmountCents`.
-- When MunchMap's share is zero (own-courier orders, no fees), the restaurant
+- When NUMO's share is zero (own-courier orders, no fees), the restaurant
   subaccount carries 100% of the charge and therefore 100% of the processing fee —
   exactly the intended "restaurant bears processing on its share".
 
-## In-restaurant payments through MunchMap
+## In-restaurant payments through NUMO
 
 Channels `QR_TABLE`, `DINE_IN`, `COUNTER`, `WAITER` have zero platform fees, but
-MunchMap may still process the payment. With `bearer_type: "all-proportional"` and a
-zero MunchMap split, the restaurant bears the full processing fee — the locked rule.
+NUMO may still process the payment. With `bearer_type: "all-proportional"` and a
+zero NUMO split, the restaurant bears the full processing fee — the locked rule.
 
 ## Pay-at-till
 
@@ -76,7 +76,7 @@ zero MunchMap split, the restaurant bears the full processing fee — the locked
 - Requires `pay_at_till_enabled` (card/wallet at till) or `cash_at_till_enabled`
   (till_cash) on the restaurant, and an in-restaurant channel.
 - Method stored on the order: `till_cash | till_card | till_wallet | till_other`.
-- **No Paystack payment, no split, no fee ledger, no MunchMap refund obligation.**
+- **No Paystack payment, no split, no fee ledger, no NUMO refund obligation.**
 - The order still exists for KDS, history and reporting.
 
 ## Credits + card top-up rules
@@ -85,12 +85,12 @@ zero MunchMap split, the restaurant bears the full processing fee — the locked
 - `payment_method` on the order becomes `munch_credits` (fully covered) or
   `credits_plus_card` (split tender).
 - The Paystack charge is the remainder only.
-- **Edge case — credits exceed MunchMap's share:** the restaurant subaccount is capped
+- **Edge case — credits exceed NUMO's share:** the restaurant subaccount is capped
   at the card charge; the shortfall is recorded as a `shortfall` leg in
   `payment_breakdowns` and settled off-Paystack per transaction (no wallet). The
   settlement engine emits an explicit warning for this.
 - **Fully credits-paid orders:** no Paystack charge at all; the restaurant settlement
-  is MunchMap's liability, recorded in `payment_breakdowns`.
+  is NUMO's liability, recorded in `payment_breakdowns`.
 
 ## Webhooks and reconciliation
 

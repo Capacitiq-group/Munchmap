@@ -27,8 +27,8 @@ import {
   unpublishReview,
   verifyTotpCode,
   PaystackClient,
-} from "@munchmap/api";
-import { PB_COLLECTIONS, SUBSCRIPTION_PLANS } from "@munchmap/types";
+} from "@numo/api";
+import { PB_COLLECTIONS, SUBSCRIPTION_PLANS } from "@numo/types";
 import type PocketBase from "pocketbase";
 import {
   AUDIT_TARGET_COLLECTIONS,
@@ -975,7 +975,7 @@ export const resetMfaFn = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<ActionResult> => {
     const { pb, staffUserId } = await requireStaff(data.token);
     try {
-      const { adminResetMfa } = await import("@munchmap/api");
+      const { adminResetMfa } = await import("@numo/api");
       await adminResetMfa(pb, data.userId);
       await writeAuditEntry(
         pb,

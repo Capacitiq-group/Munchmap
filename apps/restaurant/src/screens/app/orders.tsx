@@ -17,7 +17,7 @@
 
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { Button, Card, Money, StatusBadge, formatZar } from "@munchmap/ui";
+import { Button, Card, Money, StatusBadge, formatZar } from "@numo/ui";
 import { orderDetailFn, updateOrderStatusFn } from "../../server/floor.js";
 import { ordersFn } from "../../server/api.js";
 import { orderStatusActions } from "../../lib/order-flow.js";
@@ -177,7 +177,7 @@ function Drawer({
                 <FeeLineRow label="Coordination fees" cents={detail.fees.coordinationFeeTotalCents} />
               ) : null}
               {detail.fees.creditsAppliedCents > 0 ? (
-                <FeeLineRow label="Munch Credits tendered" cents={-detail.fees.creditsAppliedCents} />
+                <FeeLineRow label="Numo Credits tendered" cents={-detail.fees.creditsAppliedCents} />
               ) : null}
               {detail.fees.deliveryProcessingFeeCents > 0 ? (
                 <FeeLineRow
@@ -331,7 +331,7 @@ function ReceiptPrint({
   return (
     <div className="receipt-print p-4 text-black">
       <p className="text-center text-lg font-bold">{restaurantName || "Restaurant"}</p>
-      <p className="mt-1 text-center text-xs uppercase tracking-wide">Receipt · MunchMap</p>
+      <p className="mt-1 text-center text-xs uppercase tracking-wide">Receipt · NUMO</p>
       <p className="mt-2 text-center font-mono text-sm">{detail.orderReference}</p>
       <p className="text-center text-xs">
         {detail.submittedAt ? formatUtc(detail.submittedAt) : ""} · {detail.channel.replace(/_/g, " ")}
@@ -392,7 +392,7 @@ function ReceiptPrint({
         ) : null}
         {detail.fees.creditsAppliedCents > 0 ? (
           <div className="flex justify-between py-0.5">
-            <span>Munch Credits tendered</span>
+            <span>Numo Credits tendered</span>
             <span>{formatZar(-detail.fees.creditsAppliedCents)}</span>
           </div>
         ) : null}
@@ -409,7 +409,7 @@ function ReceiptPrint({
       </div>
 
       <p className="mt-4 text-center text-xs">Payment: {detail.paymentStatus.replace(/_/g, " ")} · {detail.currency}</p>
-      <p className="text-center text-xs">Thank you for ordering on MunchMap.</p>
+      <p className="text-center text-xs">Thank you for ordering on NUMO.</p>
     </div>
   );
 }
@@ -606,7 +606,7 @@ export function OrdersScreen({ data }: { data: OrdersListDto }) {
             <div aria-hidden className="h-12 w-12 rounded-full border-2 border-dashed border-stone-300 dark:border-stone-600" />
             <p className="text-sm font-medium text-stone-700 dark:text-stone-200">No orders yet</p>
             <p className="max-w-sm text-sm text-stone-500 dark:text-stone-400">
-              Orders from MunchMap, the counter and waiter entry will appear here.
+              Orders from NUMO, the counter and waiter entry will appear here.
             </p>
           </div>
         </Card>

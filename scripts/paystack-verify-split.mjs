@@ -20,7 +20,7 @@ if (!SUBACCOUNT) {
   process.exit(2);
 }
 const BASE = process.env.PAYSTACK_BASE_URL ?? "https://api.paystack.co";
-const EMAIL = process.env.PILOT_TEST_EMAIL ?? "split-check@pilot.munchmap.local";
+const EMAIL = process.env.PILOT_TEST_EMAIL ?? "split-check@pilot.numo.local";
 
 async function ps(path, init = {}) {
   const res = await fetch(`${BASE}${path}`, {
@@ -64,5 +64,5 @@ if (amount !== 29700) {
 const expectedRestaurant = Math.floor((fees * 28500) / 29700);
 console.log(`PASS: charge verified. amount=29700 actual_fee=${fees}`);
 console.log(`  expected restaurant-borne share ≈ ${expectedRestaurant}c of ${fees}c (all-proportional)`);
-console.log(`  check the dashboard settlement: restaurant should receive 28500 − its fee share; MunchMap 1200 − its fee share.`);
+console.log(`  check the dashboard settlement: restaurant should receive 28500 − its fee share; NUMO 1200 − its fee share.`);
 console.log(`  record payments.paystack_fee_cents=${fees} (NEVER the 2.9%+R1 estimate) in the launch-gate log.`);

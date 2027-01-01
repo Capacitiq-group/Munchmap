@@ -9,7 +9,7 @@
  * (preserving the current path as returnTo).
  */
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { Card } from "@munchmap/ui";
+import { Card } from "@numo/ui";
 import type { ReactNode } from "react";
 
 const SESSION_EXPIRED_MARKERS = [
@@ -55,7 +55,7 @@ export function SignInPrompt({ title = "Staff sign-in required" }: { title?: str
       <Card className="text-center">
         <h1 className="text-xl font-semibold text-stone-800">{title}</h1>
         <p className="mt-2 text-sm text-stone-500">
-          This console area is restricted to MunchMap platform staff (re-verified server-side on
+          This console area is restricted to NUMO platform staff (re-verified server-side on
           every operation).
         </p>
         <Link

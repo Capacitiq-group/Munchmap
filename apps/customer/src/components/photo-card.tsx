@@ -5,8 +5,8 @@
  */
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import type { PublicRestaurantDto } from "@munchmap/types";
-import { formatZar } from "@munchmap/ui";
+import type { PublicRestaurantDto } from "@numo/types";
+import { formatZar } from "@numo/ui";
 import { toggleRestaurantFavourite } from "../lib/favourites";
 
 export function PhotoCard({
@@ -95,7 +95,7 @@ export function PhotoCard({
 
 function loadFavState(restaurantId: string): boolean {
   try {
-    const raw = window.localStorage.getItem("munchmap-favourites");
+    const raw = window.localStorage.getItem("numo-favourites");
     if (!raw) return false;
     const parsed: unknown = JSON.parse(raw);
     return (

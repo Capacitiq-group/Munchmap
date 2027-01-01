@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { AuthRecord } from "pocketbase";
-import { Button, Card, Field, Input } from "@munchmap/ui";
+import { Button, Card, Field, Input } from "@numo/ui";
 import { getPb } from "../lib/pocketbase";
 import { signInStaff, signOut, toStaffUser } from "../lib/auth";
 import { staffMfaRequiredFn, verifyStaffMfaFn, type ActionResult } from "../server/actions";
@@ -53,7 +53,7 @@ export function LoginPage() {
       // server function call (authoritative).
       if (!staff || staff.accountType !== "staff") {
         signOut();
-        setError("This console is restricted to MunchMap platform staff.");
+        setError("This console is restricted to NUMO platform staff.");
         return;
       }
       const mfa = await staffMfaRequiredFn({ data: { token: auth.token } });

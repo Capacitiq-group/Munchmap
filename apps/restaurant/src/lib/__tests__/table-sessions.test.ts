@@ -57,14 +57,14 @@ describe("table session transitions", () => {
 
 describe("table QR URL builder", () => {
   it("builds the /table/<id> target on a customer origin", () => {
-    expect(tableUrl("https://munchmap.co.za", "abc123DEF456ghi")).toBe(
-      "https://munchmap.co.za/table/abc123DEF456ghi",
+    expect(tableUrl("https://numo.co.za", "abc123DEF456ghi")).toBe(
+      "https://numo.co.za/table/abc123DEF456ghi",
     );
   });
 
   it("trims trailing slashes off the origin", () => {
-    expect(tableUrl("https://munchmap.co.za/", "abc123DEF456ghi")).toBe(
-      "https://munchmap.co.za/table/abc123DEF456ghi",
+    expect(tableUrl("https://numo.co.za/", "abc123DEF456ghi")).toBe(
+      "https://numo.co.za/table/abc123DEF456ghi",
     );
   });
 
@@ -73,9 +73,9 @@ describe("table QR URL builder", () => {
   });
 
   it("rejects malformed or empty table ids", () => {
-    expect(tableUrl("https://munchmap.co.za", "")).toBe("");
-    expect(tableUrl("https://munchmap.co.za", "ab")).toBe("");
-    expect(tableUrl("https://munchmap.co.za", "../admin")).toBe("");
-    expect(tableUrl("https://munchmap.co.za", "id with spaces")).toBe("");
+    expect(tableUrl("https://numo.co.za", "")).toBe("");
+    expect(tableUrl("https://numo.co.za", "ab")).toBe("");
+    expect(tableUrl("https://numo.co.za", "../admin")).toBe("");
+    expect(tableUrl("https://numo.co.za", "id with spaces")).toBe("");
   });
 });

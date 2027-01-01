@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Card, Money } from "@munchmap/ui";
+import { Card, Money } from "@numo/ui";
 import { collectionPreviewFn, confirmCollectionFn, type CollectionPreview } from "../server/collection";
 
 export interface CollectPageProps {

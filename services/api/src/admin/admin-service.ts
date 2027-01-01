@@ -11,7 +11,7 @@
  *    unauthenticated /debug-orders endpoints are gone).
  */
 
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import type PocketBase from "pocketbase";
 import { PaystackClient } from "../payments/paystack.js";
 

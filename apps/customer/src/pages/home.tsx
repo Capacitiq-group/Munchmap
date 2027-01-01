@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Button, Card, Input, StatusBadge } from "@munchmap/ui";
+import { Button, Card, Input, StatusBadge } from "@numo/ui";
 import { RestaurantCard } from "../components/restaurant-card";
 import { homeDataFn, type HomeData, type HomeActiveOrder } from "../server/home-data";
 import { StatusTimeline } from "../components/status-timeline";
@@ -124,7 +124,7 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
           </div>
           {!user && !data.lastCompletedOrder ? (
             <p className="mt-6 text-xs text-white/60">
-              Sign in to track active orders and earn Munch Credits.
+              Sign in to track active orders and earn Numo Credits.
             </p>
           ) : null}
         </section>

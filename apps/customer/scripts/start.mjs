@@ -32,5 +32,5 @@ serve(
   { fetch: handler.fetch, middleware: [withManifestContentType, serveStatic({ dir: clientDir })] },
 );
 console.log(
-  `@munchmap/app-customer listening on http://localhost:${process.env.PORT ?? 3000}`,
+  `@numo/app-customer listening on http://localhost:${process.env.PORT ?? 3000}`,
 );

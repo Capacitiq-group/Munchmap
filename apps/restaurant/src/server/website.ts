@@ -29,9 +29,9 @@
  */
 
 import { createServerFn } from "@tanstack/react-start";
-import { PB_COLLECTIONS } from "@munchmap/types";
-import type { LayoutPreset, ProfileSection } from "@munchmap/types";
-import { loadHours, saveOperatingHours } from "@munchmap/api";
+import { PB_COLLECTIONS } from "@numo/types";
+import type { LayoutPreset, ProfileSection } from "@numo/types";
+import { loadHours, saveOperatingHours } from "@numo/api";
 import { hoursHasOpenDay, isValidTime, weeklyFromRows } from "../lib/website-logic.js";
 import type {
   FnResult,
@@ -791,7 +791,7 @@ async function writeProfileAndSeo(
     slug: str(r, "slug"),
     canonical_url: `${guard.deps.api.getAppOrigin()}/r/${str(r, "slug")}`,
     meta_title: str(r, "name").slice(0, 60),
-    meta_description: (str(r, "description") || snapshot.story || `${str(r, "name")} on MunchMap`)
+    meta_description: (str(r, "description") || snapshot.story || `${str(r, "name")} on NUMO`)
       .trim()
       .slice(0, 160),
     jsonld_enabled: true,

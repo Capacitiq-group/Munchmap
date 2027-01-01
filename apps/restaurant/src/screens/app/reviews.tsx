@@ -7,7 +7,7 @@
  * (unpublishing) a reported review stays an admin-app action.
  */
 import { useState } from "react";
-import { Button, Card, StatusBadge } from "@munchmap/ui";
+import { Button, Card, StatusBadge } from "@numo/ui";
 import { reportReviewFn } from "../../server/reviews.js";
 import { describeError } from "./orders.js";
 import type { FnResult, ReportReviewDto, ReviewsListDto } from "../../lib/api-types.js";
@@ -50,7 +50,7 @@ function ReportDialog({
   if (done) {
     return (
       <div className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200">
-        Report filed — a MunchMap admin will review it.{" "}
+        Report filed — a NUMO admin will review it.{" "}
         <button type="button" className="underline" onClick={onClose}>
           Close
         </button>
@@ -62,7 +62,7 @@ function ReportDialog({
     <div className="mt-2 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 dark:border-stone-700 dark:bg-stone-800">
       <p className="text-xs font-medium uppercase tracking-wide text-stone-400">Report this review</p>
       <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-        Reports go to MunchMap moderation — you can't unpublish a review yourself.
+        Reports go to NUMO moderation — you can't unpublish a review yourself.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <select
@@ -115,7 +115,7 @@ export function ReviewsScreen({ data }: { data: ReviewsListDto | null }) {
     <section>
       <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Reviews</h1>
       <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-        Published guest feedback — one review per completed order. Read-only: moderation is handled by MunchMap, but
+        Published guest feedback — one review per completed order. Read-only: moderation is handled by NUMO, but
         you can report a review for admin review.
       </p>
 

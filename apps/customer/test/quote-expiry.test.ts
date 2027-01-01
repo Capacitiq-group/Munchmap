@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { quoteNeedsRefresh } from "@munchmap/api";
+import { quoteNeedsRefresh } from "@numo/api";
 import { quoteExpired, quoteMinutesLeft } from "../src/lib/quote-expiry";
 
 describe("quote-expiry re-quote helper", () => {
@@ -15,7 +15,7 @@ describe("quote-expiry re-quote helper", () => {
     };
   }
 
-  it("@munchmap/api quoteNeedsRefresh: expired quotes need a re-quote", () => {
+  it("@numo/api quoteNeedsRefresh: expired quotes need a re-quote", () => {
     expect(quoteNeedsRefresh(quote(15 * 60 * 1000), NOW)).toBe(false);
     expect(quoteNeedsRefresh(quote(-1), NOW)).toBe(true);
   });

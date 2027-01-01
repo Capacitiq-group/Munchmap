@@ -38,7 +38,7 @@ const line = (menuItemId: string, priceCents: number, quantity = 1): CartLine =>
 
 describe("cart sessionStorage round-trip", () => {
   it("keys carts per restaurant", () => {
-    expect(makeCartKey("abc123")).toBe("munchmap-cart:abc123");
+    expect(makeCartKey("abc123")).toBe("numo-cart:abc123");
   });
 
   it("round-trips lines through storage", () => {

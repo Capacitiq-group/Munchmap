@@ -1,5 +1,5 @@
 /**
- * MunchMap PocketBase schema — SOURCE definitions.
+ * NUMO PocketBase schema — SOURCE definitions.
  *
  * This file is the readable source of truth. `scripts/build-schema.mjs`
  * compiles it into:
@@ -752,7 +752,7 @@ export const collections = [
         { required: true },
       ),
       select("payment_status", ["unpaid", "paid", "partially_refunded", "refunded", "not_required"], { required: true }),
-      select("payment_collected_by", ["munchmap_paystack", "restaurant_counter"], { required: true }),
+      select("payment_collected_by", ["numo_paystack", "restaurant_counter"], { required: true }),
       select(
         "payment_method",
         ["none", "card", "eft", "munch_credits", "credits_plus_card", "till_cash", "till_card", "till_wallet", "till_other"],
@@ -772,7 +772,7 @@ export const collections = [
       cents("coordination_fee_total_cents"),
       cents("fees_total_cents"),
       cents("credits_applied_cents"),
-      // Separate checkout line "Payment processing fee (delivery)" — MunchMap
+      // Separate checkout line "Payment processing fee (delivery)" — NUMO
       // share, NOT fee_ledger revenue; zero unless Uber Direct + card/EFT.
       cents("delivery_processing_fee_cents"),
       text("delivery_quote_id", { max: 100 }),
@@ -877,7 +877,7 @@ export const collections = [
       // Signed: order_submission rows are >= 0; refund adjustments are negative.
       num("amount_cents", { onlyInt: true }),
       bool("charged"),
-      select("belongs_to", ["munchmap", "restaurant"], { required: true }),
+      select("belongs_to", ["numo", "restaurant"], { required: true }),
       text("basis", { max: 300 }),
       rel("participant", "order_participants"),
       bool("refundable"),
@@ -1070,7 +1070,7 @@ export const collections = [
       select("status", ["initialized", "pending", "success", "failed", "reversed"], { required: true }),
       cents("paystack_fee_cents"),
       cents("fee_restaurant_bearer_cents"),
-      cents("fee_munchmap_bearer_cents"),
+      cents("fee_numo_bearer_cents"),
       json("split"),
       cents("credits_applied_cents"),
       date("paid_at"),
@@ -1086,7 +1086,7 @@ export const collections = [
     name: "payment_breakdowns",
     type: "base",
     // Settlement legs per order: restaurant food, delivery routing
-    // (Uber Direct vs own courier), MunchMap fees, credits tender, and any
+    // (Uber Direct vs own courier), NUMO fees, credits tender, and any
     // off-Paystack shortfall (no wallet — recorded per transaction).
     listRule: MEMBER_GUARD_VIA_ORDERS,
     viewRule: MEMBER_GUARD_VIA_ORDERS,
@@ -1100,10 +1100,10 @@ export const collections = [
       rel("payment", "payments", { cascadeDelete: true }),
       select(
         "leg",
-        ["restaurant_food", "restaurant_delivery", "munchmap_fees", "munchmap_delivery", "credits_tender", "shortfall", "paystack_fee_restaurant", "paystack_fee_munchmap", "card_amount", "restaurant_topup_from_credits", "processing_fee_allocated", "delivery_processing_pass_through"],
+        ["restaurant_food", "restaurant_delivery", "numo_fees", "numo_delivery", "credits_tender", "shortfall", "paystack_fee_restaurant", "paystack_fee_numo", "card_amount", "restaurant_topup_from_credits", "processing_fee_allocated", "delivery_processing_pass_through"],
         { required: true },
       ),
-      // 0-value legs are legitimate (e.g. munchmap_fees = 0) — PB `required`
+      // 0-value legs are legitimate (e.g. numo_fees = 0) — PB `required`
       // rejects numeric 0, so this field is optional-but-always-written.
       cents("amount_cents"),
       text("settled_via", { max: 60 }),
@@ -1200,7 +1200,7 @@ export const collections = [
   {
     name: "credits_ledger",
     type: "base",
-    // Munch Credits movements: welcome credit, referral, champion credits,
+    // Numo Credits movements: welcome credit, referral, champion credits,
     // spend, expiry, refund reversal. Credits are a payment METHOD, not a
     // discount; non-withdrawable; expire 30 days after issue.
     listRule: "@request.auth.id != \"\" && user = @request.auth.id",
@@ -1766,7 +1766,7 @@ export const collections = [
   {
     name: "delivery_jobs",
     type: "base",
-    // Uber Direct dispatch. MunchMap collects delivery in its share and pays
+    // Uber Direct dispatch. NUMO collects delivery in its share and pays
     // Uber separately — Uber is NOT a Paystack subaccount. quote_cents is the
     // internal courier cost and is NEVER deducted from restaurant settlement.
     listRule: MEMBER_GUARD("restaurant_ref"),

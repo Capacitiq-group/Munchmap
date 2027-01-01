@@ -1,5 +1,5 @@
 """
-The MunchMap worker service. Deliberately small surface area:
+The NUMO worker service. Deliberately small surface area:
 
   POST /links              create a short link (auth required)
   GET  /r/{code}           public redirect (this is what stickers/short
@@ -32,9 +32,9 @@ from app.services.link_service import LinkService, LinkServiceError
 from app.services.qr_service import generate_qr_png
 
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("munchmap.worker")
+logger = logging.getLogger("numo.worker")
 
-app = FastAPI(title="MunchMap Worker", version="1.0.0")
+app = FastAPI(title="NUMO Worker", version="1.0.0")
 
 settings = get_settings()
 _pb = PocketBaseClient(settings)
@@ -148,7 +148,7 @@ async def paystack_webhook(request: Request) -> dict:
     event_type = event.get("event")
     logger.info("Received verified Paystack webhook: %s", event_type)
 
-    # NOTE: payment reconciliation (orders, refunds, Munch Credits) lives
+    # NOTE: payment reconciliation (orders, refunds, Numo Credits) lives
     # in services/api. This worker does not touch payment state - it only
     # logs the verified events that arrive here so nothing silently
     # disappears if Paystack routes an event to this URL.

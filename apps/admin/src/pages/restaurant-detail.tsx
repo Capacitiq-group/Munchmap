@@ -12,7 +12,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Button, Card, Field, Input, Money, StatusBadge, BUTTON_STYLES } from "@munchmap/ui";
+import { Button, Card, Field, Input, Money, StatusBadge, BUTTON_STYLES } from "@numo/ui";
 import { formatUnmetRequirements, humanizeReportReason } from "../lib/validation";
 import { humanizeAuditAction } from "../lib/audit";
 import { currentStaffToken, useStaffAuth } from "../lib/auth";

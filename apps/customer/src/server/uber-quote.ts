@@ -1,7 +1,7 @@
 /**
  * Uber Direct delivery quotes (iteration 3 §5).
  *
- * DEV/MOCK provider: MockUberQuoteProvider from @munchmap/api, injected with
+ * DEV/MOCK provider: MockUberQuoteProvider from @numo/api, injected with
  * a realistic deterministic quote keyed by restaurant + delivery address
  * hash. The LOCKED rule stands — marketplace Uber delivery amounts come only
  * from a quote; the flat configured-fee path is gone. When a LIVE provider
@@ -15,10 +15,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createHash } from "node:crypto";
-import { MockUberQuoteProvider, QuoteError, PASS_THROUGH_DISCLOSURE_TEXT } from "@munchmap/api";
-import type { UberQuote } from "@munchmap/api";
-import { getPocketbaseEnv } from "@munchmap/api";
-import { PB_COLLECTIONS, getSuperuserClient } from "@munchmap/types";
+import { MockUberQuoteProvider, QuoteError, PASS_THROUGH_DISCLOSURE_TEXT } from "@numo/api";
+import type { UberQuote } from "@numo/api";
+import { getPocketbaseEnv } from "@numo/api";
+import { PB_COLLECTIONS, getSuperuserClient } from "@numo/types";
 
 const inputSchema = z.object({
   restaurantId: z.string().min(1).max(30),

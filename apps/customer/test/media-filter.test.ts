@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterPublicMedia } from "@munchmap/api";
+import { filterPublicMedia } from "@numo/api";
 import { allergenDisplay } from "../src/lib/allergens";
 
 describe("media moderation filter (hidden/removed excluded, reported visible)", () => {

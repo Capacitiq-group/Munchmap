@@ -99,7 +99,7 @@ describe("Resend real client (contract)", () => {
       set.body = JSON.stringify({ id: "email_1" });
     };
     const result = await sendEmail(
-      { apiKey: "re_test", fromEmail: "no-reply@t.co.za", fromName: "MunchMap", baseUrl },
+      { apiKey: "re_test", fromEmail: "no-reply@t.co.za", fromName: "NUMO", baseUrl },
       { to: "c@t.co.za", subject: "Confirm your email address", html: "<p>hi</p>", text: "hi", replyTo: "support@t.co.za" },
     );
     expect(result).toMatchObject({ ok: true, id: "email_1" });
@@ -107,7 +107,7 @@ describe("Resend real client (contract)", () => {
     expect(req.url).toBe("/emails");
     expect(req.headers.authorization).toBe("Bearer re_test");
     const body = JSON.parse(req.body);
-    expect(body.from).toBe("MunchMap <no-reply@t.co.za>");
+    expect(body.from).toBe("NUMO <no-reply@t.co.za>");
     expect(body.to).toEqual(["c@t.co.za"]);
     expect(body.reply_to).toBe("support@t.co.za");
 

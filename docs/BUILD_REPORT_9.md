@@ -1,3 +1,7 @@
+> Historical build report — pre-rename (MunchMap). Current brand: NUMO.
+
+> Historical build report — pre-rename (MunchMap). Current brand: NUMO.
+
 # MunchMap Build Report — Iteration 9 (PWA + push + collection lifecycle)
 
 **Date:** 2027-01-01 · **Base:** `v0.8.0-iteration8` · **Tag:** `v0.9.0-iteration9`

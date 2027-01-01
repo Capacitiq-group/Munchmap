@@ -1,7 +1,7 @@
-# MunchMap
+# NUMO
 
-A unified monorepo for the MunchMap food-ordering platform: marketplace +
-in-restaurant ordering, group orders, Munch Credits, restaurant mini-websites, and a
+A unified monorepo for the NUMO food-ordering platform: marketplace +
+in-restaurant ordering, group orders, Numo Credits, restaurant mini-websites, and a
 zero-commission commercial model.
 
 ## Stack
@@ -26,7 +26,7 @@ pnpm install --frozen-lockfile   # pnpm-lock.yaml is committed; CI uses the same
 pnpm fees:test
 
 # api domain tests
-pnpm --filter @munchmap/api test
+pnpm --filter @numo/api test
 
 # worker tests
 pnpm worker:test

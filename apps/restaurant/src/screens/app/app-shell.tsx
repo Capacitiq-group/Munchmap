@@ -5,11 +5,11 @@
 
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Button } from "@munchmap/ui";
+import { Button } from "@numo/ui";
 import { signOutFn } from "../../server/api.js";
 import { PushOptInButton } from "../../components/pwa-boot.js";
 import { pushCleanupOnSignOut } from "../../lib/pwa.js";
-import type { AuthSessionUser } from "@munchmap/api";
+import type { AuthSessionUser } from "@numo/api";
 
 export interface AppShellRestaurant {
   name: string;
@@ -64,7 +64,7 @@ export function AppShell({
     <div className="flex min-h-screen bg-stone-100 dark:bg-stone-950">
       <aside className="hidden w-60 shrink-0 flex-col border-r border-stone-200 bg-white px-4 py-6 dark:border-stone-800 dark:bg-stone-900 md:flex">
         <Link to="/" className="px-2 text-lg font-bold tracking-tight text-brand dark:text-emerald-300">
-          MunchMap
+          NUMO
         </Link>
         <p className="mb-6 px-2 text-xs uppercase tracking-wide text-stone-400 dark:text-stone-500">
           Restaurant portal
@@ -96,7 +96,7 @@ export function AppShell({
         <header className="flex items-center justify-between border-b border-stone-200 bg-white px-6 py-3 dark:border-stone-800 dark:bg-stone-900">
           <div className="md:hidden">
             <Link to="/" className="font-bold text-brand dark:text-emerald-300">
-              MunchMap
+              NUMO
             </Link>
           </div>
           <nav className="flex flex-wrap gap-2 md:hidden" aria-label="Portal navigation">
@@ -137,7 +137,7 @@ export function SuspendedScreen({ onSignOut }: { onSignOut: () => Promise<void> 
         <h1 className="text-lg font-semibold text-stone-900 dark:text-stone-100">Account suspended</h1>
         <p className="mt-2 text-sm text-stone-600 dark:text-stone-300">
           This restaurant account is suspended. Orders and menu management are paused — please contact
-          MunchMap support.
+          NUMO support.
         </p>
         <div className="mt-5">
           <Button onClick={() => void onSignOut()}>Sign out</Button>

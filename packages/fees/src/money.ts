@@ -1,5 +1,5 @@
 /**
- * Integer-cent money helpers. All MunchMap money is integer cents (ZAR).
+ * Integer-cent money helpers. All NUMO money is integer cents (ZAR).
  * Never store floats for money; conversion from user-facing rand amounts
  * happens only at the edges via toCents().
  */

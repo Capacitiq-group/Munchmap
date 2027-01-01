@@ -4,7 +4,7 @@
  */
 
 import { useState } from "react";
-import { Button, Field, Input } from "@munchmap/ui";
+import { Button, Field, Input } from "@numo/ui";
 import { resendVerificationFn } from "../../server/api.js";
 import { authErrorMessage } from "../../lib/messages.js";
 import { validateEmail, type FieldErrors } from "../../lib/validation.js";
@@ -40,7 +40,7 @@ export function VerifyEmailScreen({ token, result }: VerifyEmailScreenProps) {
 
   if (token && result?.ok) {
     return (
-      <AuthShell title="Email confirmed" subtitle="Your MunchMap account is verified.">
+      <AuthShell title="Email confirmed" subtitle="Your NUMO account is verified.">
         <SuccessBanner message="Your email address is confirmed." />
         <p className="text-sm text-stone-600 dark:text-stone-300">
           You can sign in now. Two-factor setup follows your first sign-in.

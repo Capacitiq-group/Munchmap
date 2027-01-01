@@ -16,10 +16,10 @@ export type EmailResult = { ok: true; id: string } | { ok: false; reason: "not_c
 function layout(title: string, bodyHtml: string): string {
   return `<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;background:#f4f6f5;padding:24px;">
   <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;">
-    <h1 style="color:#0C453C;font-size:18px;margin:0 0 16px;">MunchMap</h1>
+    <h1 style="color:#0C453C;font-size:18px;margin:0 0 16px;">NUMO</h1>
     <h2 style="font-size:16px;margin:0 0 12px;">${title}</h2>
     ${bodyHtml}
-    <p style="color:#777;font-size:12px;margin-top:24px;">You received this because someone used this address for a MunchMap account.</p>
+    <p style="color:#777;font-size:12px;margin-top:24px;">You received this because someone used this address for a NUMO account.</p>
   </div></body></html>`;
 }
 
@@ -32,7 +32,7 @@ export function verificationEmail(name: string, link: string): SendEmailInput {
     subject: "Confirm your email address",
     html: layout(
       "Confirm your email address",
-      `<p>Hi ${name},</p><p>Confirm your email address to finish setting up your MunchMap restaurant account. The link works for 24 hours.</p>${button(link, "Confirm email address")}`,
+      `<p>Hi ${name},</p><p>Confirm your email address to finish setting up your NUMO restaurant account. The link works for 24 hours.</p>${button(link, "Confirm email address")}`,
     ),
     text: `Confirm your email address: ${link} (valid 24 hours)`,
   };
@@ -40,10 +40,10 @@ export function verificationEmail(name: string, link: string): SendEmailInput {
 
 export function passwordResetEmail(link: string): SendEmailInput {
   return {
-    subject: "Reset your MunchMap password",
+    subject: "Reset your NUMO password",
     html: layout(
       "Reset your password",
-      `<p>Someone requested a password reset for your MunchMap account. The link works for 1 hour and can be used once.</p>${button(link, "Reset password")}<p>If this wasn't you, ignore this email.</p>`,
+      `<p>Someone requested a password reset for your NUMO account. The link works for 1 hour and can be used once.</p>${button(link, "Reset password")}<p>If this wasn't you, ignore this email.</p>`,
     ),
     text: `Reset your password: ${link} (valid 1 hour, single use)`,
   };
@@ -51,7 +51,7 @@ export function passwordResetEmail(link: string): SendEmailInput {
 
 export function unfamiliarLoginEmail(device: string, location: string, occurredAt: string, securityLink: string): SendEmailInput {
   return {
-    subject: "New sign in to your MunchMap account",
+    subject: "New sign in to your NUMO account",
     html: layout(
       "New sign in to your account",
       `<p>We noticed a sign in from a device we haven't seen before.</p>
@@ -64,12 +64,12 @@ export function unfamiliarLoginEmail(device: string, location: string, occurredA
 
 export function creditEarnedEmail(kind: "welcome" | "referral", amountRands: number): SendEmailInput {
   const subject =
-    kind === "welcome" ? `Your R${amountRands} Munch Credits have landed` : `You earned R${amountRands} Munch Credits`;
+    kind === "welcome" ? `Your R${amountRands} Numo Credits have landed` : `You earned R${amountRands} Numo Credits`;
   return {
     subject,
     html: layout(
       subject,
-      `<p>Your Munch Credits are ready in the app. Use them on your next order — they combine with card payment.</p>`,
+      `<p>Your Numo Credits are ready in the app. Use them on your next order — they combine with card payment.</p>`,
     ),
     text: subject,
   };

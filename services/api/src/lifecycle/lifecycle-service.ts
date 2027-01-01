@@ -14,7 +14,7 @@
  *    `collected` at reporting time only.
  */
 
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import type PocketBase from "pocketbase";
 import { refundOrderPayment } from "../payments/payment-service.js";
 import type { PaystackClient } from "../payments/paystack.js";

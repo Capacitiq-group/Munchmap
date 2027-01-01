@@ -8,7 +8,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { Button, Card, Money } from "@munchmap/ui";
+import { Button, Card, Money } from "@numo/ui";
 function describeError(error: { code: string; details?: Record<string, string>; message?: string }): string {
   if (error.message) return error.message;
   if (error.details) return Object.values(error.details).join(" ");

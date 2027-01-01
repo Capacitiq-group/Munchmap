@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SECTION_ORDER_BY_PRESET } from "@munchmap/types";
+import { SECTION_ORDER_BY_PRESET } from "@numo/types";
 import { buildPublishPayload } from "../website-logic.js";
 import type { PublishPrecheckContext } from "../website-logic.js";
 

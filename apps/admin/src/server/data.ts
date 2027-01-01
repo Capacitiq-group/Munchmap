@@ -14,8 +14,8 @@ import {
   getPocketbaseEnv,
   getCreditBudgetStatus,
   monthKeyFor,
-} from "@munchmap/api";
-import { PB_COLLECTIONS } from "@munchmap/types";
+} from "@numo/api";
+import { PB_COLLECTIONS } from "@numo/types";
 import { deriveSuspensionState, escapePbFilter } from "../lib/audit";
 import { requireStaff } from "./guard";
 

@@ -12,7 +12,7 @@
  * suspended field exists in the schema (server-side concern).
  */
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, Field, Input, StatusBadge } from "@munchmap/ui";
+import { Button, Card, Field, Input, StatusBadge } from "@numo/ui";
 import { humanizeAuditAction } from "../lib/audit";
 import { currentStaffToken, useStaffAuth } from "../lib/auth";
 import { userActivityFn, usersListFn, type UserRow } from "../server/data";

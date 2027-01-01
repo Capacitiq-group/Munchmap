@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { Card } from "@munchmap/ui";
+import { Card } from "@numo/ui";
 import { PhotoCard } from "../components/photo-card";
 import { EmptyResults } from "../components/empty-state";
 import { SkeletonGrid } from "../components/skeletons";

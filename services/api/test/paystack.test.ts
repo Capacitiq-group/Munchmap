@@ -82,12 +82,12 @@ describe("fee split estimation (pre-flight only)", () => {
   it("splits proportionally with the remainder to the larger share", () => {
     const split = estimateFeeSplit(29700, 28500, 1200, 890);
     expect(split.restaurantBearerCents).toBe(855);
-    expect(split.munchmapBearerCents).toBe(35);
+    expect(split.numoBearerCents).toBe(35);
   });
 
-  it("restaurant bears everything when MunchMap share is zero (in-restaurant)", () => {
+  it("restaurant bears everything when NUMO share is zero (in-restaurant)", () => {
     const split = estimateFeeSplit(28500, 28500, 0, 855);
     expect(split.restaurantBearerCents).toBe(855);
-    expect(split.munchmapBearerCents).toBe(0);
+    expect(split.numoBearerCents).toBe(0);
   });
 });

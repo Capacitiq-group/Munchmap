@@ -1,6 +1,6 @@
 /**
  * Card payment via Paystack (iteration 3 §5): initializeOrderPayment from
- * @munchmap/api against the persisted order. In Paystack MOCK mode the mock
+ * @numo/api against the persisted order. In Paystack MOCK mode the mock
  * charge is marked paid through the same processChargeSuccessWebhook the
  * live flow uses (a locally signed charge.success payload) — so the order
  * payment_status transitions to "paid" exactly like production would.
@@ -15,8 +15,8 @@ import {
   PaystackClient,
   processChargeSuccessWebhook,
   type OrderLike,
-} from "@munchmap/api";
-import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@munchmap/types";
+} from "@numo/api";
+import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@numo/types";
 
 const inputSchema = z.object({
   orderId: z.string().min(1).max(30),
@@ -71,7 +71,7 @@ export const initializeOrderPaymentFn = createServerFn({ method: "POST" })
 
     try {
       const result = await initializeOrderPayment(pb, paystack, order as unknown as OrderLike, {
-        customerEmail: String(auth.record.email ?? "guest@munchmap.app"),
+        customerEmail: String(auth.record.email ?? "guest@numo.app"),
         callbackUrl: `${appOrigin.replace(/\/$/, "")}/order-status`,
         restaurantSubaccountCode: String(order.expand?.restaurant?.paystack_subaccount_code ?? "") || undefined,
         method: data.method,

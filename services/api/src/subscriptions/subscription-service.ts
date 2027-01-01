@@ -17,7 +17,7 @@
  * R799 / Business R1499 proposed+configurable; Enterprise custom.
  */
 
-import { PB_COLLECTIONS, SUBSCRIPTION_PLANS } from "@munchmap/types";
+import { PB_COLLECTIONS, SUBSCRIPTION_PLANS } from "@numo/types";
 import type PocketBase from "pocketbase";
 import type { PaystackClient } from "../payments/paystack.js";
 
@@ -96,7 +96,7 @@ export async function chargeSubscription(
   // paystack=null → offline mock billing (tests); a client → real initialize.
   const result = paystack
     ? await paystack.initializeTransaction({
-    email: `org-${sub.organisation}@billing.munchmap.example`,
+    email: `org-${sub.organisation}@billing.numo.example`,
     amountCents: sub.price_cents,
     currency: "ZAR",
     reference: `SUB_${sub.organisation}_${now.toString(36)}`,

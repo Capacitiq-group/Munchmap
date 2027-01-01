@@ -43,7 +43,7 @@ const fingerprint = (value) =>
 // Two init calls: same email + same callback; the TEST CARD is paid via the
 // hosted page. The authorization identifier is stable per card — the script
 // verifies whichever two authorizations exist for the test customer.
-const email = process.env.PILOT_CARD_EMAIL ?? "fingerprint-check@pilot.munchmap.local";
+const email = process.env.PILOT_CARD_EMAIL ?? "fingerprint-check@pilot.numo.local";
 const t1 = await ps("/transaction/initialize", {
   method: "POST",
   body: JSON.stringify({

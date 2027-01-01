@@ -8,7 +8,7 @@
  */
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Button, Card, Field, Input } from "@munchmap/ui";
+import { Button, Card, Field, Input } from "@numo/ui";
 import { CONTENT_REPORT_REASONS, CONTENT_REPORT_REASON_LABELS, type ContentReportReason } from "../lib/report-reasons";
 import { buildReportRequest, type ReportTargetType } from "../lib/review-form";
 import { submitContentReportFn } from "../server/reports";

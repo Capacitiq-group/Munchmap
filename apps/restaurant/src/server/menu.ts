@@ -18,7 +18,7 @@
  */
 
 import { createServerFn } from "@tanstack/react-start";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import { allergenDisclosureError, cleanAllergens } from "../lib/allergens.js";
 import type { AllergenValue } from "../lib/allergens.js";
 import type { MenuAdminDto, MenuItemImageInput } from "../lib/api-types.js";

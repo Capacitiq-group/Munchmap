@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Button, Card, FeeLine, Field, Input, Money } from "@munchmap/ui";
+import { Button, Card, FeeLine, Field, Input, Money } from "@numo/ui";
 import { addGroupOrderItemFn, groupOrderStateFn, submitGroupOrderFn, type GroupOrderState, type ParticipantShare } from "../server/group-orders";
 import { currentCustomerToken } from "../lib/auth";
 import { quoteExpired } from "../lib/quote-expiry";
@@ -35,7 +35,7 @@ export function GroupOrderPage({ orderId }: { orderId: string }) {
     const res = await groupOrderStateFn({ data: { orderId } });
     setState(res);
     if (res.ok) {
-      const saved = window.localStorage.getItem("munchmap-group-name");
+      const saved = window.localStorage.getItem("numo-group-name");
       if (saved) setDisplayName((current) => current || saved);
     }
   }, [orderId]);
@@ -46,7 +46,7 @@ export function GroupOrderPage({ orderId }: { orderId: string }) {
 
   useEffect(() => {
     // Persist the display name so returning participants keep theirs.
-    if (displayName.trim()) window.localStorage.setItem("munchmap-group-name", displayName.trim());
+    if (displayName.trim()) window.localStorage.setItem("numo-group-name", displayName.trim());
   }, [displayName]);
 
   async function addItem(menuItemId: string) {

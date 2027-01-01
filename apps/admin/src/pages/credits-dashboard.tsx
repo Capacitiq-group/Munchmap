@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Card, Money } from "@munchmap/ui";
+import { Card, Money } from "@numo/ui";
 import { creditsDashboardFn, type CreditsDashboardData } from "../server/data";
 import { budgetDashboardView } from "../lib/validation";
 import { currentStaffToken } from "../lib/auth";

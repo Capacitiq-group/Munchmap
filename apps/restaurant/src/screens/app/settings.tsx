@@ -4,7 +4,7 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
-import { Button, Card, StatusBadge } from "@munchmap/ui";
+import { Button, Card, StatusBadge } from "@numo/ui";
 import { securityOverviewFn } from "../../server/api.js";
 import { authErrorMessage } from "../../lib/messages.js";
 import { useTheme, type ThemeChoice } from "../../lib/use-theme.js";

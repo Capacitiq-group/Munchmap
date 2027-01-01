@@ -1,7 +1,7 @@
 /** Restaurant setup wizard placeholder (also the landing page for accounts without a restaurant). */
 
-import { StatusBadge } from "@munchmap/ui";
-import type { AuthSessionRestaurant } from "@munchmap/api";
+import { StatusBadge } from "@numo/ui";
+import type { AuthSessionRestaurant } from "@numo/api";
 import { PlaceholderScreen } from "./placeholder.js";
 
 export function OnboardingScreen({ restaurant }: { restaurant: AuthSessionRestaurant | null }) {

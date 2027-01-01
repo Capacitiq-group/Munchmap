@@ -6,7 +6,7 @@
  * customers. The auth token lives in the SDK's localStorage-backed
  * authStore (see lib/auth.ts for the trade-off this accepts).
  */
-import { createBrowserClient } from "@munchmap/types";
+import { createBrowserClient } from "@numo/types";
 
 export function pocketbaseBrowserUrl(): string {
   return import.meta.env.VITE_POCKETBASE_URL ?? "http://127.0.0.1:8090";

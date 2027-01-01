@@ -9,7 +9,7 @@
  * attempt is logged to notification_log.
  */
 
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import type PocketBase from "pocketbase";
 
 export interface PushPayload {
@@ -39,7 +39,7 @@ async function realSender(subscription: PushSubscriptionLike, payload: PushPaylo
       setVapidDetails: (subject: string, publicKey: string, privateKey: string) => void;
       sendNotification: (sub: PushSubscriptionLike, payload: string) => Promise<unknown>;
     };
-    webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "mailto:support@munchmap.example.com", publicKey, process.env.VAPID_PRIVATE_KEY ?? "");
+    webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "mailto:support@numo.example.com", publicKey, process.env.VAPID_PRIVATE_KEY ?? "");
     await webpush.sendNotification(subscription, JSON.stringify(payload));
     return { ok: true };
   } catch (error) {

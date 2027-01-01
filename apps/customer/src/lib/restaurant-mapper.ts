@@ -1,9 +1,9 @@
 /**
  * Maps raw PocketBase restaurant records (with expanded location +
- * cuisine names) to @munchmap/types PublicRestaurantDto. Mirrors the
+ * cuisine names) to @numo/types PublicRestaurantDto. Mirrors the
  * server-side toPublicRestaurant projection; only public fields survive.
  */
-import type { PublicRestaurantDto } from "@munchmap/types";
+import type { PublicRestaurantDto } from "@numo/types";
 import { pocketbaseBrowserUrl } from "./pocketbase";
 
 /**

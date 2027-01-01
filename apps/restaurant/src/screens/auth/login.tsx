@@ -9,7 +9,7 @@
 
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Button, Field, Input } from "@munchmap/ui";
+import { Button, Field, Input } from "@numo/ui";
 import { loginFn, verifyMfaFn } from "../../server/api.js";
 import { authErrorMessage } from "../../lib/messages.js";
 import { validateEmail } from "../../lib/validation.js";
@@ -96,12 +96,12 @@ export function LoginScreen({ returnTo }: { returnTo?: string }) {
       title={stage === "password" ? "Sign in" : "Two-factor check"}
       subtitle={
         stage === "password"
-          ? "Sign in to manage your restaurant on MunchMap."
+          ? "Sign in to manage your restaurant on NUMO."
           : `Enter a current code from your authenticator app${email ? ` for ${email}` : ""}.`
       }
       footer={
         <p>
-          New to MunchMap?{" "}
+          New to NUMO?{" "}
           <a href="/auth/register" className="font-medium text-brand dark:text-emerald-300">
             Register your restaurant
           </a>

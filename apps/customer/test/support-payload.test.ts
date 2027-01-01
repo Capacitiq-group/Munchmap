@@ -47,6 +47,6 @@ describe("buildSupportTicket", () => {
   });
 
   it("exposes the fallback contact email constant", () => {
-    expect(SUPPORT_CONTACT_EMAIL).toBe("support@munchmap.example.com");
+    expect(SUPPORT_CONTACT_EMAIL).toBe("support@numo.example.com");
   });
 });

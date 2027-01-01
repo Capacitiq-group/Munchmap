@@ -3,8 +3,8 @@
  *
  * Uses TanStack Start's `useSession` server utility to hold the PocketBase
  * token in encrypted, http-only cookies:
- *  - "munchmap_portal"         12h maxAge — signed-in session {token, userId, expiresAt}
- *  - "munchmap_portal_pending"  5m maxAge — pre-MFA state {token, userId, email, expiresAt}
+ *  - "numo_portal"         12h maxAge — signed-in session {token, userId, expiresAt}
+ *  - "numo_portal_pending"  5m maxAge — pre-MFA state {token, userId, email, expiresAt}
  *
  * The cookie password is SESSION_SECRET (>= 32 chars). Cookies are sameSite
  * lax and secure in production. Absolute expiry is re-checked on every read
@@ -15,7 +15,7 @@
  */
 
 import { useSession } from "@tanstack/react-start/server";
-import { getSessionSecret, isProduction } from "@munchmap/api";
+import { getSessionSecret, isProduction } from "@numo/api";
 import {
   PENDING_COOKIE_NAME,
   SESSION_COOKIE_NAME,

@@ -1,4 +1,4 @@
-# MunchMap single-restaurant PILOT stack. Secrets come from .env (never committed).
+# NUMO single-restaurant PILOT stack. Secrets come from .env (never committed).
 # Start:  docker compose -f docker-compose.pilot.yml --env-file .env up -d
 # Then:   node scripts/bootstrap-pilot.mjs   (creates superuser + pilot restaurant)
 services:

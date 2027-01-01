@@ -6,7 +6,7 @@
  *   <  R80 (8000c)   -> R3 (300c)
  *   R80–R120 incl.   -> R4 (400c)
  *   >  R120 (12000c) -> R5 (500c)
- * Applies only to group orders. Belongs to MunchMap.
+ * Applies only to group orders. Belongs to NUMO.
  */
 
 import {

@@ -1,10 +1,10 @@
 /**
  * Client-side copy of the fixed auth error messages (the canonical map lives
- * in @munchmap/api, which is server-only — the browser gets codes over the
+ * in @numo/api, which is server-only — the browser gets codes over the
  * wire and renders the text from this map).
  */
 
-import type { AuthErrorCode } from "@munchmap/api";
+import type { AuthErrorCode } from "@numo/api";
 
 export const AUTH_ERROR_MESSAGES: Record<AuthErrorCode, string> = {
   invalid_input: "Please check the fields and try again.",

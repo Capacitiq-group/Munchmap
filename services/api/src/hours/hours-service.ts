@@ -8,7 +8,7 @@
  *   restaurant that never set hours is not locked out) — documented.
  */
 
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import type PocketBase from "pocketbase";
 
 export interface DayHours {

@@ -6,8 +6,8 @@
  * superuser client AFTER this role check — the browser never holds
  * superuser credentials.
  */
-import { getPocketbaseEnv } from "@munchmap/api";
-import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@munchmap/types";
+import { getPocketbaseEnv } from "@numo/api";
+import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@numo/types";
 import type PocketBase from "pocketbase";
 
 export interface StaffContext {
@@ -38,7 +38,7 @@ export async function requireStaff(token: string | undefined | null): Promise<St
     throw new StaffGuardError("not_authenticated", "Session expired — sign in again.");
   }
   if (auth.record.account_type !== "staff") {
-    throw new StaffGuardError("forbidden", "This console is restricted to MunchMap platform staff.");
+    throw new StaffGuardError("forbidden", "This console is restricted to NUMO platform staff.");
   }
   const pb = await getSuperuserClient(env);
   return { staffUserId: String(auth.record.id), email: String(auth.record.email ?? ""), pb };

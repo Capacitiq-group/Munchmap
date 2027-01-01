@@ -2,7 +2,7 @@
  * Paystack adapter.
  *
  * - Split payments: `bearer_type: "all-proportional"` where supported —
- *   restaurants bear processing cost on their share; MunchMap bears it on
+ *   restaurants bear processing cost on their share; NUMO bears it on
  *   its fees.
  * - The ACTUAL fee Paystack returns is recorded per transaction
  *   (payments.paystack_fee_cents). NEVER hardcode 2.9% + R1 for accounting.
@@ -300,8 +300,8 @@ export function estimateFeeSplit(
   subaccountAmountCents: number,
   mainAccountAmountCents: number,
   estimatedFeeCents: number,
-): { restaurantBearerCents: number; munchmapBearerCents: number } {
-  if (chargeCents <= 0) return { restaurantBearerCents: 0, munchmapBearerCents: 0 };
+): { restaurantBearerCents: number; numoBearerCents: number } {
+  if (chargeCents <= 0) return { restaurantBearerCents: 0, numoBearerCents: 0 };
   const restaurantRaw = Math.floor((estimatedFeeCents * subaccountAmountCents) / chargeCents);
   const mainRaw = Math.floor((estimatedFeeCents * mainAccountAmountCents) / chargeCents);
   const remainder = estimatedFeeCents - restaurantRaw - mainRaw;
@@ -309,6 +309,6 @@ export function estimateFeeSplit(
     remainder > 0 && subaccountAmountCents > mainAccountAmountCents ? restaurantRaw + remainder : restaurantRaw;
   return {
     restaurantBearerCents,
-    munchmapBearerCents: estimatedFeeCents - restaurantBearerCents,
+    numoBearerCents: estimatedFeeCents - restaurantBearerCents,
   };
 }

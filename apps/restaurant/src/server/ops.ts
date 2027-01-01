@@ -18,7 +18,7 @@
  */
 
 import { createServerFn } from "@tanstack/react-start";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import type {
   CloseSessionDto,
   KdsBootstrapDto,
@@ -103,7 +103,7 @@ export const orderingMenuFn = createServerFn({ method: "GET" }).handler(
  * displays the relative /table/<id> path and the QR image stays deferred.
  */
 function customerOrigin(): string | null {
-  const value = process.env.MUNCHMAP_CUSTOMER_URL?.trim();
+  const value = process.env.NUMO_CUSTOMER_URL?.trim();
   return value ? value.replace(/\/+$/, "") : null;
 }
 

@@ -5,8 +5,8 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { PB_COLLECTIONS } from "@munchmap/types";
-import type { PublicRestaurantDto } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
+import type { PublicRestaurantDto } from "@numo/types";
 import { saCuisineBySlug, saCuisineName } from "../lib/sa-cuisines";
 import {
   fetchProjectedRestaurants,

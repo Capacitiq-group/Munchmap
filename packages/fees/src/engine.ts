@@ -1,5 +1,5 @@
 /**
- * The MunchMap fee engine. Pure, deterministic, integer-cents only.
+ * The NUMO fee engine. Pure, deterministic, integer-cents only.
  *
  * Server-side: services/api MUST call this engine to compute fees and never
  * trust client-supplied fee amounts. The engine is the single source of
@@ -80,7 +80,7 @@ export interface ComputeFeesResult {
     coordinationFeeTotalCents: number;
     commissionCents: 0;
     individualServiceFeeCents: 0;
-    /** Total MunchMap fee revenue actually charged on this order. */
+    /** Total NUMO fee revenue actually charged on this order. */
     feesTotalCents: number;
     /** post-discount food + delivery + charged fees. */
     orderTotalCents: number;
@@ -110,7 +110,7 @@ function zeroAuditLines(): FeeLine[] {
       identifier: "INDIVIDUAL_SERVICE_FEE",
       amountCents: 0,
       charged: false,
-      belongsTo: "MUNCHMAP",
+      belongsTo: "NUMO",
       basis: "no service fee on individual orders (locked at 0)",
       refundable: false,
       source: "order_submission",
@@ -166,7 +166,7 @@ export function computeOrderFees(input: ComputeFeesInput): ComputeFeesResult {
         identifier: "GROUP_ORDER_COORDINATION_FEE",
         amountCents: fee,
         charged: fee > 0,
-        belongsTo: "MUNCHMAP",
+        belongsTo: "NUMO",
         basis: `participant post-discount food subtotal ${formatZar(
           line.postDiscountFoodSubtotalCents,
         )} (delivery excluded)`,
@@ -186,7 +186,7 @@ export function computeOrderFees(input: ComputeFeesInput): ComputeFeesResult {
         identifier: "LOW_ORDER_FEE",
         amountCents: lowOrderFeeCents,
         charged: true,
-        belongsTo: "MUNCHMAP",
+        belongsTo: "NUMO",
         basis: `consolidated post-discount food subtotal ${formatZar(
           foodSubtotalPostDiscountCents,
         )} < R70.00 (delivery excluded); non-refundable`,

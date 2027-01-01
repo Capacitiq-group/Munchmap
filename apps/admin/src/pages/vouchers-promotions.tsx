@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Card, Money, StatusBadge } from "@munchmap/ui";
+import { Card, Money, StatusBadge } from "@numo/ui";
 import { promotionsVouchersFn, type PromotionRow, type VoucherRow } from "../server/data";
 import { currentStaffToken } from "../lib/auth";
 

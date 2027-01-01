@@ -9,8 +9,8 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createReview, editOwnReview, getPocketbaseEnv, ReviewError } from "@munchmap/api";
-import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@munchmap/types";
+import { createReview, editOwnReview, getPocketbaseEnv, ReviewError } from "@numo/api";
+import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@numo/types";
 import type { OwnReviewRow } from "../lib/review-edit";
 
 const inputSchema = z.object({

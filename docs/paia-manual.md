@@ -1,4 +1,4 @@
-# PAIA Manual — MunchMap (South Africa)
+# PAIA Manual — NUMO (South Africa)
 
 Promotion of Access to Information Act 51 of 2000 — Section 51 manual.
 Drafted for launch; legal review is a **launch gate** (see BUILD_REPORT.md).
@@ -9,7 +9,7 @@ Placeholders marked `[CONFIRM BEFORE PUBLICATION]`.
 - Information Officer: `[CONFIRM BEFORE PUBLICATION — responsible director]`
 - Deputy Information Officer: `[CONFIRM BEFORE PUBLICATION]`
 - Registration with the Information Regulator: `[CONFIRM BEFORE PUBLICATION — registration reference]`
-- Contact: privacy@munchmap.co.za · `[postal address]` · `[phone]`
+- Contact: privacy@numo.co.za · `[postal address]` · `[phone]`
 
 ## 2. Guide of the Information Regulator
 
@@ -41,7 +41,7 @@ obtainable from the Information Officer above.
 
 ### 3.4 Group orders, credits and referral
 - Group-order champion records and participant allocations (submitted immutable records)
-- Munch Credits ledger (welcome credit, referral, champion credits, spend, expiry, refund reversal)
+- Numo Credits ledger (welcome credit, referral, champion credits, spend, expiry, refund reversal)
 - Welcome credit eligibility records (qualifying orders, claim state)
 - Referral records (referrer/referred linkage, qualification state, accept-and-void tags)
 - **Anti-abuse records:** keyed HMAC-SHA256 payment-instrument fingerprints
@@ -100,11 +100,11 @@ contractual (SCCs) `[CONFIRM BEFORE PUBLICATION — DPA references]`.
 2. Submit to the Information Officer (contact in §1).
 3. We respond within 30 days; fees per the Regulator's tariff where applicable.
 4. Requests about one's own personal information may alternatively use POPIA data
-   subject rights (access/correction/deletion) via privacy@munchmap.co.za.
+   subject rights (access/correction/deletion) via privacy@numo.co.za.
 
 ## 8. Availability of the manual
 
-Published at munchmap.co.za/paia-manual and available at the registered office.
+Published at numo.co.za/paia-manual and available at the registered office.
 Revised when record categories or recipients change.
 
 ## 9. Retention summary

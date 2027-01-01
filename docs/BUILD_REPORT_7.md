@@ -1,3 +1,7 @@
+> Historical build report — pre-rename (MunchMap). Current brand: NUMO.
+
+> Historical build report — pre-rename (MunchMap). Current brand: NUMO.
+
 # MunchMap Build Report — Iteration 7 (small gaps + pilot polish)
 
 **Date:** 2026-12-31 · **Base:** `v0.6.0-iteration6` · **Tag:** `v0.7.0-iteration7`

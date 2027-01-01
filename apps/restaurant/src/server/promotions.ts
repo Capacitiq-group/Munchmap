@@ -2,7 +2,7 @@
  * Promotions server functions (iteration 6).
  *
  * HONESTY CONTRACT (iteration-6 §8): vouchers are PLATFORM instruments
- * (MunchMap-issued, redeemable at checkout) — the restaurant app NEVER
+ * (NUMO-issued, redeemable at checkout) — the restaurant app NEVER
  * creates voucher rows. What restaurants create here are restaurant-funded
  * promotions scoped to their own restaurant only (promotions collection).
  * Discount types are percentage ("Percent off") and fixed ("Fixed off") ONLY
@@ -22,7 +22,7 @@
  */
 
 import { createServerFn } from "@tanstack/react-start";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import { GuardError, fnError, fnOk, num, requireMembership, str, toFnError } from "./fn-kit.js";
 import { buildPromotionPayload, PROMOTION_STATUSES, type PromotionInput } from "../lib/promotions-logic.js";
 import type { FnResult, PromotionDto, PromotionsListDto, SavePromotionDto } from "../lib/api-types.js";

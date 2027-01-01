@@ -24,7 +24,7 @@ export type Fulfillment = "delivery" | "collection";
 
 /** sessionStorage key is per restaurant so carts never mix. */
 export function makeCartKey(restaurantId: string): string {
-  return `munchmap-cart:${restaurantId}`;
+  return `numo-cart:${restaurantId}`;
 }
 
 function sanitizeLines(raw: unknown): CartLine[] {

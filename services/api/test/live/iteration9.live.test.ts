@@ -9,7 +9,7 @@
 
 import { beforeAll, describe, expect, it } from "vitest";
 import PocketBase from "pocketbase";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import { createOrder } from "../../src/orders/order-service.js";
 import { PaystackClient, _resetMockCharges } from "../../src/payments/paystack.js";
 import {
@@ -199,7 +199,7 @@ describe.skipIf(!live)("§4 — push", () => {
 
     // status-change send
     const result = await push.sendToUser(customerId, "order_preparing", {
-      title: "Your order is being prepared", body: "MunchMap", tag: "order_prep",
+      title: "Your order is being prepared", body: "NUMO", tag: "order_prep",
     });
     expect(result.sent).toBe(1); // gone endpoint deactivated on first send? No: gone deactivates on send — first send: sub1 ok, gone → 410 deactivate → failed=1
     expect(result.failed).toBe(1);

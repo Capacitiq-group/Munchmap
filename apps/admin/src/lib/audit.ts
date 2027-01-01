@@ -203,13 +203,13 @@ export function buildSupportEmail(input: {
 }): SupportEmailInput {
   const categoryLabel = humanizeSupportCategory(input.category);
   const orderSuffix = input.orderReference ? ` — order ${input.orderReference}` : "";
-  const subject = `Re: your MunchMap support request (${categoryLabel})${orderSuffix}`;
+  const subject = `Re: your NUMO support request (${categoryLabel})${orderSuffix}`;
   const responseHtml = escapeHtml(String(input.response ?? ""));
   const html =
-    `<p>Hi,</p><p>MunchMap support replied to your request (${categoryLabel}${orderSuffix ? escapeHtml(orderSuffix) : ""}):</p>` +
+    `<p>Hi,</p><p>NUMO support replied to your request (${categoryLabel}${orderSuffix ? escapeHtml(orderSuffix) : ""}):</p>` +
     `<p style="white-space:pre-line;">${responseHtml}</p>` +
     `<p>Reply to this message or open a new ticket in the app if you still need help.</p>`;
-  const text = `MunchMap support replied to your request (${categoryLabel}${orderSuffix}):\n\n${input.response}`;
+  const text = `NUMO support replied to your request (${categoryLabel}${orderSuffix}):\n\n${input.response}`;
   return { to: input.customerEmail, subject, html, text };
 }
 

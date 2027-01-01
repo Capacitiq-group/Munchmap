@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, Field, Input, Money, StatusBadge } from "@munchmap/ui";
+import { Button, Card, Field, Input, Money, StatusBadge } from "@numo/ui";
 import {
   chargebacksFn,
   refundLookupFn,
@@ -143,7 +143,7 @@ export function RefundsPage() {
         Initiate a refund by order reference, work the pending-refund queue, and track chargebacks. Refunds start{" "}
         <span className="font-medium">pending</span> and complete via Paystack. There is no wallet on this platform —{" "}
         <a
-          href="https://github.com/munchmap/munchmap/blob/main/docs/refund-dispute-policy.md"
+          href="https://github.com/numo/numo/blob/main/docs/refund-dispute-policy.md"
           className="text-brand hover:underline"
           target="_blank"
           rel="noreferrer"

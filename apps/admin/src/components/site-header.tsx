@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Button } from "@munchmap/ui";
+import { Button } from "@numo/ui";
 import { signOut, useStaffAuth } from "../lib/auth";
 import { enablePush, pushCleanupOnSignOut, type PushEnableOutcome } from "../lib/pwa";
 import { useState } from "react";
@@ -56,7 +56,7 @@ export function SiteHeader() {
     <header className="border-b border-stone-200 bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Link to="/" className="text-lg font-bold tracking-tight text-brand">
-          MunchMap Staff
+          NUMO Staff
         </Link>
         <nav className="flex flex-wrap items-center gap-1 text-sm">
           {LINKS.map((l) => (

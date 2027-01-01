@@ -12,7 +12,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { createHmac } from "node:crypto";
 import PocketBase from "pocketbase";
 
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import { createOrder } from "../../src/orders/order-service.js";
 import { PaystackClient, _resetMockCharges } from "../../src/payments/paystack.js";
 import {
@@ -140,7 +140,7 @@ describe.skipIf(!live)("Flow A: marketplace delivery (mock Uber quote)", () => {
     const ledger = await pb.collection(PB_COLLECTIONS.feeLedger).getFullList({ filter: `order = "${result.orderId}"` });
     const commission = ledger.find((l) => l.fee_identifier === "RESTAURANT_COMMISSION");
     expect(commission?.amount_cents).toBe(0);
-    for (const line of ledger) expect(["munchmap", "restaurant"]).toContain(line.belongs_to);
+    for (const line of ledger) expect(["numo", "restaurant"]).toContain(line.belongs_to);
     // pass-through is NOT in the fee ledger
     expect(ledger.some((l) => l.amount_cents === 44)).toBe(false);
   });
@@ -268,7 +268,7 @@ describe.skipIf(!live)("Flow A: marketplace delivery (mock Uber quote)", () => {
       provider_quote_id: q.quote_id,
       quote_expires_at: q.expires_at,
       quote_eta_minutes: q.eta_minutes,
-      cost_cents: 1050, // actual Uber cost recorded separately (MunchMap cost)
+      cost_cents: 1050, // actual Uber cost recorded separately (NUMO cost)
       customer_delivery_cents: 1200,
     });
     expect(job.provider_quote_id).toBe(q.quote_id);
@@ -285,7 +285,7 @@ describe.skipIf(!live)("Flow A: marketplace delivery (mock Uber quote)", () => {
     expect(payment.status).toBe("success");
     expect(payment.paystack_fee_cents).toBe(outcome.actualFeeCents);
     expect(
-      Number(payment.fee_restaurant_bearer_cents) + Number(payment.fee_munchmap_bearer_cents),
+      Number(payment.fee_restaurant_bearer_cents) + Number(payment.fee_numo_bearer_cents),
     ).toBe(outcome.actualFeeCents);
 
     const updatedOrder = await pb.collection(PB_COLLECTIONS.orders).getOne(created.orderId);
@@ -296,7 +296,7 @@ describe.skipIf(!live)("Flow A: marketplace delivery (mock Uber quote)", () => {
       filter: `order = "${created.orderId}"`,
     });
     const legNames = legs.map((l) => l.leg);
-    for (const expected of ["restaurant_food", "munchmap_delivery", "munchmap_fees", "card_amount", "paystack_fee_restaurant", "paystack_fee_munchmap", "delivery_processing_pass_through"]) {
+    for (const expected of ["restaurant_food", "numo_delivery", "numo_fees", "card_amount", "paystack_fee_restaurant", "paystack_fee_numo", "delivery_processing_pass_through"]) {
       expect(legNames).toContain(expected);
     }
     const pass = legs.find((l) => l.leg === "delivery_processing_pass_through")!;

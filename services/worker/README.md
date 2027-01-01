@@ -1,8 +1,8 @@
-# MunchMap Worker
+# NUMO Worker
 
-Python service in the MunchMap monorepo that owns everything the web apps should not do themselves: QR code generation, link shortening, and intake of verified Paystack webhook events.
+Python service in the NUMO monorepo that owns everything the web apps should not do themselves: QR code generation, link shortening, and intake of verified Paystack webhook events.
 
-Per the platform rules: **the web apps never generate QR codes and never shorten links** — both only ever happen through this service. There is **no wallet and no payouts** in this service (or anywhere in the new platform): payment initiation and reconciliation live in `services/api`. This port of the old `munchmap-automation` service removed the entire payout/wallet feature set (payout logic, payout runner, scheduler, payout endpoints, payout email templates, Paystack transfer calls).
+Per the platform rules: **the web apps never generate QR codes and never shorten links** — both only ever happen through this service. There is **no wallet and no payouts** in this service (or anywhere in the new platform): payment initiation and reconciliation live in `services/api`. This port of the old `numo-automation` service removed the entire payout/wallet feature set (payout logic, payout runner, scheduler, payout endpoints, payout email templates, Paystack transfer calls).
 
 ## Endpoints
 
@@ -90,6 +90,6 @@ There is no `payouts` collection and no wallet fields on `restaurants` — that 
 
 ## What's deliberately NOT in this service
 
-- **Payment reconciliation.** `charge.success` / `refund.processed` events arriving on the webhook are verified and logged, then left to `services/api`, which owns order, refund, and Munch Credits state.
+- **Payment reconciliation.** `charge.success` / `refund.processed` events arriving on the webhook are verified and logged, then left to `services/api`, which owns order, refund, and Numo Credits state.
 - **SEO assistant (Ollama-backed).** On hold pending confirmation of which model is installed on the self-hosted Ollama instance — a stub module (`app/services/seo_service.py`) reserves the integration point.
 - **Scheduler.** The old payout scheduler/entrypoint was removed with the payout feature; this service has no background jobs.

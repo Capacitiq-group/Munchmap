@@ -7,7 +7,7 @@
  * contact_phone, notes, is_default (bool). user is the relation — the
  * client never sends it (PocketBase inserts the auth record id).
  */
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import { getPb } from "./pocketbase";
 
 export interface CustomerAddress {

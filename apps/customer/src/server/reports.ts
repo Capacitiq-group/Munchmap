@@ -13,8 +13,8 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { flagMediaReported, flagReviewReported, getPocketbaseEnv } from "@munchmap/api";
-import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@munchmap/types";
+import { flagMediaReported, flagReviewReported, getPocketbaseEnv } from "@numo/api";
+import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@numo/types";
 import { CONTENT_REPORT_REASONS } from "../lib/report-reasons";
 import { REPORT_TARGET_TYPES } from "../lib/review-form";
 

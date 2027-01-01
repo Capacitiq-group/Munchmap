@@ -1,6 +1,6 @@
 /**
  * Validates the built PocketBase schema (schema/collections.json) against
- * the MunchMap non-negotiables. Run by CI as a merge gate.
+ * the NUMO non-negotiables. Run by CI as a merge gate.
  *
  * Checks:
  *  - structure: every collection has name/type/fields; ids are 15-char
@@ -163,7 +163,7 @@ const orders = collections.find((c) => c.name === "orders");
 if (orders) {
   for (const [field, required] of [
     ["channel", ["MARKETPLACE_DELIVERY", "MARKETPLACE_COLLECTION", "QR_TABLE", "DINE_IN", "COUNTER", "WAITER", "CATERING"]],
-    ["payment_collected_by", ["munchmap_paystack", "restaurant_counter"]],
+    ["payment_collected_by", ["numo_paystack", "restaurant_counter"]],
     ["payment_method", ["none", "card", "eft", "munch_credits", "credits_plus_card", "till_cash", "till_card", "till_wallet", "till_other"]],
     ["delivery_mode", ["uber_direct", "restaurant_courier", "collection", "none"]],
   ]) {

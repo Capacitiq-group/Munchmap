@@ -3,7 +3,7 @@
  *
  * LOCKED RULES: R6 (600c) ONCE per order when the applicable consolidated
  * food subtotal is below R70 (7000c), excluding delivery. Applies to
- * collection and delivery (marketplace channels only). Belongs to MunchMap.
+ * collection and delivery (marketplace channels only). Belongs to NUMO.
  * Non-refundable.
  */
 
@@ -37,7 +37,7 @@ export interface ApportionParticipant {
  * Apportions the ONE low-order fee across participants by pre-discount food
  * share: share_i = floor(R6 × own_food / consolidated_food), integer cents,
  * remainder to the largest share (ties → first largest). The fee still
- * belongs to MunchMap; the organiser is never stuck with others' share.
+ * belongs to NUMO; the organiser is never stuck with others' share.
  */
 export function apportionLowOrderFee(
   participants: ApportionParticipant[],

@@ -3,7 +3,7 @@
  * Meet to Connect.
  */
 
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import type PocketBase from "pocketbase";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

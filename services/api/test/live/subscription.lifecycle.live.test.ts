@@ -9,7 +9,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import PocketBase from "pocketbase";
 
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import {
   startTrial,
   chargeSubscription,

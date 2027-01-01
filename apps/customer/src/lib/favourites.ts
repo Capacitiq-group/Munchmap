@@ -32,7 +32,7 @@ export interface FavouritesList {
   meals: MealFavourite[];
 }
 
-export const FAVOURITES_STORAGE_KEY = "munchmap-favourites";
+export const FAVOURITES_STORAGE_KEY = "numo-favourites";
 
 function sanitizeEntry(raw: unknown): FavouriteEntry | null {
   if (!raw || typeof raw !== "object") return null;

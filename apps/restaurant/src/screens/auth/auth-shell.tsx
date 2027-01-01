@@ -1,7 +1,7 @@
 /** Shared chrome for /auth pages: centered brand card. */
 
 import { Link } from "@tanstack/react-router";
-import { Card } from "@munchmap/ui";
+import { Card } from "@numo/ui";
 import type { ReactNode } from "react";
 
 export function AuthShell({
@@ -20,7 +20,7 @@ export function AuthShell({
       <div className="w-full max-w-md">
         <div className="mb-6 text-center">
           <Link to="/" className="text-2xl font-bold tracking-tight text-brand dark:text-emerald-300">
-            MunchMap
+            NUMO
           </Link>
           <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">Restaurant portal</p>
         </div>

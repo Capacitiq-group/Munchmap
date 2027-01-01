@@ -13,8 +13,8 @@
  * on every create/edit/unpublish.
  */
 import { createServerFn } from "@tanstack/react-start";
-import { publicReviews } from "@munchmap/api";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { publicReviews } from "@numo/api";
+import { PB_COLLECTIONS } from "@numo/types";
 import { GuardError, fnError, fnOk, num, requireMembership, str, toFnError } from "./fn-kit.js";
 import type { FnResult, ReportReviewDto, ReviewsListDto } from "../lib/api-types.js";
 

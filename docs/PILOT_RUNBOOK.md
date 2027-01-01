@@ -1,4 +1,4 @@
-# MunchMap — Single-Restaurant Pilot Runbook
+# NUMO — Single-Restaurant Pilot Runbook
 
 Day-one operation guide. Everything here is runnable; anything not yet verified
 with real keys is marked ⚠️ UNVERIFIED.
@@ -19,16 +19,16 @@ with real keys is marked ⚠️ UNVERIFIED.
 docker compose -f docker-compose.pilot.yml --env-file .env up -d
 # bare metal alternative:
 #   pocketbase serve --http=127.0.0.1:8090 --dir ./pb_data --hooksDir ./database/pocketbase/pb_hooks
-#   pnpm --filter @munchmap/app-customer dev  (and restaurant/admin as needed)
+#   pnpm --filter @numo/app-customer dev  (and restaurant/admin as needed)
 #   cd services/worker && uvicorn app.main:app --port 8080
 ```
 
 ## 3. Bootstrap the pilot tenant
 
 ```bash
-PILOT_ADMIN_EMAIL=admin@pilot.munchmap.local \
+PILOT_ADMIN_EMAIL=admin@pilot.numo.local \
 PILOT_ADMIN_PASSWORD='change-me-123' \
-PILOT_OWNER_EMAIL=owner@pilot.munchmap.local \
+PILOT_OWNER_EMAIL=owner@pilot.numo.local \
 PILOT_OWNER_PASSWORD='change-me-123' \
 PB_URL=http://127.0.0.1:8090 \
 node scripts/bootstrap-pilot.mjs

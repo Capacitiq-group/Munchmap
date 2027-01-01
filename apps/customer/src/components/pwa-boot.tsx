@@ -6,7 +6,7 @@
  *    worker is waiting; Refresh activates it, dismiss hides for this visit;
  *  - re-runs the silent push subscription when the worker reports
  *    pushsubscriptionchange (permission already granted required);
- *  - customer only: the "Install MunchMap" banner on beforeinstallprompt,
+ *  - customer only: the "Install NUMO" banner on beforeinstallprompt,
  *    with a dismissal remembered for 30 days (localStorage).
  *
  * SSR-safe: everything runs inside useEffect.
@@ -60,7 +60,7 @@ export function PwaBoot() {
       role="status"
       className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-stone-200 bg-white px-4 py-3 shadow-lg"
     >
-      <p className="text-sm text-stone-700">A new version of MunchMap is available.</p>
+      <p className="text-sm text-stone-700">A new version of NUMO is available.</p>
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -116,7 +116,7 @@ export function InstallBanner() {
       className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-brand-soft bg-white px-4 py-3 shadow-lg"
     >
       <div>
-        <p className="text-sm font-medium text-stone-800">Install MunchMap</p>
+        <p className="text-sm font-medium text-stone-800">Install NUMO</p>
         <p className="text-xs text-stone-500">Track your orders from your home screen.</p>
       </div>
       <div className="flex items-center gap-2">

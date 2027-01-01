@@ -2,7 +2,7 @@
  * Payment service — persistence-level flows over PocketBase.
  *
  * - initializeOrderPayment: Paystack init (mock) with the all-proportional
- *   split computed from the persisted order (pass-through sits in MunchMap's
+ *   split computed from the persisted order (pass-through sits in NUMO's
  *   share).
  * - processChargeSuccessWebhook: verifies signature, then verifies the
  *   charged amount matches the order total BEFORE writing the payment
@@ -16,7 +16,7 @@
  *   refunded).
  */
 
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import type PocketBase from "pocketbase";
 import type { PaystackClient } from "./paystack.js";
 import {
@@ -58,7 +58,7 @@ export interface OrderLike {
 
 /**
  * Reconstructs the all-proportional split from the persisted order.
- * MunchMap's share = fees + delivery (Uber Direct) + delivery pass-through.
+ * NUMO's share = fees + delivery (Uber Direct) + delivery pass-through.
  * Restaurant's share = post-discount food + delivery (own courier).
  * Paystack charge = order_total − credits applied (credits are a tender).
  */
@@ -70,7 +70,7 @@ export function buildSplitFromOrder(order: OrderLike): {
   const restaurantShare =
     order.food_subtotal_post_discount_cents +
     (order.delivery_mode === "restaurant_courier" ? order.delivery_cents : 0);
-  const munchmapShare =
+  const numoShare =
     order.fees_total_cents +
     (order.delivery_mode === "uber_direct" ? order.delivery_cents : 0) +
     order.delivery_processing_fee_cents;
@@ -212,7 +212,7 @@ export async function processChargeSuccessWebhook(
     status: "success",
     paystack_fee_cents: actualFeeCents,
     fee_restaurant_bearer_cents: alloc.restaurantBearerCents,
-    fee_munchmap_bearer_cents: alloc.munchmapBearerCents,
+    fee_numo_bearer_cents: alloc.numoBearerCents,
     paid_at: new Date().toISOString(),
   });
 
@@ -238,15 +238,15 @@ function estimateFeeForVariance(order: OrderLike): number {
 }
 
 /** all-proportional bearing, floored, remainder to the larger share. */
-function allocateFeeBearing(split: { subaccountAmountCents: number; mainAccountAmountCents: number; chargeCents: number }, feeCents: number): { restaurantBearerCents: number; munchmapBearerCents: number } {
+function allocateFeeBearing(split: { subaccountAmountCents: number; mainAccountAmountCents: number; chargeCents: number }, feeCents: number): { restaurantBearerCents: number; numoBearerCents: number } {
   if (split.chargeCents <= 0 || feeCents <= 0) {
-    return { restaurantBearerCents: 0, munchmapBearerCents: 0 };
+    return { restaurantBearerCents: 0, numoBearerCents: 0 };
   }
   let restaurant = Math.min(Math.floor((feeCents * split.subaccountAmountCents) / split.chargeCents), feeCents);
   const mainFloor = Math.min(Math.floor((feeCents * split.mainAccountAmountCents) / split.chargeCents), feeCents);
   const remainder = feeCents - restaurant - mainFloor;
   if (remainder > 0 && split.subaccountAmountCents > split.mainAccountAmountCents) restaurant += remainder;
-  return { restaurantBearerCents: restaurant, munchmapBearerCents: feeCents - restaurant };
+  return { restaurantBearerCents: restaurant, numoBearerCents: feeCents - restaurant };
 }
 
 async function writeBreakdownLegs(
@@ -255,22 +255,22 @@ async function writeBreakdownLegs(
   paymentId: string,
   split: { subaccountAmountCents: number; mainAccountAmountCents: number; chargeCents: number },
   actualFeeCents: number,
-  alloc: { restaurantBearerCents: number; munchmapBearerCents: number },
+  alloc: { restaurantBearerCents: number; numoBearerCents: number },
   varianceCents: number,
 ): Promise<void> {
   const credits = allocateCreditsToShares({
     creditsAppliedCents: order.credits_applied_cents,
-    munchmapFeesCents: order.fees_total_cents,
+    numoFeesCents: order.fees_total_cents,
     deliveryCents: order.delivery_mode === "uber_direct" ? order.delivery_cents : 0,
     foodSubtotalCents: order.food_subtotal_post_discount_cents,
   });
 
   const legs: Record<string, unknown>[] = [
     { leg: "restaurant_food", amount_cents: order.food_subtotal_post_discount_cents - credits.appliedToFoodCents },
-    { leg: "munchmap_fees", amount_cents: order.fees_total_cents - credits.appliedToFeesCents },
+    { leg: "numo_fees", amount_cents: order.fees_total_cents - credits.appliedToFeesCents },
   ];
   if (order.delivery_mode === "uber_direct" && order.delivery_cents > 0) {
-    legs.push({ leg: "munchmap_delivery", amount_cents: order.delivery_cents - credits.appliedToDeliveryCents });
+    legs.push({ leg: "numo_delivery", amount_cents: order.delivery_cents - credits.appliedToDeliveryCents });
   }
   if (order.delivery_mode === "restaurant_courier" && order.delivery_cents > 0) {
     legs.push({ leg: "restaurant_delivery", amount_cents: order.delivery_cents });
@@ -284,7 +284,7 @@ async function writeBreakdownLegs(
   }
   legs.push({ leg: "card_amount", amount_cents: split.chargeCents });
   legs.push({ leg: "paystack_fee_restaurant", amount_cents: alloc.restaurantBearerCents });
-  legs.push({ leg: "paystack_fee_munchmap", amount_cents: alloc.munchmapBearerCents });
+  legs.push({ leg: "paystack_fee_numo", amount_cents: alloc.numoBearerCents });
 
   for (const leg of legs) {
     await pb.collection(PB_COLLECTIONS.paymentBreakdowns).create({
@@ -303,7 +303,7 @@ async function writeBreakdownLegs(
       payment: paymentId,
       leg: "delivery_processing_pass_through",
       amount_cents: order.delivery_processing_fee_cents,
-      settled_via: "munchmap_share_all_proportional",
+      settled_via: "numo_share_all_proportional",
       note: "separate checkout line; not fee_ledger revenue",
       processing_fee_pass_through_scope: "delivery_only",
       processing_fee_delivery_calculated_cents: order.delivery_processing_fee_cents,
@@ -467,7 +467,7 @@ async function createFeeAdjustment(
     fee_identifier: identifier,
     amount_cents: amountCents,
     charged: false,
-    belongs_to: identifier === "RESTAURANT_COMMISSION" ? "restaurant" : "munchmap",
+    belongs_to: identifier === "RESTAURANT_COMMISSION" ? "restaurant" : "numo",
     basis: `adjustment: refund of refundable fee line (${cause})`,
     refundable: false,
     source: "adjustment",

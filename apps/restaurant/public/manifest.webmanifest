@@ -1,7 +1,7 @@
 {
-  "name": "MunchMap Restaurants",
+  "name": "NUMO Restaurants",
   "short_name": "Restaurants",
-  "description": "MunchMap restaurant portal: manage your menu, orders, tables and account.",
+  "description": "NUMO restaurant portal: manage your menu, orders, tables and account.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

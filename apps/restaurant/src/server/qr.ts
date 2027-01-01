@@ -1,6 +1,6 @@
 /**
  * Table QR generation (iteration-7 §3). Renders the table's dine-in URL as a
- * scannable SVG data URL. URL shape: {MUNCHMAP_CUSTOMER_URL|app origin}/table/{tableId}
+ * scannable SVG data URL. URL shape: {NUMO_CUSTOMER_URL|app origin}/table/{tableId}
  * (established in iteration 6 — the customer app resolves it to the table's
  * session/menu flow).
  */
@@ -17,7 +17,7 @@ export const tableQrFn = createServerFn({ method: "POST" })
       const { requireMembership } = await import("./fn-kit");
       const guard = await requireMembership();
       const table = await guard.suPb.collection("tables").getOne(data.tableId, { requestKey: null });
-      const origin = process.env.MUNCHMAP_CUSTOMER_URL ?? "http://localhost:3000";
+      const origin = process.env.NUMO_CUSTOMER_URL ?? "http://localhost:3000";
       const targetUrl = `${origin.replace(/\/$/, "")}/table/${table.id}`;
       const dataUrl = await QRCode.toDataURL(targetUrl, {
         type: "image/png",
@@ -43,7 +43,7 @@ export const tableQrSheetFn = createServerFn({ method: "POST" })
         sort: "label",
         requestKey: null,
       });
-      const origin = process.env.MUNCHMAP_CUSTOMER_URL ?? "http://localhost:3000";
+      const origin = process.env.NUMO_CUSTOMER_URL ?? "http://localhost:3000";
       const out: Array<{ id: string; label: string; dataUrl: string }> = [];
       for (const t of tables) {
         const targetUrl = `${origin.replace(/\/$/, "")}/table/${t.id}`;

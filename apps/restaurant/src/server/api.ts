@@ -3,7 +3,7 @@
  *
  * Every function is an isomorphic wrapper: on the client it is compiled down
  * to an RPC stub; the handler body only ever runs on the server. That is why
- * ALL server-only dependencies (@munchmap/api, the session cookies, the
+ * ALL server-only dependencies (@numo/api, the session cookies, the
  * PocketBase clients, request signals) are imported dynamically INSIDE the
  * handler — they never enter the client bundle, and the TanStack Start import
  * protection never sees a server-only module in a client graph.
@@ -16,7 +16,7 @@
  */
 
 import { createServerFn } from "@tanstack/react-start";
-import type { AuthErrorCode } from "@munchmap/api";
+import type { AuthErrorCode } from "@numo/api";
 import type {
   ApiResult,
   LoginOutcome,
@@ -25,11 +25,11 @@ import type {
   PortalStatus,
   SecurityOverviewDto,
 } from "../lib/api-types.js";
-import type { AuthSessionUser, PortalSessionState } from "@munchmap/api";
+import type { AuthSessionUser, PortalSessionState } from "@numo/api";
 
 /** Runtime shape of the server-only dependencies, loaded lazily per call. */
 interface ServerDeps {
-  api: typeof import("@munchmap/api");
+  api: typeof import("@numo/api");
   session: typeof import("../lib/session.server.js");
   pb: typeof import("./pb.server.js");
   req: typeof import("../lib/request.server.js");
@@ -37,7 +37,7 @@ interface ServerDeps {
 
 async function loadDeps(): Promise<ServerDeps> {
   const [api, session, pb, req] = await Promise.all([
-    import("@munchmap/api"),
+    import("@numo/api"),
     import("../lib/session.server.js"),
     import("./pb.server.js"),
     import("../lib/request.server.js"),
@@ -51,7 +51,7 @@ function errorPayload(code: AuthErrorCode, details?: Record<string, string>): { 
 
 /** Maps any thrown value onto a stable, serialisable error payload. */
 async function toApiError(error: unknown): Promise<{ ok: false; error: { code: AuthErrorCode; details?: Record<string, string> } }> {
-  const { AuthError, ConfigurationError } = await import("@munchmap/api");
+  const { AuthError, ConfigurationError } = await import("@numo/api");
   if (error instanceof AuthError) {
     return errorPayload(error.code, error.details);
   }
@@ -311,7 +311,7 @@ export const ordersFn = createServerFn({ method: "GET" })
       if (!session) {
         return errorPayload("invalid_credentials");
       }
-      const { PB_COLLECTIONS } = await import("@munchmap/types");
+      const { PB_COLLECTIONS } = await import("@numo/types");
       const suPb = await deps.pb.superuserPb();
       const membership = await deps.api.loadMembership(suPb, session.userId);
       if (!membership) {

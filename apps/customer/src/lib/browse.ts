@@ -3,8 +3,8 @@
  * restaurants (status=active via collection rule), cuisines, and the
  * restaurant_cuisines join. Also small pure helpers shared with tests.
  */
-import { PB_COLLECTIONS } from "@munchmap/types";
-import type { PublicRestaurantDto } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
+import type { PublicRestaurantDto } from "@numo/types";
 import type PocketBase from "pocketbase";
 import { mapPublicRestaurant, type RawRestaurantRecord } from "./restaurant-mapper";
 

@@ -13,7 +13,7 @@
  * in the mix the exposure is higher — see docs/pricing-fees.md addendum).
  */
 
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import type PocketBase from "pocketbase";
 
 export const DEFAULT_CREDIT_BUDGET_PERCENT_OF_MRR = 0.05; // 5%

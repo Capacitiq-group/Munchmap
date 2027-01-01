@@ -1,4 +1,4 @@
-/** @munchmap/api — server-side domain layer (PocketBase + Paystack). */
+/** @numo/api — server-side domain layer (PocketBase + Paystack). */
 
 export * from "./env.js";
 export * from "./email/resend.js";

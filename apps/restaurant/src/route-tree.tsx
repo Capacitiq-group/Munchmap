@@ -44,7 +44,7 @@ import type {
   TablesOverviewDto,
   WebsiteDataDto,
 } from "./lib/api-types.js";
-import type { PortalSessionState } from "@munchmap/api";
+import type { PortalSessionState } from "@numo/api";
 import { LoginScreen } from "./screens/auth/login.js";
 import { RegisterScreen } from "./screens/auth/register.js";
 import { VerifyEmailScreen } from "./screens/auth/verify-email.js";
@@ -176,10 +176,10 @@ export const rootRoute = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "MunchMap — Restaurant Portal" },
+      { title: "NUMO — Restaurant Portal" },
       {
         name: "description",
-        content: "MunchMap restaurant portal: manage your menu, orders and account.",
+        content: "NUMO restaurant portal: manage your menu, orders and account.",
       },
       // PWA (iteration-9): manifest + iOS home-screen meta. The service
       // worker and push require HTTPS in production (localhost is exempt).
@@ -187,7 +187,7 @@ export const rootRoute = createRootRoute({
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "MunchMap Restaurants" },
+      { name: "apple-mobile-web-app-title", content: "NUMO Restaurants" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

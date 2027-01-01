@@ -1,3 +1,5 @@
+> Historical build report — pre-rename (MunchMap). Current brand: NUMO.
+
 # MunchMap Build Report
 
 **Date:** 2026-12-31 · **Repo:** `munchmap` (monorepo, pnpm + Turborepo)

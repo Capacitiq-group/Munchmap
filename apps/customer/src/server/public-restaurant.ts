@@ -8,7 +8,7 @@
  *  - the projected PublicRestaurantDto + public menu shapes (raw records
  *    never leave the server) WITH the allergen disclosure columns (Gap 3);
  *  - ai_disclosure from restaurant_profiles (single public bool);
- *  - the indexation gate via computeCompleteness (@munchmap/api) for the
+ *  - the indexation gate via computeCompleteness (@numo/api) for the
  *    robots noindex rule and the sitemap (completeness gate unchanged);
  *  - active promotions of the restaurant for the checkout discount UI
  *    (public deal shape only);
@@ -29,9 +29,9 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { computeIsCurrentlyOpen, filterPublicMedia, loadHours, publicReviews } from "@munchmap/api";
-import { PB_COLLECTIONS } from "@munchmap/types";
-import type { PublicMenuItemDto, PublicRestaurantDto } from "@munchmap/types";
+import { computeIsCurrentlyOpen, filterPublicMedia, loadHours, publicReviews } from "@numo/api";
+import { PB_COLLECTIONS } from "@numo/types";
+import type { PublicMenuItemDto, PublicRestaurantDto } from "@numo/types";
 import { absoluteFileUrl } from "../lib/restaurant-mapper";
 import { resolveProfileDesign, specialTodayRow, type PublicProfileDesign, type SpecialTodayRow } from "../lib/preset-contract";
 import { computeRestaurantIndexation, superuserPb, type IndexationGate } from "./browse.server";

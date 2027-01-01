@@ -5,20 +5,20 @@
  * restaurant-courier delivery, collection, or in-restaurant orders.
  *
  * Formula (proportional allocation, matching all-proportional):
- *   T            = food_subtotal + MunchMap_fees + delivery_amount
+ *   T            = food_subtotal + NUMO_fees + delivery_amount
  *   F            = Paystack_published_fee(T)          // local card 2.9% + R1;
  *                 // EFT 2%; international 3.1% + R1
  *   F           *= 1.15                               // 15% VAT on the fee
  *   pass_through = floor(F × (delivery_amount / T))   // remainder absorbed
- *                                                     // by MunchMap
+ *                                                     // by NUMO
  *
  * - Displayed as a SEPARATE checkout line: "Payment processing fee (delivery)"
  *   with the disclosure text below.
- * - NOT in fee_ledger — it is not MunchMap revenue. It sits in MunchMap's
+ * - NOT in fee_ledger — it is not NUMO revenue. It sits in NUMO's
  *   share under all-proportional and covers the delivery-attributable
  *   processing cost.
  * - If credits cover part of the order, the pass-through is computed only on
- *   the CARD/EFT-funded portion: credits offset MunchMap's share first
+ *   the CARD/EFT-funded portion: credits offset NUMO's share first
  *   (fees, then delivery, then food — see credits allocation), so the
  *   card-funded delivery is delivery − credits_applied_to_delivery.
  * - Store calculated / actual / variance in payment_breakdowns.
@@ -31,7 +31,7 @@ export const PASS_THROUGH_DISCLOSURE_VERSION = "2026-12-31.1";
 
 export const PASS_THROUGH_DISCLOSURE_TEXT =
   "Calculated at Paystack's published rate for the delivery portion of this order. " +
-  "Paystack sets this fee; MunchMap does not earn it. Actual fee may vary slightly.";
+  "Paystack sets this fee; NUMO does not earn it. Actual fee may vary slightly.";
 
 export type PassThroughMethod = "card" | "eft" | "international";
 
@@ -55,7 +55,7 @@ export function publishedFeeEstimateCents(totalCents: number, method: PassThroug
 
 export interface PassThroughInput {
   foodSubtotalCents: number;
-  munchmapFeesCents: number;
+  numoFeesCents: number;
   deliveryCents: number;
   method: PassThroughMethod;
   /**
@@ -82,9 +82,9 @@ export interface PassThroughResult {
  * locked scope (only Uber Direct marketplace delivery).
  */
 export function computeDeliveryProcessingPassThrough(input: PassThroughInput): PassThroughResult {
-  const { foodSubtotalCents, munchmapFeesCents, deliveryCents, method } = input;
+  const { foodSubtotalCents, numoFeesCents, deliveryCents, method } = input;
   if (!Number.isInteger(foodSubtotalCents) || foodSubtotalCents < 0) throw new Error("invalid foodSubtotalCents");
-  if (!Number.isInteger(munchmapFeesCents) || munchmapFeesCents < 0) throw new Error("invalid munchmapFeesCents");
+  if (!Number.isInteger(numoFeesCents) || numoFeesCents < 0) throw new Error("invalid numoFeesCents");
   if (!Number.isInteger(deliveryCents) || deliveryCents < 0) throw new Error("invalid deliveryCents");
   if (deliveryCents === 0) {
     return zeroPassThrough(0, method);
@@ -98,15 +98,15 @@ export function computeDeliveryProcessingPassThrough(input: PassThroughInput): P
     return zeroPassThrough(0, method);
   }
 
-  // T = food + MunchMap fees + delivery; card-funded T excludes the credit
-  // portion of the charge (credits offset MunchMap's share first).
+  // T = food + NUMO fees + delivery; card-funded T excludes the credit
+  // portion of the charge (credits offset NUMO's share first).
   const creditsPortion = deliveryCents - cardFundedDelivery;
-  const totalCents = foodSubtotalCents + munchmapFeesCents + deliveryCents;
+  const totalCents = foodSubtotalCents + numoFeesCents + deliveryCents;
   const cardFundedTotalCents = Math.max(0, totalCents - creditsPortion);
 
   const feeEstimateCents = publishedFeeEstimateCents(cardFundedTotalCents, method);
   // Proportional to the CARD-FUNDED delivery share; remainder (floor loss)
-  // absorbed by MunchMap — the customer line is never rounded up.
+  // absorbed by NUMO — the customer line is never rounded up.
   const passThroughCents = Math.floor((feeEstimateCents * cardFundedDelivery) / cardFundedTotalCents);
 
   return {
@@ -144,15 +144,15 @@ export function requirePassThroughScope(opts: {
   }
 }
 
-/** Allocates credits to MunchMap's share first: fees, then delivery, then food. */
+/** Allocates credits to NUMO's share first: fees, then delivery, then food. */
 export function allocateCreditsToShares(opts: {
   creditsAppliedCents: number;
-  munchmapFeesCents: number;
+  numoFeesCents: number;
   deliveryCents: number;
   foodSubtotalCents: number;
 }): { appliedToFeesCents: number; appliedToDeliveryCents: number; appliedToFoodCents: number } {
   let remaining = Math.max(0, Math.floor(opts.creditsAppliedCents));
-  const appliedToFeesCents = Math.min(remaining, opts.munchmapFeesCents);
+  const appliedToFeesCents = Math.min(remaining, opts.numoFeesCents);
   remaining -= appliedToFeesCents;
   const appliedToDeliveryCents = Math.min(remaining, opts.deliveryCents);
   remaining -= appliedToDeliveryCents;

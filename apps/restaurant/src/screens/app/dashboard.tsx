@@ -6,8 +6,8 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
-import { Card, StatusBadge } from "@munchmap/ui";
-import type { AuthSessionRestaurant, AuthSessionUser } from "@munchmap/api";
+import { Card, StatusBadge } from "@numo/ui";
+import type { AuthSessionRestaurant, AuthSessionUser } from "@numo/api";
 import { todaySpecialHoursFn } from "../../server/website.js";
 import { describeError } from "./orders.js";
 import { PlaceholderScreen } from "./placeholder.js";

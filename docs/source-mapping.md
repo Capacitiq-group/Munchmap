@@ -1,15 +1,15 @@
 # Source Mapping Note
 
-How the three attached source repositories map into the new `munchmap` monorepo.
+How the three attached source repositories map into the new `numo` monorepo.
 Written after unpacking and reading each repo (2026-12-31). One page, no code dumps.
 
 ## Sources
 
 | Source repo | Stack | Role in monorepo |
 |---|---|---|
-| `munchmap-restaurant-portal` | TanStack Start (SSR/Nitro) + PocketBase + Resend + otpauth TOTP | Base for **apps/restaurant**; seed for the PocketBase schema; source of the auth system |
-| `munchmap-official` | Express + MongoDB backend; React/Vite customer app; React admin app | **Feature/screen reference only** for apps/customer, apps/admin, services/api. Stack not carried over |
-| `munchmap-automation` | Python FastAPI + httpx + qrcode + Resend | Base for **services/worker** (short links, QR, email, Paystack webhook receiver) |
+| `numo-restaurant-portal` | TanStack Start (SSR/Nitro) + PocketBase + Resend + otpauth TOTP | Base for **apps/restaurant**; seed for the PocketBase schema; source of the auth system |
+| `numo-official` | Express + MongoDB backend; React/Vite customer app; React admin app | **Feature/screen reference only** for apps/customer, apps/admin, services/api. Stack not carried over |
+| `numo-automation` | Python FastAPI + httpx + qrcode + Resend | Base for **services/worker** (short links, QR, email, Paystack webhook receiver) |
 
 ## Detailed mapping
 
@@ -33,13 +33,13 @@ Written after unpacking and reading each repo (2026-12-31). One page, no code du
   - customer: home/search, restaurant detail (menu + cart + checkout), order status, QR collection page, user profile
   - restaurant: registration, onboarding wizard (trader type → documents → payout → plan), manage-restaurant form, orders tab, billing, marketing/QR/SEO tools
   - admin: verification queue, KYC/KYB review, review moderation
-- Features **not present in any source** and therefore built new from the build brief: group orders, coordination fee, in-restaurant channels (QR_TABLE/DINE_IN/COUNTER/WAITER), pay-at-till, Munch Credits, welcome credit, referral, restaurant mini-websites, organisation/brand/location hierarchy.
+- Features **not present in any source** and therefore built new from the build brief: group orders, coordination fee, in-restaurant channels (QR_TABLE/DINE_IN/COUNTER/WAITER), pay-at-till, Numo Credits, welcome credit, referral, restaurant mini-websites, organisation/brand/location hierarchy.
 - **Known bugs confirmed in the source (all fixed by construction in services/api):**
   1. Mass-assignment on restaurant creation — `MyRestaurantController.ts:48-52` spreads `req.body` into the model, so a client can set `verification.isLive:true` and bypass KYC. New code uses explicit whitelisted field mapping; status/verification fields are server-only.
   2. Public responses leak bank/KYC/user records — `RestaurantController.ts:27,67-76` returns full documents including `bankDetails`; order lists and admin populates even return the owner's bcrypt password hash. New code uses a public projection (slug, name, cuisines, hours, menus, ratings only) and never serialises bank/KYC/owner fields through public endpoints.
   3. Unknown menu items priced at R0 — `OrderController.ts:104` (`const price = menuItem ? menuItem.price : 0`). New order service rejects any cart item not present in the server-side menu (unknown `menu_item` → 400).
   4. Negative quantities accepted — `OrderController.ts:105` uses `parseInt`, so `-2` prices a line negatively. New order service validates positive integers server-side.
-  5. 15% commission on delivery fees — `PaymentWebhookController.ts:41-43` computes `platformShareAmount = totalAmount * 15%` where `totalAmount` includes delivery; the Paystack subaccount was also created with `percentage_charge: 15`. New engine: `RESTAURANT_COMMISSION` is locked at 0; settlement is a explicit split computed by `packages/fees` (delivery goes to MunchMap for Uber Direct, restaurant for own courier), bearer `all-proportional`.
+  5. 15% commission on delivery fees — `PaymentWebhookController.ts:41-43` computes `platformShareAmount = totalAmount * 15%` where `totalAmount` includes delivery; the Paystack subaccount was also created with `percentage_charge: 15`. New engine: `RESTAURANT_COMMISSION` is locked at 0; settlement is a explicit split computed by `packages/fees` (delivery goes to NUMO for Uber Direct, restaurant for own courier), bearer `all-proportional`.
   6. Also fixed in the port: unauthenticated `/debug-orders`-style analytics endpoints (removed; all analytics scoped + auth-gated), sort-key injection (whitelist), webhook trusting `data.amount` for totals (server totals are authoritative; webhook records actual Paystack fee), Google OAuth state (no social login at launch — removed), committed credentials in `.env.example` (placeholders only).
 
 ### From automation → services/worker

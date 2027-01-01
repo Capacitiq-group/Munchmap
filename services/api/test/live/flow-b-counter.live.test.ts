@@ -4,13 +4,13 @@
  * payment_collected_by = restaurant_counter, payment_method = till_cash
  * (restaurant flags enabled) → no fee_ledger charges, no Paystack payment,
  * no split; kitchen_ticket created; order readable in history; cancel by
- * restaurant touches no MunchMap refund path.
+ * restaurant touches no NUMO refund path.
  */
 
 import { beforeAll, describe, expect, it } from "vitest";
 import PocketBase from "pocketbase";
 
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import { createOrder } from "../../src/orders/order-service.js";
 
 const live = process.env.LIVE_PB === "1";
@@ -76,7 +76,7 @@ describe.skipIf(!live)("Flow B: counter order at the till", () => {
 
     expect(result.totals.feesTotalCents).toBe(0);
     expect(result.paystackSplit).toBeNull();
-    // 2 × R85, paid at the till — not_required for MunchMap-side payment
+    // 2 × R85, paid at the till — not_required for NUMO-side payment
     expect(result.totals.orderTotalCents).toBe(17000);
     expect(result.passThrough).toBeNull();
 
@@ -116,7 +116,7 @@ describe.skipIf(!live)("Flow B: counter order at the till", () => {
     expect(history.items.some((o) => o.id === result.orderId)).toBe(true);
   });
 
-  it("restaurant cancels a counter order: no MunchMap refund involvement", async () => {
+  it("restaurant cancels a counter order: no NUMO refund involvement", async () => {
     const result = await createOrder(pb, null, {
       restaurantId,
       channel: "COUNTER",
@@ -132,7 +132,7 @@ describe.skipIf(!live)("Flow B: counter order at the till", () => {
     expect(order.status).toBe("cancelled");
     expect(order.payment_status).toBe("not_required");
 
-    // no refunds rows, no payment_breakdowns — money never touched MunchMap
+    // no refunds rows, no payment_breakdowns — money never touched NUMO
     const refunds = await pb.collection(PB_COLLECTIONS.refunds).getFullList({ filter: `order = "${result.orderId}"` });
     expect(refunds).toHaveLength(0);
     const breakdowns = await pb.collection(PB_COLLECTIONS.paymentBreakdowns).getFullList({ filter: `order = "${result.orderId}"` });

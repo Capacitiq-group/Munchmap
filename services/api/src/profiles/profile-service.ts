@@ -28,7 +28,7 @@ import {
   SECTION_ORDER_BY_PRESET,
   type LayoutPreset,
   type ProfileSection,
-} from "@munchmap/types";
+} from "@numo/types";
 
 export class ProfileValidationError extends Error {
   constructor(

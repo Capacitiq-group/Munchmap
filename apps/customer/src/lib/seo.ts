@@ -4,8 +4,8 @@
  * per dish row. Money is formatted as ZAR decimal strings per schema.org.
  * Builders are pure so the structured output is unit-testable.
  */
-import { formatZar } from "@munchmap/ui";
-import type { PublicMenuItemDto, PublicRestaurantDto } from "@munchmap/types";
+import { formatZar } from "@numo/ui";
+import type { PublicMenuItemDto, PublicRestaurantDto } from "@numo/types";
 
 export function canonicalUrl(origin: string, path: string): string {
   const cleanOrigin = origin.replace(/\/$/, "");

@@ -1,8 +1,8 @@
-# @munchmap/app-restaurant
+# @numo/app-restaurant
 
-MunchMap's restaurant portal — a TanStack Start (React 19 + Vite + Tailwind v4)
+NUMO's restaurant portal — a TanStack Start (React 19 + Vite + Tailwind v4)
 SSR app that ports the original restaurant-portal auth system onto the
-monorepo's `@munchmap/api` domain layer and PocketBase.
+monorepo's `@numo/api` domain layer and PocketBase.
 
 ## What is in this build
 
@@ -31,9 +31,9 @@ monorepo's `@munchmap/api` domain layer and PocketBase.
    server functions; the resulting PocketBase token never touches client
    state. It lives **only** in an encrypted http-only session cookie.
 2. Session layer (`src/lib/session.server.ts`, TanStack Start `useSession`):
-   - `munchmap_portal` — `{token, userId, expiresAt}`, 12 h maxAge,
+   - `numo_portal` — `{token, userId, expiresAt}`, 12 h maxAge,
      sameSite=lax, secure in production, password = `SESSION_SECRET`.
-   - `munchmap_portal_pending` — `{token, userId, email, expiresAt}`,
+   - `numo_portal_pending` — `{token, userId, email, expiresAt}`,
      5 min maxAge, holds the pre-MFA state between the password stage and the
      TOTP stage. Absolute expiry is re-checked on every read.
 3. MFA is mandatory: sign-in returns `next: "mfa_required"` until a verified
@@ -41,14 +41,14 @@ monorepo's `@munchmap/api` domain layer and PocketBase.
    routed to `/auth/mfa-setup`. Replacing an active enrolment requires the
    account password.
 4. All domain work runs server-side in TanStack Start server functions
-   (`src/server/api.ts`) calling `@munchmap/api` (`register`, `login`,
+   (`src/server/api.ts`) calling `@numo/api` (`register`, `login`,
    `verifyMfaChallenge`, `startMfaSetup`, `confirmMfaSetup`, `verifyEmail`,
    `resendVerification`, `requestPasswordReset`, `resetPassword`, `signOut`,
    `securityOverview`, `currentSession`, `loadMembership`). Domain errors
    (`AuthError`) are mapped to stable codes and rendered client-side from a
    local message map (`src/lib/messages.ts`).
 5. Rate limits, unfamiliar-login emails, HMAC link tokens (24 h) and
-   password-reset token binding are all owned by `@munchmap/api`.
+   password-reset token binding are all owned by `@numo/api`.
 
 ## Architecture notes
 
@@ -61,7 +61,7 @@ monorepo's `@munchmap/api` domain layer and PocketBase.
   (`globalThis.TSS_ROUTES_MANIFEST`), `vite.config.ts` provides the same
   shape itself (one entry per route full path); this is tooling glue only —
   the app routes stay in `src/route-tree.tsx`.
-- **Server-only isolation** — every server function imports `@munchmap/api`,
+- **Server-only isolation** — every server function imports `@numo/api`,
   the PocketBase clients and the session cookies **dynamically inside its
   handler**, so server-only modules never enter the client bundle and the
   Start import-protection rules stay satisfied.
@@ -72,11 +72,11 @@ monorepo's `@munchmap/api` domain layer and PocketBase.
 ## Commands
 
 ```sh
-pnpm --filter @munchmap/app-restaurant dev         # vite dev server (:3000)
-pnpm --filter @munchmap/app-restaurant build       # vite build (SSR bundle)
-pnpm --filter @munchmap/app-restaurant type-check  # tsc --noEmit (CI gate)
-pnpm --filter @munchmap/app-restaurant lint        # alias of type-check
-pnpm --filter @munchmap/app-restaurant test        # vitest run (session helpers)
+pnpm --filter @numo/app-restaurant dev         # vite dev server (:3000)
+pnpm --filter @numo/app-restaurant build       # vite build (SSR bundle)
+pnpm --filter @numo/app-restaurant type-check  # tsc --noEmit (CI gate)
+pnpm --filter @numo/app-restaurant lint        # alias of type-check
+pnpm --filter @numo/app-restaurant test        # vitest run (session helpers)
 ```
 
 `type-check` is the CI gate; the test suite covers the pure session/expiry
@@ -108,9 +108,9 @@ features that arrive in a later build.
    (instead of `^1.168.0`) because 1.169+ moved to `vite >= 8`.
 2. **Two pending-state cookies** — the spec's "separate `pending` cookie
    state" is implemented as a second encrypted cookie
-   (`munchmap_portal_pending`, 5 min TTL) next to `munchmap_portal` (12 h),
+   (`numo_portal_pending`, 5 min TTL) next to `numo_portal` (12 h),
    since `useSession` binds one maxAge per cookie.
-3. **Client error-message map duplicated** — `@munchmap/api` is server-only
+3. **Client error-message map duplicated** — `@numo/api` is server-only
    (node:crypto), so the browser renders `AuthError` codes from a local copy
    in `src/lib/messages.ts` (canonical map remains in the api package).
 4. **Build status: works** — `vite build` produces both environments
@@ -125,7 +125,7 @@ features that arrive in a later build.
 ## PWA + web push (iteration-9)
 
 The restaurant portal is a PWA: `public/manifest.webmanifest` (name
-"MunchMap Restaurants", theme `#0C453C`), `public/sw.js` (module service
+"NUMO Restaurants", theme `#0C453C`), `public/sw.js` (module service
 worker at `/sw.js`), `public/offline.html`, generated icons under
 `public/icons/`. Cache rules live in `public/pwa-shared.js` (imported by
 `sw.js` and by the vitest suite): app shell precached, static assets

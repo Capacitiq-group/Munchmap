@@ -4,7 +4,7 @@
  * scope) so builds never embed them.
  */
 
-import type { PocketBaseEnv } from "@munchmap/types";
+import type { PocketBaseEnv } from "@numo/types";
 
 function req(name: string, minLength?: string): string {
   const value = process.env[name];
@@ -80,7 +80,7 @@ export function getResendConfig(): { apiKey: string; fromEmail: string; fromName
   return {
     apiKey: process.env.RESEND_API_KEY ?? "",
     fromEmail: process.env.RESEND_FROM_EMAIL ?? "",
-    fromName: process.env.RESEND_FROM_NAME ?? "MunchMap",
+    fromName: process.env.RESEND_FROM_NAME ?? "NUMO",
   };
 }
 

@@ -1,5 +1,5 @@
 /**
- * MunchMap pilot bootstrap (iteration-5). Creates:
+ * NUMO pilot bootstrap (iteration-5). Creates:
  *   - PocketBase superuser (admin)
  *   - one pilot organisation + brand + location
  *   - a pilot restaurant (active, collection-only by default)
@@ -24,13 +24,13 @@
 import { PB_URL_DEFAULT } from "./_pilot-env.mjs";
 
 const PB_URL = (process.env.PB_URL ?? PB_URL_DEFAULT).replace(/\/$/, "");
-const adminEmail = process.env.PILOT_ADMIN_EMAIL ?? "admin@pilot.munchmap.local";
+const adminEmail = process.env.PILOT_ADMIN_EMAIL ?? "admin@pilot.numo.local";
 const adminPassword = process.env.PILOT_ADMIN_PASSWORD ?? "";
-const ownerEmail = process.env.PILOT_OWNER_EMAIL ?? "owner@pilot.munchmap.local";
+const ownerEmail = process.env.PILOT_OWNER_EMAIL ?? "owner@pilot.numo.local";
 const ownerPassword = process.env.PILOT_OWNER_PASSWORD ?? "";
 
 // ---- production guard ----
-const looksProduction = /munchmap\.co\.za$|\.prod\.|production/i.test(PB_URL);
+const looksProduction = /numo\.co\.za$|\.prod\.|production/i.test(PB_URL);
 if (looksProduction && process.env.ALLOW_PILOT_BOOTSTRAP !== "1") {
   console.error(
     `REFUSING: PB_URL "${PB_URL}" looks like production. Set ALLOW_PILOT_BOOTSTRAP=1 if you are certain.`,
@@ -134,7 +134,7 @@ const restaurant = await api("/api/collections/restaurants/records", {
   method: "POST",
   body: JSON.stringify({
     location: location.id, organisation: org.id, name: "Pilot Kitchen", slug,
-    status: "active", description: "The MunchMap pilot restaurant.",
+    status: "active", description: "The NUMO pilot restaurant.",
     delivery_enabled: false, collection_enabled: true, delivery_mode: "",
     dine_in_enabled: true, pay_at_till_enabled: true, cash_at_till_enabled: true,
     group_order_enabled: true,
@@ -147,7 +147,7 @@ await api("/api/collections/restaurant_members/records", {
 await api("/api/collections/seo_profiles/records", {
   method: "POST",
   body: JSON.stringify({
-    restaurant: restaurant.id, slug, meta_title: "Pilot Kitchen on MunchMap",
+    restaurant: restaurant.id, slug, meta_title: "Pilot Kitchen on NUMO",
     meta_description: "Order from Pilot Kitchen — collection and dine-in.", jsonld_enabled: true,
   }),
 }, adminToken).catch(() => console.log("seo profile skipped (may exist)"));

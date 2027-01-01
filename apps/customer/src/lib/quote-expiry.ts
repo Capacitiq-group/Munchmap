@@ -2,9 +2,9 @@
  * Client-side quote expiry check for the checkout re-quote rule (iteration 3
  * §5): if the Uber quote's expires_at passed before the customer taps
  * "Place order", re-quote first. The server ALSO validates the quote
- * (validateQuoteForCheckout in @munchmap/api) — this mirror only decides
+ * (validateQuoteForCheckout in @numo/api) — this mirror only decides
  * whether the client should fetch a fresh quote, so the client bundle does
- * not need the @munchmap/api barrel (which is server-only: node:crypto).
+ * not need the @numo/api barrel (which is server-only: node:crypto).
  */
 export interface ExpiringQuote {
   expires_at: string;

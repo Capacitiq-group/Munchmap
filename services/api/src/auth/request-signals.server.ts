@@ -4,7 +4,7 @@
  * human-readable summary. Location is a hint from CDN headers, never proof.
  */
 
-import type { PocketBaseEnv } from "@munchmap/types";
+import type { PocketBaseEnv } from "@numo/types";
 import { hashValue } from "./crypto.server.js";
 import { getSessionSecret } from "../env.js";
 

@@ -6,16 +6,16 @@
  * imported from both client and server code.
  *
  * Two encrypted http-only cookies own the portal session:
- *  - "munchmap_portal"          → { token, userId, expiresAt }   (12h)
- *  - "munchmap_portal_pending"  → { token, userId, email, expiresAt } (5 min)
+ *  - "numo_portal"          → { token, userId, expiresAt }   (12h)
+ *  - "numo_portal_pending"  → { token, userId, email, expiresAt } (5 min)
  *
  * The main cookie appears only after a completed sign-in (password + verified
  * TOTP code when MFA is enrolled). The pending cookie holds the pre-MFA state
  * between the password stage and the TOTP stage.
  */
 
-export const SESSION_COOKIE_NAME = "munchmap_portal";
-export const PENDING_COOKIE_NAME = "munchmap_portal_pending";
+export const SESSION_COOKIE_NAME = "numo_portal";
+export const PENDING_COOKIE_NAME = "numo_portal_pending";
 
 /** 12 hours, in seconds (cookie maxAge) and milliseconds (absolute expiry). */
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 12;

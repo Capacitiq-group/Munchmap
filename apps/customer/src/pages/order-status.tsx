@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Card, FeeLine, Money, StatusBadge } from "@munchmap/ui";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { Card, FeeLine, Money, StatusBadge } from "@numo/ui";
+import { PB_COLLECTIONS } from "@numo/types";
 import type PocketBase from "pocketbase";
 import type { RecordModel } from "pocketbase";
 import { getPb } from "../lib/pocketbase";
@@ -265,7 +265,7 @@ function OrderCard({
             ))
           : order.creditsAppliedCents > 0 && !receipt?.ok
             ? (
-              <FeeLine label="Munch Credits applied" cents={-order.creditsAppliedCents} />
+              <FeeLine label="Numo Credits applied" cents={-order.creditsAppliedCents} />
             )
             : null}
         <div className="mt-1 flex items-center justify-between border-t border-stone-200 pt-2 font-semibold">

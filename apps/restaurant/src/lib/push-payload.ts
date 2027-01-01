@@ -36,7 +36,7 @@ export function buildOrderStatusPushPayload(input: OrderStatusPushInput): OrderS
   switch (input.status) {
     case "preparing":
       return {
-        title: "MunchMap",
+        title: "NUMO",
         body: reference ? `Order ${label} is being prepared.` : "Your order is being prepared.",
         tag: `order-${input.orderId}-preparing`,
         url: ORDER_STATUS_URL,
@@ -44,7 +44,7 @@ export function buildOrderStatusPushPayload(input: OrderStatusPushInput): OrderS
       };
     case "collected":
       return {
-        title: "MunchMap",
+        title: "NUMO",
         body: reference ? `Order ${label} collected — enjoy! Rate it in My orders.` : "Your order was collected — enjoy!",
         tag: `order-${input.orderId}-collected`,
         url: ORDER_STATUS_URL,

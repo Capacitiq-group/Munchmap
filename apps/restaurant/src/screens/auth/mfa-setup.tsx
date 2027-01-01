@@ -5,7 +5,7 @@
 
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { Button, Field, Input, StatusBadge } from "@munchmap/ui";
+import { Button, Field, Input, StatusBadge } from "@numo/ui";
 import { mfaSetupConfirmFn, mfaSetupStartFn } from "../../server/api.js";
 import { authErrorMessage } from "../../lib/messages.js";
 import { validateMfaCode } from "../../lib/validation.js";

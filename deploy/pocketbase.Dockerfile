@@ -1,5 +1,5 @@
-# PocketBase with the MunchMap schema + immutability hooks baked in.
-# Build:  docker build -f deploy/pocketbase.Dockerfile -t munchmap-pocketbase .
+# PocketBase with the NUMO schema + immutability hooks baked in.
+# Build:  docker build -f deploy/pocketbase.Dockerfile -t numo-pocketbase .
 # The DB lives in the pb_data volume; schema is imported by bootstrap.
 FROM alpine:3.20
 ARG PB_VERSION=0.29.3

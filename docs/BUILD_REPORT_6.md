@@ -1,3 +1,7 @@
+> Historical build report — pre-rename (MunchMap). Current brand: NUMO.
+
+> Historical build report — pre-rename (MunchMap). Current brand: NUMO.
+
 # MunchMap Build Report — Iteration 6 (full screens, routing, 4 templates)
 
 **Date:** 2026-12-31 · **Base:** `v0.5.0-iteration5` · **Tag:** `v0.6.0-iteration6`

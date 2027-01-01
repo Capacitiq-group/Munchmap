@@ -19,8 +19,8 @@ const NOW = 1_700_000_000_000;
 
 describe("session constants", () => {
   it("uses the portal cookie names", () => {
-    expect(SESSION_COOKIE_NAME).toBe("munchmap_portal");
-    expect(PENDING_COOKIE_NAME).toBe("munchmap_portal_pending");
+    expect(SESSION_COOKIE_NAME).toBe("numo_portal");
+    expect(PENDING_COOKIE_NAME).toBe("numo_portal_pending");
   });
 
   it("uses a 12 hour session and a 5 minute pending window", () => {

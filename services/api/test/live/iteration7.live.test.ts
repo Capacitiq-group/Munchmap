@@ -7,7 +7,7 @@
 
 import { beforeAll, describe, expect, it } from "vitest";
 import PocketBase from "pocketbase";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import { login, requestMfaRecovery, confirmMfaRecovery, adminResetMfa } from "../../src/auth/service.js";
 import { collectRequestSignals } from "../../src/auth/request-signals.server.js";
 import { createOrder } from "../../src/orders/order-service.js";

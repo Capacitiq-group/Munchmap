@@ -9,8 +9,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getRequest } from "@tanstack/react-start/server";
-import { getPocketbaseEnv } from "@munchmap/api";
-import { PB_COLLECTIONS, getSuperuserClient } from "@munchmap/types";
+import { getPocketbaseEnv } from "@numo/api";
+import { PB_COLLECTIONS, getSuperuserClient } from "@numo/types";
 import { consumeCollectionAttempt } from "./collect-limiter";
 
 const inputSchema = z.object({

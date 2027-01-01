@@ -8,8 +8,8 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import PocketBase from "pocketbase";
-import { PB_COLLECTIONS } from "@munchmap/types";
-import { getPocketbaseEnv } from "@munchmap/api";
+import { PB_COLLECTIONS } from "@numo/types";
+import { getPocketbaseEnv } from "@numo/api";
 
 async function userPbFromToken(token: string): Promise<PocketBase> {
   const pb = new PocketBase(getPocketbaseEnv().serverUrl);

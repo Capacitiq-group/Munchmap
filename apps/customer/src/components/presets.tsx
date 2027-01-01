@@ -6,7 +6,7 @@
  * menu_categories, gallery, promotions, reviews, hours_location,
  * contact_socials, delivery_cta / collection_cta / dine_in_cta /
  * group_order_cta (data-section hooks, in the preset's canonical order per
- * @munchmap/types SECTION_ORDER_BY_PRESET) — so crawlers see an equivalent
+ * @numo/types SECTION_ORDER_BY_PRESET) — so crawlers see an equivalent
  * document on every template. Only the VISUAL arrangement differs:
  *
  *  - editorial:    photo-led destination-restaurant feel. Asymmetric collage
@@ -33,8 +33,8 @@
  */
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Money, formatZar } from "@munchmap/ui";
-import type { PublicRestaurantDto } from "@munchmap/types";
+import { Money, formatZar } from "@numo/ui";
+import type { PublicRestaurantDto } from "@numo/types";
 import type {
   PublicGalleryImage,
   PublicMenuItemWithAllergens,
@@ -672,7 +672,7 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
 
       {/* Editorial collection label strip — "Local Favourites" style tagline */}
       <div className="my-6 rounded-2xl bg-brand-soft px-6 py-5 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">MunchMap collection</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">NUMO collection</p>
         <p className="mt-1 font-serif text-2xl italic text-stone-800">A local favourite worth the trip</p>
         <Link to="/discover/$collection" params={{ collection: "local_favourites" }} className="mt-2 inline-block text-sm font-medium text-brand underline underline-offset-4">
           See more Local Favourites →

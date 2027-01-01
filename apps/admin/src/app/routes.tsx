@@ -5,7 +5,7 @@
  * fetch client-side with the staff token.
  */
 import { createRootRoute, createRoute, Link, Outlet, Scripts } from "@tanstack/react-router";
-import { Card } from "@munchmap/ui";
+import { Card } from "@numo/ui";
 import { SiteHeader } from "../components/site-header";
 import { PwaBoot } from "../components/pwa-boot";
 import { LoginPage } from "../pages/login";
@@ -44,7 +44,7 @@ function RootDocument() {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>MunchMap Staff Console</title>
+        <title>NUMO Staff Console</title>
         {/* PWA (iteration-9): manifest + iOS home-screen meta. The service
             worker and push require HTTPS in production (localhost is exempt). */}
         <meta name="theme_color" content="#0C453C" />
@@ -53,13 +53,13 @@ function RootDocument() {
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="MunchMap Admin" />
+        <meta name="apple-mobile-web-app-title" content="NUMO Admin" />
       </head>
       <body className="min-h-screen bg-stone-50 text-stone-900">
         <SiteHeader />
         <Outlet />
         <footer className="border-t border-stone-200 py-6 text-center text-xs text-stone-400">
-          MunchMap staff console — every operation is re-authorised server-side.
+          NUMO staff console — every operation is re-authorised server-side.
         </footer>
         <PwaBoot />
         <Scripts />

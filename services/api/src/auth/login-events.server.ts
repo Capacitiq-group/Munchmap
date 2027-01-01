@@ -7,7 +7,7 @@
  */
 
 import type PocketBase from "pocketbase";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 
 export type LoginEventType =
   | "sign_in"

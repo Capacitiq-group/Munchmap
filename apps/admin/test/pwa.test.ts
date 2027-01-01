@@ -18,7 +18,7 @@ describe("manifest.webmanifest", () => {
     const result = validateManifest(JSON.parse(raw));
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.manifest.name).toBe("MunchMap Admin");
+    expect(result.manifest.name).toBe("NUMO Admin");
     expect(result.manifest.short_name).toBe("Admin");
     expect(result.manifest.theme_color).toBe("#0C453C");
     expect(result.manifest.background_color).toBe("#161616");
@@ -44,14 +44,14 @@ describe("service worker cache rules", () => {
   it("never caches API or server-function paths", () => {
     expect(isNeverCachePath("/api/fee-report")).toBe(true);
     expect(isNeverCachePath("/_serverFn/refundsFn")).toBe(true);
-    expect(shouldAttemptCache(fakeRequest("https://admin.munchmap.example/api/subscriptions"), "https://admin.munchmap.example")).toBe(false);
-    expect(shouldAttemptCache(fakeRequest("https://admin.munchmap.example/_serverFn/auditFn", "POST"), "https://admin.munchmap.example")).toBe(false);
+    expect(shouldAttemptCache(fakeRequest("https://admin.numo.example/api/subscriptions"), "https://admin.numo.example")).toBe(false);
+    expect(shouldAttemptCache(fakeRequest("https://admin.numo.example/_serverFn/auditFn", "POST"), "https://admin.numo.example")).toBe(false);
   });
 
   it("caches only same-origin GET static assets", () => {
-    expect(shouldAttemptCache(fakeRequest("https://admin.munchmap.example/assets/console-abc123.js"), "https://admin.munchmap.example")).toBe(true);
-    expect(shouldAttemptCache(fakeRequest("https://admin.munchmap.example/icons/icon-512.png"), "https://admin.munchmap.example")).toBe(true);
-    expect(shouldAttemptCache(fakeRequest("https://admin.munchmap.example/api/refunds", "POST"), "https://admin.munchmap.example")).toBe(false);
-    expect(shouldAttemptCache(fakeRequest("https://other.example/assets/app.js"), "https://admin.munchmap.example")).toBe(false);
+    expect(shouldAttemptCache(fakeRequest("https://admin.numo.example/assets/console-abc123.js"), "https://admin.numo.example")).toBe(true);
+    expect(shouldAttemptCache(fakeRequest("https://admin.numo.example/icons/icon-512.png"), "https://admin.numo.example")).toBe(true);
+    expect(shouldAttemptCache(fakeRequest("https://admin.numo.example/api/refunds", "POST"), "https://admin.numo.example")).toBe(false);
+    expect(shouldAttemptCache(fakeRequest("https://other.example/assets/app.js"), "https://admin.numo.example")).toBe(false);
   });
 });

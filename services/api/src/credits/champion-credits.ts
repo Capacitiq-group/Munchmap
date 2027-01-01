@@ -11,7 +11,7 @@
  *   adjustment reduces coordination fees below the issued tier).
  */
 
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import type PocketBase from "pocketbase";
 
 export const CHAMPION_CREDIT_TIERS = [2000, 3000, 4000] as const;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toPublicRestaurant } from "@munchmap/api";
+import { toPublicRestaurant } from "@numo/api";
 
 /**
  * Projection-leak test (iteration 3 §12): a raw restaurant record carrying

@@ -16,8 +16,8 @@
  * theme treatment differ, exactly like the published templates.
  */
 
-import { SECTION_ORDER_BY_PRESET, type LayoutPreset, type ProfileSection } from "@munchmap/types";
-import { TOKENS } from "@munchmap/ui";
+import { SECTION_ORDER_BY_PRESET, type LayoutPreset, type ProfileSection } from "@numo/types";
+import { TOKENS } from "@numo/ui";
 import { DAY_KEYS, DAY_LABELS } from "../../lib/website-logic.js";
 import type { BrandTokenOptionDto, WeeklyHours } from "../../lib/api-types.js";
 
@@ -81,7 +81,7 @@ export function WebsiteSectionRenderer({
           <div className="rounded-xl px-5 py-8 text-center" style={{ backgroundColor: primary, color: background }}>
             <p className="text-xl font-bold tracking-tight">{data.name}</p>
             <p className="mt-1 text-xs opacity-80">
-              {data.description || `${data.cuisinesCount} cuisine${data.cuisinesCount === 1 ? "" : "s"} · MunchMap`}
+              {data.description || `${data.cuisinesCount} cuisine${data.cuisinesCount === 1 ? "" : "s"} · NUMO`}
             </p>
           </div>
         </SectionShell>
@@ -149,7 +149,7 @@ export function WebsiteSectionRenderer({
     case "reviews":
       return (
         <SectionShell label="reviews">
-          <p className="text-sm text-stone-500 dark:text-stone-400">★★★★★ — reviews from MunchMap diners</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400">★★★★★ — reviews from NUMO diners</p>
         </SectionShell>
       );
     case "hours_location":
@@ -188,7 +188,7 @@ export function WebsiteSectionRenderer({
       return (
         <SectionShell label="delivery CTA">
           <div className="rounded-lg border-2 border-dashed border-stone-300 px-4 py-3 text-center text-sm font-medium text-stone-600 dark:border-stone-600 dark:text-stone-300">
-            Order delivery on MunchMap →
+            Order delivery on NUMO →
           </div>
         </SectionShell>
       );
@@ -253,7 +253,7 @@ function EditorialHero({ data }: { data: SectionRendererData }) {
         className="text-[10px] font-semibold uppercase tracking-[0.2em]"
         style={{ color: TOKENS.lime === "#B8E62E" ? "#7da30e" : TOKENS.lime }}
       >
-        Editorial · MunchMap
+        Editorial · NUMO
       </p>
       <p className="mt-1 text-2xl leading-tight" style={{ fontFamily: TOKENS.font.display, color: TOKENS.textPrimary }}>
         {data.name}
@@ -289,7 +289,7 @@ function MenuFirstQuoteCard({ data }: { data: SectionRendererData }) {
         <p className="mt-1 text-sm" style={{ fontFamily: TOKENS.font.display, color: TOKENS.textPrimary }}>
           “The {data.hasMenuWithPricedItems ? "short rib" : "food"} alone is worth the drive.”
         </p>
-        <p className="mt-1 text-xs text-stone-400">★★★★★ — MunchMap review</p>
+        <p className="mt-1 text-xs text-stone-400">★★★★★ — NUMO review</p>
       </div>
     </div>
   );
@@ -328,7 +328,7 @@ function ContemporaryHero({ data }: { data: SectionRendererData }) {
         {data.name}
       </p>
       <p className="mt-2 text-xs text-stone-300">
-        {data.description || `${data.cuisinesCount} cuisine${data.cuisinesCount === 1 ? "" : "s"} · MunchMap`}
+        {data.description || `${data.cuisinesCount} cuisine${data.cuisinesCount === 1 ? "" : "s"} · NUMO`}
       </p>
       <span
         className="mt-4 inline-block rounded-full px-4 py-1.5 text-xs font-bold"

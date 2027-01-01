@@ -21,7 +21,7 @@
  */
 
 import { createServerFn } from "@tanstack/react-start";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import { GuardError, fnError, fnOk, requireMembership, str, toFnError } from "./fn-kit.js";
 import {
   buildInvitePayload,
@@ -127,7 +127,7 @@ export const inviteMemberFn = createServerFn({ method: "POST" })
       let userId: string;
       const existingUser = existingUsers.items[0];
       if (existingUser) {
-        // Existing MunchMap account — link a membership instead of creating a
+        // Existing NUMO account — link a membership instead of creating a
         // duplicate user. They keep their own password/verification state.
         userId = existingUser.id;
       } else {
@@ -167,16 +167,16 @@ export const inviteMemberFn = createServerFn({ method: "POST" })
       // password). Uses the portal's reset-password route with a 24h token.
       let emailSent = false;
       if (!existingUser) {
-        const { sendEmail, getResendConfig, createEmailToken, RESET_TTL_MS, getSessionSecret } = await import("@munchmap/api");
+        const { sendEmail, getResendConfig, createEmailToken, RESET_TTL_MS, getSessionSecret } = await import("@numo/api");
         const userRow = await guard.suPb.collection(PB_COLLECTIONS.users).getOne(userId, { requestKey: null });
         const claimToken = createEmailToken(getSessionSecret(), "reset_password", userId, RESET_TTL_MS, String(userRow.updated));
         const origin = process.env.PUBLIC_APP_URL ?? "http://localhost:3001";
         const claimLink = `${origin}/auth/reset-password?token=${encodeURIComponent(claimToken)}`;
         const result = await sendEmail(getResendConfig(), {
           to: email,
-          subject: "You have been added to a MunchMap restaurant team",
-          html: `<p>You have been added as ${role} of a restaurant on MunchMap.</p><p><a href="${claimLink}">Set your password and claim your account</a></p><p>This link works for 24 hours and can be used once.</p>`,
-          text: `Claim your MunchMap account: ${claimLink} (valid 24 hours)`,
+          subject: "You have been added to a NUMO restaurant team",
+          html: `<p>You have been added as ${role} of a restaurant on NUMO.</p><p><a href="${claimLink}">Set your password and claim your account</a></p><p>This link works for 24 hours and can be used once.</p>`,
+          text: `Claim your NUMO account: ${claimLink} (valid 24 hours)`,
         });
         emailSent = result.ok;
         if (!result.ok) {

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Button } from "@munchmap/ui";
+import { Button } from "@numo/ui";
 import { signOut, useCustomerAuth } from "../lib/auth";
 
 export function SiteHeader() {
@@ -10,7 +10,7 @@ export function SiteHeader() {
     <header className="border-b border-stone-200 bg-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
         <Link to="/" className="text-lg font-bold tracking-tight text-brand">
-          MunchMap
+          NUMO
         </Link>
         <nav className="flex items-center gap-1 text-sm">
           <Link to="/discover" className="rounded-lg px-3 py-1.5 text-stone-600 hover:bg-stone-100" activeProps={{ className: "bg-stone-100" }}>

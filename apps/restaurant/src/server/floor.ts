@@ -10,8 +10,8 @@
  */
 
 import { createServerFn } from "@tanstack/react-start";
-import { PB_COLLECTIONS } from "@munchmap/types";
-import { PushService, pushSenderFromEnv } from "@munchmap/api";
+import { PB_COLLECTIONS } from "@numo/types";
+import { PushService, pushSenderFromEnv } from "@numo/api";
 import type PocketBase from "pocketbase";
 import { GuardError, fnError, fnOk, num, parseJson, requireMembership, str, toFnError } from "./fn-kit.js";
 import { buildOrderStatusPushPayload } from "../lib/push-payload.js";

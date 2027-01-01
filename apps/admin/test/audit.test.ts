@@ -146,14 +146,14 @@ describe("support-response builder", () => {
 describe("user-search filter helper", () => {
   const rows = [
     { email: "Thabo@example.com", name: "Thabo" },
-    { email: "lerato@munchmap.example", name: "Lerato" },
-    { email: "staff@MUNCHMAP.example", name: "Staff" },
+    { email: "lerato@numo.example", name: "Lerato" },
+    { email: "staff@NUMO.example", name: "Staff" },
   ];
 
   it("matches email substrings case-insensitively", () => {
     expect(filterUsersByEmail(rows, "thabo")).toHaveLength(1);
-    expect(filterUsersByEmail(rows, "MUNCHMAP")[0]?.name).toBe("Lerato");
-    expect(filterUsersByEmail(rows, "@munchmap.example")).toHaveLength(2);
+    expect(filterUsersByEmail(rows, "NUMO")[0]?.name).toBe("Lerato");
+    expect(filterUsersByEmail(rows, "@numo.example")).toHaveLength(2);
   });
 
   it("returns every row for a blank query", () => {

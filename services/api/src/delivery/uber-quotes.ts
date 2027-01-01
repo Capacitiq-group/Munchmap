@@ -14,7 +14,7 @@
  *   (the UI offers collection). Quoting is debounced client-side (no
  *   per-keystroke calls) — enforced at the app layer, noted here.
  * - Other Uber fees (wait time, cancellation, return trip) are recorded as
- *   separate fields on delivery_jobs — they are MunchMap costs, never
+ *   separate fields on delivery_jobs — they are NUMO costs, never
  *   deducted from restaurant settlement.
  * - No live Uber calls in this iteration: the mock provider returns
  *   deliverable=false unless a quote was explicitly injected by the test.

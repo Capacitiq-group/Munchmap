@@ -8,8 +8,8 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { getPocketbaseEnv } from "@munchmap/api";
-import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@munchmap/types";
+import { getPocketbaseEnv } from "@numo/api";
+import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@numo/types";
 import { creditOffsetLines, type CreditOffsetLine } from "./credits-display";
 
 const inputSchema = z.object({
@@ -139,7 +139,7 @@ export const orderReceiptFn = createServerFn({ method: "GET" })
       // Fees-first credits allocation display (allocateCreditsToShares).
       creditOffsetLines: creditOffsetLines({
         creditsAppliedCents,
-        munchmapFeesCents: Number(order.fees_total_cents ?? 0),
+        numoFeesCents: Number(order.fees_total_cents ?? 0),
         deliveryCents: Number(order.delivery_cents ?? 0),
         foodSubtotalCents: Number(order.food_subtotal_post_discount_cents ?? 0),
         deliveryMode,

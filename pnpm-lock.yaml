@@ -17,13 +17,13 @@ importers:
 
   apps/admin:
     dependencies:
-      '@munchmap/api':
+      '@numo/api':
         specifier: workspace:*
         version: link:../../services/api
-      '@munchmap/types':
+      '@numo/types':
         specifier: workspace:*
         version: link:../../packages/types
-      '@munchmap/ui':
+      '@numo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@tanstack/react-router':
@@ -78,13 +78,13 @@ importers:
 
   apps/customer:
     dependencies:
-      '@munchmap/api':
+      '@numo/api':
         specifier: workspace:*
         version: link:../../services/api
-      '@munchmap/types':
+      '@numo/types':
         specifier: workspace:*
         version: link:../../packages/types
-      '@munchmap/ui':
+      '@numo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@tanstack/react-router':
@@ -139,13 +139,13 @@ importers:
 
   apps/restaurant:
     dependencies:
-      '@munchmap/api':
+      '@numo/api':
         specifier: workspace:*
         version: link:../../services/api
-      '@munchmap/types':
+      '@numo/types':
         specifier: workspace:*
         version: link:../../packages/types
-      '@munchmap/ui':
+      '@numo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@tanstack/react-query':
@@ -243,10 +243,10 @@ importers:
 
   services/api:
     dependencies:
-      '@munchmap/fees':
+      '@numo/fees':
         specifier: workspace:*
         version: link:../../packages/fees
-      '@munchmap/types':
+      '@numo/types':
         specifier: workspace:*
         version: link:../../packages/types
       otpauth:

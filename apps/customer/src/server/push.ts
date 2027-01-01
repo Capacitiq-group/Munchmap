@@ -11,8 +11,8 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@munchmap/types";
-import { getPocketbaseEnv, PushService } from "@munchmap/api";
+import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@numo/types";
+import { getPocketbaseEnv, PushService } from "@numo/api";
 
 export type PushPlatform = "web_chrome" | "web_firefox" | "web_safari" | "ios_web_app";
 

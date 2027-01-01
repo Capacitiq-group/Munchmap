@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, Input, StatusBadge } from "@munchmap/ui";
+import { Button, Card, Input, StatusBadge } from "@numo/ui";
 import { abuseAppealsFn, type AbuseAppealRow } from "../server/data";
 import {
   markAppealUnderReviewFn,

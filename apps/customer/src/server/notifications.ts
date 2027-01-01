@@ -11,8 +11,8 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { PB_COLLECTIONS, createUserClient } from "@munchmap/types";
-import { getPocketbaseEnv } from "@munchmap/api";
+import { PB_COLLECTIONS, createUserClient } from "@numo/types";
+import { getPocketbaseEnv } from "@numo/api";
 
 const schema = z.object({
   token: z.string().min(1),

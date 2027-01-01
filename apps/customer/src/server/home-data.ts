@@ -12,9 +12,9 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { getPocketbaseEnv } from "@munchmap/api";
-import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@munchmap/types";
-import type { PublicRestaurantDto } from "@munchmap/types";
+import { getPocketbaseEnv } from "@numo/api";
+import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@numo/types";
+import type { PublicRestaurantDto } from "@numo/types";
 import { ACTIVE_ORDER_STATUSES, COMPLETED_ORDER_STATUSES } from "../lib/order-timeline";
 import { CURATED_COLLECTIONS } from "../lib/collections";
 import { SA_CUISINES } from "../lib/sa-cuisines";

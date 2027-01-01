@@ -1,9 +1,9 @@
 /**
- * Munch Credits: welcome credit, referral rewards, champion credits and the
+ * Numo Credits: welcome credit, referral rewards, champion credits and the
  * anti-abuse checks around them.
  *
  * LOCKED RULES implemented here:
- * - Munch Credits are an in-app payment TENDER, non-withdrawable, combinable
+ * - Numo Credits are an in-app payment TENDER, non-withdrawable, combinable
  *   with card. NOT a discount.
  * - Welcome credit: organic signups only (never if a referral code was
  *   applied). At least 2 completed orders with combined pre-discount food
@@ -26,7 +26,7 @@
  */
 
 import { createHmac } from "node:crypto";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import type PocketBase from "pocketbase";
 import { getFingerprintHmacKey } from "../env.js";
 

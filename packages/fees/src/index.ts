@@ -1,5 +1,5 @@
 /**
- * @munchmap/fees — pure MunchMap fee engine.
+ * @numo/fees — pure NUMO fee engine.
  *
  * Deterministic, integer-cents, zero I/O. services/api calls this engine
  * server-side and never trusts client fee amounts. Submitted group orders

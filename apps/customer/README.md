@@ -1,6 +1,6 @@
-# @munchmap/app-customer
+# @numo/app-customer
 
-Customer web app for MunchMap — a TanStack Start port of the screens of the
+Customer web app for NUMO — a TanStack Start port of the screens of the
 old Express/MongoDB system. The stack is new (TanStack Start + PocketBase +
 services/api); the screens are the port. **Fee and total values always come
 from the server** — the client never computes fees.
@@ -31,7 +31,7 @@ Google Pay / Apple Pay absent at launch.
 ## Data rules (important)
 
 - **Public projection only.** Public screens read PocketBase directly and
-  map records to `@munchmap/types` `PublicRestaurantDto`; only
+  map records to `@numo/types` `PublicRestaurantDto`; only
   `status = "active"` restaurants are visible (collection rule) and no KYC,
   bank or owner fields are ever read.
 - **No client-side fee computation.** The cart shows a display-only food
@@ -42,7 +42,7 @@ Google Pay / Apple Pay absent at launch.
   computed server-side.”
 - **Checkout submits only `menuItemId` + `quantity`** (+ fulfilment and
   delivery address fields). The server function resolves every price and
-  fee through `@munchmap/api` `createOrder` and returns the server-computed
+  fee through `@numo/api` `createOrder` and returns the server-computed
   totals + Paystack split.
 - **Payments.** In mock mode (`PAYSTACK_MOCK=1` / mock key) the success
   panel reads “Mock payment: order created” with the order reference (and
@@ -77,12 +77,12 @@ Start toolchain still requires a routes directory with a root route, so
 ## Commands
 
 ```bash
-pnpm --filter @munchmap/app-customer dev         # vite dev (SSR)
-pnpm --filter @munchmap/app-customer build       # client + SSR bundle (dist/)
-pnpm --filter @munchmap/app-customer start       # node runner (scripts/start.mjs, PORT env)
-pnpm --filter @munchmap/app-customer type-check  # tsc --noEmit
-pnpm --filter @munchmap/app-customer lint        # same as type-check
-pnpm --filter @munchmap/app-customer test        # vitest (cart helpers)
+pnpm --filter @numo/app-customer dev         # vite dev (SSR)
+pnpm --filter @numo/app-customer build       # client + SSR bundle (dist/)
+pnpm --filter @numo/app-customer start       # node runner (scripts/start.mjs, PORT env)
+pnpm --filter @numo/app-customer type-check  # tsc --noEmit
+pnpm --filter @numo/app-customer lint        # same as type-check
+pnpm --filter @numo/app-customer test        # vitest (cart helpers)
 ```
 
 Copy `.env.example` to `.env` and point it at your PocketBase instance.
@@ -123,10 +123,10 @@ documented rather than fixed:
 
 1. **Checkout cannot complete against the bundled schema.**
    `packages/fees` writes `fee_ledger.belongs_to` as the uppercase engine
-   enum (`"MUNCHMAP" | "RESTAURANT"`, see
+   enum (`"NUMO" | "RESTAURANT"`, see
    `packages/fees/src/types.ts` `FeeBeneficiary`), but the bundled
    PocketBase schema restricts `fee_ledger.belongs_to` to lowercase
-   `["munchmap", "restaurant"]`
+   `["numo", "restaurant"]`
    (`database/pocketbase/schema/collections.json`). Every
    `createOrder` fails on the fee-ledger write with
    `validation_invalid_value: Invalid value RESTAURANT.` Fix: align the
@@ -141,7 +141,7 @@ documented rather than fixed:
 
 ## PWA + web push (iteration-9)
 
-The customer app is a PWA: `public/manifest.webmanifest` (name "MunchMap",
+The customer app is a PWA: `public/manifest.webmanifest` (name "NUMO",
 theme `#0C453C`, portrait), `public/sw.js` (module service worker served at
 `/sw.js`), and `public/offline.html` (offline fallback for navigation
 failures). Icons are generated 192/512 PNGs plus maskable variants under
@@ -164,7 +164,7 @@ never breaks when push is unconfigured. Subscriptions are persisted through
 `savePushSubscriptionFn` → services/api `PushService.subscribe` with the
 signed-in user id (token re-validated server-side); sign-out calls
 `unsubscribePushFn`. `pushsubscriptionchange` re-subscribes silently when
-permission was already granted. The "Install MunchMap" banner handles
+permission was already granted. The "Install NUMO" banner handles
 `beforeinstallprompt`; a dismissal is remembered for 30 days (localStorage).
 
 **HTTPS requirement:** PWA installability (manifest + service worker) and web

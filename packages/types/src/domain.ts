@@ -1,5 +1,5 @@
 /**
- * Shared MunchMap domain types (DTOs between apps and services/api).
+ * Shared NUMO domain types (DTOs between apps and services/api).
  * Money is ALWAYS integer cents (ZAR) in these types.
  */
 
@@ -16,7 +16,7 @@ export type OrderChannel =
 
 export type InRestaurantChannel = "QR_TABLE" | "DINE_IN" | "COUNTER" | "WAITER";
 
-export type PaymentCollectedBy = "munchmap_paystack" | "restaurant_counter";
+export type PaymentCollectedBy = "numo_paystack" | "restaurant_counter";
 
 export type PaymentMethod =
   | "none"
@@ -78,7 +78,7 @@ export interface CreateOrderInput {
   discountCode?: string;
   deliveryMode: DeliveryMode;
   delivery?: DeliveryDetailsInput;
-  /** Munch Credits tendered as payment. */
+  /** Numo Credits tendered as payment. */
   creditsToApplyCents?: number;
   /** Pay-at-till channels only. */
   tillMethod?: "till_cash" | "till_card" | "till_wallet" | "till_other";

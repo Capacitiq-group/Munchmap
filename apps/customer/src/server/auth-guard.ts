@@ -9,8 +9,8 @@
  * (lib/routing.ts sessionExpiredRedirect) and handlers can surface the
  * honest "session expired" notice.
  */
-import { getPocketbaseEnv } from "@munchmap/api";
-import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@munchmap/types";
+import { getPocketbaseEnv } from "@numo/api";
+import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@numo/types";
 import { SessionExpiredError } from "../lib/routing";
 
 export interface AuthedCustomer {

@@ -13,7 +13,7 @@
  */
 
 import { createServerFn } from "@tanstack/react-start";
-import { PB_COLLECTIONS, SUBSCRIPTION_PLANS } from "@munchmap/types";
+import { PB_COLLECTIONS, SUBSCRIPTION_PLANS } from "@numo/types";
 import type { BillingOverviewDto, FnResult, SavePaymentMethodDto } from "../lib/api-types.js";
 import { GuardError, fnError, fnOk, requireMembership, str, toFnError } from "./fn-kit.js";
 
@@ -146,7 +146,7 @@ export const requestManualRenewalFn = createServerFn({ method: "POST" }).handler
       }
       return fnError("admin_only", {
         renewal:
-          "Admin-only during the pilot — the pilot waiver means no subscription billing runs. Renewals are performed in the MunchMap admin app.",
+          "Admin-only during the pilot — the pilot waiver means no subscription billing runs. Renewals are performed in the NUMO admin app.",
       });
     } catch (error) {
       if (error instanceof GuardError) return fnError(error.code, error.details);

@@ -9,7 +9,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { PushService } from "@munchmap/api";
+import { PushService } from "@numo/api";
 import { requireStaff, StaffGuardError } from "./guard";
 
 export interface PushOutcome {

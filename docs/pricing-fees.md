@@ -11,10 +11,10 @@ Only these four identifiers may ever appear in `fee_ledger.fee_identifier`:
 
 | Identifier | Amount | Belongs to | Refundable | Applies to |
 |---|---|---|---|---|
-| `GROUP_ORDER_COORDINATION_FEE` | R3 / R4 / R5 per participant (tiered) | MunchMap | No | Group orders, marketplace channels only |
-| `LOW_ORDER_FEE` | R6 once per order | MunchMap | **No** | Marketplace channels only |
+| `GROUP_ORDER_COORDINATION_FEE` | R3 / R4 / R5 per participant (tiered) | NUMO | No | Group orders, marketplace channels only |
+| `LOW_ORDER_FEE` | R6 once per order | NUMO | **No** | Marketplace channels only |
 | `RESTAURANT_COMMISSION` | **always 0** | Restaurant | n/a | Audit line on every order |
-| `INDIVIDUAL_SERVICE_FEE` | **always 0** | MunchMap | n/a | Audit line on every order |
+| `INDIVIDUAL_SERVICE_FEE` | **always 0** | NUMO | n/a | Audit line on every order |
 
 - **Food commission is 0% on every plan.** The fee engine emits explicit zero-amount
   audit lines for `RESTAURANT_COMMISSION` and `INDIVIDUAL_SERVICE_FEE` so every
@@ -31,7 +31,7 @@ Only these four identifiers may ever appear in `fee_ledger.fee_identifier`:
 - Applies to `MARKETPLACE_DELIVERY` and `MARKETPLACE_COLLECTION`.
 - In-restaurant channels (`QR_TABLE`, `DINE_IN`, `COUNTER`, `WAITER`) and the reserved
   `CATERING` channel are **exempt** (zero platform transaction fees).
-- Belongs to MunchMap. **Non-refundable** (see refund-dispute-policy.md).
+- Belongs to NUMO. **Non-refundable** (see refund-dispute-policy.md).
 
 ## Group-order coordination fee
 
@@ -56,7 +56,7 @@ Only these four identifiers may ever appear in `fee_ledger.fee_identifier`:
 ## Discounts (one per order)
 
 - Restaurant-created, **restaurant-funded**, restaurant-specific promotions only.
-  Not redeemable platform-wide. No MunchMap-funded customer discount budget at launch.
+  Not redeemable platform-wide. No NUMO-funded customer discount budget at launch.
 - **No stacking: one discount per order.** Credits are a payment method, not a discount.
 - One group-level discount code at launch, **allocated proportionally across
   participants by pre-discount food subtotal**, integer cents, **remainder to the
@@ -72,15 +72,15 @@ Only these four identifiers may ever appear in `fee_ledger.fee_identifier`:
 - Food subtotal: R285.00 (28500c), delivery R12.00 (1200c).
 - Low-order fee: consolidated post-discount food subtotal 28500c ≥ 7000c → **R0**.
 - Coordination fee: not a group order → **R0**.
-- Order total: **R297.00**. MunchMap fee revenue: **R0**.
-- Settlement (Uber Direct): restaurant share R285.00, MunchMap share R12.00.
+- Order total: **R297.00**. NUMO fee revenue: **R0**.
+- Settlement (Uber Direct): restaurant share R285.00, NUMO share R12.00.
 
 ### Example B — R55 food + R12 delivery, single marketplace order (R6 fee)
 
 - Food subtotal 5500c < 7000c → low-order fee **R6**.
 - Order total: 5500 + 1200 + 600 = **R73.00**.
 - The R6 fee line is `refundable: false` in the ledger.
-- Settlement (Uber Direct): restaurant share R55.00, MunchMap share R18.00 (fee + delivery).
+- Settlement (Uber Direct): restaurant share R55.00, NUMO share R18.00 (fee + delivery).
 
 ### Example C — group order, two participants, discount code
 
@@ -110,16 +110,16 @@ Coordination: each < R80 → R3 × 3 = R9. Fees total R15.
   `DINE_IN`, `COUNTER`, `WAITER`, `CATERING` (reserved, Phase 2).
 - In-restaurant channels have **zero platform transaction fees** — no low-order fee,
   no coordination fee — even on group orders at the table.
-- If MunchMap processes payment on an in-restaurant channel, the restaurant bears the
+- If NUMO processes payment on an in-restaurant channel, the restaurant bears the
   proportional Paystack processing cost (bearer `all-proportional` with a zero
-  MunchMap split).
+  NUMO split).
 - **Pay-at-till** is optional per restaurant (`pay_at_till_enabled`,
   `cash_at_till_enabled`) and available only on in-restaurant channels:
   - Cash at till only if `cash_at_till_enabled`; card/wallet at till if
     `pay_at_till_enabled`.
   - `payment_collected_by = restaurant_counter`, method ∈ `till_cash`, `till_card`,
     `till_wallet`, `till_other`.
-  - No Paystack payment, no split, **no fee ledger**, no MunchMap refund obligation.
+  - No Paystack payment, no split, **no fee ledger**, no NUMO refund obligation.
   - The order is still recorded for KDS / history / reporting.
 
 ## Catering (Phase 2, reserved)

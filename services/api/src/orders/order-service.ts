@@ -8,7 +8,7 @@
  *  - QUANTITIES: must be positive integers; no parseInt coercion.
  *  - PRICES: taken ONLY from menu_items.price_cents; the client never
  *    submits names or prices.
- *  - FEES: computed by @munchmap/fees on the server; client amounts ignored.
+ *  - FEES: computed by @numo/fees on the server; client amounts ignored.
  *  - COMMISSION: RESTAURANT_COMMISSION is locked at 0 by the engine —
  *    nothing (including delivery) is ever commissioned.
  *  - MASS-ASSIGNMENT: records are created by this service with explicit
@@ -19,12 +19,12 @@
  *    order_adjustments rows; stored fee lines are never mutated.
  *
  * Delivery pricing: the customer pays the restaurant's listed delivery price
- * (delivery_price_cents). For Uber Direct orders MunchMap collects that in
+ * (delivery_price_cents). For Uber Direct orders NUMO collects that in
  * its share and pays Uber separately from delivery_jobs.quote_cents — never
  * deducted from restaurant settlement.
  */
 
-import { PB_COLLECTIONS, type PublicRestaurantDto } from "@munchmap/types";
+import { PB_COLLECTIONS, type PublicRestaurantDto } from "@numo/types";
 import {
   computeOrderFees,
   computeSettlement,
@@ -34,7 +34,7 @@ import {
   type Channel,
   type FeeLine,
   type TillMethod,
-} from "@munchmap/fees";
+} from "@numo/fees";
 import { validateQuoteForCheckout, QuoteError, type UberQuote } from "../delivery/uber-quotes.js";
 import {
   computeDeliveryProcessingPassThrough,
@@ -57,7 +57,7 @@ function requirePassThroughScope(channel: string, deliveryMode: string): void {
 /** Fees-engine enums are UPPERCASE; schema select values are lowercase. */
 type EngineDeliveryMode = "UBER_DIRECT" | "RESTAURANT_COURIER" | "COLLECTION";
 type SchemaDeliveryMode = "uber_direct" | "restaurant_courier" | "collection" | "none";
-type SchemaPaymentCollectedBy = "munchmap_paystack" | "restaurant_counter";
+type SchemaPaymentCollectedBy = "numo_paystack" | "restaurant_counter";
 import type PocketBase from "pocketbase";
 
 export class OrderValidationError extends Error {
@@ -414,7 +414,7 @@ async function resolveVoucher(
   const discount = Math.min(Number(voucher.value_cents ?? 0), basisCents);
   if (discount <= 0) throw new OrderValidationError("invalid_discount_code");
   // Vouchers are platform-funded (welcome/referral/manual/discount codes are
-  // MunchMap instruments; restaurant promotions carry restaurant_funded=true).
+  // NUMO instruments; restaurant promotions carry restaurant_funded=true).
   return {
     recordId: voucher.id, code: String(voucher.code), totalDiscountCents: discount,
     restaurantFunded: false, kind: "voucher",
@@ -547,9 +547,9 @@ export async function createOrder(
 
   const inRestaurant = isInRestaurantChannel(input.channel);
   const paymentCollectedBy: SchemaPaymentCollectedBy = inRestaurant
-    ? (input.tillMethod ? "restaurant_counter" : "munchmap_paystack")
-    : "munchmap_paystack";
-  const engineCollectedBy = paymentCollectedBy === "restaurant_counter" ? "RESTAURANT_COUNTER" : "MUNCHMAP_PAYSTACK";
+    ? (input.tillMethod ? "restaurant_counter" : "numo_paystack")
+    : "numo_paystack";
+  const engineCollectedBy = paymentCollectedBy === "restaurant_counter" ? "RESTAURANT_COUNTER" : "NUMO_PAYSTACK";
 
   // Pay-at-till flags are per restaurant and channel-gated.
   if (paymentCollectedBy === "restaurant_counter") {
@@ -602,7 +602,7 @@ export async function createOrder(
     storedDeliveryMode = "collection";
     deliveryCents = 0;
   } else {
-    // In-restaurant and reserved channels never deliver through MunchMap.
+    // In-restaurant and reserved channels never deliver through NUMO.
     engineDeliveryMode = "COLLECTION";
     storedDeliveryMode = "none";
     deliveryCents = 0;
@@ -683,7 +683,7 @@ export async function createOrder(
   if (input.channel === "MARKETPLACE_DELIVERY" && input.deliveryMode === "uber_direct" && paymentCollectedBy !== "restaurant_counter" && deliveryCents > 0) {
     const credits = allocateCreditsToShares({
       creditsAppliedCents,
-      munchmapFeesCents: fees.totals.feesTotalCents,
+      numoFeesCents: fees.totals.feesTotalCents,
       deliveryCents,
       foodSubtotalCents: fees.totals.foodSubtotalPostDiscountCents,
     });
@@ -691,7 +691,7 @@ export async function createOrder(
       requirePassThroughScope(input.channel, storedDeliveryMode);
       passThrough = computeDeliveryProcessingPassThrough({
         foodSubtotalCents: fees.totals.foodSubtotalPostDiscountCents,
-        munchmapFeesCents: fees.totals.feesTotalCents,
+        numoFeesCents: fees.totals.feesTotalCents,
         deliveryCents,
         method: input.paymentMethodHint ?? "card",
         cardFundedDeliveryCents: deliveryCents - credits.appliedToDeliveryCents,
@@ -721,7 +721,7 @@ export async function createOrder(
     order_reference: orderReference,
     channel: input.channel,
     status: "submitted",
-    // Pay-at-till orders require no MunchMap-side payment; fully credits-paid
+    // Pay-at-till orders require no NUMO-side payment; fully credits-paid
     // orders likewise have nothing left to charge.
     payment_status:
       paymentCollectedBy === "restaurant_counter" || settlement.customerPayableCents === 0
@@ -740,7 +740,7 @@ export async function createOrder(
     coordination_fee_total_cents: fees.totals.coordinationFeeTotalCents,
     fees_total_cents: fees.totals.feesTotalCents,
     credits_applied_cents: creditsAppliedCents,
-    // Separate checkout line "Payment processing fee (delivery)" — MunchMap
+    // Separate checkout line "Payment processing fee (delivery)" — NUMO
     // share, NOT fee_ledger revenue.
     delivery_processing_fee_cents: passThroughCents,
     delivery_quote_id: deliveryQuoteId,

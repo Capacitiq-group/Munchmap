@@ -1,7 +1,7 @@
 /**
  * Server-side environment wiring for the restaurant portal.
  *
- * Thin re-export of the @munchmap/api env helpers so app code has a single
+ * Thin re-export of the @numo/api env helpers so app code has a single
  * import point. Secrets are read at call time (never at module scope) so
  * builds never embed them. Server-only: import from server code paths only.
  */
@@ -17,7 +17,7 @@ import {
   getSessionSecret,
   getSuperuserCredentials,
   isProduction,
-} from "@munchmap/api";
+} from "@numo/api";
 
 export {
   ConfigurationError,

@@ -6,7 +6,7 @@
 
 import { TOTP, Secret } from "otpauth";
 
-const ISSUER = "MunchMap";
+const ISSUER = "NUMO";
 const DIGITS = 6;
 const PERIOD_SECONDS = 30;
 const VALIDATION_WINDOW = 1; // accept previous/next step for clock drift

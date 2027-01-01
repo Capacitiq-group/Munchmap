@@ -2,7 +2,7 @@
  * Shared server-side browse queries (superuser client, PROJECTED output).
  *
  * Every helper here returns projected public shapes only:
- *  - restaurants go through toPublicRestaurant (@munchmap/api) — bank/KYC/
+ *  - restaurants go through toPublicRestaurant (@numo/api) — bank/KYC/
  *    documents/owner/internal fields are structurally absent;
  *  - promotions/vouchers are reduced to a small public deal shape (no
  *    redemption counters, attribution revenue or internal statuses);
@@ -14,9 +14,9 @@ import {
   computeCompleteness,
   toPublicRestaurant,
   getPocketbaseEnv,
-} from "@munchmap/api";
-import { PB_COLLECTIONS, getSuperuserClient } from "@munchmap/types";
-import type { PublicMenuItemDto, PublicRestaurantDto } from "@munchmap/types";
+} from "@numo/api";
+import { PB_COLLECTIONS, getSuperuserClient } from "@numo/types";
+import type { PublicMenuItemDto, PublicRestaurantDto } from "@numo/types";
 import type PocketBase from "pocketbase";
 import { absoluteFileUrl } from "../lib/restaurant-mapper";
 import { SA_CUISINE_SLUGS } from "../lib/sa-cuisines";
@@ -224,8 +224,8 @@ export async function fetchActiveVouchers(pb: PocketBase): Promise<DealCard[]> {
   return records.map((v) => ({
     kind: "voucher" as const,
     code: String(v.code ?? ""),
-    label: `${Math.round(Number(v.value_cents ?? 0) / 100)} MunchMap voucher`,
-    restaurantName: "MunchMap",
+    label: `${Math.round(Number(v.value_cents ?? 0) / 100)} NUMO voucher`,
+    restaurantName: "NUMO",
     restaurantSlug: "",
     ...(v.expires_at ? { expiresAt: new Date(String(v.expires_at)).toISOString() } : {}),
   }));
@@ -277,7 +277,7 @@ export interface IndexationGate {
 }
 
 /**
- * Indexation gate for a restaurant (computeCompleteness from @munchmap/api).
+ * Indexation gate for a restaurant (computeCompleteness from @numo/api).
  * photoCount comes from media_assets (superuser read, server-side only);
  * menuCategoriesWithPricedItems counts categories holding an available item
  * priced above zero.

@@ -24,8 +24,8 @@
 
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { LAYOUT_PRESETS, SECTION_ORDER_BY_PRESET, type LayoutPreset, type ProfileSection } from "@munchmap/types";
-import { Button, Card, StatusBadge } from "@munchmap/ui";
+import { LAYOUT_PRESETS, SECTION_ORDER_BY_PRESET, type LayoutPreset, type ProfileSection } from "@numo/types";
+import { Button, Card, StatusBadge } from "@numo/ui";
 import {
   deleteMediaAssetFn,
   publishProfileFn,
@@ -492,7 +492,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
               </li>
             ))}
           </ul>
-          <p className="mt-1 text-xs">Reports are handled by MunchMap admins; shown here for information only.</p>
+          <p className="mt-1 text-xs">Reports are handled by NUMO admins; shown here for information only.</p>
         </div>
       ) : null}
 
@@ -711,7 +711,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
             a conscious choice, never an accident. */}
         {!(data.operatingHours.length > 0) && (
           <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
-            <strong>Warning:</strong> no trading hours configured. Until hours are set, MunchMap treats this
+            <strong>Warning:</strong> no trading hours configured. Until hours are set, NUMO treats this
             restaurant as always open. Set your weekly hours above and save.
           </div>
         )}

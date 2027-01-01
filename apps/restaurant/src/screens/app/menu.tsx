@@ -15,7 +15,7 @@
 
 import { useRouter } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Button, Card, Money, StatusBadge } from "@munchmap/ui";
+import { Button, Card, Money, StatusBadge } from "@numo/ui";
 import {
   menuAdminFn,
   menuCategoryCreateFn,

@@ -43,7 +43,7 @@ function PrintSheetButton() {
     </Button>
   );
 }
-import { Button, Card } from "@munchmap/ui";
+import { Button, Card } from "@numo/ui";
 import { closeTableSessionFn, openTableSessionFn, saveTableFn, tablesOverviewFn } from "../../server/ops.js";
 import { tableQrFn, tableQrSheetFn } from "../../server/qr.js";
 import { tableUrl } from "../../lib/table-sessions.js";

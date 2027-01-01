@@ -1,7 +1,7 @@
 /**
  * Install-prompt dismissal window (iteration-9, pure).
  *
- * The customer app shows an "Install MunchMap" banner on the
+ * The customer app shows an "Install NUMO" banner on the
  * beforeinstallprompt event. A dismissal is remembered in localStorage for
  * 30 days (INSTALL_DISMISS_WINDOW_DAYS) so the banner nags at most monthly.
  * All helpers are pure / storage-injected so vitest can exercise the window

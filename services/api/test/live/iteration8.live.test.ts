@@ -10,7 +10,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createHmac } from "node:crypto";
 import PocketBase from "pocketbase";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import { createOrder } from "../../src/orders/order-service.js";
 import { PaystackClient, _resetMockCharges, _setMockDecline } from "../../src/payments/paystack.js";
 import { savePaymentMethod, listPaymentMethods, chargeWithSavedCard } from "../../src/vault/payment-methods.js";

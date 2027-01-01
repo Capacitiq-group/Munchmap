@@ -1,5 +1,5 @@
 /**
- * @munchmap/ui — small shared component set + formatting helpers.
+ * @numo/ui — small shared component set + formatting helpers.
  * Deliberately dependency-light (no component framework) so all three apps
  * can share it without pulling shadcn into the workspace core.
  */

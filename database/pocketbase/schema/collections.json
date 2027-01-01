@@ -1861,7 +1861,7 @@
         "name": "payment_collected_by",
         "maxSelect": 1,
         "values": [
-          "munchmap_paystack",
+          "numo_paystack",
           "restaurant_counter"
         ],
         "required": true
@@ -2282,7 +2282,7 @@
         "name": "belongs_to",
         "maxSelect": 1,
         "values": [
-          "munchmap",
+          "numo",
           "restaurant"
         ],
         "required": true
@@ -2888,7 +2888,7 @@
       },
       {
         "type": "number",
-        "name": "fee_munchmap_bearer_cents",
+        "name": "fee_numo_bearer_cents",
         "onlyInt": true,
         "min": 0
       },
@@ -2968,12 +2968,12 @@
         "values": [
           "restaurant_food",
           "restaurant_delivery",
-          "munchmap_fees",
-          "munchmap_delivery",
+          "numo_fees",
+          "numo_delivery",
           "credits_tender",
           "shortfall",
           "paystack_fee_restaurant",
-          "paystack_fee_munchmap",
+          "paystack_fee_numo",
           "card_amount",
           "restaurant_topup_from_credits",
           "processing_fee_allocated",

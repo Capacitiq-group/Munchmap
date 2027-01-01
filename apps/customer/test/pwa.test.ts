@@ -27,7 +27,7 @@ describe("manifest.webmanifest", () => {
     const result = validateManifest(JSON.parse(raw));
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.manifest.name).toBe("MunchMap");
+    expect(result.manifest.name).toBe("NUMO");
     expect(result.manifest.theme_color).toBe("#0C453C");
     expect(result.manifest.background_color).toBe("#FFFFFF");
     expect(result.manifest.display).toBe("standalone");
@@ -37,9 +37,9 @@ describe("manifest.webmanifest", () => {
   });
 
   it("rejects a manifest without a valid theme_color", () => {
-    const missing = validateManifest({ name: "MunchMap", display: "standalone", icons: [{ src: "/a.png", sizes: "192x192" }] });
+    const missing = validateManifest({ name: "NUMO", display: "standalone", icons: [{ src: "/a.png", sizes: "192x192" }] });
     expect(missing.ok).toBe(false);
-    const badColor = validateManifest({ name: "MunchMap", display: "standalone", theme_color: "dark green", background_color: "#FFFFFF", icons: [{ src: "/a.png", sizes: "192x192" }] });
+    const badColor = validateManifest({ name: "NUMO", display: "standalone", theme_color: "dark green", background_color: "#FFFFFF", icons: [{ src: "/a.png", sizes: "192x192" }] });
     expect(badColor.ok).toBe(false);
   });
 });
@@ -48,15 +48,15 @@ describe("service worker cache rules", () => {
   it("never caches API or server-function paths", () => {
     expect(isNeverCachePath("/api/orders")).toBe(true);
     expect(isNeverCachePath("/_serverFn/createOrder")).toBe(true);
-    expect(shouldAttemptCache(fakeRequest("https://munchmap.example/api/orders"), "https://munchmap.example")).toBe(false);
-    expect(shouldAttemptCache(fakeRequest("https://munchmap.example/_serverFn/homeDataFn"), "https://munchmap.example")).toBe(false);
+    expect(shouldAttemptCache(fakeRequest("https://numo.example/api/orders"), "https://numo.example")).toBe(false);
+    expect(shouldAttemptCache(fakeRequest("https://numo.example/_serverFn/homeDataFn"), "https://numo.example")).toBe(false);
   });
 
   it("caches only same-origin GET static assets", () => {
-    expect(shouldAttemptCache(fakeRequest("https://munchmap.example/assets/app-abc123.css"), "https://munchmap.example")).toBe(true);
-    expect(shouldAttemptCache(fakeRequest("https://munchmap.example/icons/icon-192.png"), "https://munchmap.example")).toBe(true);
-    expect(shouldAttemptCache(fakeRequest("https://other.example/assets/app.js"), "https://munchmap.example")).toBe(false);
-    expect(shouldAttemptCache(fakeRequest("https://munchmap.example/api/orders", "POST"), "https://munchmap.example")).toBe(false);
+    expect(shouldAttemptCache(fakeRequest("https://numo.example/assets/app-abc123.css"), "https://numo.example")).toBe(true);
+    expect(shouldAttemptCache(fakeRequest("https://numo.example/icons/icon-192.png"), "https://numo.example")).toBe(true);
+    expect(shouldAttemptCache(fakeRequest("https://other.example/assets/app.js"), "https://numo.example")).toBe(false);
+    expect(shouldAttemptCache(fakeRequest("https://numo.example/api/orders", "POST"), "https://numo.example")).toBe(false);
   });
 });
 

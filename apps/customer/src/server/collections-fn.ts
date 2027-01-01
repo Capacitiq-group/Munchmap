@@ -4,7 +4,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { PublicRestaurantDto } from "@munchmap/types";
+import type { PublicRestaurantDto } from "@numo/types";
 import {
   collectionById,
   CURATED_COLLECTIONS,
@@ -39,7 +39,7 @@ export const collectionPageFn = createServerFn({ method: "GET" })
     }
     const pb = await superuserPb();
     const restaurants = await fetchProjectedRestaurants(pb, {
-      // "New on MunchMap" = newest restaurants by creation.
+      // "New on NUMO" = newest restaurants by creation.
       ...(definition.id === "newest" ? { sort: "-created" } : {}),
     });
     const [cuisineNames, menuItems] = await Promise.all([

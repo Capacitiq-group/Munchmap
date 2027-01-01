@@ -36,8 +36,8 @@ class EmailTemplate(str, Enum):
 
 # From-address per sending context. Kept centralised so it's not decided
 # ad hoc at each call site, and so it's obvious which inbox replies land in.
-_FROM_ADDRESS = "Munchmap <notifications@munchmap.synkra.co.za>"
-_SUPPORT_REPLY_TO = "support@munchmap.synkra.co.za"
+_FROM_ADDRESS = "Numo <notifications@numo.synkra.co.za>"
+_SUPPORT_REPLY_TO = "support@numo.synkra.co.za"
 
 
 @dataclass(frozen=True)
@@ -52,9 +52,9 @@ class EmailRequest:
 def build_password_reset_email(to: str, reset_url: str) -> EmailRequest:
     return EmailRequest(
         to=to,
-        subject="Reset your Munchmap password",
+        subject="Reset your Numo password",
         html=(
-            f'<p>We received a request to reset your Munchmap password.</p>'
+            f'<p>We received a request to reset your Numo password.</p>'
             f'<p><a href="{reset_url}">Reset your password</a></p>'
             f'<p>If you did not request this, you can ignore this email.</p>'
         ),
@@ -82,10 +82,10 @@ def build_welcome_credit_earned_email(to: str) -> EmailRequest:
     """Sent once when a new customer's sign-up credit is granted."""
     return EmailRequest(
         to=to,
-        subject="Your R50 Munch Credits have landed",
+        subject="Your R50 Numo Credits have landed",
         html=(
-            "<p>Welcome to Munchmap!</p>"
-            "<p>Your <strong>R50 Munch Credits</strong> have been added to your account "
+            "<p>Welcome to Numo!</p>"
+            "<p>Your <strong>R50 Numo Credits</strong> have been added to your account "
             "and are ready to use on your next order from any participating restaurant.</p>"
         ),
         tags={"template": EmailTemplate.WELCOME_CREDIT_EARNED.value},
@@ -96,10 +96,10 @@ def build_referral_credit_earned_email(to: str) -> EmailRequest:
     """Sent when a referred friend's first order earns the referrer a credit."""
     return EmailRequest(
         to=to,
-        subject="You earned R25 Munch Credits",
+        subject="You earned R25 Numo Credits",
         html=(
             "<p>Someone you referred just placed their first order - nice one!</p>"
-            "<p><strong>R25 Munch Credits</strong> have been added to your account "
+            "<p><strong>R25 Numo Credits</strong> have been added to your account "
             "and are ready to use on your next order.</p>"
         ),
         tags={"template": EmailTemplate.REFERRAL_CREDIT_EARNED.value},
@@ -109,7 +109,7 @@ def build_referral_credit_earned_email(to: str) -> EmailRequest:
 def build_verification_approved_email(to: str, restaurant_name: str, listing_url: str) -> EmailRequest:
     return EmailRequest(
         to=to,
-        subject="Your Munchmap listing is live",
+        subject="Your Numo listing is live",
         html=(
             f"<p>Hi {restaurant_name},</p>"
             f"<p>Your documents have been verified and your listing is now live.</p>"

@@ -9,8 +9,8 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Card, FeeLine, Field, Input, Money, formatZar } from "@munchmap/ui";
-import type { PublicRestaurantDto } from "@munchmap/types";
+import { Card, FeeLine, Field, Input, Money, formatZar } from "@numo/ui";
+import type { PublicRestaurantDto } from "@numo/types";
 import { createOrderFn, type CreateOrderOutcome } from "../server/create-order";
 import type {
   PublicGalleryImage,
@@ -20,7 +20,7 @@ import type {
 import { fetchUberQuoteFn, type UberQuoteOutcome } from "../server/uber-quote";
 import { initializeOrderPaymentFn } from "../server/payment";
 import { createGroupOrderDraftFn } from "../server/group-orders";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import {
   addOrIncrementLine,
   cartItemCount,
@@ -121,7 +121,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
   useEffect(() => {
     if (!restaurant) return;
     try {
-      const raw = window.localStorage.getItem("munchmap-favourites");
+      const raw = window.localStorage.getItem("numo-favourites");
       const parsed: unknown = raw ? JSON.parse(raw) : [];
       const ids = new Set<string>(
         Array.isArray(parsed)
@@ -600,7 +600,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                     setDiscount(next);
                   }}
                 />
-                Use Munch Credits
+                Use Numo Credits
                 {creditsBalance !== null ? (
                   <span className="text-stone-500">
                     ({formatZar(creditsBalance)}
@@ -867,7 +867,7 @@ function CheckoutResult({
               </>
             ) : null}
             {result.totals.creditsAppliedCents > 0 ? (
-              <FeeLine label="Munch Credits applied" cents={-result.totals.creditsAppliedCents} />
+              <FeeLine label="Numo Credits applied" cents={-result.totals.creditsAppliedCents} />
             ) : null}
             <div className="mt-2 flex items-center justify-between border-t border-stone-200 pt-2 font-semibold">
               <span>Total</span>

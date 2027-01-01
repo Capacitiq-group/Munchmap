@@ -6,7 +6,7 @@
  * "Edit review" button on a completed order is enabled for 24h after the
  * review's creation, then disabled with the honest "Editing window closed
  * (24h)" label. REVIEW_EDIT_WINDOW_MS is mirrored here because the client
- * bundle must not import the @munchmap/api barrel (node:crypto).
+ * bundle must not import the @numo/api barrel (node:crypto).
  */
 
 /** Mirrors services/api REVIEW_EDIT_WINDOW_MS (24h). */

@@ -3,7 +3,7 @@
  * client-side with authWithPassword; every privileged operation re-verifies
  * the account_type === "staff" SERVER-SIDE in the server function guard.
  */
-import { createBrowserClient } from "@munchmap/types";
+import { createBrowserClient } from "@numo/types";
 
 export function pocketbaseBrowserUrl(): string {
   return import.meta.env.VITE_POCKETBASE_URL ?? "http://127.0.0.1:8090";

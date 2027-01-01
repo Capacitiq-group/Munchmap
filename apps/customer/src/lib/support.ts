@@ -31,7 +31,7 @@ export const SUPPORT_CATEGORY_LABELS: Record<SupportCategory, string> = {
 };
 
 /** Honest fallback contact — no live mailroom at launch (constant, .env-ish). */
-export const SUPPORT_CONTACT_EMAIL = "support@munchmap.example.com";
+export const SUPPORT_CONTACT_EMAIL = "support@numo.example.com";
 
 export type SupportTicketBuildResult =
   | {

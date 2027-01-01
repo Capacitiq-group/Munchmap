@@ -4,8 +4,8 @@
  * the signed-in browser client reads its own ledger directly.
  */
 import { useEffect, useState } from "react";
-import { Card, FeeLine, Money, formatZar } from "@munchmap/ui";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { Card, FeeLine, Money, formatZar } from "@numo/ui";
+import { PB_COLLECTIONS } from "@numo/types";
 import { getPb } from "../lib/pocketbase";
 import { useCustomerAuth } from "../lib/auth";
 import { EmptyCredits } from "../components/empty-state";
@@ -66,7 +66,7 @@ export function CreditsPage() {
     return (
       <main className="mx-auto max-w-2xl px-4 py-10">
         <Card className="text-center">
-          <h1 className="text-xl font-semibold text-stone-800">Munch Credits</h1>
+          <h1 className="text-xl font-semibold text-stone-800">Numo Credits</h1>
           <p className="mx-auto mt-2 max-w-sm text-sm text-stone-500">
             Sign in to see your balance, expiries and spending history.
           </p>
@@ -85,7 +85,7 @@ export function CreditsPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-stone-800">Munch Credits</h1>
+      <h1 className="text-2xl font-bold text-stone-800">Numo Credits</h1>
       <p className="mt-1 text-sm text-stone-500">
         Credits are a payment tender — they combine with card and apply to fees first, then
         delivery, then food.

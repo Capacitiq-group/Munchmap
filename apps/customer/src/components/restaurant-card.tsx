@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Card, Money } from "@munchmap/ui";
-import type { PublicRestaurantDto } from "@munchmap/types";
+import { Card, Money } from "@numo/ui";
+import type { PublicRestaurantDto } from "@numo/types";
 
 export function RestaurantCard({ restaurant }: { restaurant: PublicRestaurantDto }) {
   return (

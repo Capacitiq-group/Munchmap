@@ -33,7 +33,7 @@ jobs:
         run: pnpm fees:test
 
       - name: API domain tests
-        run: pnpm --filter @munchmap/api test
+        run: pnpm --filter @numo/api test
 
       - name: PocketBase schema validation
         run: pnpm schema:validate
@@ -52,7 +52,7 @@ jobs:
           PB_URL=http://127.0.0.1:8099 PB_SUPERUSER_EMAIL=ci@example.com PB_SUPERUSER_PASSWORD=ci-supersecret node scripts/live-rule-check.mjs
 
       - name: Live end-to-end order flow (services/api against real PocketBase)
-        run: pnpm --filter @munchmap/api exec vitest run test/live --reporter=basic
+        run: pnpm --filter @numo/api exec vitest run test/live --reporter=basic
         env:
           LIVE_PB: "1"
           PB_URL: http://127.0.0.1:8099

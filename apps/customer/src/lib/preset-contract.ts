@@ -9,10 +9,10 @@
  * leave the server — this module is pure projection + helpers so the
  * contract is unit-testable and importable from both apps (the restaurant
  * editor's preview is briefed to consume the same preset ids + section
- * vocabulary via @munchmap/types LAYOUT_PRESETS / SECTION_ORDER_BY_PRESET).
+ * vocabulary via @numo/types LAYOUT_PRESETS / SECTION_ORDER_BY_PRESET).
  */
-import { LAYOUT_PRESETS, SECTION_ORDER_BY_PRESET, type LayoutPreset, type ProfileSection } from "@munchmap/types";
-import type { SpecialDay } from "@munchmap/api";
+import { LAYOUT_PRESETS, SECTION_ORDER_BY_PRESET, type LayoutPreset, type ProfileSection } from "@numo/types";
+import type { SpecialDay } from "@numo/api";
 
 export type { LayoutPreset, ProfileSection };
 export { LAYOUT_PRESETS, SECTION_ORDER_BY_PRESET };

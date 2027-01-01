@@ -42,7 +42,7 @@ export const CURATED_COLLECTIONS: CollectionDefinition[] = [
   },
   {
     id: "newest",
-    title: "New on MunchMap",
+    title: "New on NUMO",
     description: "The latest restaurants to join the map.",
   },
 ];

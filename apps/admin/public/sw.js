@@ -1,5 +1,5 @@
 /**
- * MunchMap staff console service worker (iteration-9).
+ * NUMO staff console service worker (iteration-9).
  *
  * Module worker registered at /sw.js with { type: "module" } so it can share
  * the cache rules with the app tests (see pwa-shared.js — single source of
@@ -121,7 +121,7 @@ self.addEventListener("push", (event) => {
   } catch {
     payload = { body: event.data ? event.data.text() : "" };
   }
-  const title = typeof payload.title === "string" && payload.title ? payload.title : "MunchMap Staff";
+  const title = typeof payload.title === "string" && payload.title ? payload.title : "NUMO Staff";
   event.waitUntil(
     self.registration.showNotification(title, {
       body: typeof payload.body === "string" ? payload.body : "",

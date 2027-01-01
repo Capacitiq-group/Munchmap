@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Card, Money, formatZar } from "@munchmap/ui";
+import { Card, Money, formatZar } from "@numo/ui";
 import { EmptyFavourites } from "../components/empty-state";
 import {
   loadFavourites,

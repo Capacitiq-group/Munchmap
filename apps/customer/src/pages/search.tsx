@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card } from "@munchmap/ui";
+import { Card } from "@numo/ui";
 import type { BrowseFilters, BrowsePage, CuisineChip } from "../lib/browse";
 import { RestaurantCard } from "../components/restaurant-card";
 import { EmptyResults } from "../components/empty-state";

@@ -7,11 +7,11 @@
  *    rules) via the signed-in PocketBase client — replaces the old
  *    localStorage address book;
  *  - payment methods: display-only card UI with the vaulting honesty line —
- *    no card data is stored by MunchMap, and no vault exists yet.
+ *    no card data is stored by NUMO, and no vault exists yet.
  */
 import { savedCardsFn, removeSavedCardFn, setDefaultCardFn } from "../server/payment-methods.js";
 import { useEffect, useState } from "react";
-import { Card, Field, Input, Button } from "@munchmap/ui";
+import { Card, Field, Input, Button } from "@numo/ui";
 import { useCustomerAuth, signOut, currentCustomerToken } from "../lib/auth";
 import { getPb } from "../lib/pocketbase";
 import { AuthGate } from "../components/auth-gate";
@@ -28,7 +28,7 @@ import { isSessionExpiredError, sessionExpiredRedirect } from "../lib/routing";
 import { enablePush, pushCleanupOnSignOut, type PushEnableOutcome } from "../lib/pwa";
 
 const CARD_VAULTING_NOTICE =
-  "Each payment re-enters card details via Paystack unless you check out with a saved card. Card data is vaulted by Paystack — MunchMap stores only the last 4 digits, brand and expiry.";
+  "Each payment re-enters card details via Paystack unless you check out with a saved card. Card data is vaulted by Paystack — NUMO stores only the last 4 digits, brand and expiry.";
 
 interface AddressDraft {
   id?: string;
@@ -443,7 +443,7 @@ export function AccountPage() {
           )}
         </ul>
         <p className="mt-2 text-xs text-stone-400">
-          Card details are vaulted by Paystack, never stored by MunchMap. Apple Pay / Google Pay and EFT
+          Card details are vaulted by Paystack, never stored by NUMO. Apple Pay / Google Pay and EFT
           are not offered at launch.
         </p>
       </Card>

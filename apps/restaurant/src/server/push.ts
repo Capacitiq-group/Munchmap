@@ -7,7 +7,7 @@
  * returns "" when push is unconfigured and the client skips gracefully.
  */
 import { createServerFn } from "@tanstack/react-start";
-import { PushService } from "@munchmap/api";
+import { PushService } from "@numo/api";
 import { GuardError, loadServerDeps } from "./fn-kit.js";
 import type { FnResult } from "../lib/api-types.js";
 

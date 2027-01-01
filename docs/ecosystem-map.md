@@ -1,4 +1,4 @@
-# MunchMap Ecosystem Map
+# NUMO Ecosystem Map
 
 How the monorepo pieces fit together.
 

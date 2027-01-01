@@ -15,7 +15,7 @@
 
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Button, Card, StatusBadge } from "@munchmap/ui";
+import { Button, Card, StatusBadge } from "@numo/ui";
 import { changeMemberRoleFn, inviteMemberFn, removeMemberFn, staffListFn } from "../../server/staff.js";
 import { buildInvitePayload } from "../../lib/staff-logic.js";
 import { describeError } from "./orders.js";

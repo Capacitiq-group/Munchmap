@@ -2,14 +2,14 @@
  * SEO server handlers (iteration 3 §11): sitemap.xml + robots.txt.
  *
  * The sitemap emits ONLY indexable restaurant profiles — the gate is
- * computeCompleteness from @munchmap/api (status/name/logo/description/
+ * computeCompleteness from @numo/api (status/name/logo/description/
  * >=1 photo/>=1 menu category with priced item/hours/location) — plus the
  * discover collections. robots.txt allows all and points at the sitemap.
  *
  * Served from the custom server entry (src/server.ts) BEFORE the router
  * handler, so the response is pure XML with no app shell.
  */
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import { computeRestaurantIndexation, superuserPb, fetchProjectedMenuItems } from "./browse.server";
 import { CURATED_COLLECTIONS } from "../lib/collections";
 import { appOrigin } from "../lib/app-origin";

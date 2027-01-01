@@ -18,7 +18,7 @@ import {
   passThroughRefundDecision,
   computeRefundPlan,
 } from "../src/payments/refund-rules.js";
-import { apportionLowOrderFee } from "@munchmap/fees";
+import { apportionLowOrderFee } from "@numo/fees";
 import {
   championTierForCoordinationFees,
   CHAMPION_CREDIT_TIERS,
@@ -38,7 +38,7 @@ describe("delivery processing pass-through (locked §6)", () => {
     // pass = floor(1105 * 1200/29700) = 44
     const result = computeDeliveryProcessingPassThrough({
       foodSubtotalCents: 28500,
-      munchmapFeesCents: 0,
+      numoFeesCents: 0,
       deliveryCents: 1200,
       method: "card",
     });
@@ -63,7 +63,7 @@ describe("delivery processing pass-through (locked §6)", () => {
     // pass = floor(341*700/6800) = floor(35.10) = 35
     const result = computeDeliveryProcessingPassThrough({
       foodSubtotalCents: 5500,
-      munchmapFeesCents: 600,
+      numoFeesCents: 600,
       deliveryCents: 1200,
       method: "card",
       cardFundedDeliveryCents: 700,
@@ -75,7 +75,7 @@ describe("delivery processing pass-through (locked §6)", () => {
   it("zero pass-through when credits fully cover delivery", () => {
     const result = computeDeliveryProcessingPassThrough({
       foodSubtotalCents: 5500,
-      munchmapFeesCents: 600,
+      numoFeesCents: 600,
       deliveryCents: 1200,
       method: "card",
       cardFundedDeliveryCents: 0,
@@ -83,11 +83,11 @@ describe("delivery processing pass-through (locked §6)", () => {
     expect(result.passThroughCents).toBe(0);
   });
 
-  it("never rounds the customer line up (remainder absorbed by MunchMap)", () => {
+  it("never rounds the customer line up (remainder absorbed by NUMO)", () => {
     for (let delivery = 100; delivery < 5000; delivery += 173) {
       const result = computeDeliveryProcessingPassThrough({
         foodSubtotalCents: 12345,
-        munchmapFeesCents: 600,
+        numoFeesCents: 600,
         deliveryCents: delivery,
         method: "card",
       });
@@ -96,10 +96,10 @@ describe("delivery processing pass-through (locked §6)", () => {
     }
   });
 
-  it("credits offset MunchMap's share FIRST: fees, then delivery, then food", () => {
+  it("credits offset NUMO's share FIRST: fees, then delivery, then food", () => {
     const allocation = allocateCreditsToShares({
       creditsAppliedCents: 2000,
-      munchmapFeesCents: 600,
+      numoFeesCents: 600,
       deliveryCents: 1200,
       foodSubtotalCents: 5500,
     });
@@ -268,7 +268,7 @@ describe("instrument fingerprints (keyed HMAC-SHA256)", () => {
 // ---------------------------------------------------------------------------
 
 describe("split reconstruction from the persisted order", () => {
-  it("uber delivery: restaurant food; MunchMap fees + delivery + pass-through", () => {
+  it("uber delivery: restaurant food; NUMO fees + delivery + pass-through", () => {
     const split = buildSplitFromOrder({
       id: "o1",
       restaurant: "r1",
@@ -287,7 +287,7 @@ describe("split reconstruction from the persisted order", () => {
     expect(split).toEqual({ subaccountAmountCents: 28500, mainAccountAmountCents: 1244, chargeCents: 29744 });
   });
 
-  it("collection: restaurant food + fees to MunchMap", () => {
+  it("collection: restaurant food + fees to NUMO", () => {
     const split = buildSplitFromOrder({
       id: "o2",
       restaurant: "r1",
@@ -342,8 +342,8 @@ describe("split reconstruction from the persisted order", () => {
       order_total_cents: 7335,
     });
     expect(split.chargeCents).toBe(5335);
-    // credits consumed the whole MunchMap share AND part of the restaurant's:
-    // the subaccount is capped at the charge; the shortfall is MunchMap's
+    // credits consumed the whole NUMO share AND part of the restaurant's:
+    // the subaccount is capped at the charge; the shortfall is NUMO's
     // liability recorded in payment_breakdowns (no wallet)
     expect(split.subaccountAmountCents).toBe(5335);
     expect(split.mainAccountAmountCents).toBe(0);

@@ -18,7 +18,7 @@
  */
 
 import PocketBase, { type RecordModel } from "pocketbase";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import type { RequestSignals } from "./request-signals.server.js";
 import { AuthError, type AuthErrorCode } from "./errors.js";
 import {
@@ -684,9 +684,9 @@ export async function requestMfaRecovery(
       const devToken = process.env.NODE_ENV === "production" ? undefined : token;
       const result = await sendResend({
         to: email,
-        subject: "Recover your MunchMap MFA",
-        html: `<p>We received a request to disable two-factor authentication on your MunchMap account.</p><p><a href="${getAppOrigin()}/auth/mfa-recovery?token=${encodeURIComponent(token)}">Disable my authenticator</a></p><p>This link works for 1 hour and can be used once. If this wasn't you, ignore this email.</p>`,
-        text: `Disable your MunchMap authenticator: ${getAppOrigin()}/auth/mfa-recovery?token=${encodeURIComponent(token)} (valid 1 hour)`,
+        subject: "Recover your NUMO MFA",
+        html: `<p>We received a request to disable two-factor authentication on your NUMO account.</p><p><a href="${getAppOrigin()}/auth/mfa-recovery?token=${encodeURIComponent(token)}">Disable my authenticator</a></p><p>This link works for 1 hour and can be used once. If this wasn't you, ignore this email.</p>`,
+        text: `Disable your NUMO authenticator: ${getAppOrigin()}/auth/mfa-recovery?token=${encodeURIComponent(token)} (valid 1 hour)`,
       });
       void result;
       return { sent: true, devToken };

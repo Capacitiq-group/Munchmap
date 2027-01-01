@@ -1,5 +1,5 @@
 {
-  "name": "munchmap",
+  "name": "numo",
   "private": true,
   "packageManager": "pnpm@9.15.9",
   "engines": {
@@ -15,7 +15,7 @@
     "type-check": "turbo run type-check",
     "lint": "turbo run lint",
     "test": "turbo run test",
-    "fees:test": "pnpm --filter @munchmap/fees test",
+    "fees:test": "pnpm --filter @numo/fees test",
     "worker:test": "cd services/worker && python3 -m pytest tests -q",
     "schema:validate": "node database/pocketbase/scripts/validate-schema.mjs",
     "worker:type-check": "cd services/worker && python3 -m compileall -q app tests"

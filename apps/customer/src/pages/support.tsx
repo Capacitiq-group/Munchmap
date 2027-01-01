@@ -5,7 +5,7 @@
  * Auth required — unauthenticated visitors hit the AuthGate redirect.
  */
 import { useCallback, useEffect, useState } from "react";
-import { Card, Field, Input, StatusBadge } from "@munchmap/ui";
+import { Card, Field, Input, StatusBadge } from "@numo/ui";
 import { useCustomerAuth, currentCustomerToken } from "../lib/auth";
 import { AuthGate } from "../components/auth-gate";
 import { EmptySupportRequests } from "../components/empty-state";

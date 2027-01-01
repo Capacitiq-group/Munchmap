@@ -3,9 +3,9 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "munchmap-worker"
+name = "numo-worker"
 version = "1.0.0"
-description = "MunchMap worker service: short links, QR codes, Paystack webhook intake, Resend email templates."
+description = "NUMO worker service: short links, QR codes, Paystack webhook intake, Resend email templates."
 requires-python = ">=3.10"
 
 [tool.setuptools]

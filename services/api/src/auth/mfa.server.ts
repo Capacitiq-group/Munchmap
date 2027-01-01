@@ -5,7 +5,7 @@
  */
 
 import type PocketBase from "pocketbase";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import { decryptSecret, encryptSecret } from "./crypto.server.js";
 import { getMfaEncryptionKey } from "../env.js";
 

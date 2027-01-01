@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Button, Card, Field, StatusBadge } from "@munchmap/ui";
+import { Button, Card, Field, StatusBadge } from "@numo/ui";
 import { humanizeSupportCategory, buildSupportEmail } from "../lib/audit";
 import { currentStaffToken, useStaffAuth } from "../lib/auth";
 import { supportTicketsFn, type SupportTicketRow } from "../server/data";

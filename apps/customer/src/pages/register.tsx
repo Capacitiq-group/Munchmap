@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Button, Card, Field, Input } from "@munchmap/ui";
+import { Button, Card, Field, Input } from "@numo/ui";
 import { registerCustomerFn } from "../server/register";
 import { signIn } from "../lib/auth";
 

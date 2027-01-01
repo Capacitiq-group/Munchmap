@@ -6,7 +6,7 @@
  * layer uses — no double storage of raw values.
  */
 
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import type PocketBase from "pocketbase";
 import { fingerprintInstrument } from "../credits/credits-service.js";
 import { PaystackClient, PaystackError } from "../payments/paystack.js";

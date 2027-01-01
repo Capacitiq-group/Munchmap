@@ -1,6 +1,6 @@
 /** Shared empty state for screens that arrive in the next build. */
 
-import { Card } from "@munchmap/ui";
+import { Card } from "@numo/ui";
 
 export function PlaceholderScreen({ title, description }: { title: string; description?: string }) {
   return (

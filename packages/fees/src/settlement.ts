@@ -3,11 +3,11 @@
  *
  * LOCKED RULES:
  * - Paystack split uses bearer_type "all-proportional" where supported:
- *   restaurants bear the processing cost on their share; MunchMap bears the
+ *   restaurants bear the processing cost on their share; NUMO bears the
  *   processing cost on its fees. The ACTUAL Paystack fee returned per
  *   transaction must be recorded (payments.paystack_fee_cents); never
  *   hardcode 2.9% + R1 for accounting.
- * - Uber Direct: MunchMap collects delivery in its share and pays Uber
+ * - Uber Direct: NUMO collects delivery in its share and pays Uber
  *   separately. Uber is NOT a Paystack subaccount.
  * - Restaurant's own courier: delivery is included in the restaurant share.
  * - Collection: no delivery.
@@ -16,11 +16,11 @@
  * - No restaurant wallet. Refunds/chargebacks after settlement use Paystack
  *   reversal where possible, otherwise clawback, invoice or settlement hold.
  * - No cash on delivery. No card on delivery at launch.
- * - Munch Credits are a payment method (tender), not a discount, and are
+ * - Numo Credits are a payment method (tender), not a discount, and are
  *   combinable with card.
- * - In-restaurant channels have zero platform transaction fees. If MunchMap
+ * - In-restaurant channels have zero platform transaction fees. If NUMO
  *   processes payment there, the restaurant bears the proportional Paystack
- *   processing (all-proportional with a zero MunchMap split achieves this).
+ *   processing (all-proportional with a zero NUMO split achieves this).
  * - Pay-at-till (payment_collected_by = restaurant_counter): no Paystack
  *   payment, no split, no fee ledger; method is till_cash/till_card/
  *   till_wallet/till_other. Order still recorded for KDS/history/reporting.
@@ -49,7 +49,7 @@ export interface SettlementInput {
   fees: ComputeFeesResult;
   deliveryMode: DeliveryMode;
   paymentCollectedBy: PaymentCollectedBy;
-  /** Munch Credits tendered as PAYMENT (not discount). */
+  /** Numo Credits tendered as PAYMENT (not discount). */
   creditsAppliedCents?: number;
   /** Required when paymentCollectedBy = restaurant_counter. */
   tillMethod?: TillMethod;
@@ -59,7 +59,7 @@ export interface PaystackSplitPlan {
   bearerType: typeof PAYSTACK_BEARER_TYPE;
   /** Rand-cents routed to the restaurant subaccount. */
   subaccountAmountCents: number;
-  /** Rand-cents kept by the MunchMap main account. */
+  /** Rand-cents kept by the NUMO main account. */
   mainAccountAmountCents: number;
   /** What the customer is charged via Paystack (total minus credits tender). */
   chargeCents: number;
@@ -69,7 +69,7 @@ export interface SettlementResult {
   /** Post-discount food subtotal + delivery (when restaurant courier). */
   restaurantReceivableCents: number;
   /** Charged platform fees + delivery (when Uber Direct). */
-  munchmapReceivableCents: number;
+  numoReceivableCents: number;
   creditsAppliedCents: number;
   /** Amount the customer pays: receivables total minus credits tender. */
   customerPayableCents: number;
@@ -78,7 +78,7 @@ export interface SettlementResult {
   paystackFeeRecordedCents: number | null;
   paystackFeeAllocation: {
     restaurantBearerCents: number;
-    munchmapBearerCents: number;
+    numoBearerCents: number;
   } | null;
   /** Pay-at-till method when payment_collected_by = restaurant_counter. */
   tillMethod: TillMethod | null;
@@ -117,7 +117,7 @@ export function computeSettlement(input: SettlementInput): SettlementResult {
     const receivable = fees.totals.foodSubtotalPostDiscountCents + fees.totals.deliveryCents;
     return {
       restaurantReceivableCents: receivable,
-      munchmapReceivableCents: 0,
+      numoReceivableCents: 0,
       creditsAppliedCents: 0,
       customerPayableCents: receivable,
       paystackSplit: null,
@@ -130,16 +130,16 @@ export function computeSettlement(input: SettlementInput): SettlementResult {
     };
   }
 
-  // --- MunchMap-processed payment ---
+  // --- NUMO-processed payment ---
   const restaurantReceivableCents =
     fees.totals.foodSubtotalPostDiscountCents +
     (deliveryMode === "RESTAURANT_COURIER" ? fees.totals.deliveryCents : 0);
 
-  const munchmapReceivableCents =
+  const numoReceivableCents =
     fees.totals.feesTotalCents +
     (deliveryMode === "UBER_DIRECT" ? fees.totals.deliveryCents : 0);
 
-  const receivablesTotalCents = restaurantReceivableCents + munchmapReceivableCents;
+  const receivablesTotalCents = restaurantReceivableCents + numoReceivableCents;
   if (creditsAppliedCents > receivablesTotalCents) {
     throw new SettlementError(
       "CREDITS_EXCEED_PAYABLE",
@@ -153,15 +153,15 @@ export function computeSettlement(input: SettlementInput): SettlementResult {
   if (customerPayableCents > 0) {
     // The restaurant subaccount is paid its full receivable from the Paystack
     // charge. The main account keeps the remainder. When credits consumed the
-    // whole MunchMap share (or more), the main account share goes to zero and
-    // the shortfall is MunchMap's liability, settled off-platform per
+    // whole NUMO share (or more), the main account share goes to zero and
+    // the shortfall is NUMO's liability, settled off-platform per
     // transaction in payment_breakdowns (there is no restaurant wallet).
     const subaccountAmountCents = Math.min(restaurantReceivableCents, customerPayableCents);
     const mainAccountAmountCents = customerPayableCents - subaccountAmountCents;
     const shortfallCents = restaurantReceivableCents - subaccountAmountCents;
     if (shortfallCents > 0) {
       warnings.push(
-        `credits tender exceeded MunchMap share: MunchMap owes the restaurant ${formatZar(
+        `credits tender exceeded NUMO share: NUMO owes the restaurant ${formatZar(
           shortfallCents,
         )} outside Paystack (record in payment_breakdowns; no wallet)`,
       );
@@ -186,13 +186,13 @@ export function computeSettlement(input: SettlementInput): SettlementResult {
     }
   } else if (customerPayableCents === 0 && creditsAppliedCents === receivablesTotalCents) {
     warnings.push(
-      "fully credits-paid order: no Paystack charge; restaurant settlement is MunchMap's liability, record in payment_breakdowns",
+      "fully credits-paid order: no Paystack charge; restaurant settlement is NUMO's liability, record in payment_breakdowns",
     );
   }
 
   return {
     restaurantReceivableCents,
-    munchmapReceivableCents,
+    numoReceivableCents,
     creditsAppliedCents,
     customerPayableCents,
     paystackSplit,
@@ -211,7 +211,7 @@ export function computeSettlement(input: SettlementInput): SettlementResult {
 export function recordActualPaystackFee(
   split: PaystackSplitPlan,
   actualFeeCents: number,
-): { paystackFeeRecordedCents: number; paystackFeeAllocation: { restaurantBearerCents: number; munchmapBearerCents: number } } {
+): { paystackFeeRecordedCents: number; paystackFeeAllocation: { restaurantBearerCents: number; numoBearerCents: number } } {
   assertNonNegativeCents(actualFeeCents, "actualFeeCents");
   if (split.chargeCents <= 0) {
     throw new SettlementError("NO_CHARGE", "cannot allocate a fee on a zero-value charge");
@@ -236,12 +236,12 @@ export function recordActualPaystackFee(
       restaurantBearerCents += remainder;
     }
   }
-  const munchmapBearerCents = actualFeeCents - restaurantBearerCents;
+  const numoBearerCents = actualFeeCents - restaurantBearerCents;
   return {
     paystackFeeRecordedCents: actualFeeCents,
     paystackFeeAllocation: {
       restaurantBearerCents,
-      munchmapBearerCents,
+      numoBearerCents,
     },
   };
 }

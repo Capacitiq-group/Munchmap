@@ -17,8 +17,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import PocketBase from "pocketbase";
-import { PB_COLLECTIONS } from "@munchmap/types";
-import { Card } from "@munchmap/ui";
+import { PB_COLLECTIONS } from "@numo/types";
+import { Card } from "@numo/ui";
 import { kdsCanAdvance, kdsColumnForStatus, kdsNextStatus, KDS_COLUMNS, type KdsColumnId } from "../../lib/kds-logic.js";
 import type { KdsBootstrapDto, KdsTicketDto } from "../../lib/api-types.js";
 

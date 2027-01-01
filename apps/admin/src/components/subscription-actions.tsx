@@ -10,7 +10,7 @@
  * writes the matching admin_audit_log entry server-side.
  */
 import { useState } from "react";
-import { Button, Card, Field, Input, Money, StatusBadge } from "@munchmap/ui";
+import { Button, Card, Field, Input, Money, StatusBadge } from "@numo/ui";
 import { currentStaffToken } from "../lib/auth";
 import type { ActionResult } from "../server/actions";
 import {

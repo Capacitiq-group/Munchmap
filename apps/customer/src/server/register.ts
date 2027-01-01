@@ -12,8 +12,8 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { getPocketbaseEnv } from "@munchmap/api";
-import { PB_COLLECTIONS, getSuperuserClient } from "@munchmap/types";
+import { getPocketbaseEnv } from "@numo/api";
+import { PB_COLLECTIONS, getSuperuserClient } from "@numo/types";
 
 const inputSchema = z.object({
   name: z.string().min(1).max(120),

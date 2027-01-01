@@ -1,6 +1,6 @@
-# @munchmap/app-admin
+# @numo/app-admin
 
-MunchMap platform staff console — a TanStack Start port of the admin
+NUMO platform staff console — a TanStack Start port of the admin
 screens of the old Express/MongoDB system. Staff are `account_type = staff`
 users; every privileged operation re-verifies the role **server-side** and
 proxies superuser operations through server functions. Fee and total values
@@ -66,7 +66,7 @@ Start toolchain still requires a routes directory with a root route, so
   fee report (filters + breakdowns), champion credit ledger, credits
   dashboard (`getCreditBudgetStatus` + recent ledger), subscriptions,
   promotions/vouchers.
-- `src/server/actions.ts` — staff-guarded proxies over `@munchmap/api`
+- `src/server/actions.ts` — staff-guarded proxies over `@numo/api`
   admin-service (`approveRestaurant`, `rejectRestaurant`, `reviewDocument`,
   `initiateRefund` with `PaystackClient`, `moderateContentReport`,
   `resolveAbuseAppeal`) plus thin status-level writes implemented directly
@@ -89,12 +89,12 @@ row as processed (preventing a double refund). The duplicate refunds row that
 ## Commands
 
 ```bash
-pnpm --filter @munchmap/app-admin dev         # vite dev (SSR)
-pnpm --filter @munchmap/app-admin build       # client + SSR bundle (dist/)
-pnpm --filter @munchmap/app-admin start       # node runner (scripts/start.mjs, PORT env)
-pnpm --filter @munchmap/app-admin type-check  # tsc --noEmit
-pnpm --filter @munchmap/app-admin lint        # same as type-check
-pnpm --filter @munchmap/app-admin test        # vitest (pure helpers)
+pnpm --filter @numo/app-admin dev         # vite dev (SSR)
+pnpm --filter @numo/app-admin build       # client + SSR bundle (dist/)
+pnpm --filter @numo/app-admin start       # node runner (scripts/start.mjs, PORT env)
+pnpm --filter @numo/app-admin type-check  # tsc --noEmit
+pnpm --filter @numo/app-admin lint        # same as type-check
+pnpm --filter @numo/app-admin test        # vitest (pure helpers)
 ```
 
 Copy `.env.example` to `.env`. Requires `POCKETBASE_ADMIN_EMAIL` /
@@ -160,7 +160,7 @@ documented):
 
 ## PWA + web push (iteration-9)
 
-The staff console is a PWA: `public/manifest.webmanifest` (name "MunchMap
+The staff console is a PWA: `public/manifest.webmanifest` (name "NUMO
 Admin", theme `#0C453C`, dark `#161616` background), `public/sw.js` (module
 service worker at `/sw.js`), `public/offline.html`, generated icons under
 `public/icons/`. Cache rules live in `public/pwa-shared.js` (imported by

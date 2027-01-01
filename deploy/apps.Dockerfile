@@ -1,6 +1,6 @@
 # One build for the three TanStack Start apps (build stage shared).
-# Build:  docker build -f deploy/apps.Dockerfile --build-arg APP=customer -t munchmap-app-customer .
-# Run:    docker run -p 3000:3000 --env-file .env munchmap-app-customer
+# Build:  docker build -f deploy/apps.Dockerfile --build-arg APP=customer -t numo-app-customer .
+# Run:    docker run -p 3000:3000 --env-file .env numo-app-customer
 FROM node:22-alpine AS build
 ARG APP=customer
 WORKDIR /repo
@@ -10,7 +10,7 @@ COPY services ./services
 COPY apps ./apps
 COPY tsconfig.base.json ./
 RUN corepack enable && pnpm install --frozen-lockfile
-RUN pnpm --filter @munchmap/app-$APP build
+RUN pnpm --filter @numo/app-$APP build
 
 FROM node:22-alpine
 ARG APP=customer

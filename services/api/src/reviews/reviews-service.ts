@@ -5,7 +5,7 @@
  * the single source and nothing else writes those columns.
  */
 
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 import type PocketBase from "pocketbase";
 
 export class ReviewError extends Error {

@@ -1,12 +1,12 @@
 /**
  * Server-only request-signal collection for auth flows (unfamiliar-login
  * detection, rate-limit keys). Maps TanStack Start's request headers onto the
- * @munchmap/api signal collector — raw IPs and user agents are never stored,
+ * @numo/api signal collector — raw IPs and user agents are never stored,
  * only salted hashes plus a human-readable summary.
  */
 
 import { getRequestHeaders } from "@tanstack/react-start/server";
-import { collectRequestSignals, type RequestSignals } from "@munchmap/api";
+import { collectRequestSignals, type RequestSignals } from "@numo/api";
 
 export function requestSignals(): RequestSignals {
   const headers = getRequestHeaders() as unknown as Record<string, string | undefined>;

@@ -3,7 +3,7 @@
  * src/lib/__tests__/promotions-logic.test.ts.
  *
  * HONESTY CONTRACT (iteration-6 §8):
- *  - Vouchers are PLATFORM instruments (MunchMap-issued); the restaurant app
+ *  - Vouchers are PLATFORM instruments (NUMO-issued); the restaurant app
  *    does NOT create vouchers. What restaurants create here are
  *    restaurant-funded promotions scoped to their own restaurant only.
  *  - Discount types are "Percent off" (percentage) and "Fixed off" (fixed)
@@ -22,7 +22,7 @@ export const ITEM_LEVEL_PROMO_NOTE =
   "Item-level promotions (BOGO / free item) are coming later.";
 
 export const VOUCHER_INSTRUMENT_NOTE =
-  "Vouchers are MunchMap platform instruments — this app never creates them. The promotions here are funded by you and apply to your restaurant only.";
+  "Vouchers are NUMO platform instruments — this app never creates them. The promotions here are funded by you and apply to your restaurant only.";
 
 export const PER_CUSTOMER_LIMIT_NOTE =
   "Recorded only — enforced for vouchers in this release";

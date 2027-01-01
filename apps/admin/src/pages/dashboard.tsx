@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Card, StatusBadge } from "@munchmap/ui";
+import { Card, StatusBadge } from "@numo/ui";
 import { verificationQueueFn, type VerificationQueueRow } from "../server/data";
 import { currentStaffToken, useStaffAuth } from "../lib/auth";
 
@@ -58,7 +58,7 @@ export function DashboardPage() {
     return (
       <main className="mx-auto max-w-3xl px-4 py-10">
         <Card className="text-center">
-          <h1 className="text-xl font-semibold text-stone-800">MunchMap staff console</h1>
+          <h1 className="text-xl font-semibold text-stone-800">NUMO staff console</h1>
           <p className="mt-2 text-sm text-stone-500">Sign in to work the verification queue.</p>
           <Link to="/login" className="mt-4 inline-block text-sm font-medium text-brand hover:underline">
             Go to sign-in

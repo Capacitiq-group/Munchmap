@@ -1,7 +1,7 @@
 {
-  "name": "MunchMap Admin",
+  "name": "NUMO Admin",
   "short_name": "Admin",
-  "description": "MunchMap staff console: verification queue, refunds, disputes and platform operations.",
+  "description": "NUMO staff console: verification queue, refunds, disputes and platform operations.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

@@ -7,7 +7,7 @@
 
 import { beforeAll, describe, expect, it } from "vitest";
 import PocketBase from "pocketbase";
-import { PB_COLLECTIONS } from "@munchmap/types";
+import { PB_COLLECTIONS } from "@numo/types";
 
 const live = process.env.LIVE_PB === "1";
 const PB_URL = process.env.PB_URL ?? "http://127.0.0.1:8099";

@@ -1,5 +1,5 @@
 /**
- * Shared types for the MunchMap fee engine.
+ * Shared types for the NUMO fee engine.
  *
  * LOCKED COMMERCIAL RULES (do not change without a product decision record):
  * - RESTAURANT_COMMISSION is always 0. Food commission is 0% on every plan.
@@ -7,7 +7,7 @@
  * - LOW_ORDER_FEE: R6 (600 cents) once per order when the applicable
  *   consolidated food subtotal is below R70 (7000 cents), excluding delivery.
  *   Applies to collection and delivery (marketplace channels only).
- *   Belongs to MunchMap. Non-refundable.
+ *   Belongs to NUMO. Non-refundable.
  * - GROUP_ORDER_COORDINATION_FEE: per participant, based on each
  *   participant's post-discount food subtotal:
  *     <  R80 (8000c)  -> R3 (300c)
@@ -60,7 +60,7 @@ export const FEE_IDENTIFIERS = [
 export type FeeIdentifier = (typeof FEE_IDENTIFIERS)[number];
 
 /** Who a fee amount belongs to (settlement beneficiary). */
-export type FeeBeneficiary = "MUNCHMAP" | "RESTAURANT";
+export type FeeBeneficiary = "NUMO" | "RESTAURANT";
 
 /** Delivery modes. Delivery is never part of a fee basis. */
 export const DELIVERY_MODES = ["UBER_DIRECT", "RESTAURANT_COURIER", "COLLECTION"] as const;
@@ -68,7 +68,7 @@ export const DELIVERY_MODES = ["UBER_DIRECT", "RESTAURANT_COURIER", "COLLECTION"
 export type DeliveryMode = (typeof DELIVERY_MODES)[number];
 
 /** How payment was physically collected for an order. */
-export const PAYMENT_COLLECTED_BY = ["MUNCHMAP_PAYSTACK", "RESTAURANT_COUNTER"] as const;
+export const PAYMENT_COLLECTED_BY = ["NUMO_PAYSTACK", "RESTAURANT_COUNTER"] as const;
 
 export type PaymentCollectedBy = (typeof PAYMENT_COLLECTED_BY)[number];
 

@@ -97,7 +97,7 @@ describe("computeOrderFees — worked examples from the brief", () => {
     const lowOrder = result.feeLines.find((l) => l.identifier === "LOW_ORDER_FEE")!;
     expect(lowOrder.amountCents).toBe(600);
     expect(lowOrder.refundable).toBe(false);
-    expect(lowOrder.belongsTo).toBe("MUNCHMAP");
+    expect(lowOrder.belongsTo).toBe("NUMO");
     expect(lowOrder.basis).toContain("delivery excluded");
   });
 

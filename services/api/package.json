@@ -1,5 +1,5 @@
 {
-  "name": "@munchmap/api",
+  "name": "@numo/api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,8 +12,8 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@munchmap/fees": "workspace:*",
-    "@munchmap/types": "workspace:*",
+    "@numo/fees": "workspace:*",
+    "@numo/types": "workspace:*",
     "otpauth": "^9.5.1",
     "pocketbase": "^0.26.2",
     "qrcode": "^1.5.4",

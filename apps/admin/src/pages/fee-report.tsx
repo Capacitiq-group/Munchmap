@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Money } from "@munchmap/ui";
+import { Card, Money } from "@numo/ui";
 import { feeReportFn, type FeeReportResult } from "../server/data";
 import type { FeeReportTotals } from "../lib/validation";
 import {

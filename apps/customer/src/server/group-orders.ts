@@ -16,9 +16,9 @@ import {
   createOrder,
   getPocketbaseEnv,
   OrderValidationError,
-} from "@munchmap/api";
-import type { OrderChannel, DeliveryMode } from "@munchmap/types";
-import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@munchmap/types";
+} from "@numo/api";
+import type { OrderChannel, DeliveryMode } from "@numo/types";
+import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@numo/types";
 import { absoluteFileUrl } from "../lib/restaurant-mapper";
 
 const DRAFT_STATUSES = ["draft"] as const;
@@ -75,7 +75,7 @@ export const createGroupOrderDraftFn = createServerFn({ method: "POST" })
       channel: "MARKETPLACE_COLLECTION",
       status: "draft",
       payment_status: "not_required",
-      payment_collected_by: "munchmap_paystack",
+      payment_collected_by: "numo_paystack",
       payment_method: "none",
       delivery_mode: "collection",
       is_group_order: true,
