@@ -164,8 +164,8 @@ export function LeadForm({ form, fields, source, submitLabel, consentLabel, show
                   }
                   className={`rounded-full border px-3 py-1.5 text-xs transition ${
                     checked
-                      ? "border-[#FF4000] bg-brand text-white"
-                      : "border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
+                      ? "border-ink bg-ink text-ink-contrast"
+                      : "border-stone-300 bg-white text-stone-700 hover:border-ink"
                   }`}
                 >
                   {name}
@@ -217,7 +217,7 @@ export function LeadForm({ form, fields, source, submitLabel, consentLabel, show
       <button
         type="submit"
         disabled={busy}
-        className="inline-flex items-center justify-center rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-dark disabled:bg-stone-300 disabled:cursor-not-allowed"
+        className="inline-flex items-center justify-center rounded-lg bg-ink px-5 py-2.5 text-sm font-medium text-ink-contrast hover:opacity-90 disabled:bg-stone-300 disabled:cursor-not-allowed"
       >
         {busy ? "Sending…" : submitLabel}
       </button>

@@ -105,7 +105,7 @@ function TicketDetail({
             <p className="mt-1 font-mono text-stone-800">
               {row.orderReference || row.orderId}
               <span className="ml-2 font-sans text-xs">
-                <Link to="/refunds" className="font-medium text-[#FF4000] hover:underline">
+                <Link to="/refunds" className="font-medium text-ink hover:underline">
                   refunds →
                 </Link>
               </span>
@@ -226,8 +226,8 @@ export function SupportPage() {
             onClick={() => setStatus(t.value)}
             className={`rounded-full px-3 py-1.5 text-sm transition ${
               status === t.value
-                ? "bg-brand text-white"
-                : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
+                ? "bg-ink text-ink-contrast"
+                : "border border-stone-300 bg-white text-stone-700 hover:border-ink"
             }`}
           >
             {t.label}
@@ -267,7 +267,7 @@ export function SupportPage() {
                     <button
                       type="button"
                       onClick={() => setOpenId(openId === row.id ? null : row.id)}
-                      className="text-left font-medium text-[#FF4000] hover:underline"
+                      className="text-left font-medium text-ink hover:underline"
                     >
                       {row.customerEmail || "(no email)"}
                     </button>

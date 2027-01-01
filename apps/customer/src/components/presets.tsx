@@ -164,7 +164,7 @@ function AiChip({ dark = false }: { dark?: boolean }) {
     <span
       title="This restaurant discloses AI-generated media"
       className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${
-        dark ? "border-[#FF4000] text-[#FF4000]" : "border-[#FF4000] bg-[#FF4000]/10 text-[#0A1045]"
+        dark ? "border-ink text-ink" : "border-ink bg-ink/10 text-[#0A1045]"
       }`}
     >
       AI
@@ -184,7 +184,7 @@ function OpenBadgeChip({ status, dark = false }: { status: HoursStatusLike | nul
           ? dark
             ? "bg-stone-700 text-stone-300"
             : "bg-stone-300 text-stone-700"
-          : "bg-[#FF4000] text-[#0A1045]"
+          : "bg-ink text-ink-contrast"
       }`}
     >
       {badge.label}
@@ -205,7 +205,7 @@ export function SpecialTodayBanner({
     <p
       data-special-today={message}
       className={`rounded-xl px-3 py-2 text-sm font-medium ${
-        dark ? "bg-stone-800 text-stone-200" : "bg-brand-soft text-[#FF4000]"
+        dark ? "bg-stone-800 text-stone-200" : "bg-brand-soft text-ink"
       }`}
     >
       {message}
@@ -254,17 +254,17 @@ function CtaCluster({ ctx, tone = "light" }: { ctx: PresetContext; tone?: "light
     "rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40";
   const styles = {
     light: {
-      primary: `${base} bg-brand text-white hover:bg-brand-dark`,
+      primary: `${base} bg-ink text-ink-contrast hover:opacity-90`,
       secondary: `${base} border border-stone-300 bg-white text-stone-700 hover:bg-stone-50`,
-      lime: `${base} bg-[#FF4000] text-[#0A1045] hover:brightness-95`,
+      lime: `${base} bg-ink text-ink-contrast hover:opacity-90`,
     },
     cream: {
-      primary: `${base} bg-brand text-white hover:bg-brand-dark`,
+      primary: `${base} bg-ink text-ink-contrast hover:opacity-90`,
       secondary: `${base} border border-[#0A1045]/25 bg-white text-[#0A1045] hover:bg-white/70`,
-      lime: `${base} bg-brand text-white hover:bg-brand-dark`,
+      lime: `${base} bg-ink text-ink-contrast hover:opacity-90`,
     },
     dark: {
-      primary: `${base} bg-[#FF4000] text-[#0A1045] hover:brightness-95`,
+      primary: `${base} bg-ink text-ink-contrast hover:opacity-90`,
       secondary: `${base} border border-white/30 bg-transparent text-white hover:bg-white/10`,
       lime: `${base} bg-white text-[#0A1045] hover:bg-stone-200`,
     },
@@ -328,7 +328,7 @@ function PromotionsSection({ ctx, dark = false }: { ctx: PresetContext; dark?: b
             <span
               key={p.code}
               className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-                dark ? "border-[#FF4000]/50 text-[#FF4000]" : "border-[#FF4000] bg-[#FF4000]/10 text-[#0A1045]"
+                dark ? "border-ink/50 text-ink" : "border-ink bg-ink/10 text-[#0A1045]"
               }`}
             >
               {p.code} — {p.label}
@@ -543,7 +543,7 @@ export function ItemDetailLightbox({
             disabled={closed}
             title={closed ? "Currently closed" : undefined}
             onClick={onAdd}
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-40"
+            className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-ink-contrast hover:opacity-90 disabled:opacity-40"
           >
             Add to cart
           </button>
@@ -613,7 +613,7 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
               {collage[0] ? (
                 <img src={collage[0]!} alt={`${r.name} cover`} className="h-72 w-full object-cover md:h-full md:min-h-[420px]" />
               ) : (
-                <div className="flex h-72 items-center justify-center bg-gradient-to-br from-[#0A1045] to-[#FF4000]/50 text-4xl font-serif text-white md:h-full">
+                <div className="flex h-72 items-center justify-center bg-gradient-to-br from-[#0A1045] to-[#0A1045]/50 text-4xl font-serif text-white md:h-full">
                   {r.name}
                 </div>
               )}
@@ -635,7 +635,7 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
             <div className="max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
                 {r.cuisines.slice(0, 3).map((c) => (
-                  <span key={c} className="rounded-full bg-[#FF4000] px-2.5 py-0.5 text-xs font-bold text-[#0A1045]">
+                  <span key={c} className="rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-ink-contrast">
                     {c}
                   </span>
                 ))}
@@ -652,7 +652,7 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
                   <a
                     key={c}
                     href={cuisineHref(c)}
-                    className="rounded-full border border-stone-300 px-3 py-1 text-xs font-medium text-stone-600 hover:border-[#FF4000] hover:bg-[#FF4000]/10"
+                    className="rounded-full border border-stone-300 px-3 py-1 text-xs font-medium text-stone-600 hover:border-ink hover:bg-ink/10"
                   >
                     {c} →
                   </a>
@@ -663,7 +663,7 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
               <ReportButton onClick={ctx.reportProfile} label="Report profile" />
             </div>
           </div>
-          <div className="mt-4 border-b-2 border-[#FF4000] pb-4">
+          <div className="mt-4 border-b-2 border-ink pb-4">
             <CtaCluster ctx={ctx} />
           </div>
         </Section>
@@ -673,9 +673,9 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
 
       {/* Editorial collection label strip — "Local Favourites" style tagline */}
       <div className="my-6 rounded-2xl bg-brand-soft px-6 py-5 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FF4000]">NUMO collection</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-ink">NUMO collection</p>
         <p className="mt-1 font-serif text-2xl italic text-stone-800">A local favourite worth the trip</p>
-        <Link to="/discover/$collection" params={{ collection: "local_favourites" }} className="mt-2 inline-block text-sm font-medium text-[#FF4000] underline underline-offset-4">
+        <Link to="/discover/$collection" params={{ collection: "local_favourites" }} className="mt-2 inline-block text-sm font-medium text-ink underline underline-offset-4">
           See more Local Favourites →
         </Link>
       </div>
@@ -686,19 +686,19 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
           renderItem={(item) => (
             <div key={item.id} className="flex items-start justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-3">
               <div className="min-w-0">
-                <button type="button" onClick={() => ctx.openItem(item)} className="font-serif text-base font-semibold text-stone-800 hover:text-[#FF4000]">
+                <button type="button" onClick={() => ctx.openItem(item)} className="font-serif text-base font-semibold text-stone-800 hover:text-ink">
                   {item.name}
                 </button>
                 <p className="mt-0.5 text-sm text-stone-500">{item.description}</p>
                 <AllergenChipsPreset item={item} />
               </div>
-              <div className="flex shrink-0 items-center gap-3">
+              <div className="menu-actions flex shrink-0 items-center gap-3">
                 <Money cents={item.priceCents} className="font-mono text-stone-800" />
                 <button
                   type="button"
                   disabled={ctx.closed}
                   onClick={() => ctx.addItem(item)}
-                  className="rounded-lg bg-[#FF4000] px-3 py-1.5 text-sm font-semibold text-[#0A1045] hover:brightness-95 disabled:opacity-40"
+                  className="rounded-lg bg-ink px-3 py-1.5 text-sm font-semibold text-ink-contrast hover:opacity-90 disabled:opacity-40"
                 >
                   Add
                 </button>
@@ -729,18 +729,18 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
                         ) : null}
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-[#FF4000]">
+                            <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-ink">
                               {item.name}
                             </button>
                             {item.isFeatured ? (
-                              <span className="rounded-full bg-[#FF4000] px-2 py-0.5 text-[11px] font-bold text-[#0A1045]">Featured</span>
+                              <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-ink-contrast">Featured</span>
                             ) : null}
                           </div>
                           {item.description ? <p className="mt-0.5 text-sm text-stone-500">{item.description}</p> : null}
                           <AllergenChipsPreset item={item} />
                         </div>
                       </div>
-                      <div className="flex shrink-0 items-center gap-3">
+                      <div className="menu-actions flex shrink-0 items-center gap-3">
                         <Money cents={item.priceCents} className="text-stone-800" />
                         <HeartButton
                           favourited={ctx.favouritedItemIds.has(item.id)}
@@ -752,7 +752,7 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
                           disabled={ctx.closed}
                           title={ctx.closed ? "Currently closed" : undefined}
                           onClick={() => ctx.addItem(item)}
-                          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-40"
+                          className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-ink-contrast hover:opacity-90 disabled:opacity-40"
                         >
                           Add
                         </button>
@@ -850,7 +850,7 @@ export function MenuFirstPreset({ ctx, orderPanel }: { ctx: PresetContext; order
             <figure className="preset-menufirst-quote relative z-10 mx-auto -mt-16 max-w-xl rounded-2xl border border-[#0A1045]/10 bg-white p-5 shadow-lg">
               <blockquote className="font-serif text-lg italic leading-snug text-stone-800">“{quote.text}”</blockquote>
               <figcaption className="mt-3 flex items-center gap-2">
-                <AvatarInitials name={r.name} className="h-8 w-8 bg-[#FF4000] text-[#0A1045]" />
+                <AvatarInitials name={r.name} className="h-8 w-8 bg-ink text-ink-contrast" />
                 <span className="text-sm font-medium text-amber-600">★ {r.averageRating.toFixed(1)}</span>
                 <span className="text-xs text-stone-500">({r.reviewCount} reviews)</span>
                 <span className="ml-auto text-[11px] font-semibold uppercase tracking-wide text-stone-400">{quote.attribution}</span>
@@ -900,19 +900,19 @@ export function MenuFirstPreset({ ctx, orderPanel }: { ctx: PresetContext; order
             renderItem={(item) => (
               <div key={item.id} className="flex items-center justify-between gap-4 rounded-xl border border-[#0A1045]/10 bg-white p-3">
                 <div className="min-w-0">
-                  <button type="button" onClick={() => ctx.openItem(item)} className="font-serif font-semibold text-stone-800 hover:text-[#FF4000]">
+                  <button type="button" onClick={() => ctx.openItem(item)} className="font-serif font-semibold text-stone-800 hover:text-ink">
                     {item.name}
                   </button>
                   <p className="text-sm text-stone-500">{item.description}</p>
                   <AllergenChipsPreset item={item} />
                 </div>
-                <div className="flex shrink-0 items-center gap-3">
+                <div className="menu-actions flex shrink-0 items-center gap-3">
                   <Money cents={item.priceCents} />
                   <button
                     type="button"
                     disabled={ctx.closed}
                     onClick={() => ctx.addItem(item)}
-                    className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-40"
+                    className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-ink-contrast hover:opacity-90 disabled:opacity-40"
                   >
                     Add
                   </button>
@@ -972,14 +972,14 @@ function MenuFirstCategory({ group, ctx }: { group: MenuCategoryGroup; ctx: Pres
                 </button>
               ) : null}
               <div className="min-w-0">
-                <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-[#FF4000]">
+                <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-ink">
                   {item.name}
                 </button>
                 {item.description ? <p className="text-sm text-stone-500">{item.description}</p> : null}
                 <AllergenChipsPreset item={item} />
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-3">
+            <div className="menu-actions flex shrink-0 items-center gap-3">
               <Money cents={item.priceCents} />
               <HeartButton
                 favourited={ctx.favouritedItemIds.has(item.id)}
@@ -991,7 +991,7 @@ function MenuFirstCategory({ group, ctx }: { group: MenuCategoryGroup; ctx: Pres
                 disabled={ctx.closed}
                 title={ctx.closed ? "Currently closed" : undefined}
                 onClick={() => ctx.addItem(item)}
-                className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-40"
+                className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-ink-contrast hover:opacity-90 disabled:opacity-40"
               >
                 Add
               </button>
@@ -1049,7 +1049,7 @@ export function GalleryPreset({ ctx, orderPanel }: { ctx: PresetContext; orderPa
               {r.logoUrl ? (
                 <img src={r.logoUrl} alt={`${r.name} logo`} className="h-16 w-16 rounded-2xl border border-stone-200 bg-white object-cover" />
               ) : (
-                <AvatarInitials name={r.name} className="h-16 w-16 bg-brand text-lg text-white" />
+                <AvatarInitials name={r.name} className="h-16 w-16 bg-ink text-lg text-ink-contrast" />
               )}
               <div>
                 <h1 className="text-3xl font-bold text-stone-900">{r.name}</h1>
@@ -1092,20 +1092,20 @@ export function GalleryPreset({ ctx, orderPanel }: { ctx: PresetContext; orderPa
                     </button>
                   ) : null}
                   <div className="min-w-0">
-                    <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-[#FF4000]">
+                    <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-ink">
                       {item.name}
                     </button>
                     <p className="truncate text-sm text-stone-500">{item.description}</p>
                     <AllergenChipsPreset item={item} />
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-3">
+                <div className="menu-actions flex shrink-0 items-center gap-3">
                   <Money cents={item.priceCents} />
                   <button
                     type="button"
                     disabled={ctx.closed}
                     onClick={() => ctx.addItem(item)}
-                    className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-40"
+                    className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-ink-contrast hover:opacity-90 disabled:opacity-40"
                   >
                     Add
                   </button>
@@ -1133,7 +1133,7 @@ export function GalleryPreset({ ctx, orderPanel }: { ctx: PresetContext; orderPa
                           </button>
                         ) : null}
                         <div className="min-w-0">
-                          <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-[#FF4000]">
+                          <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-medium text-stone-800 hover:text-ink">
                             {item.name}
                           </button>
                           {item.description ? <p className="truncate text-sm text-stone-500">{item.description}</p> : null}
@@ -1152,7 +1152,7 @@ export function GalleryPreset({ ctx, orderPanel }: { ctx: PresetContext; orderPa
                           disabled={ctx.closed}
                           title={ctx.closed ? "Currently closed" : undefined}
                           onClick={() => ctx.addItem(item)}
-                          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-40"
+                          className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-ink-contrast hover:opacity-90 disabled:opacity-40"
                         >
                           Add
                         </button>
@@ -1210,7 +1210,7 @@ export function ContemporaryPreset({ ctx, orderPanel }: { ctx: PresetContext; or
               <div className="flex flex-wrap items-center gap-2">
                 <OpenBadgeChip status={ctx.hoursStatus} dark={true} />
                 {ctx.aiBadge ? <AiChip dark={true} /> : null}
-                {r.city ? <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#FF4000]">{r.city}</span> : null}
+                {r.city ? <span className="text-xs font-semibold uppercase tracking-[0.25em] text-ink">{r.city}</span> : null}
               </div>
               <h1 className="mt-3 max-w-3xl font-serif text-5xl font-black leading-tight text-white sm:text-6xl">{r.name}</h1>
               <p className="mt-2 max-w-xl font-serif text-xl italic text-stone-200">{brandStatement}</p>
@@ -1258,19 +1258,19 @@ export function ContemporaryPreset({ ctx, orderPanel }: { ctx: PresetContext; or
             renderItem={(item) => (
               <div key={item.id} className="flex items-center justify-between gap-4 rounded-2xl bg-[#0A1045] p-4">
                 <div className="min-w-0">
-                  <button type="button" onClick={() => ctx.openItem(item)} className="font-serif text-lg font-bold text-white hover:text-[#FF4000]">
+                  <button type="button" onClick={() => ctx.openItem(item)} className="font-serif text-lg font-bold text-white hover:text-ink">
                     {item.name}
                   </button>
                   <p className="text-sm text-stone-400">{item.description}</p>
                   <AllergenChipsPreset item={item} dark={true} />
                 </div>
-                <div className="flex shrink-0 items-center gap-3">
+                <div className="menu-actions flex shrink-0 items-center gap-3">
                   <Money cents={item.priceCents} className="text-white" />
                   <button
                     type="button"
                     disabled={ctx.closed}
                     onClick={() => ctx.addItem(item)}
-                    className="rounded-lg bg-[#FF4000] px-4 py-2 text-sm font-bold text-[#0A1045] hover:brightness-95 disabled:opacity-40"
+                    className="rounded-lg bg-ink px-4 py-2 text-sm font-bold text-ink-contrast hover:opacity-90 disabled:opacity-40"
                   >
                     Add
                   </button>
@@ -1287,12 +1287,12 @@ export function ContemporaryPreset({ ctx, orderPanel }: { ctx: PresetContext; or
             {ctx.groups.length === 0 ? <p className="mt-2 text-sm text-stone-500">The menu is not published yet.</p> : null}
             {ctx.groups.map((group) => (
               <div key={group.id} className="mt-5">
-                <h3 className="text-xs font-bold uppercase tracking-[0.25em] text-[#FF4000]">{group.name}</h3>
+                <h3 className="text-xs font-bold uppercase tracking-[0.25em] text-ink">{group.name}</h3>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   {group.items.map((item) => (
                     <div key={item.id} className="flex flex-col gap-2 rounded-2xl bg-[#0A1045] p-4">
                       <div className="flex items-start justify-between gap-3">
-                        <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-serif text-lg font-bold text-white hover:text-[#FF4000]">
+                        <button type="button" onClick={() => ctx.openItem(item)} className="text-left font-serif text-lg font-bold text-white hover:text-ink">
                           {item.name}
                         </button>
                         <Money cents={item.priceCents} className="text-white" />

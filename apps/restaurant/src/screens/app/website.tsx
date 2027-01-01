@@ -519,7 +519,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
               className={
                 "rounded-xl border-2 p-3 text-left transition " +
                 (draft.layoutPreset === preset
-                  ? "border-[#FF4000] bg-emerald-50 dark:bg-stone-800"
+                  ? "border-ink bg-emerald-50 dark:bg-stone-800"
                   : "border-stone-200 hover:border-stone-400 dark:border-stone-700")
               }
             >
@@ -1000,7 +1000,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
                 className={
                   "rounded-full px-3 py-1 text-xs font-medium " +
                   (previewMode === mode
-                    ? "bg-brand text-white"
+                    ? "bg-ink text-ink-contrast"
                     : "border border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-300")
                 }
               >

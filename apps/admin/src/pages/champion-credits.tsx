@@ -59,8 +59,8 @@ export function ChampionCreditsPage() {
             onClick={() => setEntryType(tab.value)}
             className={`rounded-full px-3 py-1.5 text-sm transition ${
               entryType === tab.value
-                ? "bg-brand text-white"
-                : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
+                ? "bg-ink text-ink-contrast"
+                : "border border-stone-300 bg-white text-stone-700 hover:border-ink"
             }`}
           >
             {tab.label}

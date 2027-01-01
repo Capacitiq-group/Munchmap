@@ -16,13 +16,13 @@ export function AuthShell({
   footer?: ReactNode;
 }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-stone-100 p-4 dark:bg-stone-950">
+    <main className="flex min-h-screen items-center justify-center bg-brand-dark px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-6 text-center">
-          <Link to="/" className="text-2xl font-bold tracking-tight text-[#FF4000] dark:text-emerald-300">
+          <Link to="/" className="font-display text-5xl tracking-wide text-white">
             NUMO
           </Link>
-          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">Restaurant portal</p>
+          <p className="mt-1 text-sm text-white/70">Restaurant portal</p>
         </div>
         <Card className="dark:border-stone-800 dark:bg-stone-900">
           <h1 className="text-lg font-semibold text-stone-900 dark:text-stone-100">{title}</h1>
@@ -31,7 +31,7 @@ export function AuthShell({
           ) : null}
           <div className="mt-5">{children}</div>
         </Card>
-        {footer ? <div className="mt-4 text-center text-sm text-stone-500 dark:text-stone-400">{footer}</div> : null}
+        {footer ? <div className="mt-4 text-center text-sm text-white/80">{footer}</div> : null}
       </div>
     </main>
   );

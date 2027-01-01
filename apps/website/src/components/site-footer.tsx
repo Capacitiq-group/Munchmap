@@ -15,23 +15,23 @@ export function SiteFooter() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-white/60">Explore</p>
           <ul className="mt-2 space-y-1 text-sm text-white/80">
-            <li><Link to="/for-restaurants" className="hover:text-[#FF4000] hover:underline">For restaurants</Link></li>
-            <li><Link to="/pricing" className="hover:text-[#FF4000] hover:underline">Pricing</Link></li>
-            <li><Link to="/how-it-works" className="hover:text-[#FF4000] hover:underline">How it works</Link></li>
-            <li><Link to="/waitlist" className="hover:text-[#FF4000] hover:underline">Join the waitlist</Link></li>
-            <li><Link to="/contact" className="hover:text-[#FF4000] hover:underline">Contact</Link></li>
+            <li><Link to="/for-restaurants" className="hover:text-ink hover:underline">For restaurants</Link></li>
+            <li><Link to="/pricing" className="hover:text-ink hover:underline">Pricing</Link></li>
+            <li><Link to="/how-it-works" className="hover:text-ink hover:underline">How it works</Link></li>
+            <li><Link to="/waitlist" className="hover:text-ink hover:underline">Join the waitlist</Link></li>
+            <li><Link to="/contact" className="hover:text-ink hover:underline">Contact</Link></li>
           </ul>
         </div>
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-white/60">Legal &amp; contact</p>
           <ul className="mt-2 space-y-1 text-sm text-white/80">
-            <li><Link to="/legal/terms" className="hover:text-[#FF4000] hover:underline">Terms</Link></li>
-            <li><Link to="/legal/privacy" className="hover:text-[#FF4000] hover:underline">Privacy</Link></li>
-            <li><Link to="/legal/paia" className="hover:text-[#FF4000] hover:underline">PAIA</Link></li>
-            <li><Link to="/legal/refund" className="hover:text-[#FF4000] hover:underline">Refund policy</Link></li>
-            <li><a href={`mailto:${contactEmail()}`} className="hover:text-[#FF4000] hover:underline">{contactEmail()}</a></li>
-            <li><a href={`mailto:${supportEmail()}`} className="hover:text-[#FF4000] hover:underline">{supportEmail()}</a></li>
-            <li><a href={`mailto:${privacyEmail()}`} className="hover:text-[#FF4000] hover:underline">{privacyEmail()}</a></li>
+            <li><Link to="/legal/terms" className="hover:text-ink hover:underline">Terms</Link></li>
+            <li><Link to="/legal/privacy" className="hover:text-ink hover:underline">Privacy</Link></li>
+            <li><Link to="/legal/paia" className="hover:text-ink hover:underline">PAIA</Link></li>
+            <li><Link to="/legal/refund" className="hover:text-ink hover:underline">Refund policy</Link></li>
+            <li><a href={`mailto:${contactEmail()}`} className="hover:text-ink hover:underline">{contactEmail()}</a></li>
+            <li><a href={`mailto:${supportEmail()}`} className="hover:text-ink hover:underline">{supportEmail()}</a></li>
+            <li><a href={`mailto:${privacyEmail()}`} className="hover:text-ink hover:underline">{privacyEmail()}</a></li>
           </ul>
         </div>
       </div>

@@ -3,3 +3,22 @@
 /* Shared NUMO colour system (navy + coquelicot + off-white, Montserrat /
    Bebas Neue). One source for all four apps: packages/ui/src/theme.css. */
 @import "../../../packages/ui/src/theme.css";
+
+/* Form controls written directly in pages: comfortable targets, and 16px on
+   phones so iOS does not zoom when a field is focused. */
+@layer base {
+  input:not([type="checkbox"], [type="radio"]), select, textarea { min-height: 2.75rem; }
+  @media (max-width: 639px) { input, select, textarea { font-size: 1rem; } }
+}
+
+/* Restaurant menu presets: comfortable tap targets. */
+[data-preset] button { min-height: 2.75rem; min-width: 2.75rem; }
+
+/* Menu items: a card each, with price and Add on their own line. */
+[data-preset] div:has(> .menu-actions) {
+  display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 1rem;
+  margin-block: 0.75rem; padding: 1.25rem; border-radius: 1.25rem;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+[data-preset] .menu-actions { justify-content: space-between; }
+[data-preset] .menu-actions button { min-width: 6rem; border-radius: 999px; }

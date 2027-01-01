@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button, Card, Input, StatusBadge } from "@numo/ui";
-import { RestaurantCard } from "../components/restaurant-card";
+import { PhotoCard } from "../components/photo-card";
 import { homeDataFn, type HomeData, type HomeActiveOrder } from "../server/home-data";
 import { StatusTimeline } from "../components/status-timeline";
 import { useCustomerAuth, currentCustomerToken } from "../lib/auth";
@@ -40,15 +40,15 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
   }, [user?.id]);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       {/* CONDITIONAL TOP BLOCK: active order card OR order-again + discovery
           strip — never both (the server resolves exactly one). */}
       {data.activeOrder ? (
         <ActiveOrderCard order={data.activeOrder} />
       ) : (
-        <section className="rounded-2xl bg-brand px-6 py-12 text-center text-white shadow">
+        <section className="rounded-3xl bg-brand-dark px-5 py-10 text-white sm:px-10 sm:py-14 lg:px-16 lg:py-20">
           {data.lastCompletedOrder ? (
-            <div className="mx-auto mb-8 max-w-2xl rounded-xl bg-white/10 p-4 text-left">
+            <div className="mb-10 max-w-2xl rounded-2xl bg-white/10 p-5">
               <p className="text-xs font-semibold uppercase tracking-wide text-white/70">Order again</p>
               <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -59,7 +59,7 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
                   <Link
                     to="/restaurant/$slug"
                     params={{ slug: data.lastCompletedOrder.restaurantSlug }}
-                    className="rounded-lg bg-[#FF4000] px-4 py-2 text-sm font-semibold text-[#0A1045] hover:brightness-95"
+                    className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-ink-contrast hover:opacity-90"
                   >
                     Order again
                   </Link>
@@ -77,25 +77,24 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
             </div>
           ) : null}
 
-          <h1 className="text-3xl font-bold sm:text-4xl">Order from local kitchens near you</h1>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-white/80">
-            Browse South Africa's food taxonomy, build a cart, and check out — fees and totals are
-            computed server-side at checkout.
+          <h1 className="max-w-3xl text-[clamp(2.75rem,8vw,5.5rem)] leading-[0.95]">Order from local kitchens near you</h1>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-white/80">
+            Find food you love from South African kitchens. You’ll see every fee before you pay.
           </p>
-          <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex max-w-3xl flex-col gap-2 rounded-2xl bg-white p-2 md:flex-row">
             <Input
               aria-label="City"
-              placeholder="City (e.g. Cape Town — leave empty to browse all)"
+              placeholder="City, e.g. Cape Town"
               value={city}
               onChange={(e) => setCity(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && search()}
-              className="border-0 bg-white text-stone-800"
+              className="border-transparent md:flex-1"
             />
             <select
               aria-label="Cuisine"
               value={cuisine}
               onChange={(e) => setCuisine(e.target.value)}
-              className="w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-stone-800 outline-none sm:w-52"
+              className="min-h-12 w-full rounded-xl bg-stone-100 px-4 text-base text-stone-800 md:w-52 md:text-sm"
             >
               <option value="">Any cuisine</option>
               {data.cuisines.map((c) => (
@@ -104,26 +103,26 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
                 </option>
               ))}
             </select>
-            <Button onClick={search} className="sm:w-32">
+            <Button onClick={search} className="min-h-12 md:w-36">
               Search
             </Button>
           </div>
 
           {/* Discovery strip: curated collections */}
-          <div className="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-2">
+          <div className="mt-8 flex flex-wrap gap-2">
             {data.collections.map((c) => (
               <Link
                 key={c.id}
                 to="/discover/$collection"
                 params={{ collection: c.id }}
-                className="rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-white/20"
+                className="rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/20"
               >
                 {c.title}
               </Link>
             ))}
           </div>
           {!user && !data.lastCompletedOrder ? (
-            <p className="mt-6 text-xs text-white/60">
+            <p className="mt-6 text-sm text-white/70">
               Sign in to track active orders and earn Numo Credits.
             </p>
           ) : null}
@@ -131,26 +130,26 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
       )}
 
       {/* Search + taxonomy grid */}
-      <section className="mt-10">
-        <h2 className="mb-4 text-xl font-semibold text-stone-800">What are you eating today?</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <section className="mt-16 sm:mt-24">
+        <h2 className="mb-6 text-3xl text-stone-800 sm:text-4xl">What are you eating today?</h2>
+        <div className="grid grid-cols-1 gap-x-8 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {data.cuisines.map((c) => (
             <Link
               key={c.slug}
               to="/discover"
               search={{ cuisineSlug: c.slug }}
-              className="group rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition hover:border-[#FF4000] hover:shadow"
+              className="group border-t border-stone-300 py-5 transition-colors hover:border-ink"
             >
-              <span className="block font-semibold text-stone-800 group-hover:text-[#FF4000]">{c.name}</span>
-              <span className="mt-0.5 block text-xs text-stone-500">{c.blurb}</span>
+              <span className="block font-display text-2xl tracking-wide text-stone-800">{c.name}</span>
+              <span className="mt-1 block text-sm leading-relaxed text-stone-500">{c.blurb}</span>
             </Link>
           ))}
         </div>
       </section>
 
       {/* Deals worth grabbing */}
-      <section className="mt-10">
-        <h2 className="mb-4 text-xl font-semibold text-stone-800">Deals worth grabbing</h2>
+      <section className="mt-16 sm:mt-24">
+        <h2 className="mb-6 text-3xl text-stone-800 sm:text-4xl">Deals worth grabbing</h2>
         {data.deals.length === 0 ? (
           <Card>
             <p className="text-sm text-stone-500">No active deals right now — check back soon.</p>
@@ -160,14 +159,14 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
             {data.deals.slice(0, 10).map((deal) => (
               <div
                 key={`${deal.kind}-${deal.code}`}
-                className="min-w-56 shrink-0 rounded-xl border border-[#FF4000]/60 bg-white p-4 shadow-sm"
+                className="min-w-56 shrink-0 rounded-xl border border-ink/60 bg-white p-4 shadow-sm"
               >
-                <span className="rounded-full bg-[#FF4000]/30 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#0A1045]">
+                <span className="rounded-full bg-ink/30 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#0A1045]">
                   {deal.kind === "promotion" ? "Restaurant promo" : "Voucher"}
                 </span>
                 <p className="mt-2 font-semibold text-stone-800">{deal.label}</p>
                 {deal.kind === "promotion" && deal.restaurantSlug ? (
-                  <Link to="/restaurant/$slug" params={{ slug: deal.restaurantSlug }} className="text-sm text-[#FF4000] hover:underline">
+                  <Link to="/restaurant/$slug" params={{ slug: deal.restaurantSlug }} className="text-sm text-ink hover:underline">
                     {deal.restaurantName}
                   </Link>
                 ) : (
@@ -184,18 +183,18 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
       </section>
 
       {/* Popular near you */}
-      <section className="mt-10">
-        <h2 className="mb-4 text-xl font-semibold text-stone-800">Popular near you</h2>
+      <section className="mt-16 sm:mt-24">
+        <h2 className="mb-6 text-3xl text-stone-800 sm:text-4xl">Popular near you</h2>
         {data.popular.length === 0 ? (
           <Card>
             <p className="text-sm text-stone-500">
-              No restaurants are live yet. Check back soon — or run the PocketBase seed script.
+              No restaurants are live yet. Check back soon.
             </p>
           </Card>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {data.popular.map((r) => (
-              <RestaurantCard key={r.id} restaurant={r} />
+              <PhotoCard key={r.id} restaurant={r} />
             ))}
           </div>
         )}
@@ -208,13 +207,13 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
 function ActiveOrderCard({ order }: { order: HomeActiveOrder }) {
   const isCollection = order.deliveryMode === "collection";
   return (
-    <section className="rounded-2xl border-2 border-[#FF4000] bg-white px-6 py-6 shadow">
+    <section className="rounded-2xl border-2 border-ink bg-white px-6 py-6 shadow">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">Your active order</p>
           <h1 className="mt-0.5 text-2xl font-bold text-stone-800">
             {order.restaurantName}
-            <span className="ml-2 font-mono text-base font-semibold text-[#FF4000]">{order.orderReference}</span>
+            <span className="ml-2 font-mono text-base font-semibold text-ink">{order.orderReference}</span>
           </h1>
           <p className="mt-1 text-sm text-stone-500">
             {isCollection ? "Collection" : "Delivery"}
@@ -223,7 +222,7 @@ function ActiveOrderCard({ order }: { order: HomeActiveOrder }) {
         </div>
         <div className="flex flex-col items-end gap-2">
           <StatusBadge status={order.status} />
-          <Link to="/order-status" className="text-sm font-medium text-[#FF4000] hover:underline">
+          <Link to="/order-status" className="text-sm font-medium text-ink hover:underline">
             Track order
           </Link>
         </div>

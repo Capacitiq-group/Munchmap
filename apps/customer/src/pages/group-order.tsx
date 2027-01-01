@@ -108,7 +108,7 @@ export function GroupOrderPage({ orderId }: { orderId: string }) {
 
   if (!state) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="page page-narrow">
         <Card>
           <p className="text-sm text-stone-500">Loading group order…</p>
         </Card>
@@ -117,7 +117,7 @@ export function GroupOrderPage({ orderId }: { orderId: string }) {
   }
   if (!state.ok) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="page page-narrow">
         <Card>
           <h1 className="font-semibold text-stone-800">Group order unavailable</h1>
           <p className="mt-1 text-sm text-stone-500">{state.message ?? state.code}</p>
@@ -132,10 +132,10 @@ export function GroupOrderPage({ orderId }: { orderId: string }) {
   const categories = [...new Set(state.menu.map((m) => m.categoryName))];
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
-      <header className="rounded-2xl bg-brand px-6 py-6 text-white">
+    <main className="page">
+      <header className="rounded-3xl bg-brand-dark px-6 py-10 text-white sm:px-10">
         <p className="text-xs font-semibold uppercase tracking-wide text-white/70">Group order</p>
-        <h1 className="text-2xl font-bold">{state.restaurant.name}</h1>
+        <h1 className="page-title">{state.restaurant.name}</h1>
         <p className="mt-1 text-sm text-white/75">
           Share this link — everyone adds their own items and pays their share.
         </p>
@@ -175,18 +175,18 @@ export function GroupOrderPage({ orderId }: { orderId: string }) {
 
         <aside className="flex flex-col gap-4">
           <Card>
-            <h2 className="text-lg font-semibold text-stone-800">Participants</h2>
+            <h2 className="section-title text-stone-800">Participants</h2>
             <div className="mt-3 flex flex-col gap-3">
               {state.participants.map((p) => (
                 <div
                   key={p.participantId}
                   className={`rounded-lg border p-3 text-sm ${
-                    myParticipant?.participantId === p.participantId ? "border-[#FF4000] bg-[#FF4000]/10" : "border-stone-200"
+                    myParticipant?.participantId === p.participantId ? "border-ink bg-ink/10" : "border-stone-200"
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-stone-800">{p.displayName}</span>
-                    <Money cents={p.runningTotalCents} className="font-semibold text-[#FF4000]" />
+                    <Money cents={p.runningTotalCents} className="font-semibold text-ink" />
                   </div>
                   <p className="mt-1 text-xs text-stone-500">
                     {p.items.map((i) => `${i.quantity} × ${i.name}`).join(", ") || "Nothing yet"}
@@ -195,14 +195,14 @@ export function GroupOrderPage({ orderId }: { orderId: string }) {
               ))}
             </div>
             {myParticipant ? (
-              <p className="mt-3 rounded-lg bg-brand-soft px-3 py-2 text-sm text-[#FF4000]">
+              <p className="mt-3 rounded-lg bg-brand-soft px-3 py-2 text-sm text-ink">
                 Your running total: <Money cents={myParticipant.runningTotalCents} className="font-bold" />
               </p>
             ) : null}
           </Card>
 
           <Card>
-            <h2 className="text-lg font-semibold text-stone-800">Submit the order</h2>
+            <h2 className="section-title text-stone-800">Submit the order</h2>
             <div className="mt-3 flex rounded-lg border border-stone-300 p-1 text-sm">
               {(["collection", "delivery"] as const).map((mode) => (
                 <button
@@ -210,7 +210,7 @@ export function GroupOrderPage({ orderId }: { orderId: string }) {
                   type="button"
                   onClick={() => setFulfillment(mode)}
                   className={`flex-1 rounded-md px-3 py-1.5 capitalize ${
-                    fulfillment === mode ? "bg-brand text-white" : "text-stone-600 hover:bg-stone-100"
+                    fulfillment === mode ? "bg-ink text-ink-contrast" : "text-stone-600 hover:bg-stone-100"
                   }`}
                 >
                   {mode}

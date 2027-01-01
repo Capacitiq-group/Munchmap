@@ -60,7 +60,7 @@ export function SignInPrompt({ title = "Staff sign-in required" }: { title?: str
         </p>
         <Link
           to={loginPathFor(location.pathname)}
-          className="mt-4 inline-block text-sm font-medium text-[#FF4000] hover:underline"
+          className="mt-4 inline-block text-sm font-medium text-ink hover:underline"
         >
           Go to sign-in
         </Link>

@@ -69,8 +69,8 @@ export function DiscoverPage({ data }: { data: DiscoverLoaderData }) {
   const minRating = current.minRating ?? 0;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Discover</h1>
+    <main className="page">
+      <h1 className="page-title text-stone-800">Discover</h1>
       <p className="mt-1 text-sm text-stone-500">
         Editorial picks across South Africa — filter by area, cuisine, price and fulfilment.
       </p>
@@ -181,7 +181,7 @@ export function DiscoverPage({ data }: { data: DiscoverLoaderData }) {
       {loading ? (
         <div className="mt-3"><SkeletonGrid /></div>
       ) : (
-        <section className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="mt-3 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {result.restaurants.map((r) => (
             <PhotoCard key={r.id} restaurant={r} />
           ))}

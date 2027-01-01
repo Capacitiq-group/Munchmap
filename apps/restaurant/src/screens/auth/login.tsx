@@ -102,7 +102,7 @@ export function LoginScreen({ returnTo }: { returnTo?: string }) {
       footer={
         <p>
           New to NUMO?{" "}
-          <a href="/auth/register" className="font-medium text-[#FF4000] dark:text-emerald-300">
+          <a href="/auth/register" className="font-medium text-ink dark:text-white">
             Register your restaurant
           </a>
         </p>

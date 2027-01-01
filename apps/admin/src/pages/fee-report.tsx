@@ -135,7 +135,7 @@ export function FeeReportPage() {
           <button
             type="submit"
             disabled={busy}
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-50"
+            className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-ink-contrast hover:opacity-90 disabled:opacity-50"
           >
             {busy ? "Running…" : "Run report"}
           </button>

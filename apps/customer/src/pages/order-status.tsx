@@ -147,16 +147,16 @@ export function OrderStatusPage() {
   const history = orders.filter((o) => !ACTIVE_ORDER_STATUSES.includes(o.status));
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
+    <main className="page page-narrow">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-stone-800">My orders</h1>
+        <h1 className="page-title text-stone-800">My orders</h1>
         <span className="text-xs text-stone-400">
-          {loading ? "Refreshing…" : `Polling every ${POLL_MS / 1000}s`}
+          {loading ? "Refreshing…" : "Updates automatically"}
         </span>
       </div>
       {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
 
-      <h2 className="mt-6 text-lg font-semibold text-stone-700">Active</h2>
+      <h2 className="mt-6 section-title text-stone-700">Active</h2>
       <div className="mt-3 flex flex-col gap-4">
         {active.length === 0 ? (
           loading && orders.length === 0 ? (
@@ -181,7 +181,7 @@ export function OrderStatusPage() {
         ))}
       </div>
 
-      <h2 className="mt-8 text-lg font-semibold text-stone-700">History</h2>
+      <h2 className="mt-12 mb-3 section-title text-stone-700">History</h2>
       <div className="mt-3 flex flex-col gap-4">
         {history.length === 0 ? (
           loading && orders.length === 0 ? (
@@ -231,7 +231,7 @@ function OrderCard({
     <Card className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="font-mono font-semibold text-[#FF4000]">{order.orderReference}</div>
+          <div className="font-mono font-semibold text-ink">{order.orderReference}</div>
           <div className="text-sm text-stone-600">
             {order.restaurantName} · {order.isCollection ? "Collection" : "Delivery"}
             {order.submittedAt ? ` · ${new Date(order.submittedAt).toLocaleString()}` : ""}
@@ -241,7 +241,7 @@ function OrderCard({
       </div>
 
       {order.isCollection && order.collectionReference ? (
-        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-[#FF4000]">
+        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-ink">
           Collection reference: <span className="font-mono font-bold">{order.collectionReference}</span>
         </p>
       ) : null}
@@ -249,7 +249,9 @@ function OrderCard({
       <StatusTimeline status={order.status} deliveryMode={order.deliveryMode} />
 
       {/* Fee breakdown straight from the order record's *_cents fields. */}
-      <div className="border-t border-stone-200 pt-2">
+      <details className="border-t border-stone-200">
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-ink">Price breakdown</summary>
+        <div className="pb-2">
         <FeeLine label="Food subtotal" cents={order.foodSubtotalPreDiscountCents} />
         {order.discountTotalCents > 0 ? (
           <FeeLine label="Discount" cents={-order.discountTotalCents} />
@@ -269,11 +271,12 @@ function OrderCard({
               <FeeLine label="Numo Credits applied" cents={-order.creditsAppliedCents} />
             )
             : null}
-        <div className="mt-1 flex items-center justify-between border-t border-stone-200 pt-2 font-semibold">
+        <div className="mt-1 flex items-center justify-between pb-2 font-semibold">
           <span className="text-stone-800">Total</span>
-          <Money cents={order.orderTotalCents} className="text-[#FF4000]" />
+          <Money cents={order.orderTotalCents} className="text-ink" />
         </div>
       </div>
+      </details>
 
       {expanded && receipt?.ok ? (
         <div className="rounded-lg bg-stone-50 p-3">
@@ -406,7 +409,7 @@ function ReviewBox({ orderId }: { orderId: string }) {
         type="button"
         onClick={() => void submit()}
         disabled={submitting}
-        className="mt-2 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-50"
+        className="mt-2 rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-ink-contrast hover:opacity-90 disabled:opacity-50"
       >
         {submitting ? "Sending…" : "Submit review"}
       </button>
@@ -554,7 +557,7 @@ function ReviewEditBox({ review }: { review: OwnReviewRow }) {
           type="button"
           onClick={() => void save()}
           disabled={saving}
-          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-50"
+          className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-ink-contrast hover:opacity-90 disabled:opacity-50"
         >
           {saving ? "Saving…" : "Save changes"}
         </button>

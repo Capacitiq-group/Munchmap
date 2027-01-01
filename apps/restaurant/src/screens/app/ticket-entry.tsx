@@ -116,7 +116,7 @@ export function TicketEntryForm({
     return (
       <Card className="mt-6 dark:border-stone-800 dark:bg-stone-900">
         <div className="flex flex-col items-center gap-2 py-8 text-center">
-          <div aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-2xl text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+          <div aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-2xl text-emerald-700 dark:bg-emerald-900/40 dark:text-white">
             ✓
           </div>
           <p className="text-sm text-stone-500 dark:text-stone-400">Ticket sent to the kitchen</p>
@@ -148,7 +148,7 @@ export function TicketEntryForm({
                     key={item.id}
                     type="button"
                     onClick={() => addItem(item.id)}
-                    className="rounded-lg border border-stone-200 px-3 py-2 text-left transition hover:border-[#FF4000] hover:bg-emerald-50 dark:border-stone-700 dark:hover:border-emerald-500 dark:hover:bg-stone-800"
+                    className="rounded-lg border border-stone-200 px-3 py-2 text-left transition hover:border-ink hover:bg-emerald-50 dark:border-stone-700 dark:hover:border-emerald-500 dark:hover:bg-stone-800"
                   >
                     <span className="block truncate text-sm font-medium text-stone-800 dark:text-stone-100">
                       {item.name}
@@ -252,7 +252,7 @@ export function TicketEntryForm({
                   onClick={() => setTillMethod(method.id)}
                   className={
                     tillMethod === method.id
-                      ? "rounded-lg border-2 border-[#FF4000] bg-emerald-50 px-3 py-2 text-sm font-medium text-stone-900 dark:bg-stone-800 dark:text-stone-100"
+                      ? "rounded-lg border-2 border-ink bg-emerald-50 px-3 py-2 text-sm font-medium text-stone-900 dark:bg-stone-800 dark:text-stone-100"
                       : "rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-700 hover:bg-stone-100 dark:border-stone-600 dark:text-stone-200 dark:hover:bg-stone-800"
                   }
                 >

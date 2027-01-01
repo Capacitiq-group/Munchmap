@@ -120,7 +120,7 @@ export function ReviewsScreen({ data }: { data: ReviewsListDto | null }) {
       </p>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <span className="rounded-lg bg-brand px-3 py-1.5 text-sm font-bold text-white">
+        <span className="rounded-lg bg-ink px-3 py-1.5 text-sm font-bold text-ink-contrast">
           {data.averageRating.toFixed(1)} / 5
         </span>
         <span className="text-sm text-stone-600 dark:text-stone-300">

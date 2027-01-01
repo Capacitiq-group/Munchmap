@@ -60,7 +60,7 @@ function RouteError({ error }: { error: unknown }) {
             <p className="mt-2 text-sm text-stone-600">Your session expired — sign in again to continue.</p>
             <a
               href={expiredHref}
-              className="mt-3 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark"
+              className="mt-3 inline-block rounded-lg bg-ink px-4 py-2 text-sm font-medium text-ink-contrast hover:opacity-90"
             >
               Sign in again
             </a>
@@ -73,7 +73,7 @@ function RouteError({ error }: { error: unknown }) {
             </p>
           </>
         )}
-        <Link to="/" className="mt-3 inline-block text-sm font-medium text-[#FF4000] hover:underline">
+        <Link to="/" className="mt-3 inline-block text-sm font-medium text-ink hover:underline">
           Back home
         </Link>
       </Card>

@@ -38,7 +38,7 @@ export function AuthGate({ currentPath }: { currentPath: string }) {
         </p>
         <a
           href={href}
-          className="mt-4 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+          className="mt-4 inline-block rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-ink-contrast hover:opacity-90"
         >
           Sign in now
         </a>

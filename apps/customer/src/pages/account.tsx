@@ -221,12 +221,12 @@ export function AccountPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-stone-800">Account</h1>
+    <main className="page page-split">
+      <h1 className="page-title text-stone-800">Account</h1>
       <p className="mt-1 text-sm text-stone-500">{user.email}</p>
 
       <Card className="mt-6">
-        <h2 className="text-lg font-semibold text-stone-800">Profile</h2>
+        <h2 className="section-title text-stone-800">Profile</h2>
         <div className="mt-3 flex flex-col gap-3">
           <Field label="Name">
             <Input value={name} onChange={(e) => setName(e.target.value)} />
@@ -238,7 +238,7 @@ export function AccountPage() {
           <button
             type="button"
             onClick={() => void saveProfile()}
-            className="w-fit rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+            className="w-fit rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-ink-contrast hover:opacity-90"
           >
             Save profile
           </button>
@@ -247,7 +247,7 @@ export function AccountPage() {
       </Card>
 
       <Card className="mt-4">
-        <h2 className="text-lg font-semibold text-stone-800">Notification preferences</h2>
+        <h2 className="section-title text-stone-800">Notification preferences</h2>
         <div className="mt-3 flex flex-col gap-2">
           <label className="flex items-center gap-2 text-sm text-stone-700" data-pref="email_order_updates">
             <input
@@ -270,7 +270,7 @@ export function AccountPage() {
           <button
             type="button"
             onClick={() => void savePrefs()}
-            className="w-fit rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+            className="w-fit rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-ink-contrast hover:opacity-90"
           >
             Save preferences
           </button>
@@ -283,8 +283,8 @@ export function AccountPage() {
       </Card>
 
       <Card className="mt-4">
-        <h2 className="text-lg font-semibold text-stone-800">Referral code</h2>
-        <p className="mt-2 font-mono text-xl font-bold text-[#FF4000]">{referralCode || "—"}</p>
+        <h2 className="section-title text-stone-800">Referral code</h2>
+        <p className="mt-2 font-mono text-xl font-bold text-ink">{referralCode || "—"}</p>
         <p className="mt-1 text-xs text-stone-500">
           Friends who register with this code get matched to you when they place qualifying orders.
         </p>
@@ -292,7 +292,7 @@ export function AccountPage() {
 
       <Card className="mt-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-stone-800">Saved addresses</h2>
+          <h2 className="section-title text-stone-800">Saved addresses</h2>
           {!editingAddress ? (
             <button
               type="button"
@@ -300,7 +300,7 @@ export function AccountPage() {
                 setDraft(EMPTY_DRAFT);
                 setEditingAddress(true);
               }}
-              className="rounded-lg border border-[#FF4000] px-3 py-1.5 text-sm font-medium text-[#FF4000] hover:bg-brand-soft"
+              className="rounded-lg border border-ink px-3 py-1.5 text-sm font-medium text-ink hover:bg-brand-soft"
             >
               Add address
             </button>
@@ -321,7 +321,7 @@ export function AccountPage() {
                 <p className="font-medium text-stone-800">
                   {a.label}
                   {a.isDefault ? (
-                    <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-[#FF4000]">Default</span>
+                    <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-ink">Default</span>
                   ) : null}
                 </p>
                 <p className="text-stone-500">
@@ -337,7 +337,7 @@ export function AccountPage() {
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {!a.isDefault ? (
-                  <button type="button" onClick={() => void makeDefault(a.id)} className="text-xs font-medium text-[#FF4000] hover:underline">
+                  <button type="button" onClick={() => void makeDefault(a.id)} className="text-xs font-medium text-ink hover:underline">
                     Set default
                   </button>
                 ) : null}
@@ -391,7 +391,7 @@ export function AccountPage() {
               <button
                 type="button"
                 onClick={() => void submitAddress()}
-                className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+                className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-ink-contrast hover:opacity-90"
               >
                 {draft.id ? "Save changes" : "Add address"}
               </button>
@@ -411,7 +411,7 @@ export function AccountPage() {
       </Card>
 
       <Card className="mt-4">
-        <h2 className="text-lg font-semibold text-stone-800">Payment methods</h2>
+        <h2 className="section-title text-stone-800">Payment methods</h2>
         <p className="mt-2 text-xs text-stone-500">{CARD_VAULTING_NOTICE}</p>
         {/* Saved cards (iteration-8 §2): Paystack authorization metadata only. */}
         <ul className="mt-3 flex flex-col gap-2" data-saved-cards={true}>
@@ -496,7 +496,7 @@ function PushEnableRow() {
               .then(setOutcome)
               .finally(() => setBusy(false));
           }}
-          className="shrink-0 rounded-lg border border-[#FF4000] px-3 py-1.5 text-sm font-medium text-[#FF4000] hover:bg-brand-soft disabled:opacity-50"
+          className="shrink-0 rounded-lg border border-ink px-3 py-1.5 text-sm font-medium text-ink hover:bg-brand-soft disabled:opacity-50"
         >
           {busy ? "Enabling…" : "Enable"}
         </button>

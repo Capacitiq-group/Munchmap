@@ -29,7 +29,7 @@ export function EmptyState({
     >
       <span
         aria-hidden={true}
-        className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-soft text-3xl text-[#FF4000]"
+        className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-soft text-3xl text-ink"
       >
         {glyph}
       </span>
@@ -38,7 +38,7 @@ export function EmptyState({
       {action ? (
         <Link
           to={action.to}
-          className="mt-4 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+          className="mt-4 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-ink-contrast hover:opacity-90"
         >
           {action.label}
         </Link>

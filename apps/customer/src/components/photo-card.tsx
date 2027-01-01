@@ -41,7 +41,7 @@ export function PhotoCard({
 
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
-      <div className="relative h-48 w-full bg-gradient-to-br from-[#0A1045] via-[#1B2470] to-[#FF4000]/60">
+      <div className="relative aspect-[4/3] w-full bg-gradient-to-br from-[#0A1045] via-[#1B2470] to-[#0A1045]/60">
         {restaurant.coverImageUrl ? (
           <img
             src={restaurant.coverImageUrl}
@@ -55,7 +55,7 @@ export function PhotoCard({
           onClick={heart}
           aria-pressed={favourited}
           aria-label={favourited ? `Remove ${restaurant.name} from favourites` : `Save ${restaurant.name} to favourites`}
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/35 text-lg leading-none text-white backdrop-blur transition hover:bg-black/50"
+          className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-black/35 text-lg leading-none text-white backdrop-blur transition hover:bg-black/50"
         >
           <span aria-hidden={true}>{favourited ? "♥" : "♡"}</span>
         </button>
@@ -65,12 +65,12 @@ export function PhotoCard({
           </span>
         ) : null}
         {restaurant.collectionEnabled && restaurant.deliveryEnabled ? (
-          <span className="absolute bottom-3 left-3 rounded-full bg-[#FF4000] px-2.5 py-1 text-xs font-semibold text-[#0A1045]">
+          <span className="absolute bottom-3 left-3 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-ink-contrast">
             Delivery + Collection
           </span>
         ) : null}
       </div>
-      <div className="flex flex-col gap-1 p-4">
+      <div className="flex flex-col gap-2 p-5">
         <div className="flex items-baseline justify-between gap-2">
           <Link to={href} className="text-lg font-semibold text-[#0A1045] hover:underline">
             {restaurant.name}
@@ -83,7 +83,7 @@ export function PhotoCard({
           {restaurant.cuisines.slice(0, 3).join(" · ") || "Restaurant"}
           {restaurant.city ? ` — ${restaurant.city}` : ""}
         </p>
-        <p className="text-xs text-stone-400">
+        <p className="text-sm text-stone-500">
           {restaurant.estimatedPreparationMinutes} min prep
           {restaurant.deliveryEnabled ? ` · delivery ${formatZar(restaurant.deliveryPriceCents)}` : ""}
           {restaurant.collectionEnabled ? " · collection" : ""}

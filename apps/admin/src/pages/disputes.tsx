@@ -101,7 +101,7 @@ function ChargebackDetail({ row, onChanged }: { row: ChargebackRow; onChanged: (
           <Link
             to="/restaurants/$id"
             params={{ id: row.restaurantId }}
-            className="text-xs font-medium text-[#FF4000] hover:underline"
+            className="text-xs font-medium text-ink hover:underline"
           >
             Open restaurant
           </Link>
@@ -126,7 +126,7 @@ function ChargebackDetail({ row, onChanged }: { row: ChargebackRow; onChanged: (
           {row.refunds.length === 0 ? (
             <p className="mt-1 text-stone-500">
               None.{" "}
-              <Link to="/refunds" className="font-medium text-[#FF4000] hover:underline">
+              <Link to="/refunds" className="font-medium text-ink hover:underline">
                 Open refund queue →
               </Link>
             </p>
@@ -139,7 +139,7 @@ function ChargebackDetail({ row, onChanged }: { row: ChargebackRow; onChanged: (
                 </li>
               ))}
               <li>
-                <Link to="/refunds" className="text-xs font-medium text-[#FF4000] hover:underline">
+                <Link to="/refunds" className="text-xs font-medium text-ink hover:underline">
                   Refund queue →
                 </Link>
               </li>
@@ -199,7 +199,7 @@ export function DisputesPage() {
         Paystack disputes with the linked order, payment and refunds. Record a decision (won | lost | resolved) with a
         required note — the decision is stored on the chargebacks row (the audit log covers manual overrides only).
         Refund initiation lives in the{" "}
-        <Link to="/refunds" className="font-medium text-[#FF4000] hover:underline">
+        <Link to="/refunds" className="font-medium text-ink hover:underline">
           refund queue
         </Link>
         .
@@ -213,8 +213,8 @@ export function DisputesPage() {
             onClick={() => setStatusFilter(value)}
             className={`rounded-full px-3 py-1.5 text-sm transition ${
               statusFilter === value
-                ? "bg-brand text-white"
-                : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
+                ? "bg-ink text-ink-contrast"
+                : "border border-stone-300 bg-white text-stone-700 hover:border-ink"
             }`}
           >
             {value === "all" ? "All" : "Open / under review"}
@@ -255,7 +255,7 @@ export function DisputesPage() {
                     <button
                       type="button"
                       onClick={() => setOpenId(openId === row.id ? null : row.id)}
-                      className="font-mono font-medium text-[#FF4000] hover:underline"
+                      className="font-mono font-medium text-ink hover:underline"
                     >
                       {row.orderReference || row.orderId || "—"}
                     </button>

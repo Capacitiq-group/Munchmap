@@ -64,13 +64,13 @@ export function CreditsPage() {
 
   if (!user) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="page page-narrow">
         <Card className="text-center">
-          <h1 className="text-xl font-semibold text-stone-800">Numo Credits</h1>
+          <h1 className="page-title text-stone-800">Numo Credits</h1>
           <p className="mx-auto mt-2 max-w-sm text-sm text-stone-500">
             Sign in to see your balance, expiries and spending history.
           </p>
-          <a href="/sign-in" className="mt-4 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark">
+          <a href="/sign-in" className="mt-4 inline-block rounded-lg bg-ink px-4 py-2 text-sm font-medium text-ink-contrast hover:opacity-90">
             Sign in
           </a>
         </Card>
@@ -84,8 +84,8 @@ export function CreditsPage() {
   const used = entries.filter((e) => e.amountCents < 0);
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-stone-800">Numo Credits</h1>
+    <main className="page page-narrow">
+      <h1 className="page-title text-stone-800">Numo Credits</h1>
       <p className="mt-1 text-sm text-stone-500">
         Credits are a payment tender — they combine with card and apply to fees first, then
         delivery, then food.
@@ -93,7 +93,7 @@ export function CreditsPage() {
 
       <Card className="mt-6 text-center">
         <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">Balance</p>
-        <p className="mt-1 text-4xl font-bold text-[#FF4000]" aria-busy={loading}>
+        <p className="mt-1 text-4xl font-bold text-ink" aria-busy={loading}>
           {loading ? "…" : formatZar(balance)}
         </p>
         {active.length > 0 ? (
@@ -116,7 +116,7 @@ export function CreditsPage() {
 
       {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
 
-      <h2 className="mt-8 text-lg font-semibold text-stone-700">Earned</h2>
+      <h2 className="mt-12 mb-3 section-title text-stone-700">Earned</h2>
       <div className="mt-2 flex flex-col gap-2">
         {loading ? (
           <Card aria-busy={true}><SkeletonLine className="h-10 w-full" /></Card>
@@ -141,7 +141,7 @@ export function CreditsPage() {
         )}
       </div>
 
-      <h2 className="mt-8 text-lg font-semibold text-stone-700">Used and expired</h2>
+      <h2 className="mt-12 mb-3 section-title text-stone-700">Used and expired</h2>
       <div className="mt-2 flex flex-col gap-2">
         {used.length === 0 ? (
           <Card><p className="text-sm text-stone-500">Nothing spent yet — credits apply automatically at checkout.</p></Card>

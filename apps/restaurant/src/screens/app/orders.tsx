@@ -335,7 +335,7 @@ function ReceiptPrint({
         <img src={BRAND.assets.logo} alt="NUMO" width={56} height={56} />
       </div>
       <p className="text-center text-lg font-bold">{restaurantName || "Restaurant"}</p>
-      <p className="mt-1 text-center text-xs uppercase tracking-wide text-[#FF4000]">Receipt · NUMO</p>
+      <p className="mt-1 text-center text-xs uppercase tracking-wide text-ink">Receipt · NUMO</p>
       <p className="mt-2 text-center font-mono text-sm">{detail.orderReference}</p>
       <p className="text-center text-xs">
         {detail.submittedAt ? formatUtc(detail.submittedAt) : ""} · {detail.channel.replace(/_/g, " ")}
@@ -635,7 +635,7 @@ export function OrdersScreen({ data }: { data: OrdersListDto }) {
                     <td className="py-2 pr-4">
                       <button
                         type="button"
-                        className="font-mono text-xs text-stone-800 underline decoration-dotted hover:text-[#FF4000] dark:text-stone-200"
+                        className="font-mono text-xs text-stone-800 underline decoration-dotted hover:text-ink dark:text-stone-200"
                         onClick={() => openDrawer(order.id)}
                       >
                         {order.orderReference}

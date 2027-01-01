@@ -151,7 +151,7 @@ function NotFoundScreen() {
         <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">{copy.message}</p>
         <a
           href="/app/dashboard"
-          className="mt-5 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark dark:bg-emerald-600 dark:hover:bg-emerald-500"
+          className="mt-5 inline-block rounded-lg bg-ink px-4 py-2 text-sm font-medium text-ink-contrast hover:opacity-90 dark:bg-emerald-600 dark:hover:bg-emerald-500"
         >
           Back to dashboard
         </a>

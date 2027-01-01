@@ -45,7 +45,7 @@ export function PwaBoot() {
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark"
+          className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-ink-contrast hover:opacity-90"
           onClick={() => {
             activateWaitingServiceWorker();
             navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), {

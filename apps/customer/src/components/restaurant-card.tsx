@@ -9,7 +9,7 @@ export function RestaurantCard({ restaurant }: { restaurant: PublicRestaurantDto
         <Link
           to="/restaurant/$slug"
           params={{ slug: restaurant.slug }}
-          className="text-lg font-semibold text-[#FF4000] hover:underline"
+          className="text-lg font-semibold text-ink hover:underline"
         >
           {restaurant.name}
         </Link>

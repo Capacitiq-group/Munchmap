@@ -27,14 +27,14 @@ export function FavouritesPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-stone-800">Favourites</h1>
+    <main className="page page-narrow">
+      <h1 className="page-title text-stone-800">Favourites</h1>
       <p className="mt-1 text-sm text-stone-500">
         Saved to this browser (localStorage) — no account sync at launch, gone when you clear
         site data.
       </p>
 
-      <h2 className="mt-8 text-lg font-semibold text-stone-700">Restaurants</h2>
+      <h2 className="mt-12 mb-3 section-title text-stone-700">Restaurants</h2>
       <div className="mt-2 flex flex-col gap-2">
         {ready && favs.restaurants.length === 0 ? (
           <EmptyFavourites />
@@ -46,7 +46,7 @@ export function FavouritesPage() {
           favs.restaurants.map((r) => (
             <Card key={r.id} className="flex items-center justify-between py-3">
               <div>
-                <Link to="/restaurant/$slug" params={{ slug: r.slug }} className="font-medium text-[#FF4000] hover:underline">
+                <Link to="/restaurant/$slug" params={{ slug: r.slug }} className="font-medium text-ink hover:underline">
                   {r.name}
                 </Link>
                 {r.city ? <p className="text-xs text-stone-500">{r.city}</p> : null}
@@ -63,7 +63,7 @@ export function FavouritesPage() {
         )}
       </div>
 
-      <h2 className="mt-8 text-lg font-semibold text-stone-700">Meals</h2>
+      <h2 className="mt-12 mb-3 section-title text-stone-700">Meals</h2>
       <div className="mt-2 flex flex-col gap-2">
         {favs.meals.length === 0 ? (
           <EmptyFavourites />
@@ -71,7 +71,7 @@ export function FavouritesPage() {
           favs.meals.map((m) => (
             <Card key={m.id} className="flex items-center justify-between py-3">
               <div>
-                <Link to="/restaurant/$slug" params={{ slug: m.restaurantSlug }} className="font-medium text-stone-800 hover:text-[#FF4000]">
+                <Link to="/restaurant/$slug" params={{ slug: m.restaurantSlug }} className="font-medium text-stone-800 hover:text-ink">
                   {m.name}
                 </Link>
                 <p className="text-xs text-stone-500">{m.restaurantName}</p>

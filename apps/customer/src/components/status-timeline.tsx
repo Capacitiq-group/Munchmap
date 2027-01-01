@@ -22,9 +22,9 @@ export function StatusTimeline({ status, deliveryMode }: { status: string; deliv
             aria-hidden={true}
             className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
               step.current
-                ? "bg-brand text-white"
+                ? "bg-ink text-ink-contrast"
                 : step.done
-                  ? "bg-brand-soft text-[#FF4000]"
+                  ? "bg-brand-soft text-ink"
                   : "border border-stone-300 bg-white text-stone-300"
             }`}
           >

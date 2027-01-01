@@ -98,7 +98,7 @@ export function ReportDialog({
             <div className="flex gap-2">
               <Link
                 to="/sign-in"
-                className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark"
+                className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-ink-contrast hover:opacity-90"
               >
                 Sign in
               </Link>

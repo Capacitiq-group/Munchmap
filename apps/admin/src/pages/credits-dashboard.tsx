@@ -47,7 +47,7 @@ export function CreditsDashboardPage() {
   }, [load]);
 
   const view = data ? budgetDashboardView(data.budget) : null;
-  const barColor = view?.paused ? "bg-red-600" : view && view.percentUsed >= 90 ? "bg-amber-500" : "bg-brand";
+  const barColor = view?.paused ? "bg-red-600" : view && view.percentUsed >= 90 ? "bg-amber-500" : "bg-ink";
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">

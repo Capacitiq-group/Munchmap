@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card } from "@numo/ui";
 import type { BrowseFilters, BrowsePage, CuisineChip } from "../lib/browse";
-import { RestaurantCard } from "../components/restaurant-card";
+import { PhotoCard } from "../components/photo-card";
 import { EmptyResults } from "../components/empty-state";
 import { ALLERGEN_VALUES, ALLERGEN_LABELS, type AllergenValue } from "../lib/allergens";
 
@@ -56,8 +56,8 @@ export function SearchPage({ data }: { data: SearchLoaderData }) {
   const activeCuisineChips = data.cuisines;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">
+    <main className="page">
+      <h1 className="page-title text-stone-800">
         Restaurants {data.city !== "all" ? `in ${data.city}` : "near you"}
       </h1>
       <p className="mt-1 text-sm text-stone-500">
@@ -72,8 +72,8 @@ export function SearchPage({ data }: { data: SearchLoaderData }) {
               href={`?cuisine=${c.name === data.filters.cuisine ? "" : encodeURIComponent(c.name)}`}
               className={`rounded-full px-3 py-1.5 text-sm transition ${
                 c.name === data.filters.cuisine
-                  ? "bg-brand text-white"
-                  : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
+                  ? "bg-ink text-ink-contrast"
+                  : "border border-stone-300 bg-white text-stone-700 hover:border-ink"
               }`}
             >
               {c.name}
@@ -113,7 +113,7 @@ export function SearchPage({ data }: { data: SearchLoaderData }) {
             name="q"
             defaultValue={data.filters.q ?? ""}
             placeholder="Search by name…"
-            className="w-full max-w-xs rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#FF4000]"
+            className="w-full max-w-xs rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-ink"
           />
           <select
             name="sort"
@@ -128,16 +128,16 @@ export function SearchPage({ data }: { data: SearchLoaderData }) {
           </select>
           <button
             type="submit"
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark"
+            className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-ink-contrast hover:opacity-90"
           >
             Apply
           </button>
         </form>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {page.restaurants.map((r) => (
-          <RestaurantCard key={r.id} restaurant={r} />
+          <PhotoCard key={r.id} restaurant={r} />
         ))}
       </div>
 

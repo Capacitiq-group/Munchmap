@@ -233,7 +233,7 @@ export function KdsScreen({ bootstrap }: { bootstrap: KdsBootstrapDto | null }) 
                       className={
                         "rounded-xl border border-stone-200 bg-white p-3 text-left shadow-sm transition dark:border-stone-700 dark:bg-stone-900 " +
                         (canAdvance
-                          ? "hover:border-[#FF4000] hover:shadow-md dark:hover:border-emerald-500"
+                          ? "hover:border-ink hover:shadow-md dark:hover:border-emerald-500"
                           : "opacity-70")
                       }
                     >

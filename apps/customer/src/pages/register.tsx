@@ -43,9 +43,9 @@ export function RegisterPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md px-4 py-12">
+    <main className="page page-auth">
       <Card>
-        <h1 className="text-xl font-bold text-stone-800">Create your account</h1>
+        <h1 className="page-title text-stone-800">Create your account</h1>
         <p className="mt-1 text-sm text-stone-500">
           Have a referral code? Codes are permanent — enter it below and the referrer is tagged at
           signup (server-side rules decide the welcome credit).
@@ -92,7 +92,7 @@ export function RegisterPage() {
         </form>
         <p className="mt-4 text-sm text-stone-500">
           Already registered?{" "}
-          <a href="/sign-in" className="font-medium text-[#FF4000] hover:underline">
+          <a href="/sign-in" className="font-medium text-ink hover:underline">
             Sign in
           </a>
         </p>

@@ -51,10 +51,10 @@ export function LandingPage({ featured }: { featured: FeaturedData }) {
       {/* ---------------------------------------------------------- hero */}
       <section className="bg-cream">
         <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:py-24">
-          <p className="text-sm font-semibold uppercase tracking-widest text-[#FF4000]">
+          <p className="text-sm font-semibold uppercase tracking-widest text-ink">
             NUMO — South African food platform
           </p>
-          <h1 className="mx-auto mt-3 max-w-3xl font-display text-4xl font-bold text-[#FF4000] sm:text-6xl">
+          <h1 className="mx-auto mt-3 max-w-3xl font-display text-4xl font-bold text-ink sm:text-6xl">
             Local food, fair to restaurants.
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-stone-600">
@@ -64,13 +64,13 @@ export function LandingPage({ featured }: { featured: FeaturedData }) {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <a
               href={customerAppUrl()}
-              className="rounded-lg bg-brand px-6 py-3 text-sm font-medium text-white hover:bg-brand-dark"
+              className="rounded-lg bg-ink px-6 py-3 text-sm font-medium text-ink-contrast hover:opacity-90"
             >
               Order from local restaurants
             </a>
             <Link
               to="/for-restaurants"
-              className="rounded-lg border border-[#FF4000] bg-transparent px-6 py-3 text-sm font-medium text-[#FF4000] hover:bg-brand-soft"
+              className="rounded-lg border border-ink bg-transparent px-6 py-3 text-sm font-medium text-ink hover:bg-brand-soft"
             >
               List your restaurant
             </Link>
@@ -80,16 +80,16 @@ export function LandingPage({ featured }: { featured: FeaturedData }) {
 
       {/* ---------------------------------------------------- value props */}
       <section className="mx-auto max-w-6xl px-4 py-14">
-        <h2 className="font-display text-3xl font-bold text-[#FF4000]">Fair by design</h2>
+        <h2 className="font-display text-3xl font-bold text-ink">Fair by design</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {VALUE_PROPS.map((p) => (
             <div key={p.title} className="rounded-xl border border-stone-200 bg-white p-5">
-              <h3 className="font-semibold text-[#FF4000]">{p.title}</h3>
+              <h3 className="font-semibold text-ink">{p.title}</h3>
               <p className="mt-2 text-sm text-stone-600">{p.body}</p>
             </div>
           ))}
         </div>
-        <p className="mt-6 rounded-xl bg-brand px-6 py-5 text-center text-sm font-medium text-white">
+        <p className="mt-6 rounded-xl bg-ink px-6 py-5 text-center text-sm font-medium text-ink-contrast">
           Restaurants keep 100% of food revenue. We charge a subscription, not commission.
         </p>
       </section>
@@ -97,21 +97,21 @@ export function LandingPage({ featured }: { featured: FeaturedData }) {
       {/* -------------------------------------------------- how it works */}
       <section className="bg-white py-14">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="font-display text-3xl font-bold text-[#FF4000]">How it works</h2>
+          <h2 className="font-display text-3xl font-bold text-ink">How it works</h2>
           <div className="mt-6 grid gap-8 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold text-stone-800">For customers</h3>
               <ol className="mt-3 space-y-2 text-sm text-stone-600">
                 {HOW_IT_WORKS[0]!.customer.map((step, i) => (
                   <li key={i} className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-[#FF4000] tabular">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-ink tabular">
                       {i + 1}
                     </span>
                     {step}
                   </li>
                 ))}
               </ol>
-              <Link to="/how-it-works" className="mt-3 inline-block text-sm font-medium text-[#FF4000] hover:underline">
+              <Link to="/how-it-works" className="mt-3 inline-block text-sm font-medium text-ink hover:underline">
                 The full journey →
               </Link>
             </div>
@@ -120,14 +120,14 @@ export function LandingPage({ featured }: { featured: FeaturedData }) {
               <ol className="mt-3 space-y-2 text-sm text-stone-600">
                 {HOW_IT_WORKS[0]!.restaurant.map((step, i) => (
                   <li key={i} className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-[#FF4000] tabular">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-ink tabular">
                       {i + 1}
                     </span>
                     {step}
                   </li>
                 ))}
               </ol>
-              <Link to="/for-restaurants" className="mt-3 inline-block text-sm font-medium text-[#FF4000] hover:underline">
+              <Link to="/for-restaurants" className="mt-3 inline-block text-sm font-medium text-ink hover:underline">
                 Apply to list →
               </Link>
             </div>
@@ -137,7 +137,7 @@ export function LandingPage({ featured }: { featured: FeaturedData }) {
 
       {/* --------------------------------------------- featured strip */}
       <section className="mx-auto max-w-6xl px-4 py-14">
-        <h2 className="font-display text-3xl font-bold text-[#FF4000]">Kitchens on NUMO</h2>
+        <h2 className="font-display text-3xl font-bold text-ink">Kitchens on NUMO</h2>
         {featured.found && featured.restaurants.length > 0 ? (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featured.restaurants.map((r) => (
@@ -149,7 +149,7 @@ export function LandingPage({ featured }: { featured: FeaturedData }) {
                 {r.logoUrl ? (
                   <img src={r.logoUrl} alt={r.name} className="h-14 w-14 rounded-lg object-cover" loading="lazy" />
                 ) : (
-                  <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-brand-soft font-display text-xl font-bold text-[#FF4000]">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-brand-soft font-display text-xl font-bold text-ink">
                     {r.name.slice(0, 1).toUpperCase()}
                   </span>
                 )}
@@ -170,7 +170,7 @@ export function LandingPage({ featured }: { featured: FeaturedData }) {
         ) : (
           <p className="mt-4 rounded-xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center text-sm text-stone-600">
             Founding restaurants coming soon —{" "}
-            <Link to="/for-restaurants" className="font-medium text-[#FF4000] hover:underline">
+            <Link to="/for-restaurants" className="font-medium text-ink hover:underline">
               apply to be one
             </Link>
             .

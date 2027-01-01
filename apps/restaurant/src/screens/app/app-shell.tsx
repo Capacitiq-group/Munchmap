@@ -63,11 +63,11 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen bg-stone-100 dark:bg-stone-950">
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-stone-200 bg-white px-4 py-6 dark:border-stone-800 dark:bg-stone-900 md:flex">
-        <Link to="/" className="px-2 text-lg font-bold tracking-tight text-[#FF4000] dark:text-emerald-300">
+      <aside className="hidden w-60 shrink-0 flex-col bg-brand-dark px-4 py-6 text-white md:flex">
+        <Link to="/" className="px-2 font-display text-3xl tracking-wide text-white">
           NUMO
         </Link>
-        <p className="mb-6 px-2 text-xs uppercase tracking-wide text-stone-400 dark:text-stone-500">
+        <p className="mb-6 px-2 text-xs text-white/60">
           Restaurant portal
         </p>
         <nav className="flex flex-1 flex-col gap-1" aria-label="Portal navigation">
@@ -75,10 +75,10 @@ export function AppShell({
             <Link
               key={item.to}
               to={item.to}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-stone-50"
+              className="rounded-lg px-3 py-3 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white"
               activeProps={{
                 className:
-                  "rounded-lg px-3 py-2 text-sm font-medium bg-brand text-white hover:bg-brand hover:text-white",
+                  "rounded-lg px-3 py-3 text-sm font-semibold bg-white text-stone-900",
               }}
             >
               {item.label}
@@ -86,8 +86,8 @@ export function AppShell({
           ))}
         </nav>
         {restaurant ? (
-          <div className="mt-4 rounded-lg border border-stone-200 px-3 py-2 text-xs text-stone-500 dark:border-stone-700 dark:text-stone-400">
-            <p className="truncate font-medium text-stone-700 dark:text-stone-200">{restaurant.name}</p>
+          <div className="mt-4 rounded-lg border border-white/20 px-3 py-2 text-xs text-white/70">
+            <p className="truncate font-medium text-white">{restaurant.name}</p>
             <p className="mt-0.5">/{restaurant.slug}</p>
           </div>
         ) : null}
@@ -100,12 +100,12 @@ export function AppShell({
               <img src={BRAND.assets.logo} alt="NUMO" width={32} height={32} className="h-8 w-8 object-contain" />
             </Link>
           </div>
-          <nav className="flex flex-wrap gap-2 md:hidden" aria-label="Portal navigation">
+          <nav className="mx-3 flex min-w-0 gap-2 overflow-x-auto md:hidden" aria-label="Portal navigation">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className="rounded-full border border-stone-200 px-3 py-1 text-xs font-medium text-stone-600 dark:border-stone-700 dark:text-stone-300"
+                className="shrink-0 rounded-full border border-stone-200 px-3 py-2 text-xs font-medium text-stone-600 dark:border-stone-700 dark:text-stone-300"
               >
                 {item.label}
               </Link>

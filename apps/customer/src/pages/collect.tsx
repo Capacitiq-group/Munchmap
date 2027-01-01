@@ -56,10 +56,10 @@ export function CollectPage({ orderId, code }: CollectPageProps) {
   }
 
   return (
-    <main className="mx-auto max-w-lg px-4 py-12">
+    <main className="page page-auth">
       <Card>
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-bold text-stone-800">Counter collection</h1>
+          <h1 className="page-title text-stone-800">Counter collection</h1>
           <button
             type="button"
             onClick={() => void navigate({ to: "/" })}
@@ -77,7 +77,7 @@ export function CollectPage({ orderId, code }: CollectPageProps) {
         ) : preview?.ok ? (
           <div className="mt-4 flex flex-col gap-3">
             <p className="text-sm text-stone-600">
-              Order <span className="font-mono font-semibold text-[#FF4000]">{preview.orderReference}</span> —{" "}
+              Order <span className="font-mono font-semibold text-ink">{preview.orderReference}</span> —{" "}
               {preview.restaurantName}
             </p>
             <div className="rounded-lg border border-stone-200 px-3 py-2 text-sm">
@@ -104,7 +104,7 @@ export function CollectPage({ orderId, code }: CollectPageProps) {
                 type="button"
                 onClick={confirm}
                 disabled={confirming || preview.status !== "ready_for_collection"}
-                className="rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-50"
+                className="rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-ink-contrast hover:opacity-90 disabled:opacity-50"
               >
                 {confirming ? "Confirming…" : "Confirm collection"}
               </button>

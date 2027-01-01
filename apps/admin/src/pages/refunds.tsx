@@ -144,7 +144,7 @@ export function RefundsPage() {
         <span className="font-medium">pending</span> and complete via Paystack. There is no wallet on this platform —{" "}
         <a
           href="https://github.com/numo/numo/blob/main/docs/refund-dispute-policy.md"
-          className="text-[#FF4000] hover:underline"
+          className="text-ink hover:underline"
           target="_blank"
           rel="noreferrer"
         >
@@ -175,7 +175,7 @@ export function RefundsPage() {
           <div className="mt-5 border-t border-stone-200 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="font-mono font-semibold text-[#FF4000]">{lookup.orderReference}</div>
+                <div className="font-mono font-semibold text-ink">{lookup.orderReference}</div>
                 <div className="text-sm text-stone-600">{lookup.restaurantName}</div>
               </div>
               <div className="text-right text-sm">
@@ -264,7 +264,7 @@ export function RefundsPage() {
                     <button
                       type="button"
                       onClick={() => setExpandedId(expanded ? null : row.id)}
-                      className="mt-1 text-xs text-[#FF4000] hover:underline"
+                      className="mt-1 text-xs text-ink hover:underline"
                     >
                       {expanded ? "Hide" : "View"} adjustments ({row.adjustments.length})
                     </button>

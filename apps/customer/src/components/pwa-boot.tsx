@@ -64,7 +64,7 @@ export function PwaBoot() {
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark"
+          className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-ink-contrast hover:opacity-90"
           onClick={() => {
             activateWaitingServiceWorker();
             navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), {
@@ -113,7 +113,7 @@ export function InstallBanner() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-[#FF4000]-soft bg-white px-4 py-3 shadow-lg"
+      className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-ink bg-white px-4 py-3 shadow-lg"
     >
       <div>
         <p className="text-sm font-medium text-stone-800">Install NUMO</p>
@@ -122,7 +122,7 @@ export function InstallBanner() {
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark"
+          className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-ink-contrast hover:opacity-90"
           onClick={() => {
             void event.prompt();
             setVisible(false);

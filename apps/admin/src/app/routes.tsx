@@ -32,7 +32,7 @@ function RouteError({ error }: { error: unknown }) {
       <Card className="border-red-200">
         <h1 className="font-semibold text-red-700">Something went wrong</h1>
         <p className="mt-2 text-sm text-stone-600">{message}</p>
-        <Link to="/" className="mt-3 inline-block text-sm font-medium text-[#FF4000] hover:underline">
+        <Link to="/" className="mt-3 inline-block text-sm font-medium text-ink hover:underline">
           Back to queue
         </Link>
       </Card>
@@ -75,7 +75,7 @@ export const rootRoute = createRootRoute({
     <main className="mx-auto max-w-2xl px-4 py-10">
       <Card>
         <h1 className="font-semibold text-stone-800">Page not found</h1>
-        <Link to="/" className="mt-2 inline-block text-sm font-medium text-[#FF4000] hover:underline">
+        <Link to="/" className="mt-2 inline-block text-sm font-medium text-ink hover:underline">
           Back to queue
         </Link>
       </Card>

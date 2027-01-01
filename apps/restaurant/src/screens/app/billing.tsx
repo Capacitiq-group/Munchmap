@@ -120,11 +120,11 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
 
       {/* PILOT WAIVER (iteration 6): pilot restaurants never get subscription
           rows — say so plainly instead of showing an empty billing state. */}
-      <div className="mt-4 rounded-lg border-2 border-emerald-600 bg-emerald-50 px-4 py-3 dark:border-lime-700 dark:bg-emerald-900/20">
+      <div className="mt-4 rounded-lg border-2 border-emerald-600 bg-emerald-50 px-4 py-3 dark:border-ink-700 dark:bg-emerald-900/20">
         <p className="text-base font-semibold text-emerald-900 dark:text-emerald-200">
           Pilot waiver active — no subscription billing during the pilot
         </p>
-        <p className="mt-1 text-sm text-lime-800 dark:text-lime-300/80">
+        <p className="mt-1 text-sm text-ink-800 dark:text-ink-300/80">
           NUMO is not charging subscription fees while the pilot runs. The state below only appears if a
           subscription record exists for your organisation.
         </p>
@@ -261,7 +261,7 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
         </div>
         {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
         {notice ? (
-          <p className="mt-2 text-sm text-emerald-700 dark:text-emerald-300">{notice}</p>
+          <p className="mt-2 text-sm text-emerald-700 dark:text-white">{notice}</p>
         ) : null}
         <Button variant="primary" className="mt-3" onClick={() => void handleSaveCard()} disabled={saving}>
           {saving ? "Saving…" : paymentMethod ? "Update card" : "Add card"}
@@ -270,7 +270,7 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
 
       <h2 className="mt-8 text-base font-semibold text-stone-900 dark:text-stone-100">Plans</h2>
       <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Card className="border-2 border-[#FF4000] dark:border-emerald-600 dark:bg-stone-900">
+        <Card className="border-2 border-ink dark:border-emerald-600 dark:bg-stone-900">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">{currentPlan.name}</p>
             <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">

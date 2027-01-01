@@ -16,11 +16,11 @@ export function DiscoverCollectionPage({
 }) {
   if (!data.found) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="page page-narrow">
         <div className="rounded-2xl bg-brand-soft p-6 text-center">
-          <h1 className="text-xl font-semibold text-[#FF4000]">Collection not found</h1>
+          <h1 className="page-title text-ink">Collection not found</h1>
           <p className="mt-1 text-sm text-stone-600">That curated collection does not exist.</p>
-          <Link to="/discover" className="mt-3 inline-block text-sm font-medium text-[#FF4000] hover:underline">
+          <Link to="/discover" className="mt-3 inline-block text-sm font-medium text-ink hover:underline">
             Back to Discover
           </Link>
         </div>
@@ -28,14 +28,14 @@ export function DiscoverCollectionPage({
     );
   }
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <header className="rounded-2xl bg-gradient-to-br from-[#0A1045] to-[#1B2470] px-6 py-10 text-white">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#FF4000]">Curated collection</p>
-        <h1 className="mt-1 text-3xl font-bold">{data.definition.title}</h1>
+    <main className="page">
+      <header className="rounded-3xl bg-brand-dark px-6 py-12 text-white sm:px-10 sm:py-16">
+        <p className="text-xs font-semibold uppercase tracking-widest text-ink">Curated collection</p>
+        <h1 className="page-title">{data.definition.title}</h1>
         <p className="mt-2 max-w-2xl text-sm text-white/80">{data.definition.description}</p>
       </header>
 
-      <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {data.restaurants.map((r) => (
           <PhotoCard key={r.id} restaurant={r} collectionPath={publicMode ? "public" : "customer"} />
         ))}
