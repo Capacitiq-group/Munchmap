@@ -159,7 +159,7 @@ function SecurityPanel({ initial }: { initial: SecurityOverviewDto | null }) {
 export function SettingsScreen({ initialSecurity }: { initialSecurity: SecurityOverviewDto | null }) {
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Settings</h1>
+      <h1 className="page-title text-stone-900 dark:text-stone-100">Settings</h1>
       <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
         Appearance and account security.
       </p>

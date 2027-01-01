@@ -197,7 +197,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
   if (!data || !draft) {
     return (
       <section>
-        <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Website</h1>
+        <h1 className="page-title text-stone-900 dark:text-stone-100">Website</h1>
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
           The website editor could not be loaded — refresh the page.
         </p>
@@ -475,7 +475,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Website</h1>
+      <h1 className="page-title text-stone-900 dark:text-stone-100">Website</h1>
       <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
         Your mini-website — one bounded page per location, published immediately after validation.
       </p>
@@ -509,7 +509,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
 
       {/* layout presets */}
       <Card className="mt-6 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Layout preset</h2>
+        <h2 className="panel-title text-stone-900 dark:text-stone-100">Layout preset</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {LAYOUT_PRESETS.map((preset) => (
             <button
@@ -540,7 +540,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
 
       {/* section order */}
       <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Sections</h2>
+        <h2 className="panel-title text-stone-900 dark:text-stone-100">Sections</h2>
         <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
           Reorder with the arrows — sections can be moved but never removed.
         </p>
@@ -564,7 +564,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
 
       {/* story */}
       <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Story</h2>
+        <h2 className="panel-title text-stone-900 dark:text-stone-100">Story</h2>
         <textarea
           value={draft.story}
           onChange={(event) => patchDraft({ story: event.target.value })}
@@ -577,7 +577,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
       {/* hours — OPERATIONAL data (iteration-4 Gap 4): saved live to
           operating_hours + special_hours, never part of a publish. */}
       <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Trading hours</h2>
+        <h2 className="panel-title text-stone-900 dark:text-stone-100">Trading hours</h2>
         <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
           Saved live to your listing (customers see changes immediately — publishing is not involved).
         </p>
@@ -719,7 +719,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
 
       {/* contact + socials */}
       <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Contact & socials</h2>
+        <h2 className="panel-title text-stone-900 dark:text-stone-100">Contact & socials</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {(
             [
@@ -747,7 +747,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
 
       {/* service toggles */}
       <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Service toggles</h2>
+        <h2 className="panel-title text-stone-900 dark:text-stone-100">Service toggles</h2>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <Toggle
             checked={draft.flags.deliveryEnabled}
@@ -805,7 +805,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
 
       {/* images */}
       <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Images</h2>
+        <h2 className="panel-title text-stone-900 dark:text-stone-100">Images</h2>
         <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
           Gallery {gallery.length}/{GALLERY_MAX_IMAGES} · every upload needs rights confirmation + alt text
           (10MB max).
@@ -908,7 +908,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
 
       {/* theme tokens */}
       <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Theme</h2>
+        <h2 className="panel-title text-stone-900 dark:text-stone-100">Theme</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {(
             [
@@ -956,7 +956,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
       <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Publish</h2>
+            <h2 className="panel-title text-stone-900 dark:text-stone-100">Publish</h2>
             <p className="text-xs text-stone-500 dark:text-stone-400">
               Publish status: {publishStatus} · completeness {completeness ? `${completeness.score}/100` : "—"} ·{" "}
               {completeness?.indexable ? "indexable" : `noindex${completeness && completeness.missing.length ? ` (missing: ${completeness.missing.join(", ")})` : ""}`}
@@ -990,7 +990,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
       {/* preview */}
       <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Preview</h2>
+          <h2 className="panel-title text-stone-900 dark:text-stone-100">Preview</h2>
           <div className="flex gap-1">
             {(["desktop", "mobile"] as const).map((mode) => (
               <button
@@ -1022,7 +1022,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
 
       {/* version history */}
       <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Version history</h2>
+        <h2 className="panel-title text-stone-900 dark:text-stone-100">Version history</h2>
         {versions.length === 0 ? (
           <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">No published versions yet.</p>
         ) : (

@@ -151,7 +151,7 @@ export function TablesScreen({ data }: { data: TablesOverviewDto | null }) {
   if (!data) {
     return (
       <section>
-        <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Tables</h1>
+        <h1 className="page-title text-stone-900 dark:text-stone-100">Tables</h1>
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
           The floor view could not be loaded — refresh the page.
         </p>
@@ -216,7 +216,7 @@ export function TablesScreen({ data }: { data: TablesOverviewDto | null }) {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Tables</h1>
+      <h1 className="page-title text-stone-900 dark:text-stone-100">Tables</h1>
       <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
         Floor manager — set up tables, open a QR session when a party sits down and close it when they leave.
       </p>
@@ -239,7 +239,7 @@ export function TablesScreen({ data }: { data: TablesOverviewDto | null }) {
 
       {/* create / edit form */}
       <Card className="mt-6 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
+        <h2 className="panel-title text-stone-900 dark:text-stone-100">
           {form.tableId ? `Edit table ${form.label || ""}` : "Add a table"}
         </h2>
         <form onSubmit={(event) => void handleSaveTable(event)} className="mt-3 flex flex-wrap items-end gap-3">
@@ -318,7 +318,7 @@ export function TablesScreen({ data }: { data: TablesOverviewDto | null }) {
       </div>
 
       {/* open sessions */}
-      <h2 className="mt-8 text-base font-semibold text-stone-900 dark:text-stone-100">Open sessions</h2>
+      <h2 className="mt-12 mb-4 panel-title text-stone-900 dark:text-stone-100">Open sessions</h2>
       {openSessions.length === 0 ? (
         <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">No open sessions right now.</p>
       ) : (

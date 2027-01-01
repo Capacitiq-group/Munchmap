@@ -103,7 +103,7 @@ export function ReviewsScreen({ data }: { data: ReviewsListDto | null }) {
   if (!data) {
     return (
       <section>
-        <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Reviews</h1>
+        <h1 className="page-title text-stone-900 dark:text-stone-100">Reviews</h1>
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
           Reviews could not be loaded — refresh the page.
         </p>
@@ -113,7 +113,7 @@ export function ReviewsScreen({ data }: { data: ReviewsListDto | null }) {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Reviews</h1>
+      <h1 className="page-title text-stone-900 dark:text-stone-100">Reviews</h1>
       <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
         Published guest feedback — one review per completed order. Read-only: moderation is handled by NUMO, but
         you can report a review for admin review.

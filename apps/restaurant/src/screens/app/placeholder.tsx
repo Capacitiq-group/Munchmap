@@ -5,7 +5,7 @@ import { Card } from "@numo/ui";
 export function PlaceholderScreen({ title, description }: { title: string; description?: string }) {
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">{title}</h1>
+      <h1 className="page-title text-stone-900 dark:text-stone-100">{title}</h1>
       {description ? <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{description}</p> : null}
       <Card className="mt-6 dark:border-stone-800 dark:bg-stone-900">
         <div className="flex flex-col items-center gap-3 py-10 text-center">

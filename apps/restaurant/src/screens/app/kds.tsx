@@ -167,7 +167,7 @@ export function KdsScreen({ bootstrap }: { bootstrap: KdsBootstrapDto | null }) 
   if (!bootstrap) {
     return (
       <section>
-        <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Kitchen</h1>
+        <h1 className="page-title text-stone-900 dark:text-stone-100">Kitchen</h1>
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
           The KDS board could not be loaded — refresh the page.
         </p>
@@ -179,7 +179,7 @@ export function KdsScreen({ bootstrap }: { bootstrap: KdsBootstrapDto | null }) 
     <section>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Kitchen</h1>
+          <h1 className="page-title text-stone-900 dark:text-stone-100">Kitchen</h1>
           <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
             Live ticket queue — tap a ticket to advance it.
           </p>
@@ -205,7 +205,7 @@ export function KdsScreen({ bootstrap }: { bootstrap: KdsBootstrapDto | null }) 
         </p>
       ) : null}
 
-      <div className="mt-6 grid gap-4 md:grid-cols-4">
+      <div className="mt-8 grid items-start gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {KDS_COLUMNS.map((column) => {
           const columnTickets = byColumn.get(column.id) ?? [];
           return (

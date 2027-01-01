@@ -280,7 +280,7 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Menu</h1>
+      <h1 className="page-title text-stone-900 dark:text-stone-100">Menu</h1>
       <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
         Categories, items, prices (entered in rands) and availability.
       </p>
@@ -299,7 +299,7 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
       {/* categories */}
       <Card className="mt-6 dark:border-stone-800 dark:bg-stone-900">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Categories</h2>
+          <h2 className="panel-title text-stone-900 dark:text-stone-100">Categories</h2>
           <div className="flex gap-2">
             <input
               value={newCategory}
@@ -371,7 +371,7 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
 
       {/* items */}
       <div className="mt-6 flex items-center justify-between">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Items</h2>
+        <h2 className="panel-title text-stone-900 dark:text-stone-100">Items</h2>
         <Button
           variant="primary"
           disabled={busy || categories.length === 0}
@@ -464,7 +464,7 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-stone-900/40 p-4" role="dialog" aria-modal="true">
           <Card className="max-h-[90vh] w-full max-w-xl overflow-y-auto dark:border-stone-800 dark:bg-stone-900">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
+              <h2 className="panel-title text-stone-900 dark:text-stone-100">
                 {itemForm.id === null ? "New menu item" : "Edit menu item"}
               </h2>
               <Button variant="secondary" onClick={() => setItemForm(null)}>

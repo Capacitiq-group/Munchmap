@@ -113,7 +113,7 @@ export function StaffScreen({ initial }: { initial: StaffListDto | null }) {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Staff</h1>
+      <h1 className="page-title text-stone-900 dark:text-stone-100">Staff</h1>
       <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
         {initial?.restaurantName ? `${initial.restaurantName} team` : "Team"} — owners manage everything, managers
         run service, staff work the floor.
@@ -121,7 +121,7 @@ export function StaffScreen({ initial }: { initial: StaffListDto | null }) {
 
       {/* invite */}
       <Card className="mt-6 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Invite a team member</h2>
+        <h2 className="panel-title text-stone-900 dark:text-stone-100">Invite a team member</h2>
         <form onSubmit={(event) => void handleInvite(event)} className="mt-3 flex flex-wrap items-end gap-3">
           <label className="text-sm">
             <span className="mb-1 block font-medium text-stone-600 dark:text-stone-300">Email</span>
@@ -271,7 +271,7 @@ export function StaffScreen({ initial }: { initial: StaffListDto | null }) {
 export function StaffScreenFallback() {
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Staff</h1>
+      <h1 className="page-title text-stone-900 dark:text-stone-100">Staff</h1>
       <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
         The team list could not be loaded — refresh the page.
       </p>

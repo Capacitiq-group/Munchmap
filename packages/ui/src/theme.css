@@ -132,3 +132,7 @@
     .page-split > h1, .page-split > h1 + p { grid-column: 1 / -1; }
   }
 }
+
+@layer components {
+  .panel-title { font-family: var(--font-display); font-size: 1.5rem; }
+}

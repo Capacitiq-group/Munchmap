@@ -66,7 +66,7 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
   if (!overview) {
     return (
       <section>
-        <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Billing</h1>
+        <h1 className="page-title text-stone-900 dark:text-stone-100">Billing</h1>
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
           Billing could not be loaded — refresh the page.
         </p>
@@ -112,7 +112,7 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
 
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Billing</h1>
+      <h1 className="page-title text-stone-900 dark:text-stone-100">Billing</h1>
       <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
         {overview.organisationName ? `Organisation: ${overview.organisationName}` : "Subscription for your organisation"} ·
         monthly in advance
@@ -135,7 +135,7 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
         <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Manual renewal</h2>
+              <h2 className="panel-title text-stone-900 dark:text-stone-100">Manual renewal</h2>
               <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
                 Real renewals happen in the NUMO admin app while the pilot waiver is active.
               </p>
@@ -223,7 +223,7 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
       </Card>
 
       <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Payment method</h2>
+        <h2 className="panel-title text-stone-900 dark:text-stone-100">Payment method</h2>
         <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
           {paymentMethod
             ? `Saved card: ${paymentMethod.masked}`
@@ -268,7 +268,7 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
         </Button>
       </Card>
 
-      <h2 className="mt-8 text-base font-semibold text-stone-900 dark:text-stone-100">Plans</h2>
+      <h2 className="mt-12 mb-4 panel-title text-stone-900 dark:text-stone-100">Plans</h2>
       <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Card className="border-2 border-ink dark:border-emerald-600 dark:bg-stone-900">
           <div className="flex items-center justify-between">

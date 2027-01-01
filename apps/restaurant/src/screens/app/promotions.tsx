@@ -118,7 +118,7 @@ export function PromotionsScreen({ initial }: { initial: PromotionsListDto | nul
 
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Promotions</h1>
+      <h1 className="page-title text-stone-900 dark:text-stone-100">Promotions</h1>
       <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
         Discount codes funded by you and valid at your restaurant only.
       </p>
@@ -141,7 +141,7 @@ export function PromotionsScreen({ initial }: { initial: PromotionsListDto | nul
 
       {/* editor */}
       <Card className="mt-6 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
+        <h2 className="panel-title text-stone-900 dark:text-stone-100">
           {form.promotionId ? "Edit promotion" : "New promotion"}
         </h2>
         <form onSubmit={(event) => void handleSave(event)} className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -259,7 +259,7 @@ export function PromotionsScreen({ initial }: { initial: PromotionsListDto | nul
 
       {/* list */}
       <Card className="mt-4 overflow-x-auto dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Your promotions</h2>
+        <h2 className="panel-title text-stone-900 dark:text-stone-100">Your promotions</h2>
         {promotions.length === 0 ? (
           <p className="mt-2 py-4 text-center text-sm text-stone-500 dark:text-stone-400">
             No promotions yet — create the first one above.
@@ -356,7 +356,7 @@ export function PromotionsScreen({ initial }: { initial: PromotionsListDto | nul
 export function PromotionsScreenFallback() {
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Promotions</h1>
+      <h1 className="page-title text-stone-900 dark:text-stone-100">Promotions</h1>
       <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
         Promotions could not be loaded — refresh the page.
       </p>

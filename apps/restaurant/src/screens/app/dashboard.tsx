@@ -37,7 +37,7 @@ function TodayStrip() {
     <Card className="dark:border-stone-800 dark:bg-stone-900">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Today</h2>
+          <h2 className="panel-title text-stone-900 dark:text-stone-100">Today</h2>
           <p className="mt-0.5 text-sm text-stone-500 dark:text-stone-400">{date}</p>
         </div>
         {query.isPending ? (
@@ -76,7 +76,7 @@ export function DashboardScreen({
 }) {
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">
+      <h1 className="page-title text-stone-900 dark:text-stone-100">
         {restaurant ? restaurant.name : "Dashboard"}
       </h1>
       <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">

@@ -85,7 +85,7 @@ function Drawer({
             <p className="font-mono text-sm text-stone-500 dark:text-stone-400">
               {detail?.orderReference ?? "…"}
             </p>
-            <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">
+            <h2 className="panel-title text-stone-900 dark:text-stone-100">
               {detail ? CHANNEL_LABELS[detail.channel] ?? detail.channel : "Order"}
             </h2>
           </div>
@@ -509,7 +509,7 @@ export function OrdersScreen({ data }: { data: OrdersListDto }) {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Orders</h1>
+      <h1 className="page-title text-stone-900 dark:text-stone-100">Orders</h1>
       <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
         {data.restaurantName
           ? `Incoming orders for ${data.restaurantName} — accept, prepare and complete.`
@@ -518,7 +518,7 @@ export function OrdersScreen({ data }: { data: OrdersListDto }) {
 
       {/* search & filter (iteration 6) */}
       <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <label className="text-sm">
             <span className="mb-1 block font-medium text-stone-600 dark:text-stone-300">Search reference</span>
             <input

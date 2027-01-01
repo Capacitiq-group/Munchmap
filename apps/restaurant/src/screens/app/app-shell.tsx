@@ -63,7 +63,7 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen bg-stone-100 dark:bg-stone-950">
-      <aside className="hidden w-60 shrink-0 flex-col bg-brand-dark px-4 py-6 text-white md:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-brand-dark px-4 py-6 text-white md:flex">
         <Link to="/" className="px-2 font-display text-3xl tracking-wide text-white">
           NUMO
         </Link>
@@ -94,7 +94,7 @@ export function AppShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-stone-200 bg-white px-6 py-3 dark:border-stone-800 dark:bg-stone-900">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-stone-200 bg-white px-4 py-3 sm:px-6 dark:border-stone-800 dark:bg-stone-900">
           <div className="md:hidden">
             <Link to="/" className="inline-flex rounded-lg bg-brand-dark p-1">
               <img src={BRAND.assets.logo} alt="NUMO" width={32} height={32} className="h-8 w-8 object-contain" />
@@ -125,7 +125,7 @@ export function AppShell({
             </Button>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-8">{children}</main>
+        <main className="portal-main mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-10 lg:px-10">{children}</main>
       </div>
     </div>
   );
