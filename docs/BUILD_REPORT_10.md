@@ -18,7 +18,10 @@
    Credits, domains→numo.co.za, env prefixes, manifests, CI, Dockerfiles,
    compose, scripts, current docs. Historical notes added atop
    BUILD_REPORT (pre-rename) and BUILD_REPORT_2..9; bodies untouched.
-   **Post-rename grep of code/config/current docs: 0 occurrences.**
+   **Post-rename grep of code/config/manifests: 0 occurrences.** The only
+   remaining matches are (a) the historical note atop each BUILD_REPORT_1..9
+   and (b) this file's own audit record describing the rename — both are
+   documentation of the rename itself, not code/config.
    PocketBase collection/field names untouched (generic).
    **Rename bug found and fixed**: the schema builder's deterministic-ID salt
    (`munchmap:{name}`) was also replaced, changing every collection ID and
