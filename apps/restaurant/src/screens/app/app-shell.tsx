@@ -30,6 +30,7 @@ const NAV_ITEMS = [
   { to: "/app/menu", label: "Menu" },
   { to: "/app/website", label: "Website" },
   { to: "/app/promotions", label: "Promotions" },
+  { to: "/app/templates", label: "Templates" },
   { to: "/app/reviews", label: "Reviews" },
   { to: "/app/staff", label: "Staff" },
   { to: "/app/billing", label: "Billing" },

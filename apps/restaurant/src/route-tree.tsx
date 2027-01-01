@@ -65,6 +65,7 @@ import { ReviewsScreen } from "./screens/app/reviews.js";
 import { BillingScreen } from "./screens/app/billing.js";
 import { SettingsScreen } from "./screens/app/settings.js";
 import { StaffScreen } from "./screens/app/staff.js";
+import { MarketingTemplatesScreen } from "./screens/app/marketing-templates.js";
 import { PromotionsScreen } from "./screens/app/promotions.js";
 import { KdsSkeleton, MenuSkeleton, OrdersSkeleton } from "./screens/app/skeletons.js";
 import { PwaBoot } from "./components/pwa-boot.js";
@@ -534,6 +535,12 @@ export const settingsRoute = createRoute({
 // tree
 // ---------------------------------------------------------------------------
 
+export const marketingTemplatesRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "templates",
+  component: MarketingTemplatesScreen,
+});
+
 export const routeTree = rootRoute.addChildren([
   indexRoute,
   authLayoutRoute.addChildren([
@@ -558,6 +565,7 @@ export const routeTree = rootRoute.addChildren([
     billingRoute,
     settingsRoute,
     staffRoute,
+    marketingTemplatesRoute,
     promotionsRoute,
   ]),
 ]);
