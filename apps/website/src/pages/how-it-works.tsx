@@ -31,19 +31,18 @@ const COLLECTION_LIFECYCLE = [
 export function HowItWorksPage() {
   return (
     <main>
-      <section className="bg-cream py-14">
-        <div className="mx-auto max-w-4xl px-4 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-ink">How it works</p>
-          <h1 className="mt-3 font-display text-4xl font-bold text-ink sm:text-5xl">
+      <section className="bg-brand-dark text-white">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
+          <h1 className="max-w-4xl font-display text-[clamp(3rem,9vw,6.5rem)] leading-[0.95] text-ink">
             From order to handover, honestly.
           </h1>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14">
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <div className="grid gap-8 md:grid-cols-2">
           <div className="rounded-xl border border-stone-200 bg-white p-6">
-            <h2 className="font-display text-2xl font-bold text-ink">The customer journey</h2>
+            <h2 className="section-title text-ink">The customer journey</h2>
             <ol className="mt-4 space-y-3 text-sm text-stone-600">
               {CUSTOMER_JOURNEY.map((step, i) => (
                 <li key={i} className="flex gap-3">
@@ -59,7 +58,7 @@ export function HowItWorksPage() {
             </Link>
           </div>
           <div className="rounded-xl border border-stone-200 bg-white p-6">
-            <h2 className="font-display text-2xl font-bold text-ink">The restaurant journey</h2>
+            <h2 className="section-title text-ink">The restaurant journey</h2>
             <ol className="mt-4 space-y-3 text-sm text-stone-600">
               {RESTAURANT_JOURNEY.map((step, i) => (
                 <li key={i} className="flex gap-3">
@@ -76,7 +75,7 @@ export function HowItWorksPage() {
           </div>
         </div>
 
-        <h2 className="mt-14 font-display text-3xl font-bold text-ink">The collection lifecycle</h2>
+        <h2 className="mt-14 section-title text-ink">The collection lifecycle</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-5">
           {COLLECTION_LIFECYCLE.map(([title, body]) => (
             <div key={title} className="rounded-xl border border-stone-200 bg-white p-4">

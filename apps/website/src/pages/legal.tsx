@@ -8,8 +8,8 @@ import type { LegalDoc } from "../lib/legal-docs";
 
 export function LegalPage({ doc }: { doc: LegalDoc }) {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="font-display text-4xl font-bold text-ink">{doc.title}</h1>
+    <main className="page page-narrow">
+      <h1 className="page-title text-ink">{doc.title}</h1>
 
       <div
         data-draft-banner="true"

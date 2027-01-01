@@ -29,7 +29,7 @@ export function PlanCard({ plan, compact = false }: { plan: (typeof PLANS)[numbe
       }`}
     >
       <div className="flex items-center justify-between">
-        <h3 className="font-display text-2xl font-bold text-ink">{plan.name}</h3>
+        <h3 className="section-title text-ink">{plan.name}</h3>
         <span
           className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
             available ? "bg-ink/30 text-ink" : "bg-stone-100 text-stone-500"
@@ -58,13 +58,12 @@ export function PlanCard({ plan, compact = false }: { plan: (typeof PLANS)[numbe
 export function ForRestaurantsPage() {
   return (
     <main>
-      <section className="bg-cream py-14">
-        <div className="mx-auto max-w-4xl px-4 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-ink">For restaurants</p>
-          <h1 className="mt-3 font-display text-4xl font-bold text-ink sm:text-5xl">
+      <section className="bg-brand-dark text-white">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
+          <h1 className="max-w-4xl font-display text-[clamp(3rem,9vw,6.5rem)] leading-[0.95] text-ink">
             Your kitchen, every channel — one subscription, 0% commission.
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-stone-600">
+          <p className="mt-6 max-w-xl leading-relaxed text-lg text-white/80">
             NUMO puts your menu on the marketplace, the counter, the table and the web — and lets
             you keep every rand of food revenue. Plans differ by software features, never by fees.
           </p>
@@ -72,8 +71,8 @@ export function ForRestaurantsPage() {
       </section>
 
       {/* ------------------------------------------------------ features */}
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <h2 className="font-display text-3xl font-bold text-ink">Everything in the box</h2>
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <h2 className="section-title text-ink">Everything in the box</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
             <div key={f.title} className="rounded-xl border border-stone-200 bg-white p-5">
@@ -85,9 +84,9 @@ export function ForRestaurantsPage() {
       </section>
 
       {/* ------------------------------------------------- pricing cards */}
-      <section className="bg-white py-14">
+      <section className="bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="font-display text-3xl font-bold text-ink">Simple monthly plans</h2>
+          <h2 className="section-title text-ink">Simple monthly plans</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {LOCKED_PLAN_ASSURANCES.map((a) => (
               <p key={a} className="rounded-lg bg-brand-soft px-4 py-3 text-sm font-medium text-ink">
@@ -109,7 +108,7 @@ export function ForRestaurantsPage() {
 
       {/* --------------------------------------------- application form */}
       <section className="mx-auto max-w-2xl px-4 py-14" id="apply">
-        <h2 className="font-display text-3xl font-bold text-ink">List your restaurant</h2>
+        <h2 className="section-title text-ink">List your restaurant</h2>
         <p className="mt-2 text-sm text-stone-600">
           Tell us about your kitchen — we review applications within two working days.
         </p>

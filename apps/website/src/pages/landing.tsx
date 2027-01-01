@@ -49,28 +49,25 @@ export function LandingPage({ featured }: { featured: FeaturedData }) {
   return (
     <main>
       {/* ---------------------------------------------------------- hero */}
-      <section className="bg-cream">
-        <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:py-24">
-          <p className="text-sm font-semibold uppercase tracking-widest text-ink">
-            NUMO — South African food platform
-          </p>
-          <h1 className="mx-auto mt-3 max-w-3xl font-display text-4xl font-bold text-ink sm:text-6xl">
+      <section className="bg-brand-dark text-white">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
+          <h1 className="max-w-4xl font-display text-[clamp(3rem,9vw,6.5rem)] leading-[0.95] text-ink">
             Local food, fair to restaurants.
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-stone-600">
+          <p className="mt-6 max-w-xl leading-relaxed text-lg text-white/80">
             Order from independent local kitchens at in-store prices. Restaurants keep 100% of
             their food revenue — we charge a subscription, not commission.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
               href={customerAppUrl()}
-              className="rounded-lg bg-ink px-6 py-3 text-sm font-medium text-ink-contrast hover:opacity-90"
+              className="rounded-lg bg-ink min-h-12 px-6 py-3.5 text-sm font-medium text-ink-contrast hover:opacity-90"
             >
               Order from local restaurants
             </a>
             <Link
               to="/for-restaurants"
-              className="rounded-lg border border-ink bg-transparent px-6 py-3 text-sm font-medium text-ink hover:bg-brand-soft"
+              className="rounded-lg border border-ink bg-transparent min-h-12 px-6 py-3.5 text-sm font-medium text-ink hover:bg-white/10"
             >
               List your restaurant
             </Link>
@@ -79,25 +76,25 @@ export function LandingPage({ featured }: { featured: FeaturedData }) {
       </section>
 
       {/* ---------------------------------------------------- value props */}
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <h2 className="font-display text-3xl font-bold text-ink">Fair by design</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <h2 className="section-title text-ink">Fair by design</h2>
+        <div className="mt-10 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           {VALUE_PROPS.map((p) => (
-            <div key={p.title} className="rounded-xl border border-stone-200 bg-white p-5">
-              <h3 className="font-semibold text-ink">{p.title}</h3>
-              <p className="mt-2 text-sm text-stone-600">{p.body}</p>
+            <div key={p.title} className="border-t border-stone-300 py-7">
+              <h3 className="font-display text-2xl text-ink">{p.title}</h3>
+              <p className="mt-3 max-w-sm leading-relaxed text-stone-600">{p.body}</p>
             </div>
           ))}
         </div>
-        <p className="mt-6 rounded-xl bg-ink px-6 py-5 text-center text-sm font-medium text-ink-contrast">
+        <p className="mt-6 rounded-xl bg-ink px-6 py-10 font-display text-3xl leading-tight text-ink-contrast sm:px-10 sm:text-4xl">
           Restaurants keep 100% of food revenue. We charge a subscription, not commission.
         </p>
       </section>
 
       {/* -------------------------------------------------- how it works */}
-      <section className="bg-white py-14">
+      <section className="bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="font-display text-3xl font-bold text-ink">How it works</h2>
+          <h2 className="section-title text-ink">How it works</h2>
           <div className="mt-6 grid gap-8 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-semibold text-stone-800">For customers</h3>
@@ -136,8 +133,8 @@ export function LandingPage({ featured }: { featured: FeaturedData }) {
       </section>
 
       {/* --------------------------------------------- featured strip */}
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <h2 className="font-display text-3xl font-bold text-ink">Kitchens on NUMO</h2>
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <h2 className="section-title text-ink">Kitchens on NUMO</h2>
         {featured.found && featured.restaurants.length > 0 ? (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featured.restaurants.map((r) => (

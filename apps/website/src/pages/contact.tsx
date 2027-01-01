@@ -7,8 +7,8 @@ import { privacyEmail, supportEmail } from "../lib/site";
 
 export function ContactPage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-14">
-      <h1 className="font-display text-4xl font-bold text-ink">Contact NUMO</h1>
+    <main className="page page-narrow">
+      <h1 className="page-title text-ink">Contact NUMO</h1>
       <p className="mt-2 text-sm text-stone-600">
         Questions about orders, listings or this policy? Send us a message.
       </p>

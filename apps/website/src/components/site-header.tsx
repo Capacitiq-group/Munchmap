@@ -13,22 +13,22 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
     <header className="bg-brand-dark text-white">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-2 font-display text-2xl text-white"><img src={BRAND.assets.logo} alt="NUMO" width={40} height={40} className="h-10 w-10 object-contain" /></Link>
         <nav className="hidden items-center gap-1 text-sm md:flex">
           {NAV.map((l) => (
             <Link
               key={l.to}
               to={l.to}
-              className="rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10"
-              activeProps={{ className: "bg-white/15 text-[#FF4000] font-medium" }}
+              className="rounded-lg px-3 py-3 text-white/80 hover:bg-white/10"
+              activeProps={{ className: "bg-white/15 font-medium text-white" }}
             >
               {l.label}
             </Link>
           ))}
           <Link
             to="/waitlist"
-            className="ml-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-dark hover:bg-brand/85"
+            className="ml-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-stone-900 hover:opacity-90"
           >
             Join the waitlist
           </Link>
@@ -37,7 +37,7 @@ export function SiteHeader() {
           type="button"
           aria-label="Toggle navigation"
           aria-expanded={open}
-          className="rounded-lg border border-white/40 px-3 py-2 text-sm md:hidden"
+          className="rounded-lg border border-white/40 min-h-11 px-4 py-2 text-sm md:hidden"
           onClick={() => setOpen(!open)}
         >
           Menu
@@ -50,7 +50,7 @@ export function SiteHeader() {
               key={l.to}
               to={l.to}
               onClick={() => setOpen(false)}
-              className="block rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/10"
+              className="block rounded-lg px-3 py-3 text-base text-white/80 hover:bg-white/10"
             >
               {l.label}
             </Link>
@@ -58,7 +58,7 @@ export function SiteHeader() {
           <Link
             to="/waitlist"
             onClick={() => setOpen(false)}
-            className="mt-2 block rounded-lg bg-brand px-3 py-2 text-center text-sm font-medium text-white"
+            className="mt-2 block rounded-xl bg-white px-3 py-3 text-center font-semibold text-stone-900"
           >
             Join the waitlist
           </Link>

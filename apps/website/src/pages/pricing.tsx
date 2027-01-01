@@ -39,13 +39,12 @@ const FAQ = [
 export function PricingPage() {
   return (
     <main>
-      <section className="bg-cream py-14">
-        <div className="mx-auto max-w-4xl px-4 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-ink">Pricing</p>
-          <h1 className="mt-3 font-display text-4xl font-bold text-ink sm:text-5xl">
+      <section className="bg-brand-dark text-white">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
+          <h1 className="max-w-4xl font-display text-[clamp(3rem,9vw,6.5rem)] leading-[0.95] text-ink">
             One subscription. Zero commission.
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-stone-600">
+          <p className="mt-6 max-w-xl leading-relaxed text-lg text-white/80">
             Plans differ by software features only. Every plan keeps food commission at 0% and
             leaves the customer's in-store prices untouched.
           </p>
@@ -59,7 +58,7 @@ export function PricingPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14">
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <div className="grid gap-4 lg:grid-cols-3">
           {PLANS.map((p) => (
             <PlanCard key={p.id} plan={p} />
@@ -70,9 +69,9 @@ export function PricingPage() {
         </p>
       </section>
 
-      <section className="bg-white py-14">
+      <section className="bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-3xl px-4">
-          <h2 className="font-display text-3xl font-bold text-ink">Frequently asked</h2>
+          <h2 className="section-title text-ink">Frequently asked</h2>
           <div className="mt-6 space-y-4">
             {FAQ.map((item) => (
               <details key={item.q} className="rounded-xl border border-stone-200 p-5">
@@ -82,7 +81,7 @@ export function PricingPage() {
             ))}
           </div>
           <div className="mt-10 rounded-xl bg-ink p-8 text-center">
-            <h3 className="font-display text-2xl font-bold text-white">Ready to list your kitchen?</h3>
+            <h3 className="section-title text-white">Ready to list your kitchen?</h3>
             <Link
               to="/for-restaurants"
               className="mt-4 inline-block rounded-lg bg-ink px-6 py-3 text-sm font-semibold text-ink hover:brightness-105"
