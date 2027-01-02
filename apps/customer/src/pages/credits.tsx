@@ -66,8 +66,8 @@ export function CreditsPage() {
     return (
       <main className="mx-auto max-w-2xl px-4 py-10">
         <Card className="text-center">
-          <h1 className="text-xl font-semibold text-stone-800">Numo Credits</h1>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-stone-500">
+          <h1 className="text-xl font-semibold text-ink">Numo Credits</h1>
+          <p className="mx-auto mt-2 max-w-sm text-sm text-ink-soft">
             Sign in to see your balance, expiries and spending history.
           </p>
           <a href="/sign-in" className="mt-4 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark">
@@ -85,19 +85,19 @@ export function CreditsPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-stone-800">Numo Credits</h1>
-      <p className="mt-1 text-sm text-stone-500">
+      <h1 className="text-2xl font-bold text-ink">Numo Credits</h1>
+      <p className="mt-1 text-sm text-ink-soft">
         Credits are a payment tender — they combine with card and apply to fees first, then
         delivery, then food.
       </p>
 
       <Card className="mt-6 text-center">
-        <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">Balance</p>
-        <p className="mt-1 text-4xl font-bold text-[#FF4000]" aria-busy={loading}>
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-mute">Balance</p>
+        <p className="mt-1 text-4xl font-bold text-brand" aria-busy={loading}>
           {loading ? "…" : formatZar(balance)}
         </p>
         {active.length > 0 ? (
-          <p className="mt-2 text-xs text-stone-500">
+          <p className="mt-2 text-xs text-ink-soft">
             Next expiry:{" "}
             {active
               .map((e) => e.expiresAt)
@@ -116,7 +116,7 @@ export function CreditsPage() {
 
       {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
 
-      <h2 className="mt-8 text-lg font-semibold text-stone-700">Earned</h2>
+      <h2 className="mt-8 text-lg font-semibold text-ink-deep">Earned</h2>
       <div className="mt-2 flex flex-col gap-2">
         {loading ? (
           <Card aria-busy={true}><SkeletonLine className="h-10 w-full" /></Card>
@@ -127,8 +127,8 @@ export function CreditsPage() {
             <Card key={e.id} className="py-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="font-medium text-stone-800">{SOURCE_LABELS[e.source] ?? e.source}</p>
-                  <p className="text-xs text-stone-500">
+                  <p className="font-medium text-ink">{SOURCE_LABELS[e.source] ?? e.source}</p>
+                  <p className="text-xs text-ink-soft">
                     {e.createdAt ? new Date(e.createdAt).toLocaleDateString() : ""}
                     {e.expiresAt ? ` · expires ${new Date(e.expiresAt).toLocaleDateString()}` : " · no expiry"}
                     {e.note ? ` — ${e.note}` : ""}
@@ -141,15 +141,15 @@ export function CreditsPage() {
         )}
       </div>
 
-      <h2 className="mt-8 text-lg font-semibold text-stone-700">Used and expired</h2>
+      <h2 className="mt-8 text-lg font-semibold text-ink-deep">Used and expired</h2>
       <div className="mt-2 flex flex-col gap-2">
         {used.length === 0 ? (
-          <Card><p className="text-sm text-stone-500">Nothing spent yet — credits apply automatically at checkout.</p></Card>
+          <Card><p className="text-sm text-ink-soft">Nothing spent yet — credits apply automatically at checkout.</p></Card>
         ) : (
           used.map((e) => (
             <Card key={e.id} className="py-3">
               <FeeLine label={SOURCE_LABELS[e.source] ?? e.source} cents={e.amountCents} />
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-ink-mute">
                 {e.createdAt ? new Date(e.createdAt).toLocaleDateString() : ""}
                 {e.note ? ` — ${e.note}` : ""}
               </p>

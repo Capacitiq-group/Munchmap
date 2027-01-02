@@ -120,7 +120,7 @@ export function LeadForm({ form, fields, source, submitLabel, consentLabel, show
         const required = REQUIRED_FIELDS.has(field);
         return (
           <label key={field} className="block text-sm">
-            <span className="mb-1 block font-medium text-stone-700">
+            <span className="mb-1 block font-medium text-ink-deep">
               {FIELD_LABELS[field]}
               {required ? <span className="text-red-600"> *</span> : null}
             </span>
@@ -130,7 +130,7 @@ export function LeadForm({ form, fields, source, submitLabel, consentLabel, show
                 onChange={(e) => set(field, e.target.value)}
                 rows={5}
                 maxLength={2000}
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045] focus:ring-1 focus:ring-[#0A1045]"
+                className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand-dark focus:ring-1 focus:ring-brand-dark"
               />
             ) : (
               <input
@@ -139,7 +139,7 @@ export function LeadForm({ form, fields, source, submitLabel, consentLabel, show
                 onChange={(e) => set(field, e.target.value)}
                 required={required}
                 maxLength={field === "restaurant_name" ? 160 : 120}
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045] focus:ring-1 focus:ring-[#0A1045]"
+                className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand-dark focus:ring-1 focus:ring-brand-dark"
               />
             )}
           </label>
@@ -148,7 +148,7 @@ export function LeadForm({ form, fields, source, submitLabel, consentLabel, show
 
       {showCuisines ? (
         <fieldset className="text-sm">
-          <legend className="mb-1 font-medium text-stone-700">Cuisines you serve (optional)</legend>
+          <legend className="mb-1 font-medium text-ink-deep">Cuisines you serve (optional)</legend>
           <div className="mt-1 flex flex-wrap gap-2">
             {SA_CUISINE_NAMES.map((name) => {
               const checked = cuisines.includes(name);
@@ -164,8 +164,8 @@ export function LeadForm({ form, fields, source, submitLabel, consentLabel, show
                   }
                   className={`rounded-full border px-3 py-1.5 text-xs transition ${
                     checked
-                      ? "border-[#FF4000] bg-brand text-white"
-                      : "border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
+                      ? "border-brand bg-brand text-white"
+                      : "border-line-strong bg-white text-ink-deep hover:border-brand"
                   }`}
                 >
                   {name}
@@ -178,11 +178,11 @@ export function LeadForm({ form, fields, source, submitLabel, consentLabel, show
 
       {showRoleSelect ? (
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-stone-700">I am a…</span>
+          <span className="mb-1 block font-medium text-ink-deep">I am a…</span>
           <select
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045] focus:ring-1 focus:ring-[#0A1045]"
+            className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand-dark focus:ring-1 focus:ring-brand-dark"
           >
             {CONTACT_ROLES.map((r) => (
               <option key={r} value={r}>
@@ -200,7 +200,7 @@ export function LeadForm({ form, fields, source, submitLabel, consentLabel, show
           onChange={(e) => setConsent(e.target.checked)}
           className="mt-0.5 h-4 w-4"
         />
-        <span className="text-stone-600">{consentLabel}</span>
+        <span className="text-ink-soft-2">{consentLabel}</span>
       </label>
 
       {clientError ? (
@@ -217,7 +217,7 @@ export function LeadForm({ form, fields, source, submitLabel, consentLabel, show
       <button
         type="submit"
         disabled={busy}
-        className="inline-flex items-center justify-center rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-dark disabled:bg-stone-300 disabled:cursor-not-allowed"
+        className="inline-flex items-center justify-center rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-dark disabled:bg-line-strong disabled:cursor-not-allowed"
       >
         {busy ? "Sending…" : submitLabel}
       </button>

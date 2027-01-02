@@ -45,8 +45,8 @@ export function ChampionCreditsPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Champion credit ledger</h1>
-      <p className="mt-1 text-sm text-stone-500">
+      <h1 className="text-2xl font-bold text-ink">Champion credit ledger</h1>
+      <p className="mt-1 text-sm text-ink-soft">
         Group-order champion credit entries (R20 / R30 / R40 tiers, funded from coordination fees, expiring 30 days
         after issue). Amounts are signed — earned is positive; spent, expired and reversed entries are negative.
       </p>
@@ -60,7 +60,7 @@ export function ChampionCreditsPage() {
             className={`rounded-full px-3 py-1.5 text-sm transition ${
               entryType === tab.value
                 ? "bg-brand text-white"
-                : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
+                : "border border-line-strong bg-white text-ink-deep hover:border-brand"
             }`}
           >
             {tab.label}
@@ -73,7 +73,7 @@ export function ChampionCreditsPage() {
       <Card className="mt-5 overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-stone-200 text-left text-stone-500">
+            <tr className="border-b border-line text-left text-ink-soft">
               <th className="px-4 py-3 font-medium">User</th>
               <th className="px-4 py-3 font-medium">Order</th>
               <th className="px-4 py-3 font-medium">Entry type</th>
@@ -84,9 +84,9 @@ export function ChampionCreditsPage() {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.id} className="border-b border-stone-100 last:border-0 hover:bg-stone-50">
-                <td className="px-4 py-3 font-medium text-stone-800">{row.userName}</td>
-                <td className="px-4 py-3 font-mono text-stone-600">{row.orderReference || "—"}</td>
+              <tr key={row.id} className="border-b border-wash-2 last:border-0 hover:bg-wash">
+                <td className="px-4 py-3 font-medium text-ink">{row.userName}</td>
+                <td className="px-4 py-3 font-mono text-ink-soft-2">{row.orderReference || "—"}</td>
                 <td className="px-4 py-3">
                   <StatusBadge status={row.entryType} />
                 </td>
@@ -96,17 +96,17 @@ export function ChampionCreditsPage() {
                     <Money cents={signedCents(row.amountCents)} className={row.amountCents < 0 ? "text-red-700" : "text-green-800"} />
                   </span>
                 </td>
-                <td className="px-4 py-3 text-stone-500">
+                <td className="px-4 py-3 text-ink-soft">
                   {row.expiresAt ? new Date(row.expiresAt).toLocaleDateString() : "—"}
                 </td>
-                <td className="px-4 py-3 text-stone-500">
+                <td className="px-4 py-3 text-ink-soft">
                   {row.createdAt ? new Date(row.createdAt).toLocaleDateString() : "—"}
                 </td>
               </tr>
             ))}
             {rows.length === 0 && !loading && !error ? (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-stone-500">
+                <td colSpan={6} className="px-4 py-6 text-center text-ink-soft">
                   No champion credit entries for this filter.
                 </td>
               </tr>

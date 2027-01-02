@@ -43,8 +43,8 @@ const CHANNEL_LABELS: Record<string, string> = ORDER_CHANNEL_LABELS;
 function FeeLineRow({ label, cents, muted = false }: { label: string; cents: number; muted?: boolean }) {
   return (
     <div className="flex items-center justify-between py-0.5">
-      <span className={muted ? "text-xs text-stone-400" : "text-sm text-stone-600 dark:text-stone-300"}>{label}</span>
-      <Money cents={cents} className={muted ? "text-xs text-stone-400" : "text-sm text-stone-700 dark:text-stone-200"} />
+      <span className={muted ? "text-xs text-ink-mute" : "text-sm text-ink-soft-2 dark:text-line-strong"}>{label}</span>
+      <Money cents={cents} className={muted ? "text-xs text-ink-mute" : "text-sm text-ink-deep dark:text-line"} />
     </div>
   );
 }
@@ -75,17 +75,17 @@ function Drawer({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-stone-900/40" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-40 flex justify-end bg-ink/40" role="dialog" aria-modal="true">
       <div
-        className="flex h-full w-full max-w-lg flex-col overflow-y-auto bg-white p-6 shadow-xl dark:bg-stone-900"
+        className="flex h-full w-full max-w-lg flex-col overflow-y-auto bg-white p-6 shadow-xl dark:bg-ink"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-sm text-stone-500 dark:text-stone-400">
+            <p className="font-mono text-sm text-ink-soft dark:text-ink-mute">
               {detail?.orderReference ?? "…"}
             </p>
-            <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">
+            <h2 className="text-lg font-semibold text-ink dark:text-wash-2">
               {detail ? CHANNEL_LABELS[detail.channel] ?? detail.channel : "Order"}
             </h2>
           </div>
@@ -115,13 +115,13 @@ function Drawer({
                   Delivery: {detail.deliveryJob.status.replace(/_/g, " ")}
                 </span>
               ) : null}
-              <span className="text-xs text-stone-400">
+              <span className="text-xs text-ink-mute">
                 {detail.submittedAt ? `Submitted ${formatUtc(detail.submittedAt)}` : ""}
               </span>
             </div>
 
             {detail.collectionReference ? (
-              <p className="text-sm text-stone-600 dark:text-stone-300">
+              <p className="text-sm text-ink-soft-2 dark:text-line-strong">
                 Collection reference:{" "}
                 <span className="font-mono font-medium">{detail.collectionReference}</span>
               </p>
@@ -134,10 +134,10 @@ function Drawer({
               </p>
             ) : null}
 
-            <div className="rounded-lg border border-stone-200 dark:border-stone-700">
+            <div className="rounded-lg border border-line dark:border-ink-deep">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-stone-200 text-xs uppercase tracking-wide text-stone-400 dark:border-stone-700">
+                  <tr className="border-b border-line text-xs uppercase tracking-wide text-ink-mute dark:border-ink-deep">
                     <th className="px-3 py-2 font-medium">Item</th>
                     <th className="px-3 py-2 font-medium">Qty</th>
                     <th className="px-3 py-2 text-right font-medium">Line</th>
@@ -145,17 +145,17 @@ function Drawer({
                 </thead>
                 <tbody>
                   {detail.items.map((item) => (
-                    <tr key={item.id} className="border-b border-stone-100 last:border-0 dark:border-stone-800">
+                    <tr key={item.id} className="border-b border-wash-2 last:border-0 dark:border-ink">
                       <td className="px-3 py-2">
-                        <p className="text-stone-800 dark:text-stone-100">{item.name}</p>
+                        <p className="text-ink dark:text-wash-2">{item.name}</p>
                         {item.participantName ? (
-                          <p className="text-xs text-stone-400">for {item.participantName}</p>
+                          <p className="text-xs text-ink-mute">for {item.participantName}</p>
                         ) : null}
-                        {item.notes ? <p className="text-xs italic text-stone-400">“{item.notes}”</p> : null}
+                        {item.notes ? <p className="text-xs italic text-ink-mute">“{item.notes}”</p> : null}
                       </td>
-                      <td className="px-3 py-2 text-stone-600 dark:text-stone-300">×{item.quantity}</td>
+                      <td className="px-3 py-2 text-ink-soft-2 dark:text-line-strong">×{item.quantity}</td>
                       <td className="px-3 py-2 text-right">
-                        <Money cents={item.lineTotalCents} className="text-stone-800 dark:text-stone-200" />
+                        <Money cents={item.lineTotalCents} className="text-ink dark:text-line" />
                       </td>
                     </tr>
                   ))}
@@ -163,7 +163,7 @@ function Drawer({
               </table>
             </div>
 
-            <div className="rounded-lg border border-stone-200 px-3 py-2 dark:border-stone-700">
+            <div className="rounded-lg border border-line px-3 py-2 dark:border-ink-deep">
               <FeeLineRow label="Food subtotal" cents={detail.fees.foodSubtotalPreDiscountCents} />
               {detail.fees.discountTotalCents > 0 ? (
                 <FeeLineRow label="Discount (restaurant-funded)" cents={-detail.fees.discountTotalCents} />
@@ -186,22 +186,22 @@ function Drawer({
                   cents={detail.fees.deliveryProcessingFeeCents}
                 />
               ) : null}
-              <div className="mt-1 border-t border-stone-200 pt-2 dark:border-stone-700">
+              <div className="mt-1 border-t border-line pt-2 dark:border-ink-deep">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-stone-900 dark:text-stone-100">Order total</span>
-                  <Money cents={detail.fees.orderTotalCents} className="font-semibold text-stone-900 dark:text-stone-100" />
+                  <span className="text-sm font-semibold text-ink dark:text-wash-2">Order total</span>
+                  <Money cents={detail.fees.orderTotalCents} className="font-semibold text-ink dark:text-wash-2" />
                 </div>
               </div>
             </div>
 
             {detail.participants.length > 0 ? (
-              <div className="rounded-lg border border-stone-200 px-3 py-2 dark:border-stone-700">
-                <p className="text-xs font-medium uppercase tracking-wide text-stone-400">
+              <div className="rounded-lg border border-line px-3 py-2 dark:border-ink-deep">
+                <p className="text-xs font-medium uppercase tracking-wide text-ink-mute">
                   Participants ({detail.participants.length})
                 </p>
                 <table className="mt-2 w-full text-left text-sm">
                   <thead>
-                    <tr className="text-xs text-stone-400">
+                    <tr className="text-xs text-ink-mute">
                       <th className="py-1 font-medium">Name</th>
                       <th className="py-1 font-medium">Low-order share</th>
                       <th className="py-1 text-right font-medium">Owes</th>
@@ -210,16 +210,16 @@ function Drawer({
                   <tbody>
                     {detail.participants.map((participant) => (
                       <tr key={participant.id}>
-                        <td className="py-1 text-stone-700 dark:text-stone-200">{participant.displayName}</td>
+                        <td className="py-1 text-ink-deep dark:text-line">{participant.displayName}</td>
                         <td className="py-1">
                           {participant.lowOrderFeeShareCents > 0 ? (
-                            <Money cents={participant.lowOrderFeeShareCents} className="text-stone-500" />
+                            <Money cents={participant.lowOrderFeeShareCents} className="text-ink-soft" />
                           ) : (
-                            <span className="text-stone-400">—</span>
+                            <span className="text-ink-mute">—</span>
                           )}
                         </td>
                         <td className="py-1 text-right">
-                          <Money cents={participant.participantTotalCents} className="text-stone-800 dark:text-stone-200" />
+                          <Money cents={participant.participantTotalCents} className="text-ink dark:text-line" />
                         </td>
                       </tr>
                     ))}
@@ -229,17 +229,17 @@ function Drawer({
             ) : null}
 
             {detail.delivery ? (
-              <div className="rounded-lg border border-stone-200 px-3 py-2 text-sm dark:border-stone-700">
-                <p className="text-xs font-medium uppercase tracking-wide text-stone-400">Delivery</p>
-                <p className="mt-1 text-stone-700 dark:text-stone-200">
+              <div className="rounded-lg border border-line px-3 py-2 text-sm dark:border-ink-deep">
+                <p className="text-xs font-medium uppercase tracking-wide text-ink-mute">Delivery</p>
+                <p className="mt-1 text-ink-deep dark:text-line">
                   {detail.delivery.contactName} · {detail.delivery.contactPhone}
                 </p>
-                <p className="text-stone-600 dark:text-stone-300">
+                <p className="text-ink-soft-2 dark:text-line-strong">
                   {detail.delivery.addressLine1}
                   {detail.delivery.suburb ? `, ${detail.delivery.suburb}` : ""}, {detail.delivery.city}
                 </p>
                 {detail.delivery.notes ? (
-                  <p className="mt-1 text-xs italic text-stone-400">“{detail.delivery.notes}”</p>
+                  <p className="mt-1 text-xs italic text-ink-mute">“{detail.delivery.notes}”</p>
                 ) : null}
               </div>
             ) : null}
@@ -247,11 +247,11 @@ function Drawer({
             {/* printable receipt — hidden on screen, the ONLY visible content
                 in the @media print stylesheet (styles.css). Browser print via
                 window.print(); no server PDF is generated. */}
-            <div className="border-t border-stone-200 pt-4 dark:border-stone-700 print:hidden">
+            <div className="border-t border-line pt-4 dark:border-ink-deep print:hidden">
               <Button variant="secondary" onClick={printReceipt} disabled={!detail}>
                 Print receipt
               </Button>
-              <p className="mt-1 text-xs text-stone-400">
+              <p className="mt-1 text-xs text-ink-mute">
                 Uses your browser's print dialog — the receipt below is the printed page.
               </p>
             </div>
@@ -260,17 +260,17 @@ function Drawer({
             </div>
 
             {actions.length > 0 ? (
-              <div className="border-t border-stone-200 pt-4 dark:border-stone-700">
+              <div className="border-t border-line pt-4 dark:border-ink-deep">
                 {showRejectInput ? (
                   <div className="mb-3">
-                    <label htmlFor="reject-reason" className="text-xs font-medium text-stone-500 dark:text-stone-400">
+                    <label htmlFor="reject-reason" className="text-xs font-medium text-ink-soft dark:text-ink-mute">
                       Cancellation note (recorded on the order when a refund is due)
                     </label>
                     <input
                       id="reject-reason"
                       value={rejectReason}
                       onChange={(event) => setRejectReason(event.target.value)}
-                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800"
+                      className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-sm dark:border-ink-soft-2 dark:bg-ink"
                       placeholder="e.g. Sold out — refund required"
                     />
                     <div className="mt-2 flex gap-2">
@@ -313,7 +313,7 @@ function Drawer({
             ) : null}
           </div>
         ) : !error ? (
-          <p className="mt-6 text-sm text-stone-500 dark:text-stone-400">Loading order…</p>
+          <p className="mt-6 text-sm text-ink-soft dark:text-ink-mute">Loading order…</p>
         ) : null}
       </div>
     </div>
@@ -335,7 +335,7 @@ function ReceiptPrint({
         <img src={BRAND.assets.logo} alt="NUMO" width={56} height={56} />
       </div>
       <p className="text-center text-lg font-bold">{restaurantName || "Restaurant"}</p>
-      <p className="mt-1 text-center text-xs uppercase tracking-wide text-[#FF4000]">Receipt · NUMO</p>
+      <p className="mt-1 text-center text-xs uppercase tracking-wide text-brand">Receipt · NUMO</p>
       <p className="mt-2 text-center font-mono text-sm">{detail.orderReference}</p>
       <p className="text-center text-xs">
         {detail.submittedAt ? formatUtc(detail.submittedAt) : ""} · {detail.channel.replace(/_/g, " ")}
@@ -509,49 +509,49 @@ export function OrdersScreen({ data }: { data: OrdersListDto }) {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Orders</h1>
-      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+      <h1 className="text-xl font-semibold text-ink dark:text-wash-2">Orders</h1>
+      <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">
         {data.restaurantName
           ? `Incoming orders for ${data.restaurantName} — accept, prepare and complete.`
           : "Incoming orders — accept, prepare and complete."}
       </p>
 
       {/* search & filter (iteration 6) */}
-      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
+      <Card className="mt-4 dark:border-ink dark:bg-ink">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <label className="text-sm">
-            <span className="mb-1 block font-medium text-stone-600 dark:text-stone-300">Search reference</span>
+            <span className="mb-1 block font-medium text-ink-soft-2 dark:text-line-strong">Search reference</span>
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="e.g. MM-2F8A"
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800"
+              className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm dark:border-ink-soft-2 dark:bg-ink"
             />
           </label>
           <label className="text-sm">
-            <span className="mb-1 block font-medium text-stone-600 dark:text-stone-300">From</span>
+            <span className="mb-1 block font-medium text-ink-soft-2 dark:text-line-strong">From</span>
             <input
               type="date"
               value={from}
               onChange={(event) => setFrom(event.target.value)}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800"
+              className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm dark:border-ink-soft-2 dark:bg-ink"
             />
           </label>
           <label className="text-sm">
-            <span className="mb-1 block font-medium text-stone-600 dark:text-stone-300">To</span>
+            <span className="mb-1 block font-medium text-ink-soft-2 dark:text-line-strong">To</span>
             <input
               type="date"
               value={to}
               onChange={(event) => setTo(event.target.value)}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800"
+              className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm dark:border-ink-soft-2 dark:bg-ink"
             />
           </label>
           <label className="text-sm">
-            <span className="mb-1 block font-medium text-stone-600 dark:text-stone-300">Status</span>
+            <span className="mb-1 block font-medium text-ink-soft-2 dark:text-line-strong">Status</span>
             <select
               value={status}
               onChange={(event) => setStatus(event.target.value)}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800"
+              className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm dark:border-ink-soft-2 dark:bg-ink"
             >
               <option value="">All statuses</option>
               {ORDER_STATUSES.map((value) => (
@@ -562,11 +562,11 @@ export function OrdersScreen({ data }: { data: OrdersListDto }) {
             </select>
           </label>
           <label className="text-sm">
-            <span className="mb-1 block font-medium text-stone-600 dark:text-stone-300">Channel</span>
+            <span className="mb-1 block font-medium text-ink-soft-2 dark:text-line-strong">Channel</span>
             <select
               value={channel}
               onChange={(event) => setChannel(event.target.value)}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800"
+              className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm dark:border-ink-soft-2 dark:bg-ink"
             >
               <option value="">All channels</option>
               {ORDER_CHANNELS.map((value) => (
@@ -587,7 +587,7 @@ export function OrdersScreen({ data }: { data: OrdersListDto }) {
             ) : null}
           </div>
         </div>
-        <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+        <p className="mt-2 text-xs text-ink-soft dark:text-ink-mute">
           {filtered ? describeFilterResults(filtered.total) : `${view.orders.length} recent order${view.orders.length === 1 ? "" : "s"} (latest 50).`}
         </p>
       </Card>
@@ -605,20 +605,20 @@ export function OrdersScreen({ data }: { data: OrdersListDto }) {
       ) : null}
 
       {view.orders.length === 0 ? (
-        <Card className="mt-6 dark:border-stone-800 dark:bg-stone-900">
+        <Card className="mt-6 dark:border-ink dark:bg-ink">
           <div className="flex flex-col items-center gap-3 py-10 text-center">
-            <div aria-hidden className="h-12 w-12 rounded-full border-2 border-dashed border-stone-300 dark:border-stone-600" />
-            <p className="text-sm font-medium text-stone-700 dark:text-stone-200">No orders yet</p>
-            <p className="max-w-sm text-sm text-stone-500 dark:text-stone-400">
+            <div aria-hidden className="h-12 w-12 rounded-full border-2 border-dashed border-line-strong dark:border-ink-soft-2" />
+            <p className="text-sm font-medium text-ink-deep dark:text-line">No orders yet</p>
+            <p className="max-w-sm text-sm text-ink-soft dark:text-ink-mute">
               Orders from NUMO, the counter and waiter entry will appear here.
             </p>
           </div>
         </Card>
       ) : (
-        <Card className="mt-6 overflow-x-auto dark:border-stone-800 dark:bg-stone-900">
+        <Card className="mt-6 overflow-x-auto dark:border-ink dark:bg-ink">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-stone-200 text-xs uppercase tracking-wide text-stone-500 dark:border-stone-700 dark:text-stone-400">
+              <tr className="border-b border-line text-xs uppercase tracking-wide text-ink-soft dark:border-ink-deep dark:text-ink-mute">
                 <th className="py-2 pr-4 font-medium">Order</th>
                 <th className="py-2 pr-4 font-medium">Channel</th>
                 <th className="py-2 pr-4 font-medium">Status</th>
@@ -631,11 +631,11 @@ export function OrdersScreen({ data }: { data: OrdersListDto }) {
               {view.orders.map((order) => {
                 const actions = orderStatusActions(order.status, order.deliveryMode);
                 return (
-                  <tr key={order.id} className="border-b border-stone-100 last:border-0 dark:border-stone-800">
+                  <tr key={order.id} className="border-b border-wash-2 last:border-0 dark:border-ink">
                     <td className="py-2 pr-4">
                       <button
                         type="button"
-                        className="font-mono text-xs text-stone-800 underline decoration-dotted hover:text-[#FF4000] dark:text-stone-200"
+                        className="font-mono text-xs text-ink underline decoration-dotted hover:text-brand dark:text-line"
                         onClick={() => openDrawer(order.id)}
                       >
                         {order.orderReference}
@@ -646,21 +646,21 @@ export function OrdersScreen({ data }: { data: OrdersListDto }) {
                         </span>
                       ) : null}
                       {order.deliveryJobStatus ? (
-                        <p className="text-[10px] uppercase tracking-wide text-stone-400">
+                        <p className="text-[10px] uppercase tracking-wide text-ink-mute">
                           job: {order.deliveryJobStatus.replace(/_/g, " ")}
                         </p>
                       ) : null}
                     </td>
-                    <td className="py-2 pr-4 text-stone-600 dark:text-stone-300">
+                    <td className="py-2 pr-4 text-ink-soft-2 dark:text-line-strong">
                       {CHANNEL_LABELS[order.channel] ?? order.channel}
                     </td>
                     <td className="py-2 pr-4">
                       <StatusBadge status={order.status} />
                     </td>
                     <td className="py-2 pr-4">
-                      <Money cents={order.orderTotalCents} className="text-stone-800 dark:text-stone-200" />
+                      <Money cents={order.orderTotalCents} className="text-ink dark:text-line" />
                     </td>
-                    <td className="py-2 pr-4 text-stone-600 dark:text-stone-300">
+                    <td className="py-2 pr-4 text-ink-soft-2 dark:text-line-strong">
                       {order.submittedAt ? formatUtc(order.submittedAt) : "—"}
                     </td>
                     <td className="py-2">
@@ -682,7 +682,7 @@ export function OrdersScreen({ data }: { data: OrdersListDto }) {
                                 key={action.status}
                                 type="button"
                                 disabled={busyStatus !== null}
-                                className="rounded-lg border border-stone-300 px-2 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-50 dark:border-stone-600 dark:text-stone-200 dark:hover:bg-stone-800"
+                                className="rounded-lg border border-line-strong px-2 py-1 text-xs font-medium text-ink-deep hover:bg-wash-2 disabled:opacity-50 dark:border-ink-soft-2 dark:text-line dark:hover:bg-ink"
                                 onClick={() => void advance(order.id, action.status)}
                               >
                                 {action.label}
@@ -692,7 +692,7 @@ export function OrdersScreen({ data }: { data: OrdersListDto }) {
                         ) : (
                           <button
                             type="button"
-                            className="rounded-lg px-2 py-1 text-xs font-medium text-stone-500 underline decoration-dotted dark:text-stone-400"
+                            className="rounded-lg px-2 py-1 text-xs font-medium text-ink-soft underline decoration-dotted dark:text-ink-mute"
                             onClick={() => openDrawer(order.id)}
                           >
                             Details

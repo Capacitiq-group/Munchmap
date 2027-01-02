@@ -202,7 +202,15 @@ console.log("operating_hours: 00:00–23:59 all days (always open for preview)")
 for (const [slug, items] of Object.entries(MENUS)) {
   const rid = restaurantIds[slug];
   let cat = await findFirst("menu_categories", `restaurant="${rid}"`);
-  if (!cat) cat = await create("menu_categories", { restaurant: rid, name: "Menu", sort_order: 1 });
+  if (!cat) {
+    cat = await create("menu_categories", { restaurant: rid, name: "Menu", is_active: true, display_order: 1 });
+  } else if (cat.is_active === false) {
+    await fetch(`${PB_URL}/api/collections/menu_categories/records/${cat.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: admin },
+      body: JSON.stringify({ is_active: true, display_order: 1 }),
+    });
+  }
   let idx = 0;
   for (const [name, desc, price, featured] of items) {
     const exists = await findFirst("menu_items", `restaurant="${rid}" && name="${name.replace(/"/g, '\\"')}"`);
@@ -232,6 +240,7 @@ if (!customer) {
     password: "preview1234",
     passwordConfirm: "preview1234",
     name: "Thandi M",
+    account_type: "customer",
     verified: true,
   });
   console.log("user: created customer@numo.demo");

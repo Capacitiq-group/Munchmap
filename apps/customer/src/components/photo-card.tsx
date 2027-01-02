@@ -40,8 +40,8 @@ export function PhotoCard({
       : `/restaurant/${restaurant.slug}`;
 
   return (
-    <article className="group relative overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
-      <div className="relative h-48 w-full bg-gradient-to-br from-[#0A1045] via-[#1B2470] to-[#FF4000]/60">
+    <article className="group relative overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+      <div className="relative h-48 w-full bg-gradient-to-br from-brand-dark via-navy-mid to-brand/60">
         {restaurant.coverImageUrl ? (
           <img
             src={restaurant.coverImageUrl}
@@ -65,25 +65,25 @@ export function PhotoCard({
           </span>
         ) : null}
         {restaurant.collectionEnabled && restaurant.deliveryEnabled ? (
-          <span className="absolute bottom-3 left-3 rounded-full bg-[#FF4000] px-2.5 py-1 text-xs font-semibold text-[#0A1045]">
+          <span className="absolute bottom-3 left-3 rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-brand-dark">
             Delivery + Collection
           </span>
         ) : null}
       </div>
       <div className="flex flex-col gap-1 p-4">
         <div className="flex items-baseline justify-between gap-2">
-          <Link to={href} className="text-lg font-semibold text-[#0A1045] hover:underline">
+          <Link to={href} className="text-lg font-semibold text-brand-dark hover:underline">
             {restaurant.name}
           </Link>
           <span className="shrink-0 text-sm font-medium text-amber-600">
             ★ {restaurant.averageRating.toFixed(1)}
           </span>
         </div>
-        <p className="text-sm text-stone-500">
+        <p className="text-sm text-ink-soft">
           {restaurant.cuisines.slice(0, 3).join(" · ") || "Restaurant"}
           {restaurant.city ? ` — ${restaurant.city}` : ""}
         </p>
-        <p className="text-xs text-stone-400">
+        <p className="text-xs text-ink-mute">
           {restaurant.estimatedPreparationMinutes} min prep
           {restaurant.deliveryEnabled ? ` · delivery ${formatZar(restaurant.deliveryPriceCents)}` : ""}
           {restaurant.collectionEnabled ? " · collection" : ""}

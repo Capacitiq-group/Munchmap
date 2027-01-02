@@ -21,7 +21,7 @@ export function SiteHeader() {
               key={l.to}
               to={l.to}
               className="rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10"
-              activeProps={{ className: "bg-white/15 text-[#FF4000] font-medium" }}
+              activeProps={{ className: "bg-white/15 text-brand font-medium" }}
             >
               {l.label}
             </Link>

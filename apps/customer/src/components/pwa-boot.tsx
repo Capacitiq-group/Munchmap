@@ -58,9 +58,9 @@ export function PwaBoot() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-stone-200 bg-white px-4 py-3 shadow-lg"
+      className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-line bg-white px-4 py-3 shadow-lg"
     >
-      <p className="text-sm text-stone-700">A new version of NUMO is available.</p>
+      <p className="text-sm text-ink-deep">A new version of NUMO is available.</p>
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -76,7 +76,7 @@ export function PwaBoot() {
         </button>
         <button
           type="button"
-          className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm text-stone-600 hover:bg-stone-50"
+          className="rounded-lg border border-line-strong px-3 py-1.5 text-sm text-ink-soft-2 hover:bg-wash"
           onClick={() => setUpdateDismissed(true)}
         >
           Later
@@ -113,11 +113,11 @@ export function InstallBanner() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-[#FF4000]-soft bg-white px-4 py-3 shadow-lg"
+      className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-brand-soft bg-white px-4 py-3 shadow-lg"
     >
       <div>
-        <p className="text-sm font-medium text-stone-800">Install NUMO</p>
-        <p className="text-xs text-stone-500">Track your orders from your home screen.</p>
+        <p className="text-sm font-medium text-ink">Install NUMO</p>
+        <p className="text-xs text-ink-soft">Track your orders from your home screen.</p>
       </div>
       <div className="flex items-center gap-2">
         <button
@@ -133,7 +133,7 @@ export function InstallBanner() {
         <button
           type="button"
           aria-label="Dismiss install banner"
-          className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm text-stone-600 hover:bg-stone-50"
+          className="rounded-lg border border-line-strong px-3 py-1.5 text-sm text-ink-soft-2 hover:bg-wash"
           onClick={() => {
             dismissInstallBanner(window.localStorage, Date.now());
             setVisible(false);

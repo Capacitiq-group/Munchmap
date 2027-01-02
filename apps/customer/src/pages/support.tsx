@@ -92,14 +92,14 @@ export function SupportPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-stone-800">Support</h1>
-      <p className="mt-1 text-sm text-stone-500">
+      <h1 className="text-2xl font-bold text-ink">Support</h1>
+      <p className="mt-1 text-sm text-ink-soft">
         Something wrong with an order, payment or account? Raise it here and track the response
         below.
       </p>
 
       <Card className="mt-6">
-        <h2 className="text-lg font-semibold text-stone-800">New request</h2>
+        <h2 className="text-lg font-semibold text-ink">New request</h2>
         <form className="mt-3 flex flex-col gap-3" onSubmit={(e) => void submit(e)}>
           <Field label="Order reference (optional)" helper="Looks like MM-ABC123 — from “My orders”. Leave empty for general queries.">
             <Input
@@ -113,7 +113,7 @@ export function SupportPage() {
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045]"
+              className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand-dark"
             >
               {SUPPORT_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -129,7 +129,7 @@ export function SupportPage() {
               rows={5}
               maxLength={2000}
               required
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045]"
+              className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand-dark"
               placeholder="Describe the issue…"
             />
           </Field>
@@ -144,12 +144,12 @@ export function SupportPage() {
             {submitting ? "Sending…" : "Send request"}
           </button>
         </form>
-        <p className="mt-3 text-xs text-stone-400">
+        <p className="mt-3 text-xs text-ink-mute">
           Prefer email? Write to {SUPPORT_CONTACT_EMAIL} — responses land here either way.
         </p>
       </Card>
 
-      <h2 className="mt-8 text-lg font-semibold text-stone-700">My requests</h2>
+      <h2 className="mt-8 text-lg font-semibold text-ink-deep">My requests</h2>
       <div className="mt-3 flex flex-col gap-3">
         {loading ? (
           <Card>
@@ -164,20 +164,20 @@ export function SupportPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <StatusBadge status={t.status} />
-                  <span className="text-sm font-medium text-stone-700">
+                  <span className="text-sm font-medium text-ink-deep">
                     {SUPPORT_CATEGORY_LABELS[t.category as keyof typeof SUPPORT_CATEGORY_LABELS] ?? t.category}
                   </span>
                   {t.orderReference ? (
-                    <span className="font-mono text-xs text-stone-500">{t.orderReference}</span>
+                    <span className="font-mono text-xs text-ink-soft">{t.orderReference}</span>
                   ) : null}
                 </div>
-                <span className="text-xs text-stone-400">
+                <span className="text-xs text-ink-mute">
                   {t.createdAt ? new Date(t.createdAt).toLocaleString() : ""}
                 </span>
               </div>
-              <p className="text-sm text-stone-600">{t.description}</p>
+              <p className="text-sm text-ink-soft-2">{t.description}</p>
               {t.status !== "open" ? (
-                <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-[#FF4000]">
+                <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-brand">
                   {t.response ? t.response : `${SUPPORT_STATUS_LABELS[t.status] ?? t.status} — no written response yet.`}
                 </p>
               ) : null}

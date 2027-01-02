@@ -59,7 +59,7 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
                   <Link
                     to="/restaurant/$slug"
                     params={{ slug: data.lastCompletedOrder.restaurantSlug }}
-                    className="rounded-lg bg-[#FF4000] px-4 py-2 text-sm font-semibold text-[#0A1045] hover:brightness-95"
+                    className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-dark hover:brightness-95"
                   >
                     Order again
                   </Link>
@@ -89,13 +89,13 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
               value={city}
               onChange={(e) => setCity(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && search()}
-              className="border-0 bg-white text-stone-800"
+              className="border-0 bg-white text-ink"
             />
             <select
               aria-label="Cuisine"
               value={cuisine}
               onChange={(e) => setCuisine(e.target.value)}
-              className="w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-stone-800 outline-none sm:w-52"
+              className="w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-ink outline-none sm:w-52"
             >
               <option value="">Any cuisine</option>
               {data.cuisines.map((c) => (
@@ -132,17 +132,17 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
 
       {/* Search + taxonomy grid */}
       <section className="mt-10">
-        <h2 className="mb-4 text-xl font-semibold text-stone-800">What are you eating today?</h2>
+        <h2 className="mb-4 text-xl font-semibold text-ink">What are you eating today?</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {data.cuisines.map((c) => (
             <Link
               key={c.slug}
               to="/discover"
               search={{ cuisineSlug: c.slug }}
-              className="group rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition hover:border-[#FF4000] hover:shadow"
+              className="group rounded-xl border border-line bg-white p-4 shadow-sm transition hover:border-brand hover:shadow"
             >
-              <span className="block font-semibold text-stone-800 group-hover:text-[#FF4000]">{c.name}</span>
-              <span className="mt-0.5 block text-xs text-stone-500">{c.blurb}</span>
+              <span className="block font-semibold text-ink group-hover:text-brand">{c.name}</span>
+              <span className="mt-0.5 block text-xs text-ink-soft">{c.blurb}</span>
             </Link>
           ))}
         </div>
@@ -150,32 +150,32 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
 
       {/* Deals worth grabbing */}
       <section className="mt-10">
-        <h2 className="mb-4 text-xl font-semibold text-stone-800">Deals worth grabbing</h2>
+        <h2 className="mb-4 text-xl font-semibold text-ink">Deals worth grabbing</h2>
         {data.deals.length === 0 ? (
           <Card>
-            <p className="text-sm text-stone-500">No active deals right now — check back soon.</p>
+            <p className="text-sm text-ink-soft">No active deals right now — check back soon.</p>
           </Card>
         ) : (
           <div className="flex gap-3 overflow-x-auto pb-2">
             {data.deals.slice(0, 10).map((deal) => (
               <div
                 key={`${deal.kind}-${deal.code}`}
-                className="min-w-56 shrink-0 rounded-xl border border-[#FF4000]/60 bg-white p-4 shadow-sm"
+                className="min-w-56 shrink-0 rounded-xl border border-brand/60 bg-white p-4 shadow-sm"
               >
-                <span className="rounded-full bg-[#FF4000]/30 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#0A1045]">
+                <span className="rounded-full bg-brand/30 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-brand-dark">
                   {deal.kind === "promotion" ? "Restaurant promo" : "Voucher"}
                 </span>
-                <p className="mt-2 font-semibold text-stone-800">{deal.label}</p>
+                <p className="mt-2 font-semibold text-ink">{deal.label}</p>
                 {deal.kind === "promotion" && deal.restaurantSlug ? (
-                  <Link to="/restaurant/$slug" params={{ slug: deal.restaurantSlug }} className="text-sm text-[#FF4000] hover:underline">
+                  <Link to="/restaurant/$slug" params={{ slug: deal.restaurantSlug }} className="text-sm text-brand hover:underline">
                     {deal.restaurantName}
                   </Link>
                 ) : (
-                  <p className="text-sm text-stone-500">{deal.restaurantName}</p>
+                  <p className="text-sm text-ink-soft">{deal.restaurantName}</p>
                 )}
-                <p className="mt-1 font-mono text-xs text-stone-500">Code: {deal.code}</p>
+                <p className="mt-1 font-mono text-xs text-ink-soft">Code: {deal.code}</p>
                 {deal.expiresAt ? (
-                  <p className="text-[11px] text-stone-400">Until {new Date(deal.expiresAt).toLocaleDateString()}</p>
+                  <p className="text-[11px] text-ink-mute">Until {new Date(deal.expiresAt).toLocaleDateString()}</p>
                 ) : null}
               </div>
             ))}
@@ -185,10 +185,10 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
 
       {/* Popular near you */}
       <section className="mt-10">
-        <h2 className="mb-4 text-xl font-semibold text-stone-800">Popular near you</h2>
+        <h2 className="mb-4 text-xl font-semibold text-ink">Popular near you</h2>
         {data.popular.length === 0 ? (
           <Card>
-            <p className="text-sm text-stone-500">
+            <p className="text-sm text-ink-soft">
               No restaurants are live yet. Check back soon — or run the PocketBase seed script.
             </p>
           </Card>
@@ -208,22 +208,22 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
 function ActiveOrderCard({ order }: { order: HomeActiveOrder }) {
   const isCollection = order.deliveryMode === "collection";
   return (
-    <section className="rounded-2xl border-2 border-[#FF4000] bg-white px-6 py-6 shadow">
+    <section className="rounded-2xl border-2 border-brand bg-white px-6 py-6 shadow">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">Your active order</p>
-          <h1 className="mt-0.5 text-2xl font-bold text-stone-800">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-mute">Your active order</p>
+          <h1 className="mt-0.5 text-2xl font-bold text-ink">
             {order.restaurantName}
-            <span className="ml-2 font-mono text-base font-semibold text-[#FF4000]">{order.orderReference}</span>
+            <span className="ml-2 font-mono text-base font-semibold text-brand">{order.orderReference}</span>
           </h1>
-          <p className="mt-1 text-sm text-stone-500">
+          <p className="mt-1 text-sm text-ink-soft">
             {isCollection ? "Collection" : "Delivery"}
             {order.etaMinutes > 0 ? ` · ready in about ${order.etaMinutes} min` : ""}
           </p>
         </div>
         <div className="flex flex-col items-end gap-2">
           <StatusBadge status={order.status} />
-          <Link to="/order-status" className="text-sm font-medium text-[#FF4000] hover:underline">
+          <Link to="/order-status" className="text-sm font-medium text-brand hover:underline">
             Track order
           </Link>
         </div>

@@ -39,7 +39,7 @@ function ReasonBadge({ reason }: { reason: string }) {
 
 function TargetBadge({ targetType }: { targetType: string }) {
   return (
-    <span className="inline-flex items-center rounded-full bg-stone-200 px-2.5 py-0.5 text-xs font-medium text-stone-700">
+    <span className="inline-flex items-center rounded-full bg-line px-2.5 py-0.5 text-xs font-medium text-ink-deep">
       {TARGET_TYPE_LABELS[targetType] ?? targetType.replace(/_/g, " ")}
     </span>
   );
@@ -48,7 +48,7 @@ function TargetBadge({ targetType }: { targetType: string }) {
 function ModerationBadge({ status }: { status: string }) {
   if (status === "hidden" || status === "removed") {
     return (
-      <span className="inline-flex items-center rounded-full bg-stone-300 px-2.5 py-0.5 text-xs font-semibold text-stone-700">
+      <span className="inline-flex items-center rounded-full bg-line-strong px-2.5 py-0.5 text-xs font-semibold text-ink-deep">
         {status === "removed" ? "Removed" : "Hidden by admin"}
       </span>
     );
@@ -141,8 +141,8 @@ export function ReportsPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Content reports</h1>
-      <p className="mt-1 text-sm text-stone-500">
+      <h1 className="text-2xl font-bold text-ink">Content reports</h1>
+      <p className="mt-1 text-sm text-ink-soft">
         Moderation reports on restaurant media, menu items and reviews. Hiding sets the media's
         moderation_status (never deletes); review reports can be unpublished; suspension is reserved for
         serious reports and suspends the restaurant immediately.
@@ -157,7 +157,7 @@ export function ReportsPage() {
             className={`rounded-full px-3 py-1.5 text-sm transition ${
               status === tab.value
                 ? "bg-brand text-white"
-                : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
+                : "border border-line-strong bg-white text-ink-deep hover:border-brand"
             }`}
           >
             {tab.label}
@@ -179,7 +179,7 @@ export function ReportsPage() {
                     <ReasonBadge reason={row.reason} />
                     <StatusBadge status={row.status} />
                   </div>
-                  <div className="mt-1 text-sm text-stone-500">
+                  <div className="mt-1 text-sm text-ink-soft">
                     {row.restaurantName}
                     {row.menuItemId ? ` · menu item ${shortRef(row.menuItemId)}` : ""}
                     {row.mediaAssetId ? ` · media ${shortRef(row.mediaAssetId)}` : ""}
@@ -191,27 +191,27 @@ export function ReportsPage() {
 
               {/* Flagged media row: moderation status is the Gap-5 column. */}
               {row.mediaAssetId ? (
-                <p className="mt-2 flex items-center gap-2 text-sm text-stone-600">
+                <p className="mt-2 flex items-center gap-2 text-sm text-ink-soft-2">
                   Media status: <ModerationBadge status={row.mediaModerationStatus || "live"} />
                 </p>
               ) : null}
 
               {/* Flagged review detail (Gap 2): snippet + publish state. */}
               {row.reviewId ? (
-                <div className="mt-2 rounded-lg bg-stone-50 px-3 py-2">
+                <div className="mt-2 rounded-lg bg-wash px-3 py-2">
                   <p className="flex items-center gap-2 text-sm">
                     <span className="font-semibold text-amber-600">
                       {"★".repeat(Math.max(0, Math.min(5, row.reviewRating)))}
                     </span>
-                    <span className={row.reviewPublished ? "text-green-700" : "text-stone-500"}>
+                    <span className={row.reviewPublished ? "text-green-700" : "text-ink-soft"}>
                       {row.reviewPublished ? "Published" : "Unpublished"}
                     </span>
                   </p>
-                  {row.reviewText ? <p className="mt-1 text-sm text-stone-600">“{row.reviewText}”</p> : null}
+                  {row.reviewText ? <p className="mt-1 text-sm text-ink-soft-2">“{row.reviewText}”</p> : null}
                 </div>
               ) : null}
 
-              {row.note ? <p className="mt-2 text-sm text-stone-600">Report note: {row.note}</p> : null}
+              {row.note ? <p className="mt-2 text-sm text-ink-soft-2">Report note: {row.note}</p> : null}
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Input
                   value={notes[row.id] ?? ""}
@@ -246,7 +246,7 @@ export function ReportsPage() {
         })}
         {rows.length === 0 && !loading && !error ? (
           <Card>
-            <p className="text-sm text-stone-500">No content reports for this status.</p>
+            <p className="text-sm text-ink-soft">No content reports for this status.</p>
           </Card>
         ) : null}
       </div>

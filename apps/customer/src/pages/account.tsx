@@ -222,16 +222,16 @@ export function AccountPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-stone-800">Account</h1>
-      <p className="mt-1 text-sm text-stone-500">{user.email}</p>
+      <h1 className="text-2xl font-bold text-ink">Account</h1>
+      <p className="mt-1 text-sm text-ink-soft">{user.email}</p>
 
       <Card className="mt-6">
-        <h2 className="text-lg font-semibold text-stone-800">Profile</h2>
+        <h2 className="text-lg font-semibold text-ink">Profile</h2>
         <div className="mt-3 flex flex-col gap-3">
           <Field label="Name">
             <Input value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          <label className="flex items-center gap-2 text-sm text-stone-700">
+          <label className="flex items-center gap-2 text-sm text-ink-deep">
             <input type="checkbox" checked={marketingOptIn} onChange={(e) => setMarketingOptIn(e.target.checked)} />
             Send me deals and product updates
           </label>
@@ -242,30 +242,30 @@ export function AccountPage() {
           >
             Save profile
           </button>
-          {profileMessage ? <p className="text-sm text-stone-600">{profileMessage}</p> : null}
+          {profileMessage ? <p className="text-sm text-ink-soft-2">{profileMessage}</p> : null}
         </div>
       </Card>
 
       <Card className="mt-4">
-        <h2 className="text-lg font-semibold text-stone-800">Notification preferences</h2>
+        <h2 className="text-lg font-semibold text-ink">Notification preferences</h2>
         <div className="mt-3 flex flex-col gap-2">
-          <label className="flex items-center gap-2 text-sm text-stone-700" data-pref="email_order_updates">
+          <label className="flex items-center gap-2 text-sm text-ink-deep" data-pref="email_order_updates">
             <input
               type="checkbox"
               checked={emailOrderUpdates}
               onChange={(e) => setEmailOrderUpdates(e.target.checked)}
             />
             Order updates (email) — receipts, status changes
-            <span className="text-xs text-stone-400">default on</span>
+            <span className="text-xs text-ink-mute">default on</span>
           </label>
-          <label className="flex items-center gap-2 text-sm text-stone-700" data-pref="email_promotions">
+          <label className="flex items-center gap-2 text-sm text-ink-deep" data-pref="email_promotions">
             <input
               type="checkbox"
               checked={emailPromotions}
               onChange={(e) => setEmailPromotions(e.target.checked)}
             />
             Promotions (email) — deals and platform news
-            <span className="text-xs text-stone-400">default off</span>
+            <span className="text-xs text-ink-mute">default off</span>
           </label>
           <button
             type="button"
@@ -274,7 +274,7 @@ export function AccountPage() {
           >
             Save preferences
           </button>
-          {prefsMessage ? <p className="text-sm text-stone-600">{prefsMessage}</p> : null}
+          {prefsMessage ? <p className="text-sm text-ink-soft-2">{prefsMessage}</p> : null}
         </div>
 
         {/* Push notifications (iteration-9): opt-in per device; skipped
@@ -283,16 +283,16 @@ export function AccountPage() {
       </Card>
 
       <Card className="mt-4">
-        <h2 className="text-lg font-semibold text-stone-800">Referral code</h2>
-        <p className="mt-2 font-mono text-xl font-bold text-[#FF4000]">{referralCode || "—"}</p>
-        <p className="mt-1 text-xs text-stone-500">
+        <h2 className="text-lg font-semibold text-ink">Referral code</h2>
+        <p className="mt-2 font-mono text-xl font-bold text-brand">{referralCode || "—"}</p>
+        <p className="mt-1 text-xs text-ink-soft">
           Friends who register with this code get matched to you when they place qualifying orders.
         </p>
       </Card>
 
       <Card className="mt-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-stone-800">Saved addresses</h2>
+          <h2 className="text-lg font-semibold text-ink">Saved addresses</h2>
           {!editingAddress ? (
             <button
               type="button"
@@ -300,44 +300,44 @@ export function AccountPage() {
                 setDraft(EMPTY_DRAFT);
                 setEditingAddress(true);
               }}
-              className="rounded-lg border border-[#FF4000] px-3 py-1.5 text-sm font-medium text-[#FF4000] hover:bg-brand-soft"
+              className="rounded-lg border border-brand px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand-soft"
             >
               Add address
             </button>
           ) : null}
         </div>
-        <p className="mt-1 text-xs text-stone-400">
+        <p className="mt-1 text-xs text-ink-mute">
           Stored on your account (customer_addresses) — available on every device you sign in to,
           and offered as prefill at checkout.
         </p>
-        {addressMessage ? <p className="mt-2 text-sm text-stone-600">{addressMessage}</p> : null}
+        {addressMessage ? <p className="mt-2 text-sm text-ink-soft-2">{addressMessage}</p> : null}
         <div className="mt-3 flex flex-col gap-2">
           {addresses.length === 0 ? (
-            <p className="text-sm text-stone-500">No saved addresses yet — add one to speed up delivery checkout.</p>
+            <p className="text-sm text-ink-soft">No saved addresses yet — add one to speed up delivery checkout.</p>
           ) : null}
           {addresses.map((a) => (
-            <div key={a.id} className="flex items-start justify-between gap-2 rounded-lg border border-stone-200 px-3 py-2 text-sm">
+            <div key={a.id} className="flex items-start justify-between gap-2 rounded-lg border border-line px-3 py-2 text-sm">
               <div>
-                <p className="font-medium text-stone-800">
+                <p className="font-medium text-ink">
                   {a.label}
                   {a.isDefault ? (
-                    <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-[#FF4000]">Default</span>
+                    <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand">Default</span>
                   ) : null}
                 </p>
-                <p className="text-stone-500">
+                <p className="text-ink-soft">
                   {a.addressLine1}
                   {a.suburb ? `, ${a.suburb}` : ""}, {a.city}
                 </p>
                 {a.contactName || a.contactPhone ? (
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-ink-mute">
                     {[a.contactName, a.contactPhone].filter(Boolean).join(" · ")}
                   </p>
                 ) : null}
-                {a.notes ? <p className="text-xs text-stone-400">{a.notes}</p> : null}
+                {a.notes ? <p className="text-xs text-ink-mute">{a.notes}</p> : null}
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {!a.isDefault ? (
-                  <button type="button" onClick={() => void makeDefault(a.id)} className="text-xs font-medium text-[#FF4000] hover:underline">
+                  <button type="button" onClick={() => void makeDefault(a.id)} className="text-xs font-medium text-brand hover:underline">
                     Set default
                   </button>
                 ) : null}
@@ -357,11 +357,11 @@ export function AccountPage() {
                     });
                     setEditingAddress(true);
                   }}
-                  className="text-xs font-medium text-stone-600 hover:underline"
+                  className="text-xs font-medium text-ink-soft-2 hover:underline"
                 >
                   Edit
                 </button>
-                <button type="button" onClick={() => void removeAddress(a.id)} className="text-xs text-stone-400 hover:text-red-600">
+                <button type="button" onClick={() => void removeAddress(a.id)} className="text-xs text-ink-mute hover:text-red-600">
                   Remove
                 </button>
               </div>
@@ -369,7 +369,7 @@ export function AccountPage() {
           ))}
         </div>
         {editingAddress ? (
-          <div className="mt-3 flex flex-col gap-2 border-t border-stone-200 pt-3">
+          <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Input placeholder="Label (Home, Work…)" value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} />
               <Input placeholder="City*" value={draft.city} onChange={(e) => setDraft({ ...draft, city: e.target.value })} />
@@ -379,7 +379,7 @@ export function AccountPage() {
               <Input placeholder="Contact phone (optional)" value={draft.contactPhone} onChange={(e) => setDraft({ ...draft, contactPhone: e.target.value })} />
             </div>
             <Input placeholder="Notes for the courier (optional)" value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
-            <label className="flex items-center gap-2 text-sm text-stone-700">
+            <label className="flex items-center gap-2 text-sm text-ink-deep">
               <input
                 type="checkbox"
                 checked={draft.isDefault}
@@ -401,7 +401,7 @@ export function AccountPage() {
                   setEditingAddress(false);
                   setDraft(EMPTY_DRAFT);
                 }}
-                className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+                className="rounded-lg border border-line-strong px-4 py-2 text-sm font-medium text-ink-deep hover:bg-wash"
               >
                 Cancel
               </button>
@@ -411,21 +411,21 @@ export function AccountPage() {
       </Card>
 
       <Card className="mt-4">
-        <h2 className="text-lg font-semibold text-stone-800">Payment methods</h2>
-        <p className="mt-2 text-xs text-stone-500">{CARD_VAULTING_NOTICE}</p>
+        <h2 className="text-lg font-semibold text-ink">Payment methods</h2>
+        <p className="mt-2 text-xs text-ink-soft">{CARD_VAULTING_NOTICE}</p>
         {/* Saved cards (iteration-8 §2): Paystack authorization metadata only. */}
         <ul className="mt-3 flex flex-col gap-2" data-saved-cards={true}>
           {savedCards.length === 0 ? (
-            <li className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm text-stone-500">
+            <li className="rounded-xl border border-line bg-wash p-3 text-sm text-ink-soft">
               No saved cards yet — pay once via Paystack and your card can be saved for faster checkout.
             </li>
           ) : (
             savedCards.map((card) => (
-              <li key={card.id} className="flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50 p-3">
+              <li key={card.id} className="flex items-center justify-between rounded-xl border border-line bg-wash p-3">
                 <div className="text-sm">
-                  <span className="font-medium capitalize text-stone-800">{card.brand || "card"}</span>
-                  <span className="ml-2 font-mono text-stone-600">•••• {card.last4}</span>
-                  <span className="ml-2 text-xs text-stone-400">
+                  <span className="font-medium capitalize text-ink">{card.brand || "card"}</span>
+                  <span className="ml-2 font-mono text-ink-soft-2">•••• {card.last4}</span>
+                  <span className="ml-2 text-xs text-ink-mute">
                     exp {String(card.expMonth).padStart(2, "0")}/{card.expYear}
                   </span>
                   {card.isDefault ? (
@@ -442,7 +442,7 @@ export function AccountPage() {
             ))
           )}
         </ul>
-        <p className="mt-2 text-xs text-stone-400">
+        <p className="mt-2 text-xs text-ink-mute">
           Card details are vaulted by Paystack, never stored by NUMO. Apple Pay / Google Pay and EFT
           are not offered at launch.
         </p>
@@ -481,11 +481,11 @@ function PushEnableRow() {
   const [busy, setBusy] = useState(false);
 
   return (
-    <div className="mt-4 border-t border-stone-200 pt-3" data-push-optin={true}>
+    <div className="mt-4 border-t border-line pt-3" data-push-optin={true}>
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm text-stone-700">Order updates (push) — on this device</p>
-          <p className="text-xs text-stone-400">One notification per status change while an order is active.</p>
+          <p className="text-sm text-ink-deep">Order updates (push) — on this device</p>
+          <p className="text-xs text-ink-mute">One notification per status change while an order is active.</p>
         </div>
         <button
           type="button"
@@ -496,13 +496,13 @@ function PushEnableRow() {
               .then(setOutcome)
               .finally(() => setBusy(false));
           }}
-          className="shrink-0 rounded-lg border border-[#FF4000] px-3 py-1.5 text-sm font-medium text-[#FF4000] hover:bg-brand-soft disabled:opacity-50"
+          className="shrink-0 rounded-lg border border-brand px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand-soft disabled:opacity-50"
         >
           {busy ? "Enabling…" : "Enable"}
         </button>
       </div>
       {outcome ? (
-        <p className="mt-2 text-xs text-stone-600" data-push-outcome={outcome.status}>
+        <p className="mt-2 text-xs text-ink-soft-2" data-push-outcome={outcome.status}>
           {outcome.status === "enabled"
             ? "Push notifications are enabled for this device."
             : (outcome.message ?? `Push could not be enabled (${outcome.status}).`)}

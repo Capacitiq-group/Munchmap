@@ -102,7 +102,7 @@ export function LoginScreen({ returnTo }: { returnTo?: string }) {
       footer={
         <p>
           New to NUMO?{" "}
-          <a href="/auth/register" className="font-medium text-[#FF4000] dark:text-emerald-300">
+          <a href="/auth/register" className="font-medium text-brand dark:text-emerald-300">
             Register your restaurant
           </a>
         </p>
@@ -135,7 +135,7 @@ export function LoginScreen({ returnTo }: { returnTo?: string }) {
             <Button type="submit" disabled={busy}>
               {busy ? "Signing in…" : "Continue"}
             </Button>
-            <a href="/auth/forgot-password" className="text-center text-sm text-stone-500 dark:text-stone-400">
+            <a href="/auth/forgot-password" className="text-center text-sm text-ink-soft dark:text-ink-mute">
               Forgot your password?
             </a>
           </FormActions>
@@ -159,7 +159,7 @@ export function LoginScreen({ returnTo }: { returnTo?: string }) {
             </Button>
             <button
               type="button"
-              className="text-center text-sm text-stone-500 dark:text-stone-400"
+              className="text-center text-sm text-ink-soft dark:text-ink-mute"
               onClick={() => {
                 setStage("password");
                 setCode("");

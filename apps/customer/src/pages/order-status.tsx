@@ -149,21 +149,21 @@ export function OrderStatusPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-stone-800">My orders</h1>
-        <span className="text-xs text-stone-400">
+        <h1 className="text-2xl font-bold text-ink">My orders</h1>
+        <span className="text-xs text-ink-mute">
           {loading ? "Refreshing…" : `Polling every ${POLL_MS / 1000}s`}
         </span>
       </div>
       {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
 
-      <h2 className="mt-6 text-lg font-semibold text-stone-700">Active</h2>
+      <h2 className="mt-6 text-lg font-semibold text-ink-deep">Active</h2>
       <div className="mt-3 flex flex-col gap-4">
         {active.length === 0 ? (
           loading && orders.length === 0 ? (
             <Card aria-busy={true}><SkeletonLine className="h-16 w-full" /></Card>
           ) : (
             <Card>
-              <p className="text-sm text-stone-500">No active orders right now.</p>
+              <p className="text-sm text-ink-soft">No active orders right now.</p>
             </Card>
           )
         ) : null}
@@ -181,7 +181,7 @@ export function OrderStatusPage() {
         ))}
       </div>
 
-      <h2 className="mt-8 text-lg font-semibold text-stone-700">History</h2>
+      <h2 className="mt-8 text-lg font-semibold text-ink-deep">History</h2>
       <div className="mt-3 flex flex-col gap-4">
         {history.length === 0 ? (
           loading && orders.length === 0 ? (
@@ -231,8 +231,8 @@ function OrderCard({
     <Card className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="font-mono font-semibold text-[#FF4000]">{order.orderReference}</div>
-          <div className="text-sm text-stone-600">
+          <div className="font-mono font-semibold text-brand">{order.orderReference}</div>
+          <div className="text-sm text-ink-soft-2">
             {order.restaurantName} · {order.isCollection ? "Collection" : "Delivery"}
             {order.submittedAt ? ` · ${new Date(order.submittedAt).toLocaleString()}` : ""}
           </div>
@@ -241,7 +241,7 @@ function OrderCard({
       </div>
 
       {order.isCollection && order.collectionReference ? (
-        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-[#FF4000]">
+        <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-brand">
           Collection reference: <span className="font-mono font-bold">{order.collectionReference}</span>
         </p>
       ) : null}
@@ -249,7 +249,7 @@ function OrderCard({
       <StatusTimeline status={order.status} deliveryMode={order.deliveryMode} />
 
       {/* Fee breakdown straight from the order record's *_cents fields. */}
-      <div className="border-t border-stone-200 pt-2">
+      <div className="border-t border-line pt-2">
         <FeeLine label="Food subtotal" cents={order.foodSubtotalPreDiscountCents} />
         {order.discountTotalCents > 0 ? (
           <FeeLine label="Discount" cents={-order.discountTotalCents} />
@@ -269,14 +269,14 @@ function OrderCard({
               <FeeLine label="Numo Credits applied" cents={-order.creditsAppliedCents} />
             )
             : null}
-        <div className="mt-1 flex items-center justify-between border-t border-stone-200 pt-2 font-semibold">
-          <span className="text-stone-800">Total</span>
-          <Money cents={order.orderTotalCents} className="text-[#FF4000]" />
+        <div className="mt-1 flex items-center justify-between border-t border-line pt-2 font-semibold">
+          <span className="text-ink">Total</span>
+          <Money cents={order.orderTotalCents} className="text-brand" />
         </div>
       </div>
 
       {expanded && receipt?.ok ? (
-        <div className="rounded-lg bg-stone-50 p-3">
+        <div className="rounded-lg bg-wash p-3">
           <div className="flex items-center gap-2 rounded-lg bg-brand-dark px-3 py-2">
             <img src={BRAND.assets.logo} alt="NUMO" width={32} height={32} />
             <h3 className="text-sm font-semibold text-white">Receipt — line items</h3>
@@ -284,11 +284,11 @@ function OrderCard({
           <div className="mt-2 flex flex-col gap-1">
             {receipt.items.map((item) => (
               <div key={item.id} className="flex items-center justify-between text-sm">
-                <span className="text-stone-600">
+                <span className="text-ink-soft-2">
                   {item.quantity} × {item.name}
                   {item.participantName ? ` (${item.participantName})` : ""}
                 </span>
-                <Money cents={item.lineTotalCents} className="text-stone-700" />
+                <Money cents={item.lineTotalCents} className="text-ink-deep" />
               </div>
             ))}
           </div>
@@ -299,14 +299,14 @@ function OrderCard({
         <button
           type="button"
           onClick={onToggle}
-          className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
+          className="rounded-lg border border-line-strong px-3 py-1.5 text-sm font-medium text-ink-deep hover:bg-wash"
         >
           {expanded ? "Hide receipt" : "View receipt"}
         </button>
         <button
           type="button"
           onClick={onReorder}
-          className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
+          className="rounded-lg border border-line-strong px-3 py-1.5 text-sm font-medium text-ink-deep hover:bg-wash"
         >
           Reorder
         </button>
@@ -342,7 +342,7 @@ function ReviewBox({ orderId }: { orderId: string }) {
 
   if (!token) {
     return (
-      <p className="rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-500">
+      <p className="rounded-lg bg-wash px-3 py-2 text-xs text-ink-soft">
         Completed order — sign in to rate it and leave a review.
       </p>
     );
@@ -376,8 +376,8 @@ function ReviewBox({ orderId }: { orderId: string }) {
   }
 
   return (
-    <div className="rounded-lg border border-stone-200 bg-stone-50 p-3">
-      <p className="text-sm font-semibold text-stone-700">Rate this order</p>
+    <div className="rounded-lg border border-line bg-wash p-3">
+      <p className="text-sm font-semibold text-ink-deep">Rate this order</p>
       <div className="mt-1 flex items-center gap-1" role="radiogroup" aria-label="Star rating">
         {[1, 2, 3, 4, 5].map((star) => (
           <button
@@ -387,7 +387,7 @@ function ReviewBox({ orderId }: { orderId: string }) {
             aria-checked={rating === star}
             aria-label={`${star} star${star === 1 ? "" : "s"}`}
             onClick={() => setRating(star)}
-            className={`text-xl leading-none ${star <= rating ? "text-amber-500" : "text-stone-300 hover:text-amber-300"}`}
+            className={`text-xl leading-none ${star <= rating ? "text-amber-500" : "text-line-strong hover:text-amber-300"}`}
           >
             ★
           </button>
@@ -399,7 +399,7 @@ function ReviewBox({ orderId }: { orderId: string }) {
         rows={2}
         maxLength={2000}
         placeholder="Optional — how was the food and service?"
-        className="mt-2 w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm"
+        className="mt-2 w-full rounded-lg border border-line-strong px-2 py-1.5 text-sm"
       />
       {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
       <button
@@ -491,16 +491,16 @@ function ReviewEditBox({ review }: { review: OwnReviewRow }) {
 
   if (!editing) {
     return (
-      <div className="flex flex-wrap items-center gap-2 rounded-lg bg-stone-50 px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2 rounded-lg bg-wash px-3 py-2">
         <span className="text-sm text-amber-600">
           {"★".repeat(review.rating)}
-          <span className="text-stone-300">{"★".repeat(5 - review.rating)}</span>
+          <span className="text-line-strong">{"★".repeat(5 - review.rating)}</span>
         </span>
-        <span className="min-w-0 flex-1 truncate text-sm text-stone-500">
+        <span className="min-w-0 flex-1 truncate text-sm text-ink-soft">
           {review.text || "Your review (no text)"}
         </span>
         {window_.state === "expired" ? (
-          <span title="Reviews are editable for 24 hours after posting." className="text-xs text-stone-400">
+          <span title="Reviews are editable for 24 hours after posting." className="text-xs text-ink-mute">
             {reviewEditLabel(window_)}
           </span>
         ) : (
@@ -511,21 +511,21 @@ function ReviewEditBox({ review }: { review: OwnReviewRow }) {
               setEditing(true);
               setTick((t) => t + 1);
             }}
-            className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
+            className="rounded-lg border border-line-strong px-3 py-1.5 text-sm font-medium text-ink-deep hover:bg-wash"
           >
             Edit review
           </button>
         )}
         {window_.state === "expired" ? null : (
-          <span className="text-xs text-stone-400">{window_.hoursLeft}h left to edit</span>
+          <span className="text-xs text-ink-mute">{window_.hoursLeft}h left to edit</span>
         )}
       </div>
     );
   }
 
   return (
-    <div className="rounded-lg border border-stone-200 bg-stone-50 p-3">
-      <p className="text-sm font-semibold text-stone-700">Edit your review</p>
+    <div className="rounded-lg border border-line bg-wash p-3">
+      <p className="text-sm font-semibold text-ink-deep">Edit your review</p>
       <div className="mt-1 flex items-center gap-1" role="radiogroup" aria-label="Star rating">
         {[1, 2, 3, 4, 5].map((star) => (
           <button
@@ -535,7 +535,7 @@ function ReviewEditBox({ review }: { review: OwnReviewRow }) {
             aria-checked={rating === star}
             aria-label={`${star} star${star === 1 ? "" : "s"}`}
             onClick={() => setRating(star)}
-            className={`text-xl leading-none ${star <= rating ? "text-amber-500" : "text-stone-300 hover:text-amber-300"}`}
+            className={`text-xl leading-none ${star <= rating ? "text-amber-500" : "text-line-strong hover:text-amber-300"}`}
           >
             ★
           </button>
@@ -546,7 +546,7 @@ function ReviewEditBox({ review }: { review: OwnReviewRow }) {
         onChange={(e) => setText(e.target.value)}
         rows={3}
         maxLength={2000}
-        className="mt-2 w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm"
+        className="mt-2 w-full rounded-lg border border-line-strong px-2 py-1.5 text-sm"
       />
       {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
       <div className="mt-2 flex gap-2">
@@ -561,7 +561,7 @@ function ReviewEditBox({ review }: { review: OwnReviewRow }) {
         <button
           type="button"
           onClick={() => setEditing(false)}
-          className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
+          className="rounded-lg border border-line-strong px-3 py-1.5 text-sm font-medium text-ink-deep hover:bg-wash"
         >
           Cancel
         </button>

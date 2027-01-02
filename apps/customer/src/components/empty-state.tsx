@@ -25,16 +25,16 @@ export function EmptyState({
   return (
     <div
       data-empty-state={title}
-      className={`flex flex-col items-center rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center ${className}`}
+      className={`flex flex-col items-center rounded-2xl border border-dashed border-line-strong bg-white px-6 py-10 text-center ${className}`}
     >
       <span
         aria-hidden={true}
-        className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-soft text-3xl text-[#FF4000]"
+        className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-soft text-3xl text-brand"
       >
         {glyph}
       </span>
-      <h3 className="mt-4 text-base font-semibold text-stone-800">{title}</h3>
-      <p className="mt-1 max-w-sm text-sm text-stone-500">{message}</p>
+      <h3 className="mt-4 text-base font-semibold text-ink">{title}</h3>
+      <p className="mt-1 max-w-sm text-sm text-ink-soft">{message}</p>
       {action ? (
         <Link
           to={action.to}

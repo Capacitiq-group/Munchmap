@@ -59,9 +59,9 @@ function ReportDialog({
   }
 
   return (
-    <div className="mt-2 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 dark:border-stone-700 dark:bg-stone-800">
-      <p className="text-xs font-medium uppercase tracking-wide text-stone-400">Report this review</p>
-      <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+    <div className="mt-2 rounded-lg border border-line bg-wash px-3 py-2 dark:border-ink-deep dark:bg-ink">
+      <p className="text-xs font-medium uppercase tracking-wide text-ink-mute">Report this review</p>
+      <p className="mt-1 text-xs text-ink-soft dark:text-ink-mute">
         Reports go to NUMO moderation — you can't unpublish a review yourself.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -69,7 +69,7 @@ function ReportDialog({
           value={reason}
           aria-label="Report reason"
           onChange={(event) => setReason(event.target.value)}
-          className="rounded-lg border border-stone-300 px-2 py-1 text-sm dark:border-stone-600 dark:bg-stone-900"
+          className="rounded-lg border border-line-strong px-2 py-1 text-sm dark:border-ink-soft-2 dark:bg-ink"
         >
           {REPORT_REASONS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -83,7 +83,7 @@ function ReportDialog({
           placeholder="Note (optional)"
           aria-label="Report note"
           onChange={(event) => setNote(event.target.value)}
-          className="min-w-40 flex-1 rounded-lg border border-stone-300 px-2 py-1 text-sm dark:border-stone-600 dark:bg-stone-900"
+          className="min-w-40 flex-1 rounded-lg border border-line-strong px-2 py-1 text-sm dark:border-ink-soft-2 dark:bg-ink"
         />
         <Button variant="secondary" disabled={busy} onClick={() => void submit()}>
           {busy ? "Reporting…" : "Submit report"}
@@ -103,7 +103,7 @@ export function ReviewsScreen({ data }: { data: ReviewsListDto | null }) {
   if (!data) {
     return (
       <section>
-        <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Reviews</h1>
+        <h1 className="text-xl font-semibold text-ink dark:text-wash-2">Reviews</h1>
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
           Reviews could not be loaded — refresh the page.
         </p>
@@ -113,8 +113,8 @@ export function ReviewsScreen({ data }: { data: ReviewsListDto | null }) {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Reviews</h1>
-      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+      <h1 className="text-xl font-semibold text-ink dark:text-wash-2">Reviews</h1>
+      <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">
         Published guest feedback — one review per completed order. Read-only: moderation is handled by NUMO, but
         you can report a review for admin review.
       </p>
@@ -123,35 +123,35 @@ export function ReviewsScreen({ data }: { data: ReviewsListDto | null }) {
         <span className="rounded-lg bg-brand px-3 py-1.5 text-sm font-bold text-white">
           {data.averageRating.toFixed(1)} / 5
         </span>
-        <span className="text-sm text-stone-600 dark:text-stone-300">
+        <span className="text-sm text-ink-soft-2 dark:text-line-strong">
           {data.reviewCount} review{data.reviewCount === 1 ? "" : "s"} · kept up to date automatically as diners
           review their orders
         </span>
       </div>
 
       {data.reviews.length === 0 ? (
-        <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-          <p className="text-sm text-stone-500 dark:text-stone-400">
+        <Card className="mt-4 dark:border-ink dark:bg-ink">
+          <p className="text-sm text-ink-soft dark:text-ink-mute">
             No published reviews yet — diners can rate the kitchen once their order completes.
           </p>
         </Card>
       ) : (
-        <ul className="mt-4 flex flex-col divide-y divide-stone-100 rounded-xl border border-stone-200 bg-white dark:divide-stone-800 dark:border-stone-800 dark:bg-stone-900">
+        <ul className="mt-4 flex flex-col divide-y divide-wash-2 rounded-xl border border-line bg-white dark:divide-ink dark:border-ink dark:bg-ink">
           {data.reviews.map((review) => (
             <li key={review.id} className="flex flex-col gap-1 px-4 py-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-amber-500">
                   {"★".repeat(review.rating)}
-                  <span className="text-stone-300 dark:text-stone-600">{"★".repeat(5 - review.rating)}</span>
+                  <span className="text-line-strong dark:text-ink-soft-2">{"★".repeat(5 - review.rating)}</span>
                 </span>
                 <span className="flex items-center gap-3">
-                  <span className="text-xs text-stone-400">
+                  <span className="text-xs text-ink-mute">
                     {review.createdAt ? new Date(review.createdAt).toLocaleDateString() : ""}
                   </span>
                   {reportingId === review.id ? null : (
                     <button
                       type="button"
-                      className="rounded-lg border border-stone-300 px-2 py-1 text-xs font-medium text-stone-600 hover:bg-stone-100 dark:border-stone-600 dark:text-stone-300 dark:hover:bg-stone-800"
+                      className="rounded-lg border border-line-strong px-2 py-1 text-xs font-medium text-ink-soft-2 hover:bg-wash-2 dark:border-ink-soft-2 dark:text-line-strong dark:hover:bg-ink"
                       onClick={() => setReportingId(review.id)}
                     >
                       Report
@@ -164,9 +164,9 @@ export function ReviewsScreen({ data }: { data: ReviewsListDto | null }) {
               ) : (
                 <>
                   {review.text ? (
-                    <p className="text-sm text-stone-600 dark:text-stone-300">{review.text}</p>
+                    <p className="text-sm text-ink-soft-2 dark:text-line-strong">{review.text}</p>
                   ) : (
-                    <p className="text-xs text-stone-400">Rated without a comment.</p>
+                    <p className="text-xs text-ink-mute">Rated without a comment.</p>
                   )}
                 </>
               )}
@@ -175,7 +175,7 @@ export function ReviewsScreen({ data }: { data: ReviewsListDto | null }) {
         </ul>
       )}
 
-      <p className="mt-3 flex items-center gap-2 text-xs text-stone-400">
+      <p className="mt-3 flex items-center gap-2 text-xs text-ink-mute">
         <StatusBadge status="active" /> published reviews only — reported reviews are queued for admin moderation.
       </p>
     </section>

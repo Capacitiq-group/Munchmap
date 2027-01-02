@@ -30,9 +30,9 @@ export function AuthGate({ currentPath }: { currentPath: string }) {
   const href = target.ok ? target.href : "/sign-in";
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-sm">
-        <h1 className="text-xl font-semibold text-stone-800">Sign in required</h1>
-        <p className="mx-auto mt-2 max-w-sm text-sm text-stone-500">
+      <div className="rounded-2xl border border-line bg-white p-8 text-center shadow-sm">
+        <h1 className="text-xl font-semibold text-ink">Sign in required</h1>
+        <p className="mx-auto mt-2 max-w-sm text-sm text-ink-soft">
           This page is part of your account. Redirecting you to sign in — you will come straight
           back here afterwards.
         </p>

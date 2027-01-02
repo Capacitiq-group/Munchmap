@@ -17,7 +17,7 @@
  */
 
 import { SECTION_ORDER_BY_PRESET, type LayoutPreset, type ProfileSection } from "@numo/types";
-import { TOKENS } from "@numo/ui";
+import { BRAND, TOKENS } from "@numo/ui";
 import { DAY_KEYS, DAY_LABELS } from "../../lib/website-logic.js";
 import type { BrandTokenOptionDto, WeeklyHours } from "../../lib/api-types.js";
 
@@ -37,12 +37,10 @@ export interface SectionRendererData {
 }
 
 const FALLBACK_HEX: Record<string, string> = {
-  "munch-green": "#0A1045",
-  "munch-cream": "#F5F5F0",
-  "munch-charcoal": "#050822",
-  "munch-sun": "#F5B700",
-  "munch-tomato": "#FF4000",
-  "munch-sky": "#3A4272",
+  "munch-green": BRAND.colors.pennBlue,
+  "munch-cream": BRAND.colors.offWhite,
+  "munch-charcoal": BRAND.colors.pennBlue,
+  "munch-tomato": BRAND.colors.coquelicot,
 };
 
 function hexFor(tokens: BrandTokenOptionDto[], token: string | undefined, fallback: string): string {
@@ -52,8 +50,8 @@ function hexFor(tokens: BrandTokenOptionDto[], token: string | undefined, fallba
 
 function SectionShell({ children, label }: { children: React.ReactNode; label: string }) {
   return (
-    <div className="border-b border-stone-200 px-5 py-5 last:border-b-0 dark:border-stone-800">
-      <p className="mb-2 text-[10px] font-medium uppercase tracking-widest text-stone-300 dark:text-stone-600">
+    <div className="border-b border-line px-5 py-5 last:border-b-0 dark:border-ink">
+      <p className="mb-2 text-[10px] font-medium uppercase tracking-widest text-line-strong dark:text-ink-soft-2">
         {label}
       </p>
       {children}
@@ -70,9 +68,9 @@ export function WebsiteSectionRenderer({
   data: SectionRendererData;
   brandTokenOptions: BrandTokenOptionDto[];
 }) {
-  const primary = hexFor(brandTokenOptions, data.brandTokens.primaryToken, "#0A1045");
-  const accent = hexFor(brandTokenOptions, data.brandTokens.accentToken, "#F5B700");
-  const background = hexFor(brandTokenOptions, data.brandTokens.backgroundToken, "#F5F5F0");
+  const primary = hexFor(brandTokenOptions, data.brandTokens.primaryToken, BRAND.colors.pennBlue);
+  const accent = hexFor(brandTokenOptions, data.brandTokens.accentToken, BRAND.colors.coquelicot);
+  const background = hexFor(brandTokenOptions, data.brandTokens.backgroundToken, BRAND.colors.offWhite);
 
   switch (section) {
     case "hero":
@@ -89,7 +87,7 @@ export function WebsiteSectionRenderer({
     case "story":
       return (
         <SectionShell label="story">
-          <p className="whitespace-pre-line text-sm leading-relaxed text-stone-700 dark:text-stone-300">
+          <p className="whitespace-pre-line text-sm leading-relaxed text-ink-deep dark:text-line-strong">
             {data.story || `${data.name} hasn't written their story yet.`}
           </p>
         </SectionShell>
@@ -100,14 +98,14 @@ export function WebsiteSectionRenderer({
           {data.hasMenuWithPricedItems ? (
             <div className="grid grid-cols-2 gap-2">
               {["Signature dish", "Chef's special", "House favourite"].slice(0, 2).map((label) => (
-                <div key={label} className="rounded-lg border border-stone-200 p-3 dark:border-stone-700">
-                  <p className="text-sm font-medium text-stone-800 dark:text-stone-100">{label}</p>
+                <div key={label} className="rounded-lg border border-line p-3 dark:border-ink-deep">
+                  <p className="text-sm font-medium text-ink dark:text-wash-2">{label}</p>
                   <div className="mt-1 h-1.5 w-10 rounded" style={{ backgroundColor: accent }} />
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-stone-400">Menu coming soon.</p>
+            <p className="text-sm text-ink-mute">Menu coming soon.</p>
           )}
         </SectionShell>
       );
@@ -116,9 +114,9 @@ export function WebsiteSectionRenderer({
         <SectionShell label="menu">
           <div className="flex flex-col gap-2">
             {[1, 2, 3].map((row) => (
-              <div key={row} className="flex items-center justify-between border-b border-dotted border-stone-200 pb-1 text-sm dark:border-stone-700">
-                <span className="text-stone-600 dark:text-stone-300">Menu line {row}</span>
-                <span className="text-stone-400">R—</span>
+              <div key={row} className="flex items-center justify-between border-b border-dotted border-line pb-1 text-sm dark:border-ink-deep">
+                <span className="text-ink-soft-2 dark:text-line-strong">Menu line {row}</span>
+                <span className="text-ink-mute">R—</span>
               </div>
             ))}
           </div>
@@ -130,18 +128,18 @@ export function WebsiteSectionRenderer({
           {data.galleryCount > 0 ? (
             <div className="grid grid-cols-3 gap-2">
               {Array.from({ length: Math.min(data.galleryCount, 6) }).map((_, index) => (
-                <div key={index} className="aspect-square rounded-lg bg-stone-100 dark:bg-stone-800" />
+                <div key={index} className="aspect-square rounded-lg bg-wash-2 dark:bg-ink" />
               ))}
             </div>
           ) : (
-            <p className="text-sm text-stone-400">No photos yet.</p>
+            <p className="text-sm text-ink-mute">No photos yet.</p>
           )}
         </SectionShell>
       );
     case "promotions":
       return (
         <SectionShell label="promotions">
-          <div className="rounded-lg px-4 py-3 text-center text-sm font-medium" style={{ backgroundColor: accent, color: "#050822" }}>
+          <div className="rounded-lg px-4 py-3 text-center text-sm font-medium" style={{ backgroundColor: accent, color: BRAND.colors.offWhite }}>
             Ask about today's special
           </div>
         </SectionShell>
@@ -149,14 +147,14 @@ export function WebsiteSectionRenderer({
     case "reviews":
       return (
         <SectionShell label="reviews">
-          <p className="text-sm text-stone-500 dark:text-stone-400">★★★★★ — reviews from NUMO diners</p>
+          <p className="text-sm text-ink-soft dark:text-ink-mute">★★★★★ — reviews from NUMO diners</p>
         </SectionShell>
       );
     case "hours_location":
       return (
         <SectionShell label="hours & location">
           {data.hours ? (
-            <ul className="flex flex-col gap-0.5 text-sm text-stone-600 dark:text-stone-300">
+            <ul className="flex flex-col gap-0.5 text-sm text-ink-soft-2 dark:text-line-strong">
               {DAY_KEYS.map((day) => {
                 const entry = data.hours![day];
                 return (
@@ -168,17 +166,17 @@ export function WebsiteSectionRenderer({
               })}
             </ul>
           ) : (
-            <p className="text-sm text-stone-400">Hours not set yet.</p>
+            <p className="text-sm text-ink-mute">Hours not set yet.</p>
           )}
         </SectionShell>
       );
     case "contact_socials":
       return (
         <SectionShell label="contact & socials">
-          <p className="text-sm text-stone-600 dark:text-stone-300">
+          <p className="text-sm text-ink-soft-2 dark:text-line-strong">
             {data.contact.phone || "—"} · {data.contact.contactEmail || "—"}
           </p>
-          <p className="mt-1 text-xs text-stone-400">
+          <p className="mt-1 text-xs text-ink-mute">
             {[data.contact.websiteUrl, data.contact.instagramUrl, data.contact.facebookUrl].filter(Boolean).join(" · ") ||
               "No social links yet"}
           </p>
@@ -187,7 +185,7 @@ export function WebsiteSectionRenderer({
     case "delivery_cta":
       return (
         <SectionShell label="delivery CTA">
-          <div className="rounded-lg border-2 border-dashed border-stone-300 px-4 py-3 text-center text-sm font-medium text-stone-600 dark:border-stone-600 dark:text-stone-300">
+          <div className="rounded-lg border-2 border-dashed border-line-strong px-4 py-3 text-center text-sm font-medium text-ink-soft-2 dark:border-ink-soft-2 dark:text-line-strong">
             Order delivery on NUMO →
           </div>
         </SectionShell>
@@ -195,7 +193,7 @@ export function WebsiteSectionRenderer({
     case "collection_cta":
       return (
         <SectionShell label="collection CTA">
-          <div className="rounded-lg border-2 border-dashed border-stone-300 px-4 py-3 text-center text-sm font-medium text-stone-600 dark:border-stone-600 dark:text-stone-300">
+          <div className="rounded-lg border-2 border-dashed border-line-strong px-4 py-3 text-center text-sm font-medium text-ink-soft-2 dark:border-ink-soft-2 dark:text-line-strong">
             Collect in store →
           </div>
         </SectionShell>
@@ -203,7 +201,7 @@ export function WebsiteSectionRenderer({
     case "dine_in_cta":
       return (
         <SectionShell label="dine-in CTA">
-          <div className="rounded-lg border-2 border-dashed border-stone-300 px-4 py-3 text-center text-sm font-medium text-stone-600 dark:border-stone-600 dark:text-stone-300">
+          <div className="rounded-lg border-2 border-dashed border-line-strong px-4 py-3 text-center text-sm font-medium text-ink-soft-2 dark:border-ink-soft-2 dark:text-line-strong">
             Book a table →
           </div>
         </SectionShell>
@@ -211,7 +209,7 @@ export function WebsiteSectionRenderer({
     case "group_order_cta":
       return (
         <SectionShell label="group order CTA">
-          <div className="rounded-lg border-2 border-dashed border-stone-300 px-4 py-3 text-center text-sm font-medium text-stone-600 dark:border-stone-600 dark:text-stone-300">
+          <div className="rounded-lg border-2 border-dashed border-line-strong px-4 py-3 text-center text-sm font-medium text-ink-soft-2 dark:border-ink-soft-2 dark:text-line-strong">
             Start a group order →
           </div>
         </SectionShell>
@@ -232,7 +230,7 @@ export function WebsiteSectionRenderer({
 function PhotoTile({ size = "aspect-square", rotate = "" }: { size?: string; rotate?: string }) {
   return (
     <div
-      className={`rounded-lg bg-stone-200 dark:bg-stone-700 ${size} ${rotate}`}
+      className={`rounded-lg bg-line dark:bg-ink-deep ${size} ${rotate}`}
       style={
         rotate
           ? undefined
@@ -248,10 +246,10 @@ function PhotoTile({ size = "aspect-square", rotate = "" }: { size?: string; rot
 /** EDITORIAL — serif masthead + photo collage with lime accents. */
 function EditorialHero({ data }: { data: SectionRendererData }) {
   return (
-    <div className="border-b border-stone-200 px-5 pb-6 pt-6 dark:border-stone-800" style={{ backgroundColor: TOKENS.cream }}>
+    <div className="border-b border-line px-5 pb-6 pt-6 dark:border-ink" style={{ backgroundColor: TOKENS.cream }}>
       <p
         className="text-[10px] font-semibold uppercase tracking-[0.2em]"
-        style={{ color: TOKENS.lime === "#FF4000" ? "#FF4000" : TOKENS.lime }}
+        style={{ color: TOKENS.lime }}
       >
         Editorial · NUMO
       </p>
@@ -280,16 +278,16 @@ function MenuFirstQuoteCard({ data }: { data: SectionRendererData }) {
   return (
     <div className="relative z-10 -mt-4 px-5">
       <div
-        className="rounded-xl border border-stone-200 bg-white p-4 shadow-md dark:border-stone-700 dark:bg-stone-800"
+        className="rounded-xl border border-line bg-white p-4 shadow-md dark:border-ink-deep dark:bg-ink"
         style={{ boxShadow: TOKENS.shadow.card }}
       >
-        <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: "#FF4000" }}>
+        <p className="text-[10px] font-semibold uppercase tracking-widest !text-brand">
           Diners say
         </p>
         <p className="mt-1 text-sm" style={{ fontFamily: TOKENS.font.display, color: TOKENS.textPrimary }}>
           “The {data.hasMenuWithPricedItems ? "short rib" : "food"} alone is worth the drive.”
         </p>
-        <p className="mt-1 text-xs text-stone-400">★★★★★ — NUMO review</p>
+        <p className="mt-1 text-xs text-ink-mute">★★★★★ — NUMO review</p>
       </div>
     </div>
   );
@@ -299,10 +297,10 @@ function MenuFirstQuoteCard({ data }: { data: SectionRendererData }) {
 function GalleryTop({ data }: { data: SectionRendererData }) {
   const tiles = Math.max(6, Math.min(data.galleryCount, 8));
   return (
-    <div className="border-b border-stone-200 dark:border-stone-800">
+    <div className="border-b border-line dark:border-ink">
       <div className="grid grid-cols-4 gap-0.5">
         {Array.from({ length: tiles }).map((_, index) => (
-          <div key={index} className="aspect-square bg-stone-200 dark:bg-stone-700" style={{ backgroundImage: "linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.08) 100%)" }} />
+          <div key={index} className="aspect-square bg-line dark:bg-ink-deep" style={{ backgroundImage: "linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.08) 100%)" }} />
         ))}
       </div>
       <div className="px-5 py-3">
@@ -323,11 +321,11 @@ function ContemporaryHero({ data }: { data: SectionRendererData }) {
       </p>
       <p
         className="mx-auto mt-2 max-w-sm text-3xl font-bold leading-tight"
-        style={{ fontFamily: TOKENS.font.display, color: "#ffffff" }}
+        style={{ fontFamily: TOKENS.font.display, color: "var(--color-white)" }}
       >
         {data.name}
       </p>
-      <p className="mt-2 text-xs text-stone-300">
+      <p className="mt-2 text-xs text-line-strong">
         {data.description || `${data.cuisinesCount} cuisine${data.cuisinesCount === 1 ? "" : "s"} · NUMO`}
       </p>
       <span
@@ -360,7 +358,7 @@ export function WebsitePreview({
   const allowed = SECTION_ORDER_BY_PRESET[preset] ?? [];
   const safeOrder = sectionOrder.filter((s) => allowed.includes(s));
   const frame =
-    "mx-auto overflow-hidden rounded-xl border border-stone-200 shadow-sm dark:border-stone-700 " +
+    "mx-auto overflow-hidden rounded-xl border border-line shadow-sm dark:border-ink-deep " +
     (mode === "mobile" ? "max-w-[340px]" : "max-w-full");
   const renderSection = (section: ProfileSection) => (
     <WebsiteSectionRenderer key={section} section={section} data={data} brandTokenOptions={brandTokenOptions} />
@@ -368,7 +366,7 @@ export function WebsitePreview({
 
   if (preset === "editorial") {
     return (
-      <div className={`${frame} bg-white dark:bg-stone-900`}>
+      <div className={`${frame} bg-white dark:bg-ink`}>
         <EditorialHero data={data} />
         {safeOrder.filter((s) => s !== "hero").map(renderSection)}
       </div>
@@ -385,7 +383,7 @@ export function WebsitePreview({
       }
     }
     return (
-      <div className={`${frame} dark:bg-stone-900`} style={{ backgroundColor: TOKENS.cream }}>
+      <div className={`${frame} dark:bg-ink`} style={{ backgroundColor: TOKENS.cream }}>
         {items}
       </div>
     );
@@ -393,7 +391,7 @@ export function WebsitePreview({
 
   if (preset === "gallery") {
     return (
-      <div className={`${frame} bg-white dark:bg-stone-900`}>
+      <div className={`${frame} bg-white dark:bg-ink`}>
         <GalleryTop data={data} />
         {safeOrder
           .filter((s) => s !== "gallery" && s !== "hero")
@@ -404,7 +402,7 @@ export function WebsitePreview({
 
   // contemporary
   return (
-    <div className={`${frame} bg-white dark:bg-stone-900`}>
+    <div className={`${frame} bg-white dark:bg-ink`}>
       <ContemporaryHero data={data} />
       {safeOrder.filter((s) => s !== "hero").map(renderSection)}
     </div>

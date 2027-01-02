@@ -1,5 +1,6 @@
 import { BRAND, SOCIAL_LINKS } from "./brand";
-export { BRAND, SOCIAL_LINKS };
+import { STATUS } from "./status";
+export { BRAND, SOCIAL_LINKS, STATUS };
 
 const NAVY = BRAND.colors.pennBlue;
 
@@ -12,13 +13,13 @@ export const TOKENS = {
   surfaceDark: NAVY,
   textPrimary: NAVY,
   textSecondary: NAVY,
-  success: "#137A4B",
-  pending: "#F5B700",
-  warn: "#F5B700",
-  error: "#C8102E",
-  border: "color-mix(in srgb, #0A1045 14%, #F5F5F0)",
+  success: STATUS.success,
+  pending: STATUS.pending,
+  warn: STATUS.pending,
+  error: STATUS.error,
+  border: "var(--color-line)",
   radius: { sm: "6px", md: "10px", lg: "16px" },
-  shadow: { card: "0 1px 3px color-mix(in srgb, #0A1045 12%, transparent)" },
+  shadow: { card: "var(--shadow-card, 0 1px 3px rgba(10, 16, 69, 0.12))" },
   font: { display: BRAND.fonts.display, body: BRAND.fonts.body, numeric: BRAND.fonts.body },
 } as const;
 
@@ -58,12 +59,12 @@ export function SocialIcons({ className = "" }: { className?: string }) {
 }
 
 export const BUTTON_STYLES = {
-  primary: "bg-brand text-brand-dark hover:bg-brand/85 disabled:bg-stone-300 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2",
-  secondary: "bg-white text-stone-800 border border-stone-300 hover:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-brand",
-  tertiary: "bg-stone-100 text-brand-dark hover:bg-stone-200 disabled:text-stone-400 focus-visible:ring-2 focus-visible:ring-brand",
-  ghost: "text-stone-700 hover:bg-stone-100 disabled:text-stone-300 focus-visible:ring-2 focus-visible:ring-stone-300",
+  primary: "bg-brand text-white hover:bg-brand-dark disabled:bg-line-strong disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
+  secondary: "bg-white text-ink border border-line-strong hover:bg-wash-2 disabled:text-ink-mute disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-brand",
+  tertiary: "bg-wash-2 text-brand-dark hover:bg-line disabled:text-ink-mute focus-visible:ring-2 focus-visible:ring-brand",
+  ghost: "text-ink-deep hover:bg-wash-2 disabled:text-line-strong focus-visible:ring-2 focus-visible:ring-line-strong",
   onDark: "text-white hover:bg-white/10 disabled:text-white/40 focus-visible:ring-2 focus-visible:ring-brand",
-  danger: "bg-red-600 text-white hover:bg-red-800 disabled:bg-stone-300 focus-visible:ring-2 focus-visible:ring-brand",
+  danger: "bg-red-600 text-white hover:bg-red-800 disabled:bg-line-strong focus-visible:ring-2 focus-visible:ring-brand",
 } as const;
 
 export function formatZar(cents: number): string {
@@ -81,7 +82,7 @@ export function formatZarShort(cents: number): string {
 const GOOD = "bg-green-100 text-green-800";
 const WAIT = "bg-amber-100 text-amber-800";
 const BAD = "bg-red-100 text-red-800";
-const NEUTRAL = "bg-stone-100 text-stone-800";
+const NEUTRAL = "bg-wash-2 text-ink";
 const STATUS_STYLES: Record<string, string> = {
   active: GOOD, confirmed: GOOD, completed: GOOD, collected: GOOD, delivered: GOOD, ready: GOOD,
   submitted: WAIT, pending: WAIT, preparing: WAIT,
@@ -98,7 +99,7 @@ export function StatusBadge({ status }: { status: string }) {
 }
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`rounded-xl border border-stone-200 bg-white p-5 shadow-sm ${className}`}>{children}</div>;
+  return <div className={`rounded-xl border border-line bg-white p-5 shadow-sm ${className}`}>{children}</div>;
 }
 
 export function Button({
@@ -116,16 +117,16 @@ export function Field({ label, error, helper, children }: {
 }) {
   return (
     <label className="block text-sm">
-      <span className="mb-1 block font-medium text-stone-700">{label}</span>
+      <span className="mb-1 block font-medium text-ink-deep">{label}</span>
       {children}
       {error ? <span className="mt-1 block text-xs text-red-700">{error}</span>
-        : helper ? <span className="mt-1 block text-xs text-stone-500">{helper}</span> : null}
+        : helper ? <span className="mt-1 block text-xs text-ink-soft">{helper}</span> : null}
     </label>
   );
 }
 
 export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand" {...props} />;
+  return <input className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand" {...props} />;
 }
 
 export function Money({ cents, className = "" }: { cents: number; className?: string }) {
@@ -135,8 +136,8 @@ export function Money({ cents, className = "" }: { cents: number; className?: st
 export function FeeLine({ label, cents, muted = false }: { label: string; cents: number; muted?: boolean }) {
   return (
     <div className="flex items-center justify-between py-0.5 text-sm">
-      <span className={muted ? "text-stone-500" : "text-stone-700"}>{label}</span>
-      <Money cents={cents} className={muted ? "text-stone-500" : "text-stone-800"} />
+      <span className={muted ? "text-ink-soft" : "text-ink-deep"}>{label}</span>
+      <Money cents={cents} className={muted ? "text-ink-soft" : "text-ink"} />
     </div>
   );
 }

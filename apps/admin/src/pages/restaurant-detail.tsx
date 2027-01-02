@@ -65,7 +65,7 @@ function AuditRows({ entries }: { entries: RestaurantDetailData["auditLog"] }) {
   return (
     <table className="w-full text-sm">
       <thead>
-        <tr className="border-b border-stone-200 text-left text-stone-500">
+        <tr className="border-b border-line text-left text-ink-soft">
           <th className="px-3 py-2 font-medium">When</th>
           <th className="px-3 py-2 font-medium">Action</th>
           <th className="px-3 py-2 font-medium">Target</th>
@@ -75,14 +75,14 @@ function AuditRows({ entries }: { entries: RestaurantDetailData["auditLog"] }) {
       </thead>
       <tbody>
         {entries.map((entry) => (
-          <tr key={entry.id} className="border-b border-stone-100 last:border-0 align-top hover:bg-stone-50">
-            <td className="whitespace-nowrap px-3 py-2 text-stone-500">{fmtDateTime(entry.createdAt)}</td>
-            <td className="px-3 py-2 font-medium text-stone-800">{humanizeAuditAction(entry.action)}</td>
-            <td className="px-3 py-2 font-mono text-xs text-stone-500">
+          <tr key={entry.id} className="border-b border-wash-2 last:border-0 align-top hover:bg-wash">
+            <td className="whitespace-nowrap px-3 py-2 text-ink-soft">{fmtDateTime(entry.createdAt)}</td>
+            <td className="px-3 py-2 font-medium text-ink">{humanizeAuditAction(entry.action)}</td>
+            <td className="px-3 py-2 font-mono text-xs text-ink-soft">
               {entry.targetCollection}/{entry.targetId.slice(0, 8)}…
             </td>
-            <td className="px-3 py-2 text-stone-700">{entry.reason}</td>
-            <td className="px-3 py-2 text-stone-500">{entry.actorEmail || "—"}</td>
+            <td className="px-3 py-2 text-ink-deep">{entry.reason}</td>
+            <td className="px-3 py-2 text-ink-soft">{entry.actorEmail || "—"}</td>
           </tr>
         ))}
       </tbody>
@@ -149,7 +149,7 @@ function HoursTab({ data, onChanged }: { data: RestaurantDetailData; onChanged: 
   return (
     <div className="mt-4 flex flex-col gap-4">
       <Card>
-        <h2 className="font-semibold text-stone-800">Operating hours (weekly template)</h2>
+        <h2 className="font-semibold text-ink">Operating hours (weekly template)</h2>
         {data.operatingHours.length === 0 ? (
           <div className="mt-3">
             <EmptyState title="No operating hours configured." hint="The owner sets these from the restaurant portal." />
@@ -157,7 +157,7 @@ function HoursTab({ data, onChanged }: { data: RestaurantDetailData; onChanged: 
         ) : (
           <table className="mt-3 w-full text-sm">
             <thead>
-              <tr className="border-b border-stone-200 text-left text-stone-500">
+              <tr className="border-b border-line text-left text-ink-soft">
                 <th className="px-3 py-2 font-medium">Day</th>
                 <th className="px-3 py-2 font-medium">Open</th>
                 <th className="px-3 py-2 font-medium">Close</th>
@@ -166,10 +166,10 @@ function HoursTab({ data, onChanged }: { data: RestaurantDetailData; onChanged: 
             </thead>
             <tbody>
               {data.operatingHours.map((h) => (
-                <tr key={h.id} className="border-b border-stone-100 last:border-0">
-                  <td className="px-3 py-2 text-stone-800">{DAY_LABELS[h.dayOfWeek] ?? h.dayOfWeek}</td>
-                  <td className="px-3 py-2 text-stone-600">{h.openTime || "—"}</td>
-                  <td className="px-3 py-2 text-stone-600">{h.closeTime || "—"}</td>
+                <tr key={h.id} className="border-b border-wash-2 last:border-0">
+                  <td className="px-3 py-2 text-ink">{DAY_LABELS[h.dayOfWeek] ?? h.dayOfWeek}</td>
+                  <td className="px-3 py-2 text-ink-soft-2">{h.openTime || "—"}</td>
+                  <td className="px-3 py-2 text-ink-soft-2">{h.closeTime || "—"}</td>
                   <td className="px-3 py-2">
                     {h.isClosed ? <StatusBadge status="closed" /> : <StatusBadge status="active" />}
                   </td>
@@ -178,14 +178,14 @@ function HoursTab({ data, onChanged }: { data: RestaurantDetailData; onChanged: 
             </tbody>
           </table>
         )}
-        <p className="mt-2 text-xs text-stone-400">
+        <p className="mt-2 text-xs text-ink-mute">
           Weekly hours belong to the restaurant portal — this console overrides only special dates below.
         </p>
       </Card>
 
       <Card>
-        <h2 className="font-semibold text-stone-800">Special hours (admin override)</h2>
-        <p className="mt-1 text-sm text-stone-500">
+        <h2 className="font-semibold text-ink">Special hours (admin override)</h2>
+        <p className="mt-1 text-sm text-ink-soft">
           Add or delete date-specific overrides — public hours resolution applies these over the weekly template.
         </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-6 sm:items-end">
@@ -196,7 +196,7 @@ function HoursTab({ data, onChanged }: { data: RestaurantDetailData; onChanged: 
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value === "open" ? "open" : "closed")}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045] focus:ring-1 focus:ring-[#0A1045]"
+              className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand-dark focus:ring-1 focus:ring-brand-dark"
             >
               <option value="closed">Closed</option>
               <option value="open">Open</option>
@@ -235,7 +235,7 @@ function HoursTab({ data, onChanged }: { data: RestaurantDetailData; onChanged: 
         ) : (
           <table className="mt-4 w-full text-sm">
             <thead>
-              <tr className="border-b border-stone-200 text-left text-stone-500">
+              <tr className="border-b border-line text-left text-ink-soft">
                 <th className="px-3 py-2 font-medium">Date</th>
                 <th className="px-3 py-2 font-medium">Status</th>
                 <th className="px-3 py-2 font-medium">Times</th>
@@ -245,15 +245,15 @@ function HoursTab({ data, onChanged }: { data: RestaurantDetailData; onChanged: 
             </thead>
             <tbody>
               {data.specialHours.map((s) => (
-                <tr key={s.id} className="border-b border-stone-100 last:border-0">
-                  <td className="px-3 py-2 font-mono text-stone-800">{fmtDate(s.date)}</td>
+                <tr key={s.id} className="border-b border-wash-2 last:border-0">
+                  <td className="px-3 py-2 font-mono text-ink">{fmtDate(s.date)}</td>
                   <td className="px-3 py-2">
                     <StatusBadge status={s.status} />
                   </td>
-                  <td className="px-3 py-2 text-stone-600">
+                  <td className="px-3 py-2 text-ink-soft-2">
                     {s.status === "open" ? `${s.openTime || "—"} – ${s.closeTime || "—"}` : "closed all day"}
                   </td>
-                  <td className="px-3 py-2 text-stone-600">{s.note || "—"}</td>
+                  <td className="px-3 py-2 text-ink-soft-2">{s.note || "—"}</td>
                   <td className="px-3 py-2 text-right">
                     <button
                       type="button"
@@ -325,7 +325,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
           <p className="text-sm text-red-600">{loadError}</p>
           <button
             onClick={() => void navigate({ to: "/" })}
-            className="mt-3 text-sm font-medium text-[#FF4000] hover:underline"
+            className="mt-3 text-sm font-medium text-brand hover:underline"
           >
             Back to queue
           </button>
@@ -337,7 +337,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
   if (!data) {
     return (
       <main className="mx-auto max-w-5xl px-4 py-8">
-        <h1 className="text-2xl font-bold text-stone-800">Restaurant detail</h1>
+        <h1 className="text-2xl font-bold text-ink">Restaurant detail</h1>
         <div className="mt-4">
           <CardSkeleton lines={8} />
         </div>
@@ -412,34 +412,34 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-stone-800">{r.name}</h1>
+        <h1 className="text-2xl font-bold text-ink">{r.name}</h1>
         <div className="flex items-center gap-2">
           <StatusBadge status={r.status} />
           <StatusBadge status={r.verificationStatus} />
         </div>
       </div>
-      <p className="mt-1 text-sm text-stone-500">
+      <p className="mt-1 text-sm text-ink-soft">
         {r.city || "No city"} · slug <span className="font-mono">{r.slug}</span> · organisation{" "}
         {r.organisationName || "—"} · delivery mode {r.deliveryMode || "—"} · Paystack subaccount{" "}
         {r.paystackSubaccountPresent ? "present" : "missing"} ·{" "}
-        <span className={r.deliveryEnabled ? "text-stone-700" : "text-stone-400"}>
+        <span className={r.deliveryEnabled ? "text-ink-deep" : "text-ink-mute"}>
           delivery {r.deliveryEnabled ? "on" : "off"}
         </span>{" "}
         ·{" "}
-        <span className={r.collectionEnabled ? "text-stone-700" : "text-stone-400"}>
+        <span className={r.collectionEnabled ? "text-ink-deep" : "text-ink-mute"}>
           collection {r.collectionEnabled ? "on" : "off"}
         </span>
       </p>
 
       {/* -------------------------------------------------------- tabs */}
-      <div className="mt-5 flex flex-wrap gap-2 border-b border-stone-200 pb-2">
+      <div className="mt-5 flex flex-wrap gap-2 border-b border-line pb-2">
         {TABS.map((t) => (
           <button
             key={t.value}
             type="button"
             onClick={() => setTab(t.value)}
             className={`rounded-full px-3 py-1.5 text-sm transition ${
-              tab === t.value ? "bg-brand text-white" : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
+              tab === t.value ? "bg-brand text-white" : "border border-line-strong bg-white text-ink-deep hover:border-brand"
             }`}
           >
             {t.label}
@@ -451,74 +451,74 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
       {tab === "overview" ? (
         <div className="mt-4 flex flex-col gap-4">
           <Card>
-            <h2 className="font-semibold text-stone-800">Profile</h2>
+            <h2 className="font-semibold text-ink">Profile</h2>
             <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
-              <dt className="text-stone-500">Name</dt>
-              <dd className="text-stone-800">{r.name}</dd>
-              <dt className="text-stone-500">Slug</dt>
-              <dd className="font-mono text-stone-800">{r.slug}</dd>
-              <dt className="text-stone-500">Status</dt>
+              <dt className="text-ink-soft">Name</dt>
+              <dd className="text-ink">{r.name}</dd>
+              <dt className="text-ink-soft">Slug</dt>
+              <dd className="font-mono text-ink">{r.slug}</dd>
+              <dt className="text-ink-soft">Status</dt>
               <dd>
                 <StatusBadge status={r.status} />
               </dd>
-              <dt className="text-stone-500">Verification</dt>
+              <dt className="text-ink-soft">Verification</dt>
               <dd>
                 <StatusBadge status={r.verificationStatus} />
               </dd>
-              <dt className="text-stone-500">City</dt>
-              <dd className="text-stone-800">{r.city || "—"}</dd>
-              <dt className="text-stone-500">Organisation</dt>
-              <dd className="text-stone-800">{r.organisationName || "—"}</dd>
-              <dt className="text-stone-500">Created</dt>
-              <dd className="text-stone-800">{fmtDateTime(r.createdAt)}</dd>
+              <dt className="text-ink-soft">City</dt>
+              <dd className="text-ink">{r.city || "—"}</dd>
+              <dt className="text-ink-soft">Organisation</dt>
+              <dd className="text-ink">{r.organisationName || "—"}</dd>
+              <dt className="text-ink-soft">Created</dt>
+              <dd className="text-ink">{fmtDateTime(r.createdAt)}</dd>
             </dl>
           </Card>
 
           <Card>
-            <h2 className="font-semibold text-stone-800">KYC status</h2>
+            <h2 className="font-semibold text-ink">KYC status</h2>
             {data.kyc ? (
               <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                <dt className="text-stone-500">Trader type</dt>
-                <dd className="text-stone-800">{data.kyc.traderType || "—"}</dd>
-                <dt className="text-stone-500">Didit status</dt>
+                <dt className="text-ink-soft">Trader type</dt>
+                <dd className="text-ink">{data.kyc.traderType || "—"}</dd>
+                <dt className="text-ink-soft">Didit status</dt>
                 <dd>
                   <StatusBadge status={data.kyc.diditStatus || "unknown"} />
                 </dd>
-                <dt className="text-stone-500">Overall</dt>
+                <dt className="text-ink-soft">Overall</dt>
                 <dd>
                   <StatusBadge status={data.kyc.overallStatus || "unknown"} />
                 </dd>
-                <dt className="text-stone-500">Live</dt>
-                <dd className="text-stone-800">{data.kyc.isLive ? "Yes" : "No"}</dd>
-                <dt className="text-stone-500">COA</dt>
+                <dt className="text-ink-soft">Live</dt>
+                <dd className="text-ink">{data.kyc.isLive ? "Yes" : "No"}</dd>
+                <dt className="text-ink-soft">COA</dt>
                 <dd>
                   <StatusBadge status={data.kyc.coaStatus || "pending"} />
                 </dd>
-                <dt className="text-stone-500">Premises</dt>
+                <dt className="text-ink-soft">Premises</dt>
                 <dd>
                   <StatusBadge status={data.kyc.premisesStatus || "pending"} />
                 </dd>
-                <dt className="text-stone-500">Submitted</dt>
-                <dd className="text-stone-800">{fmtDateTime(data.kyc.submittedAt)}</dd>
+                <dt className="text-ink-soft">Submitted</dt>
+                <dd className="text-ink">{fmtDateTime(data.kyc.submittedAt)}</dd>
                 {data.kyc.rejectionReason ? (
                   <>
-                    <dt className="text-stone-500">Rejection reason</dt>
-                    <dd className="text-stone-800">{data.kyc.rejectionReason}</dd>
+                    <dt className="text-ink-soft">Rejection reason</dt>
+                    <dd className="text-ink">{data.kyc.rejectionReason}</dd>
                   </>
                 ) : null}
               </dl>
             ) : (
-              <p className="mt-2 text-sm text-stone-500">No verification session started yet.</p>
+              <p className="mt-2 text-sm text-ink-soft">No verification session started yet.</p>
             )}
           </Card>
 
           {/* Manual KYC override — audited, banner warns it is temporary */}
           <Card className="border-amber-300">
-            <h2 className="font-semibold text-stone-800">Manual KYC override</h2>
+            <h2 className="font-semibold text-ink">Manual KYC override</h2>
             <div className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
               Manual overrides are temporary — revert when Didit is live.
             </div>
-            <p className="mt-2 text-xs text-stone-500">
+            <p className="mt-2 text-xs text-ink-soft">
               Sets kyc_verifications to Didit “Approved”, overall “approved”, live, COA + premises “approved”
               (creating the row when none exists) and writes a kyc_override entry to the append-only audit log.
             </p>
@@ -530,7 +530,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
                   placeholder="e.g. Didit outage blocking pilot launch — approved manually, revert when Didit is live"
                   rows={3}
                   maxLength={500}
-                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045] focus:ring-1 focus:ring-[#0A1045]"
+                  className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand-dark focus:ring-1 focus:ring-brand-dark"
                 />
               </Field>
               <div className="mt-3">
@@ -542,18 +542,18 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
             <div className="mt-2">
               <ActionOutcome result={overrideResult} okMessage="KYC override applied and audited." />
             </div>
-            <h3 className="mt-4 text-sm font-semibold text-stone-700">
+            <h3 className="mt-4 text-sm font-semibold text-ink-deep">
               Existing overrides for this restaurant ({kycOverrides.length})
             </h3>
             {kycOverrides.length === 0 ? (
-              <p className="mt-1 text-xs text-stone-400">None recorded.</p>
+              <p className="mt-1 text-xs text-ink-mute">None recorded.</p>
             ) : (
               <ul className="mt-2 flex flex-col gap-2">
                 {kycOverrides.map((entry) => (
-                  <li key={entry.id} className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-xs">
-                    <span className="font-medium text-stone-700">{fmtDateTime(entry.createdAt)}</span>
-                    <span className="text-stone-500"> by {entry.actorEmail || "staff"}</span>
-                    <p className="mt-1 text-stone-700">{entry.reason}</p>
+                  <li key={entry.id} className="rounded-lg border border-line bg-wash px-3 py-2 text-xs">
+                    <span className="font-medium text-ink-deep">{fmtDateTime(entry.createdAt)}</span>
+                    <span className="text-ink-soft"> by {entry.actorEmail || "staff"}</span>
+                    <p className="mt-1 text-ink-deep">{entry.reason}</p>
                   </li>
                 ))}
               </ul>
@@ -561,7 +561,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
           </Card>
 
           <Card>
-            <h2 className="font-semibold text-stone-800">Documents</h2>
+            <h2 className="font-semibold text-ink">Documents</h2>
             {data.kyc ? (
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 {[
@@ -578,12 +578,12 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
                     present: data.kyc.premisesFilePresent,
                   },
                 ].map((entry) => (
-                  <div key={entry.doc} className="rounded-lg border border-stone-200 p-3">
+                  <div key={entry.doc} className="rounded-lg border border-line p-3">
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-stone-700">{entry.label}</span>
+                      <span className="font-medium text-ink-deep">{entry.label}</span>
                       <StatusBadge status={entry.status || "pending"} />
                     </div>
-                    <p className="mt-1 text-xs text-stone-400">{entry.present ? "File uploaded" : "No file uploaded"}</p>
+                    <p className="mt-1 text-xs text-ink-mute">{entry.present ? "File uploaded" : "No file uploaded"}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <Button variant="secondary" onClick={() => void reviewDoc(entry.doc, "approved")}>
                         Approve
@@ -606,38 +606,38 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-sm text-stone-500">No documents to review yet.</p>
+              <p className="mt-2 text-sm text-ink-soft">No documents to review yet.</p>
             )}
           </Card>
 
           <Card>
-            <h2 className="font-semibold text-stone-800">Payout account</h2>
+            <h2 className="font-semibold text-ink">Payout account</h2>
             {data.payout ? (
-              <div className="mt-2 text-sm text-stone-700">
+              <div className="mt-2 text-sm text-ink-deep">
                 <div>
                   Bank: <span className="font-medium">{data.payout.bankName || "—"}</span>
                 </div>
-                <div className="text-stone-500">
+                <div className="text-ink-soft">
                   Verified at: {data.payout.verifiedAt ? fmtDateTime(data.payout.verifiedAt) : "not verified"}
                 </div>
-                <p className="mt-2 text-xs text-stone-400">
+                <p className="mt-2 text-xs text-ink-mute">
                   Account numbers are never displayed or exported from this console.
                 </p>
               </div>
             ) : (
-              <p className="mt-2 text-sm text-stone-500">No payout account captured yet.</p>
+              <p className="mt-2 text-sm text-ink-soft">No payout account captured yet.</p>
             )}
           </Card>
 
           <Card>
-            <h2 className="font-semibold text-stone-800">Approval requirements</h2>
+            <h2 className="font-semibold text-ink">Approval requirements</h2>
             <ul className="mt-3 flex flex-col gap-1.5 text-sm">
               {data.checks.map((check) => (
                 <li key={check.requirement} className="flex items-start gap-2">
                   <span className={check.met ? "text-green-600" : "text-red-500"}>{check.met ? "✓" : "✗"}</span>
                   <span>
-                    <span className="font-medium text-stone-700">{check.requirement}</span>
-                    <span className="text-stone-400"> — {check.detail}</span>
+                    <span className="font-medium text-ink-deep">{check.requirement}</span>
+                    <span className="text-ink-mute"> — {check.detail}</span>
                   </span>
                 </li>
               ))}
@@ -645,12 +645,12 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
           </Card>
 
           <Card>
-            <h2 className="font-semibold text-stone-800">Final decision</h2>
+            <h2 className="font-semibold text-ink">Final decision</h2>
             <div className="mt-3 flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-3">
                 <Button onClick={() => void decide("approve")}>Approve restaurant</Button>
                 {unmet.length > 0 ? (
-                  <span className="text-xs text-stone-400">
+                  <span className="text-xs text-ink-mute">
                     The server-side gate rejects with the unmet list below if you approve now (a manual KYC override
                     clears the KYC/document gates).
                   </span>
@@ -698,8 +698,8 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
 
           {r.status !== "suspended" ? (
             <Card>
-              <h2 className="font-semibold text-stone-800">Suspend restaurant</h2>
-              <p className="mt-1 text-sm text-stone-500">
+              <h2 className="font-semibold text-ink">Suspend restaurant</h2>
+              <p className="mt-1 text-sm text-ink-soft">
                 Suspends trading immediately (restaurants.status = suspended) and records the reason on the KYC record.
               </p>
               <div className="mt-3 flex flex-col gap-3">
@@ -731,8 +731,8 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
       {/* -------------------------------------------------------- MENU */}
       {tab === "menu" ? (
         <Card className="mt-4">
-          <h2 className="font-semibold text-stone-800">Menu summary</h2>
-          <p className="mt-1 text-sm text-stone-500">
+          <h2 className="font-semibold text-ink">Menu summary</h2>
+          <p className="mt-1 text-sm text-ink-soft">
             {data.menu.categoriesCount} categories · {data.menu.itemsCount} items (newest {data.menu.sample.length}{" "}
             sampled)
           </p>
@@ -743,7 +743,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
           ) : (
             <table className="mt-3 w-full text-sm">
               <thead>
-                <tr className="border-b border-stone-200 text-left text-stone-500">
+                <tr className="border-b border-line text-left text-ink-soft">
                   <th className="px-3 py-2 font-medium">Item</th>
                   <th className="px-3 py-2 font-medium">Category</th>
                   <th className="px-3 py-2 font-medium">Price</th>
@@ -752,11 +752,11 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
               </thead>
               <tbody>
                 {data.menu.sample.map((item) => (
-                  <tr key={item.id} className="border-b border-stone-100 last:border-0">
-                    <td className="px-3 py-2 font-medium text-stone-800">{item.name}</td>
-                    <td className="px-3 py-2 text-stone-600">{item.category}</td>
+                  <tr key={item.id} className="border-b border-wash-2 last:border-0">
+                    <td className="px-3 py-2 font-medium text-ink">{item.name}</td>
+                    <td className="px-3 py-2 text-ink-soft-2">{item.category}</td>
                     <td className="px-3 py-2">
-                      <Money cents={item.priceCents} className="text-stone-800" />
+                      <Money cents={item.priceCents} className="text-ink" />
                     </td>
                     <td className="px-3 py-2">
                       {item.isAvailable ? <StatusBadge status="active" /> : <StatusBadge status="cancelled" />}
@@ -774,7 +774,7 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
         <Card className="mt-4 overflow-x-auto p-0">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-stone-200 text-left text-stone-500">
+              <tr className="border-b border-line text-left text-ink-soft">
                 <th className="px-4 py-3 font-medium">Reference</th>
                 <th className="px-4 py-3 font-medium">Channel</th>
                 <th className="px-4 py-3 font-medium">Status</th>
@@ -785,9 +785,9 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
             </thead>
             <tbody>
               {data.recentOrders.map((o) => (
-                <tr key={o.id} className="border-b border-stone-100 last:border-0 hover:bg-stone-50">
-                  <td className="px-4 py-3 font-mono text-stone-800">{o.orderReference || o.id}</td>
-                  <td className="px-4 py-3 text-stone-600">{o.channel.toLowerCase().replace(/_/g, " ")}</td>
+                <tr key={o.id} className="border-b border-wash-2 last:border-0 hover:bg-wash">
+                  <td className="px-4 py-3 font-mono text-ink">{o.orderReference || o.id}</td>
+                  <td className="px-4 py-3 text-ink-soft-2">{o.channel.toLowerCase().replace(/_/g, " ")}</td>
                   <td className="px-4 py-3">
                     <StatusBadge status={o.status} />
                   </td>
@@ -795,14 +795,14 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
                     <StatusBadge status={o.paymentStatus} />
                   </td>
                   <td className="px-4 py-3">
-                    <Money cents={o.orderTotalCents} className="text-stone-800" />
+                    <Money cents={o.orderTotalCents} className="text-ink" />
                   </td>
-                  <td className="px-4 py-3 text-stone-500">{fmtDateTime(o.createdAt)}</td>
+                  <td className="px-4 py-3 text-ink-soft">{fmtDateTime(o.createdAt)}</td>
                 </tr>
               ))}
               {data.recentOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-6 text-center text-stone-500">
+                  <td colSpan={6} className="px-4 py-6 text-center text-ink-soft">
                     No orders for this restaurant yet.
                   </td>
                 </tr>
@@ -825,24 +825,24 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
               ) : null}
               {data.subscription ? (
                 <Card className="mb-3">
-                  <h2 className="font-semibold text-stone-800">Subscription state</h2>
+                  <h2 className="font-semibold text-ink">Subscription state</h2>
                   <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
-                    <dt className="text-stone-500">Plan</dt>
-                    <dd className="capitalize text-stone-800">{data.subscription.planId}</dd>
-                    <dt className="text-stone-500">Status</dt>
+                    <dt className="text-ink-soft">Plan</dt>
+                    <dd className="capitalize text-ink">{data.subscription.planId}</dd>
+                    <dt className="text-ink-soft">Status</dt>
                     <dd>
                       <StatusBadge status={data.subscription.status} />
                     </dd>
-                    <dt className="text-stone-500">Price</dt>
+                    <dt className="text-ink-soft">Price</dt>
                     <dd>
-                      <Money cents={data.subscription.priceCents} className="text-stone-800" />
+                      <Money cents={data.subscription.priceCents} className="text-ink" />
                     </dd>
-                    <dt className="text-stone-500">Period ends</dt>
-                    <dd className="text-stone-800">{fmtDate(data.subscription.currentPeriodEnd)}</dd>
-                    <dt className="text-stone-500">Trial ends</dt>
-                    <dd className="text-stone-800">{fmtDate(data.subscription.trialEndsAt)}</dd>
-                    <dt className="text-stone-500">Flags</dt>
-                    <dd className="text-stone-800">
+                    <dt className="text-ink-soft">Period ends</dt>
+                    <dd className="text-ink">{fmtDate(data.subscription.currentPeriodEnd)}</dd>
+                    <dt className="text-ink-soft">Trial ends</dt>
+                    <dd className="text-ink">{fmtDate(data.subscription.trialEndsAt)}</dd>
+                    <dt className="text-ink-soft">Flags</dt>
+                    <dd className="text-ink">
                       {data.subscription.ordersDisabled ? "orders disabled" : "orders allowed"}
                       {data.subscription.cancelAtPeriodEnd ? " · cancels at period end" : ""}
                     </dd>
@@ -875,12 +875,12 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
       {tab === "disputes" ? (
         <div className="mt-4 flex flex-col gap-4">
           <Card className="overflow-x-auto p-0">
-            <div className="border-b border-stone-200 px-4 py-3">
-              <h2 className="font-semibold text-stone-800">Chargebacks</h2>
+            <div className="border-b border-line px-4 py-3">
+              <h2 className="font-semibold text-ink">Chargebacks</h2>
             </div>
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-stone-200 text-left text-stone-500">
+                <tr className="border-b border-line text-left text-ink-soft">
                   <th className="px-4 py-3 font-medium">Order</th>
                   <th className="px-4 py-3 font-medium">Amount</th>
                   <th className="px-4 py-3 font-medium">Status</th>
@@ -890,21 +890,21 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
               </thead>
               <tbody>
                 {data.chargebacks.map((cb) => (
-                  <tr key={cb.id} className="border-b border-stone-100 last:border-0 hover:bg-stone-50">
-                    <td className="px-4 py-3 font-mono text-stone-800">{cb.orderReference || "—"}</td>
+                  <tr key={cb.id} className="border-b border-wash-2 last:border-0 hover:bg-wash">
+                    <td className="px-4 py-3 font-mono text-ink">{cb.orderReference || "—"}</td>
                     <td className="px-4 py-3">
-                      <Money cents={cb.amountCents} className="text-stone-800" />
+                      <Money cents={cb.amountCents} className="text-ink" />
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={cb.status} />
                     </td>
-                    <td className="px-4 py-3 text-stone-600">{cb.stage ? cb.stage.replace(/_/g, " ") : "—"}</td>
-                    <td className="px-4 py-3 text-stone-500">{fmtDate(cb.evidenceDueAt)}</td>
+                    <td className="px-4 py-3 text-ink-soft-2">{cb.stage ? cb.stage.replace(/_/g, " ") : "—"}</td>
+                    <td className="px-4 py-3 text-ink-soft">{fmtDate(cb.evidenceDueAt)}</td>
                   </tr>
                 ))}
                 {data.chargebacks.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-6 text-center text-stone-500">
+                    <td colSpan={5} className="px-4 py-6 text-center text-ink-soft">
                       No chargebacks for this restaurant.
                     </td>
                   </tr>
@@ -914,12 +914,12 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
           </Card>
 
           <Card className="overflow-x-auto p-0">
-            <div className="border-b border-stone-200 px-4 py-3">
-              <h2 className="font-semibold text-stone-800">Moderation reports</h2>
+            <div className="border-b border-line px-4 py-3">
+              <h2 className="font-semibold text-ink">Moderation reports</h2>
             </div>
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-stone-200 text-left text-stone-500">
+                <tr className="border-b border-line text-left text-ink-soft">
                   <th className="px-4 py-3 font-medium">Reason</th>
                   <th className="px-4 py-3 font-medium">Target</th>
                   <th className="px-4 py-3 font-medium">Status</th>
@@ -929,19 +929,19 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
               </thead>
               <tbody>
                 {data.reports.map((rep) => (
-                  <tr key={rep.id} className="border-b border-stone-100 last:border-0 hover:bg-stone-50">
-                    <td className="px-4 py-3 text-stone-800">{humanizeReportReason(rep.reason)}</td>
-                    <td className="px-4 py-3 text-stone-600">{rep.targetType.replace(/_/g, " ")}</td>
+                  <tr key={rep.id} className="border-b border-wash-2 last:border-0 hover:bg-wash">
+                    <td className="px-4 py-3 text-ink">{humanizeReportReason(rep.reason)}</td>
+                    <td className="px-4 py-3 text-ink-soft-2">{rep.targetType.replace(/_/g, " ")}</td>
                     <td className="px-4 py-3">
                       <StatusBadge status={rep.status} />
                     </td>
-                    <td className="px-4 py-3 text-stone-600">{rep.note || "—"}</td>
-                    <td className="px-4 py-3 text-stone-500">{fmtDateTime(rep.createdAt)}</td>
+                    <td className="px-4 py-3 text-ink-soft-2">{rep.note || "—"}</td>
+                    <td className="px-4 py-3 text-ink-soft">{fmtDateTime(rep.createdAt)}</td>
                   </tr>
                 ))}
                 {data.reports.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-6 text-center text-stone-500">
+                    <td colSpan={5} className="px-4 py-6 text-center text-ink-soft">
                       No content reports for this restaurant.
                     </td>
                   </tr>
@@ -955,9 +955,9 @@ export function RestaurantDetailPage({ restaurantId }: { restaurantId: string })
       {/* ------------------------------------------------------- AUDIT */}
       {tab === "audit" ? (
         <Card className="mt-4 overflow-x-auto p-0">
-          <div className="border-b border-stone-200 px-4 py-3">
-            <h2 className="font-semibold text-stone-800">Admin audit log</h2>
-            <p className="text-xs text-stone-400">
+          <div className="border-b border-line px-4 py-3">
+            <h2 className="font-semibold text-ink">Admin audit log</h2>
+            <p className="text-xs text-ink-mute">
               Append-only entries targeting this restaurant or its organisation (actor, action, reason are required).
             </p>
           </div>

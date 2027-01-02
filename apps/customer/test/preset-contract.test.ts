@@ -28,7 +28,7 @@ describe("resolveProfileDesign", () => {
       section_order: ["hero", "story", "menu_categories", "made_up_section"],
     });
     expect(design.layoutPreset).toBe("menu_first");
-    expect(design.sectionOrder).toEqual(["menu_categories", "hero"]); // canonical menu_first order; story not allowed
+    expect(design.sectionOrder).toEqual(["hero", "story", "menu_categories"]); // canonical order, unknown sections dropped
   });
 
   it("accepts only safe hex brand tokens", () => {

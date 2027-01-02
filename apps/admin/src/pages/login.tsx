@@ -102,10 +102,10 @@ export function LoginPage() {
     return (
       <main className="mx-auto max-w-md px-4 py-16">
         <Card>
-          <h1 className="text-xl font-bold text-stone-800">Two-factor verification</h1>
-          <p className="mt-1 text-sm text-stone-500">
+          <h1 className="text-xl font-bold text-ink">Two-factor verification</h1>
+          <p className="mt-1 text-sm text-ink-soft">
             Enter the 6-digit code from your authenticator app for{" "}
-            <span className="font-medium text-stone-700">{pendingMfa.email}</span>.
+            <span className="font-medium text-ink-deep">{pendingMfa.email}</span>.
           </p>
           <form className="mt-5 flex flex-col gap-4" onSubmit={submitMfa}>
             <Field label="Authenticator code">
@@ -143,8 +143,8 @@ export function LoginPage() {
   return (
     <main className="mx-auto max-w-md px-4 py-16">
       <Card>
-        <h1 className="text-xl font-bold text-stone-800">Staff sign-in</h1>
-        <p className="mt-1 text-sm text-stone-500">
+        <h1 className="text-xl font-bold text-ink">Staff sign-in</h1>
+        <p className="mt-1 text-sm text-ink-soft">
           Platform staff only (account_type = staff, verified server-side on every operation). Accounts with MFA
           enrolment complete a TOTP challenge after sign-in.
         </p>

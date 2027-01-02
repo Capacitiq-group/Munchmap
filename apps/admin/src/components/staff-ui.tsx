@@ -53,14 +53,14 @@ export function SignInPrompt({ title = "Staff sign-in required" }: { title?: str
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
       <Card className="text-center">
-        <h1 className="text-xl font-semibold text-stone-800">{title}</h1>
-        <p className="mt-2 text-sm text-stone-500">
+        <h1 className="text-xl font-semibold text-ink">{title}</h1>
+        <p className="mt-2 text-sm text-ink-soft">
           This console area is restricted to NUMO platform staff (re-verified server-side on
           every operation).
         </p>
         <Link
           to={loginPathFor(location.pathname)}
-          className="mt-4 inline-block text-sm font-medium text-[#FF4000] hover:underline"
+          className="mt-4 inline-block text-sm font-medium text-brand hover:underline"
         >
           Go to sign-in
         </Link>
@@ -87,13 +87,13 @@ export function TableSkeleton({ rows = 5, cols = 4 }: { rows?: number; cols?: nu
   return (
     <Card className="overflow-hidden p-0">
       <div className="animate-pulse" role="status" aria-label="Loading">
-        <div className="flex gap-4 border-b border-stone-200 px-4 py-3">
+        <div className="flex gap-4 border-b border-line px-4 py-3">
           {Array.from({ length: cols }).map((_, i) => (
             <div key={i} className="h-3 flex-1 rounded bg-amber-100" />
           ))}
         </div>
         {Array.from({ length: rows }).map((_, r) => (
-          <div key={r} className="flex gap-4 border-b border-stone-100 px-4 py-3 last:border-0">
+          <div key={r} className="flex gap-4 border-b border-wash-2 px-4 py-3 last:border-0">
             {Array.from({ length: cols }).map((_, c) => (
               <div
                 key={c}
@@ -111,9 +111,9 @@ export function TableSkeleton({ rows = 5, cols = 4 }: { rows?: number; cols?: nu
 
 export function EmptyState({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center">
-      <p className="text-sm font-medium text-stone-700">{title}</p>
-      {hint ? <p className="mt-1 text-xs text-stone-400">{hint}</p> : null}
+    <div className="rounded-xl border border-dashed border-line-strong bg-white px-6 py-10 text-center">
+      <p className="text-sm font-medium text-ink-deep">{title}</p>
+      {hint ? <p className="mt-1 text-xs text-ink-mute">{hint}</p> : null}
     </div>
   );
 }

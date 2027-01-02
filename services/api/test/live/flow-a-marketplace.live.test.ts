@@ -36,6 +36,7 @@ let restaurantId: string;
 let orgId = "";
 let uber: MockUberQuoteProvider;
 const menu: Record<string, string> = {};
+let otherItem = { id: "" };
 
 function quoteFor(feeCents: number, ttlMs = 15 * 60 * 1000): UberQuote {
   return {
@@ -104,6 +105,31 @@ beforeAll(async () => {
     });
     menu[key] = item.id;
   }
+  // Iteration-12 §4.1: a second restaurant with its own item — used to prove
+  // mixed-restaurant checkout is rejected server-side.
+  const otherRestaurant = await pb.collection(PB_COLLECTIONS.restaurants).create({
+    organisation: orgId,
+    location: loc?.id ?? loc.id,
+    name: "Other Kitchen (guard fixture)",
+    slug: `other-kitchen-${Date.now().toString(36)}`,
+    status: "active",
+    delivery_enabled: true,
+    collection_enabled: true,
+    delivery_mode: "both",
+  });
+  const otherCategory = await pb.collection(PB_COLLECTIONS.menuCategories).create({
+    restaurant: otherRestaurant.id,
+    name: "Menu",
+  });
+  otherItem = await pb.collection(PB_COLLECTIONS.menuItems).create({
+    restaurant: otherRestaurant.id,
+    category: otherCategory.id,
+    name: "Foreign R30",
+    price_cents: 3000,
+    is_available: true,
+  });
+  void otherRestaurant;
+  void otherCategory;
 });
 
 describe.skipIf(!live)("Flow A: marketplace delivery (mock Uber quote)", () => {
@@ -232,6 +258,23 @@ describe.skipIf(!live)("Flow A: marketplace delivery (mock Uber quote)", () => {
         delivery: { contactName: "a", contactPhone: "b", addressLine1: "c", city: "d" },
       }),
     ).rejects.toMatchObject({ code: "invalid_quantity" });
+
+    // Iteration-12 §4.1: MIXED-RESTAURANT CHECKOUT IS IMPOSSIBLE — items from
+    // another restaurant resolve as unknown (menu resolution is scoped to
+    // `restaurant = restaurantId`), so one order can never span two kitchens.
+    await expect(
+      createOrder(pb, null, {
+        restaurantId,
+        channel: "MARKETPLACE_DELIVERY",
+        isGroupOrder: false,
+        participants: [
+          { displayName: "X", items: [{ menuItemId: otherItem.id, quantity: 2 }] },
+        ],
+        deliveryMode: "uber_direct",
+        deliveryQuote: quoteFor(1200),
+        delivery: { contactName: "a", contactPhone: "b", addressLine1: "c", city: "d" },
+      }),
+    ).rejects.toMatchObject({ code: "unknown_menu_item" });
   });
 
   it("init → webhook → payments/breakdowns/delivery_jobs persisted; order paid", async () => {

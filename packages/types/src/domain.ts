@@ -219,27 +219,24 @@ export const PROFILE_SECTIONS = [
 ] as const;
 export type ProfileSection = (typeof PROFILE_SECTIONS)[number];
 
+/**
+ * Iteration-12 §3.1: every restaurant listing is a mini-website with the
+ * SAME structural sections in the SAME order — presets change ONLY visual
+ * treatment (§3.2), never the section order. Canonical order:
+ * hero → story → featured dishes → menu → promotions → reviews → gallery →
+ * hours/location → contact/socials → fulfilment CTAs.
+ */
+export const CANONICAL_SECTION_ORDER: ProfileSection[] = [
+  "hero", "story", "featured_dishes", "menu_categories", "promotions", "reviews",
+  "gallery", "hours_location", "contact_socials", "delivery_cta", "collection_cta",
+  "dine_in_cta", "group_order_cta",
+];
+
 export const SECTION_ORDER_BY_PRESET: Record<LayoutPreset, ProfileSection[]> = {
-  editorial: [
-    "hero", "story", "featured_dishes", "menu_categories", "gallery", "promotions",
-    "reviews", "hours_location", "contact_socials", "delivery_cta", "collection_cta",
-    "dine_in_cta", "group_order_cta",
-  ],
-  menu_first: [
-    "menu_categories", "featured_dishes", "hero", "promotions", "gallery", "reviews",
-    "hours_location", "contact_socials", "delivery_cta", "collection_cta",
-    "dine_in_cta", "group_order_cta",
-  ],
-  gallery: [
-    "gallery", "hero", "featured_dishes", "menu_categories", "promotions", "reviews",
-    "hours_location", "contact_socials", "delivery_cta", "collection_cta",
-    "dine_in_cta", "group_order_cta",
-  ],
-  contemporary: [
-    "hero", "gallery", "featured_dishes", "menu_categories", "story", "promotions",
-    "reviews", "hours_location", "contact_socials", "delivery_cta", "collection_cta",
-    "dine_in_cta", "group_order_cta",
-  ],
+  editorial: CANONICAL_SECTION_ORDER,
+  menu_first: CANONICAL_SECTION_ORDER,
+  gallery: CANONICAL_SECTION_ORDER,
+  contemporary: CANONICAL_SECTION_ORDER,
 };
 
 // ------------------------------------------------------------ subscriptions

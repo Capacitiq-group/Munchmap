@@ -9,7 +9,7 @@ export function SkeletonLine({ className = "" }: { className?: string }) {
 
 export function SkeletonCard() {
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm" data-skeleton="card">
+    <div className="rounded-2xl border border-line bg-white p-4 shadow-sm" data-skeleton="card">
       <SkeletonLine className="h-40 w-full" />
       <SkeletonLine className="mt-3 h-5 w-2/3" />
       <SkeletonLine className="mt-2 h-4 w-1/2" />

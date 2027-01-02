@@ -86,13 +86,13 @@ export function SubscriptionActionsCard({
   return (
     <Card className="mt-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold text-stone-800">{organisationName || "Organisation"} — manual billing</h3>
+        <h3 className="font-semibold text-ink">{organisationName || "Organisation"} — manual billing</h3>
         {sub ? (
-          <div className="flex items-center gap-2 text-sm text-stone-600">
+          <div className="flex items-center gap-2 text-sm text-ink-soft-2">
             <StatusBadge status={sub.status} />
             <span className="capitalize">{sub.planId}</span>
-            <Money cents={sub.priceCents} className="text-stone-800" />
-            <span className="text-xs text-stone-400">
+            <Money cents={sub.priceCents} className="text-ink" />
+            <span className="text-xs text-ink-mute">
               period ends {fmtDate(sub.currentPeriodEnd)} · trial ends {fmtDate(sub.trialEndsAt)}
             </span>
             {sub.ordersDisabled ? (
@@ -100,7 +100,7 @@ export function SubscriptionActionsCard({
             ) : null}
           </div>
         ) : (
-          <span className="text-xs text-stone-400">No subscription row — waiver is audit-only; “Mark paid” creates one.</span>
+          <span className="text-xs text-ink-mute">No subscription row — waiver is audit-only; “Mark paid” creates one.</span>
         )}
       </div>
 

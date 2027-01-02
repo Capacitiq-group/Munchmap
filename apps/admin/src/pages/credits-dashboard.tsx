@@ -51,8 +51,8 @@ export function CreditsDashboardPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Credits budget dashboard</h1>
-      <p className="mt-1 text-sm text-stone-500">
+      <h1 className="text-2xl font-bold text-ink">Credits budget dashboard</h1>
+      <p className="mt-1 text-sm text-ink-soft">
         Monthly credit issuance against the budget cap — cap = max(R200 floor, 5% of MRR from active/trial
         subscriptions). When the cap is hit, NEW issuances pause; existing credits stay spendable.
       </p>
@@ -61,21 +61,21 @@ export function CreditsDashboardPage() {
       {view ? (
         <Card className="mt-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-semibold text-stone-800">Issuance budget — {view.monthKey}</h2>
-            <span className="text-sm text-stone-500">
-              MRR <Money cents={view.mrrCents} className="text-stone-700" />
+            <h2 className="font-semibold text-ink">Issuance budget — {view.monthKey}</h2>
+            <span className="text-sm text-ink-soft">
+              MRR <Money cents={view.mrrCents} className="text-ink-deep" />
             </span>
           </div>
-          <div className="mt-4 h-4 w-full overflow-hidden rounded-full bg-stone-100">
+          <div className="mt-4 h-4 w-full overflow-hidden rounded-full bg-wash-2">
             <div className={`h-full ${barColor} transition-all`} style={{ width: `${view.barPercent}%` }} />
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span className="text-stone-700">
-              Issued <Money cents={view.issuedCents} className="text-stone-800" /> of cap{" "}
-              <Money cents={view.capCents} className="text-stone-800" /> ({view.percentUsed}%)
+            <span className="text-ink-deep">
+              Issued <Money cents={view.issuedCents} className="text-ink" /> of cap{" "}
+              <Money cents={view.capCents} className="text-ink" /> ({view.percentUsed}%)
             </span>
-            <span className="text-stone-500">
-              Remaining <Money cents={view.remainingCents} className="text-stone-700" />
+            <span className="text-ink-soft">
+              Remaining <Money cents={view.remainingCents} className="text-ink-deep" />
             </span>
           </div>
           {view.paused ? (
@@ -90,16 +90,16 @@ export function CreditsDashboardPage() {
 
       {data ? (
         <Card className="mt-4">
-          <h2 className="font-semibold text-stone-800">Issuance this month by source</h2>
+          <h2 className="font-semibold text-ink">Issuance this month by source</h2>
           <div className="mt-3 flex flex-col gap-2">
             {data.issuanceBySource.map((row) => (
               <div key={row.source} className="flex items-center justify-between py-0.5 text-sm">
-                <span className="text-stone-700">{humanizeSource(row.source)}</span>
-                <Money cents={row.cents} className="text-stone-800" />
+                <span className="text-ink-deep">{humanizeSource(row.source)}</span>
+                <Money cents={row.cents} className="text-ink" />
               </div>
             ))}
           </div>
-          <p className="mt-2 text-xs text-stone-400">
+          <p className="mt-2 text-xs text-ink-mute">
             Spend, expiry and refund-reversal rows are not counted against the issuance budget.
           </p>
         </Card>
@@ -107,10 +107,10 @@ export function CreditsDashboardPage() {
 
       {data ? (
         <Card className="mt-4 overflow-x-auto p-0">
-          <h2 className="px-4 pt-4 font-semibold text-stone-800">Recent credits_ledger entries</h2>
+          <h2 className="px-4 pt-4 font-semibold text-ink">Recent credits_ledger entries</h2>
           <table className="mt-3 w-full text-sm">
             <thead>
-              <tr className="border-b border-stone-200 text-left text-stone-500">
+              <tr className="border-b border-line text-left text-ink-soft">
                 <th className="px-4 py-2 font-medium">Source</th>
                 <th className="px-4 py-2 font-medium">User</th>
                 <th className="px-4 py-2 font-medium">Amount</th>
@@ -120,21 +120,21 @@ export function CreditsDashboardPage() {
             </thead>
             <tbody>
               {data.recent.map((row) => (
-                <tr key={row.id} className="border-b border-stone-100 last:border-0 hover:bg-stone-50">
-                  <td className="px-4 py-2 text-stone-700">{humanizeSource(row.source)}</td>
-                  <td className="px-4 py-2 text-stone-600">{row.userName}</td>
+                <tr key={row.id} className="border-b border-wash-2 last:border-0 hover:bg-wash">
+                  <td className="px-4 py-2 text-ink-deep">{humanizeSource(row.source)}</td>
+                  <td className="px-4 py-2 text-ink-soft-2">{row.userName}</td>
                   <td className="px-4 py-2">
-                    <Money cents={row.amountCents} className={row.amountCents < 0 ? "text-red-700" : "text-stone-800"} />
+                    <Money cents={row.amountCents} className={row.amountCents < 0 ? "text-red-700" : "text-ink"} />
                   </td>
-                  <td className="px-4 py-2 text-stone-500">
+                  <td className="px-4 py-2 text-ink-soft">
                     {row.createdAt ? new Date(row.createdAt).toLocaleDateString() : "—"}
                   </td>
-                  <td className="px-4 py-2 text-stone-500">{row.note || "—"}</td>
+                  <td className="px-4 py-2 text-ink-soft">{row.note || "—"}</td>
                 </tr>
               ))}
               {data.recent.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-6 text-center text-stone-500">
+                  <td colSpan={5} className="px-4 py-6 text-center text-ink-soft">
                     No credits ledger entries yet.
                   </td>
                 </tr>

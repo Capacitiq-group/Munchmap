@@ -42,7 +42,7 @@ export function VerifyEmailScreen({ token, result }: VerifyEmailScreenProps) {
     return (
       <AuthShell title="Email confirmed" subtitle="Your NUMO account is verified.">
         <SuccessBanner message="Your email address is confirmed." />
-        <p className="text-sm text-stone-600 dark:text-stone-300">
+        <p className="text-sm text-ink-soft-2 dark:text-line-strong">
           You can sign in now. Two-factor setup follows your first sign-in.
         </p>
         <FormActions>
@@ -64,7 +64,7 @@ export function VerifyEmailScreen({ token, result }: VerifyEmailScreenProps) {
       footer={
         <p>
           Need a new link? Enter your email below.{" "}
-          <a href="/auth/login" className="font-medium text-[#FF4000] dark:text-emerald-300">
+          <a href="/auth/login" className="font-medium text-brand dark:text-emerald-300">
             Back to sign-in
           </a>
         </p>

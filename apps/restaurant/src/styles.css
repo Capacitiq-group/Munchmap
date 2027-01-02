@@ -1,6 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,400..700;1,400..700&display=swap");
 @import "tailwindcss";
 @import "../../../packages/ui/src/theme.css";
+/* Self-hosted brand fonts (iteration-12 §2.1) — no Google Fonts dependency. */
+@import "../../../packages/ui/src/fonts.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -8,10 +9,10 @@
   body * { visibility: hidden !important; }
   .receipt-print, .receipt-print * {
     visibility: visible !important;
-    color: #0A1045 !important;
+    color: var(--color-ink) !important;
     background: transparent !important;
   }
   .receipt-print { position: absolute !important; left: 0; top: 0; width: 100%; padding: 16px; }
-  .receipt-print .receipt-band { background: #0A1045 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  html, body { background: #F5F5F0 !important; }
+  .receipt-print .receipt-band { background: var(--color-brand-dark) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { background: var(--color-canvas) !important; }
 }

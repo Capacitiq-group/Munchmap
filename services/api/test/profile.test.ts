@@ -70,7 +70,7 @@ describe("mini-website validation", () => {
     const result = validateProfile(p);
     expect(result.ok).toBe(false);
     expect(result.errors.some((e) => e.code === "unapproved_token")).toBe(true);
-    expect(APPROVED_BRAND_TOKENS.length).toBeGreaterThanOrEqual(5);
+    expect(APPROVED_BRAND_TOKENS.length).toBeGreaterThanOrEqual(4); // brand-only palette (iteration-12 §2.1)
   });
 
   it("enforces gallery max 20 images and 10MB each", () => {
@@ -114,19 +114,10 @@ describe("mini-website validation", () => {
   });
 });
 
-function SECTION_ORDER(preset: string): string[] {
-  switch (preset) {
-    case "editorial":
-      return ["hero", "story", "featured_dishes", "menu_categories", "gallery", "promotions", "reviews", "hours_location", "contact_socials", "delivery_cta", "collection_cta", "dine_in_cta", "group_order_cta"];
-    case "menu_first":
-      return ["menu_categories", "featured_dishes", "hero", "promotions", "gallery", "reviews", "hours_location", "contact_socials", "delivery_cta", "collection_cta", "dine_in_cta", "group_order_cta"];
-    case "gallery":
-      return ["gallery", "hero", "featured_dishes", "menu_categories", "promotions", "reviews", "hours_location", "contact_socials", "delivery_cta", "collection_cta", "dine_in_cta", "group_order_cta"];
-    case "contemporary":
-      return ["hero", "gallery", "featured_dishes", "menu_categories", "story", "promotions", "reviews", "hours_location", "contact_socials", "delivery_cta", "collection_cta", "dine_in_cta", "group_order_cta"];
-    default:
-      throw new Error("unknown preset");
-  }
+// Iteration-12 §3.1: the section order is FIXED (canonical) for every
+// preset — presets change only visual treatment.
+function SECTION_ORDER(_preset: string): string[] {
+  return ["hero", "story", "featured_dishes", "menu_categories", "promotions", "reviews", "gallery", "hours_location", "contact_socials", "delivery_cta", "collection_cta", "dine_in_cta", "group_order_cta"];
 }
 
 describe("subscription timeline", () => {

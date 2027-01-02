@@ -120,6 +120,10 @@ function makeCtx(data: PublicRestaurantPageData, over: Partial<PresetContext> = 
     startGroupOrder: () => undefined,
     chooseFulfillment: () => undefined,
     activeFulfillment: "collection",
+    cartCount: 0,
+    openCart: () => undefined,
+    quantityFor: () => 0,
+    reviewGate: null,
     ...over,
   };
 }
@@ -161,7 +165,7 @@ describe("menu_first preset", () => {
   it("renders the cream takeaway layout with the overlapping quote card", () => {
     expect(html).toContain('data-preset="menu_first"');
     expect(html).toContain("preset-menufirst-quote");
-    expect(html).toContain("bg-[#F5F5F0]");
+    expect(html).toContain("bg-cream");
   });
 
   it("leads with the menu (collapsible categories + dish rows) and no reservation CTA", () => {
@@ -191,7 +195,7 @@ describe("contemporary preset", () => {
   it("renders the full-bleed dark hero with the brand statement", () => {
     expect(html).toContain('data-preset="contemporary"');
     expect(html).toContain("preset-contemporary-hero");
-    expect(html).toContain("bg-[#0A1045]");
+    expect(html).toContain("bg-brand-dark");
     expect(html).toContain("Done properly."); // serif brand statement overlay
   });
 });

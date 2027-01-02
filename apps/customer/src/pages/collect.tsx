@@ -59,11 +59,11 @@ export function CollectPage({ orderId, code }: CollectPageProps) {
     <main className="mx-auto max-w-lg px-4 py-12">
       <Card>
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-bold text-stone-800">Counter collection</h1>
+          <h1 className="text-xl font-bold text-ink">Counter collection</h1>
           <button
             type="button"
             onClick={() => void navigate({ to: "/" })}
-            className="text-sm text-stone-400 hover:text-stone-600"
+            className="text-sm text-ink-mute hover:text-ink-soft-2"
           >
             Close
           </button>
@@ -76,27 +76,27 @@ export function CollectPage({ orderId, code }: CollectPageProps) {
           </div>
         ) : preview?.ok ? (
           <div className="mt-4 flex flex-col gap-3">
-            <p className="text-sm text-stone-600">
-              Order <span className="font-mono font-semibold text-[#FF4000]">{preview.orderReference}</span> —{" "}
+            <p className="text-sm text-ink-soft-2">
+              Order <span className="font-mono font-semibold text-brand">{preview.orderReference}</span> —{" "}
               {preview.restaurantName}
             </p>
-            <div className="rounded-lg border border-stone-200 px-3 py-2 text-sm">
-              <div className="mb-1 font-medium text-stone-700">Items preview</div>
+            <div className="rounded-lg border border-line px-3 py-2 text-sm">
+              <div className="mb-1 font-medium text-ink-deep">Items preview</div>
               {(preview.items ?? []).map((item, idx) => (
-                <div key={idx} className="flex justify-between text-stone-600">
+                <div key={idx} className="flex justify-between text-ink-soft-2">
                   <span>
                     {item.quantity} × {item.name}
                   </span>
-                  <Money cents={item.lineTotalCents} className="text-stone-500" />
+                  <Money cents={item.lineTotalCents} className="text-ink-soft" />
                 </div>
               ))}
-              <div className="mt-1 flex justify-between border-t border-stone-200 pt-1 font-semibold text-stone-800">
+              <div className="mt-1 flex justify-between border-t border-line pt-1 font-semibold text-ink">
                 <span>Total (server-computed)</span>
                 <Money cents={preview.orderTotalCents ?? 0} />
               </div>
             </div>
             {preview.alreadyCollected ? (
-              <p className="rounded-lg bg-stone-100 px-3 py-2 text-sm text-stone-600">
+              <p className="rounded-lg bg-wash-2 px-3 py-2 text-sm text-ink-soft-2">
                 This order is already collected or completed.
               </p>
             ) : (
@@ -111,12 +111,12 @@ export function CollectPage({ orderId, code }: CollectPageProps) {
             )}
           </div>
         ) : (
-          <p className="mt-4 text-sm text-stone-500">{error ?? "Loading order…"}</p>
+          <p className="mt-4 text-sm text-ink-soft">{error ?? "Loading order…"}</p>
         )}
 
         {error && preview?.ok ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
       </Card>
-      <p className="mt-3 text-center text-xs text-stone-400">
+      <p className="mt-3 text-center text-xs text-ink-mute">
         Staff action — public page, verified server-side against the order's collection reference.
       </p>
     </main>

@@ -92,32 +92,32 @@ function TicketDetail({
   const showRespond = row.status !== "closed";
 
   return (
-    <div className="mt-3 rounded-lg border border-stone-200 bg-stone-50 p-3 text-sm">
+    <div className="mt-3 rounded-lg border border-line bg-wash p-3 text-sm">
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Customer</h3>
-          <p className="mt-1 text-stone-800">{row.customerEmail || "(no email)"}</p>
-          <p className="text-stone-600">{row.customerName || "—"}</p>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Customer</h3>
+          <p className="mt-1 text-ink">{row.customerEmail || "(no email)"}</p>
+          <p className="text-ink-soft-2">{row.customerName || "—"}</p>
         </div>
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Linked order</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Linked order</h3>
           {row.orderId ? (
-            <p className="mt-1 font-mono text-stone-800">
+            <p className="mt-1 font-mono text-ink">
               {row.orderReference || row.orderId}
               <span className="ml-2 font-sans text-xs">
-                <Link to="/refunds" className="font-medium text-[#FF4000] hover:underline">
+                <Link to="/refunds" className="font-medium text-brand hover:underline">
                   refunds →
                 </Link>
               </span>
             </p>
           ) : (
-            <p className="mt-1 text-stone-500">No order linked.</p>
+            <p className="mt-1 text-ink-soft">No order linked.</p>
           )}
         </div>
       </div>
       <div className="mt-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Description</h3>
-        <p className="mt-1 whitespace-pre-line text-stone-700">{row.description}</p>
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Description</h3>
+        <p className="mt-1 whitespace-pre-line text-ink-deep">{row.description}</p>
       </div>
       {row.response ? (
         <div className="mt-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-900">
@@ -141,7 +141,7 @@ function TicketDetail({
               rows={3}
               maxLength={2000}
               placeholder="e.g. Your refund was processed — allow 5-7 business days."
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045] focus:ring-1 focus:ring-[#0A1045]"
+              className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand-dark focus:ring-1 focus:ring-brand-dark"
             />
           </Field>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -154,7 +154,7 @@ function TicketDetail({
           </div>
         </div>
       ) : (
-        <p className="mt-3 text-xs text-stone-500">This ticket is closed — no further actions.</p>
+        <p className="mt-3 text-xs text-ink-soft">This ticket is closed — no further actions.</p>
       )}
 
       {result ? (
@@ -211,8 +211,8 @@ export function SupportPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Support tickets</h1>
-      <p className="mt-1 text-sm text-stone-500">
+      <h1 className="text-2xl font-bold text-ink">Support tickets</h1>
+      <p className="mt-1 text-sm text-ink-soft">
         Customer-submitted tickets (category, description, optional order link). Responding writes the response and
         marks the ticket responded; the customer is emailed via Resend when RESEND_API_KEY is configured — otherwise
         the email is skipped and logged honestly.
@@ -227,7 +227,7 @@ export function SupportPage() {
             className={`rounded-full px-3 py-1.5 text-sm transition ${
               status === t.value
                 ? "bg-brand text-white"
-                : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
+                : "border border-line-strong bg-white text-ink-deep hover:border-brand"
             }`}
           >
             {t.label}
@@ -252,7 +252,7 @@ export function SupportPage() {
         <Card className="mt-4 overflow-x-auto p-0">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-stone-200 text-left text-stone-500">
+              <tr className="border-b border-line text-left text-ink-soft">
                 <th className="px-4 py-3 font-medium">Customer</th>
                 <th className="px-4 py-3 font-medium">Category</th>
                 <th className="px-4 py-3 font-medium">Order</th>
@@ -262,29 +262,29 @@ export function SupportPage() {
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.id} className="border-b border-stone-100 last:border-0 align-top hover:bg-stone-50">
+                <tr key={row.id} className="border-b border-wash-2 last:border-0 align-top hover:bg-wash">
                   <td className="px-4 py-3">
                     <button
                       type="button"
                       onClick={() => setOpenId(openId === row.id ? null : row.id)}
-                      className="text-left font-medium text-[#FF4000] hover:underline"
+                      className="text-left font-medium text-brand hover:underline"
                     >
                       {row.customerEmail || "(no email)"}
                     </button>
-                    <div className="text-xs text-stone-400">{openId === row.id ? "hide detail" : "view + respond"}</div>
+                    <div className="text-xs text-ink-mute">{openId === row.id ? "hide detail" : "view + respond"}</div>
                   </td>
-                  <td className="px-4 py-3 text-stone-700">{humanizeSupportCategory(row.category)}</td>
-                  <td className="px-4 py-3 font-mono text-stone-600">{row.orderReference || "—"}</td>
+                  <td className="px-4 py-3 text-ink-deep">{humanizeSupportCategory(row.category)}</td>
+                  <td className="px-4 py-3 font-mono text-ink-soft-2">{row.orderReference || "—"}</td>
                   <td className="px-4 py-3">
                     <StatusBadge status={row.status} />
                   </td>
-                  <td className="px-4 py-3 text-stone-500">{fmtDateTime(row.createdAt)}</td>
+                  <td className="px-4 py-3 text-ink-soft">{fmtDateTime(row.createdAt)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           {openId ? (
-            <div className="border-t border-stone-200 px-4 py-3">
+            <div className="border-t border-line px-4 py-3">
               <TicketDetail row={rows.find((r) => r.id === openId)!} onChanged={() => void load()} />
             </div>
           ) : null}

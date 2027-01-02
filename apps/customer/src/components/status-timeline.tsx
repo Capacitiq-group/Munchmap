@@ -8,7 +8,7 @@ export function StatusTimeline({ status, deliveryMode }: { status: string; deliv
   const { steps, terminal } = orderTimeline(status, deliveryMode);
   if (terminal) {
     return (
-      <p className="rounded-lg bg-stone-100 px-3 py-2 text-sm font-medium text-stone-700">
+      <p className="rounded-lg bg-wash-2 px-3 py-2 text-sm font-medium text-ink-deep">
         {terminal} — no further tracking.
       </p>
     );
@@ -24,13 +24,13 @@ export function StatusTimeline({ status, deliveryMode }: { status: string; deliv
               step.current
                 ? "bg-brand text-white"
                 : step.done
-                  ? "bg-brand-soft text-[#FF4000]"
-                  : "border border-stone-300 bg-white text-stone-300"
+                  ? "bg-brand-soft text-brand"
+                  : "border border-line-strong bg-white text-line-strong"
             }`}
           >
             {step.done ? "✓" : step.current ? "•" : ""}
           </span>
-          <span className={step.current ? "font-semibold text-stone-800" : step.done ? "text-stone-600" : "text-stone-400"}>
+          <span className={step.current ? "font-semibold text-ink" : step.done ? "text-ink-soft-2" : "text-ink-mute"}>
             {step.label}
             {step.current ? " (now)" : ""}
           </span>

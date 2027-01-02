@@ -114,14 +114,14 @@ export function TicketEntryForm({
 
   if (result) {
     return (
-      <Card className="mt-6 dark:border-stone-800 dark:bg-stone-900">
+      <Card className="mt-6 dark:border-ink dark:bg-ink">
         <div className="flex flex-col items-center gap-2 py-8 text-center">
           <div aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-2xl text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
             ✓
           </div>
-          <p className="text-sm text-stone-500 dark:text-stone-400">Ticket sent to the kitchen</p>
-          <p className="font-mono text-lg font-semibold text-stone-900 dark:text-stone-100">{result.orderReference}</p>
-          <p className="text-sm text-stone-600 dark:text-stone-300">
+          <p className="text-sm text-ink-soft dark:text-ink-mute">Ticket sent to the kitchen</p>
+          <p className="font-mono text-lg font-semibold text-ink dark:text-wash-2">{result.orderReference}</p>
+          <p className="text-sm text-ink-soft-2 dark:text-line-strong">
             Total due at till: <Money cents={result.orderTotalCents} className="font-semibold" />
             {result.tableLabel ? ` · Table ${result.tableLabel}` : ""}
           </p>
@@ -140,20 +140,20 @@ export function TicketEntryForm({
           const items = itemsByCategory.get(category.id) ?? [];
           if (items.length === 0) return null;
           return (
-            <Card key={category.id} className="dark:border-stone-800 dark:bg-stone-900">
-              <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">{category.name}</p>
+            <Card key={category.id} className="dark:border-ink dark:bg-ink">
+              <p className="text-sm font-semibold text-ink dark:text-wash-2">{category.name}</p>
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {items.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => addItem(item.id)}
-                    className="rounded-lg border border-stone-200 px-3 py-2 text-left transition hover:border-[#FF4000] hover:bg-emerald-50 dark:border-stone-700 dark:hover:border-emerald-500 dark:hover:bg-stone-800"
+                    className="rounded-lg border border-line px-3 py-2 text-left transition hover:border-brand hover:bg-emerald-50 dark:border-ink-deep dark:hover:border-emerald-500 dark:hover:bg-ink"
                   >
-                    <span className="block truncate text-sm font-medium text-stone-800 dark:text-stone-100">
+                    <span className="block truncate text-sm font-medium text-ink dark:text-wash-2">
                       {item.name}
                     </span>
-                    <Money cents={item.priceCents} className="text-xs text-stone-500 dark:text-stone-400" />
+                    <Money cents={item.priceCents} className="text-xs text-ink-soft dark:text-ink-mute" />
                   </button>
                 ))}
               </div>
@@ -161,8 +161,8 @@ export function TicketEntryForm({
           );
         })}
         {menu.items.length === 0 ? (
-          <Card className="dark:border-stone-800 dark:bg-stone-900">
-            <p className="py-6 text-center text-sm text-stone-500 dark:text-stone-400">
+          <Card className="dark:border-ink dark:bg-ink">
+            <p className="py-6 text-center text-sm text-ink-soft dark:text-ink-mute">
               No available menu items yet — add items on the Menu page first.
             </p>
           </Card>
@@ -170,34 +170,34 @@ export function TicketEntryForm({
       </div>
 
       <div className="flex flex-col gap-4">
-        <Card className="dark:border-stone-800 dark:bg-stone-900">
-          <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+        <Card className="dark:border-ink dark:bg-ink">
+          <p className="text-sm font-semibold text-ink dark:text-wash-2">
             Ticket {itemCount > 0 ? `(${itemCount})` : ""}
           </p>
           {lines.length === 0 ? (
-            <p className="mt-2 text-sm text-stone-400">Tap menu items to add them.</p>
+            <p className="mt-2 text-sm text-ink-mute">Tap menu items to add them.</p>
           ) : (
             <ul className="mt-2 flex flex-col gap-2">
               {lines.map((line) => (
                 <li key={line.menuItemId} className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate text-sm text-stone-800 dark:text-stone-100">{line.name}</p>
-                    <Money cents={line.priceCents * line.quantity} className="text-xs text-stone-500 dark:text-stone-400" />
+                    <p className="truncate text-sm text-ink dark:text-wash-2">{line.name}</p>
+                    <Money cents={line.priceCents * line.quantity} className="text-xs text-ink-soft dark:text-ink-mute" />
                   </div>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       aria-label={`Remove one ${line.name}`}
-                      className="h-7 w-7 rounded-md border border-stone-300 text-sm dark:border-stone-600"
+                      className="h-7 w-7 rounded-md border border-line-strong text-sm dark:border-ink-soft-2"
                       onClick={() => bumpQuantity(line.menuItemId, -1)}
                     >
                       −
                     </button>
-                    <span className="w-6 text-center text-sm text-stone-800 dark:text-stone-100">{line.quantity}</span>
+                    <span className="w-6 text-center text-sm text-ink dark:text-wash-2">{line.quantity}</span>
                     <button
                       type="button"
                       aria-label={`Add one ${line.name}`}
-                      className="h-7 w-7 rounded-md border border-stone-300 text-sm dark:border-stone-600"
+                      className="h-7 w-7 rounded-md border border-line-strong text-sm dark:border-ink-soft-2"
                       onClick={() => bumpQuantity(line.menuItemId, 1)}
                     >
                       +
@@ -207,22 +207,22 @@ export function TicketEntryForm({
               ))}
             </ul>
           )}
-          <div className="mt-3 flex items-center justify-between border-t border-stone-200 pt-2 dark:border-stone-700">
-            <span className="text-sm font-medium text-stone-600 dark:text-stone-300">Display total</span>
-            <Money cents={totalCents} className="font-semibold text-stone-900 dark:text-stone-100" />
+          <div className="mt-3 flex items-center justify-between border-t border-line pt-2 dark:border-ink-deep">
+            <span className="text-sm font-medium text-ink-soft-2 dark:text-line-strong">Display total</span>
+            <Money cents={totalCents} className="font-semibold text-ink dark:text-wash-2" />
           </div>
         </Card>
 
         {tables ? (
-          <Card className="dark:border-stone-800 dark:bg-stone-900">
-            <label htmlFor="table-picker" className="text-sm font-medium text-stone-700 dark:text-stone-200">
+          <Card className="dark:border-ink dark:bg-ink">
+            <label htmlFor="table-picker" className="text-sm font-medium text-ink-deep dark:text-line">
               Table
             </label>
             <select
               id="table-picker"
               value={tableLabel}
               onChange={(event) => setTableLabel(event.target.value)}
-              className="mt-2 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800"
+              className="mt-2 w-full rounded-lg border border-line-strong px-3 py-2 text-sm dark:border-ink-soft-2 dark:bg-ink"
             >
               <option value="">Pick a table…</option>
               {tables.map((table) => (
@@ -234,8 +234,8 @@ export function TicketEntryForm({
           </Card>
         ) : null}
 
-        <Card className="dark:border-stone-800 dark:bg-stone-900">
-          <p className="text-sm font-medium text-stone-700 dark:text-stone-200">Payment method at till</p>
+        <Card className="dark:border-ink dark:bg-ink">
+          <p className="text-sm font-medium text-ink-deep dark:text-line">Payment method at till</p>
           {!payAtTill ? (
             <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
               Pay-at-till is switched off for this restaurant — enable it on the Website page (service
@@ -252,8 +252,8 @@ export function TicketEntryForm({
                   onClick={() => setTillMethod(method.id)}
                   className={
                     tillMethod === method.id
-                      ? "rounded-lg border-2 border-[#FF4000] bg-emerald-50 px-3 py-2 text-sm font-medium text-stone-900 dark:bg-stone-800 dark:text-stone-100"
-                      : "rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-700 hover:bg-stone-100 dark:border-stone-600 dark:text-stone-200 dark:hover:bg-stone-800"
+                      ? "rounded-lg border-2 border-brand bg-emerald-50 px-3 py-2 text-sm font-medium text-ink dark:bg-ink dark:text-wash-2"
+                      : "rounded-lg border border-line-strong px-3 py-2 text-sm text-ink-deep hover:bg-wash-2 dark:border-ink-soft-2 dark:text-line dark:hover:bg-ink"
                   }
                 >
                   {method.label}

@@ -164,7 +164,7 @@ function Toggle({
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
       />
-      <span className="text-stone-700 dark:text-stone-200">{label}</span>
+      <span className="text-ink-deep dark:text-line">{label}</span>
     </label>
   );
 }
@@ -197,7 +197,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
   if (!data || !draft) {
     return (
       <section>
-        <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Website</h1>
+        <h1 className="text-xl font-semibold text-ink dark:text-wash-2">Website</h1>
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
           The website editor could not be loaded — refresh the page.
         </p>
@@ -475,8 +475,8 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Website</h1>
-      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+      <h1 className="text-xl font-semibold text-ink dark:text-wash-2">Website</h1>
+      <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">
         Your mini-website — one bounded page per location, published immediately after validation.
       </p>
 
@@ -508,8 +508,8 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
       ) : null}
 
       {/* layout presets */}
-      <Card className="mt-6 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Layout preset</h2>
+      <Card className="mt-6 dark:border-ink dark:bg-ink">
+        <h2 className="text-base font-semibold text-ink dark:text-wash-2">Layout preset</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {LAYOUT_PRESETS.map((preset) => (
             <button
@@ -519,35 +519,35 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
               className={
                 "rounded-xl border-2 p-3 text-left transition " +
                 (draft.layoutPreset === preset
-                  ? "border-[#FF4000] bg-emerald-50 dark:bg-stone-800"
-                  : "border-stone-200 hover:border-stone-400 dark:border-stone-700")
+                  ? "border-brand bg-emerald-50 dark:bg-ink"
+                  : "border-line hover:border-ink-mute dark:border-ink-deep")
               }
             >
               <div className="flex flex-col gap-1" aria-hidden>
                 {PRESET_META[preset].blocks.map((block, index) => (
                   <div
                     key={block}
-                    className={"rounded bg-stone-200 dark:bg-stone-700 " + (index === 0 ? "h-6" : "h-3")}
+                    className={"rounded bg-line dark:bg-ink-deep " + (index === 0 ? "h-6" : "h-3")}
                   />
                 ))}
               </div>
-              <p className="mt-2 text-sm font-semibold text-stone-900 dark:text-stone-100">{PRESET_META[preset].title}</p>
-              <p className="text-xs text-stone-500 dark:text-stone-400">{PRESET_META[preset].blurb}</p>
+              <p className="mt-2 text-sm font-semibold text-ink dark:text-wash-2">{PRESET_META[preset].title}</p>
+              <p className="text-xs text-ink-soft dark:text-ink-mute">{PRESET_META[preset].blurb}</p>
             </button>
           ))}
         </div>
       </Card>
 
       {/* section order */}
-      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Sections</h2>
-        <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+      <Card className="mt-4 dark:border-ink dark:bg-ink">
+        <h2 className="text-base font-semibold text-ink dark:text-wash-2">Sections</h2>
+        <p className="mt-1 text-xs text-ink-soft dark:text-ink-mute">
           Reorder with the arrows — sections can be moved but never removed.
         </p>
         <ol className="mt-3 flex flex-col gap-1">
           {draft.sectionOrder.map((section, index) => (
-            <li key={section} className="flex items-center justify-between rounded-lg bg-stone-50 px-3 py-1.5 dark:bg-stone-800">
-              <span className="text-sm text-stone-700 dark:text-stone-200">
+            <li key={section} className="flex items-center justify-between rounded-lg bg-wash px-3 py-1.5 dark:bg-ink">
+              <span className="text-sm text-ink-deep dark:text-line">
                 {index + 1}. {section.replace(/_/g, " ")}
               </span>
               {/* Iteration-7 §2 (Option B): section order is FIXED per preset
@@ -557,28 +557,28 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
             </li>
           ))}
         </ol>
-        <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+        <p className="mt-2 text-xs text-ink-soft dark:text-ink-mute">
           Section order is fixed per preset. All sections are always included — reordering ships in a later release.
         </p>
       </Card>
 
       {/* story */}
-      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Story</h2>
+      <Card className="mt-4 dark:border-ink dark:bg-ink">
+        <h2 className="text-base font-semibold text-ink dark:text-wash-2">Story</h2>
         <textarea
           value={draft.story}
           onChange={(event) => patchDraft({ story: event.target.value })}
           rows={4}
           placeholder="Tell diners what makes this kitchen special…"
-          className="mt-2 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800"
+          className="mt-2 w-full rounded-lg border border-line-strong px-3 py-2 text-sm dark:border-ink-soft-2 dark:bg-ink"
         />
       </Card>
 
       {/* hours — OPERATIONAL data (iteration-4 Gap 4): saved live to
           operating_hours + special_hours, never part of a publish. */}
-      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Trading hours</h2>
-        <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+      <Card className="mt-4 dark:border-ink dark:bg-ink">
+        <h2 className="text-base font-semibold text-ink dark:text-wash-2">Trading hours</h2>
+        <p className="mt-1 text-xs text-ink-soft dark:text-ink-mute">
           Saved live to your listing (customers see changes immediately — publishing is not involved).
         </p>
         <div className="mt-3 flex flex-col gap-2">
@@ -586,7 +586,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
             const entry = draft.hours[day];
             return (
               <div key={day} className="flex flex-wrap items-center gap-3 text-sm">
-                <span className="w-24 text-stone-700 dark:text-stone-200">{DAY_LABELS[day]}</span>
+                <span className="w-24 text-ink-deep dark:text-line">{DAY_LABELS[day]}</span>
                 <Toggle
                   checked={!entry.closed}
                   label="Open"
@@ -605,9 +605,9 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
                       onChange={(event) =>
                         patchDraft({ hours: { ...draft.hours, [day]: { ...entry, open: event.target.value } } })
                       }
-                      className="rounded-lg border border-stone-300 px-2 py-1 dark:border-stone-600 dark:bg-stone-800"
+                      className="rounded-lg border border-line-strong px-2 py-1 dark:border-ink-soft-2 dark:bg-ink"
                     />
-                    <span className="text-stone-400">→</span>
+                    <span className="text-ink-mute">→</span>
                     <input
                       type="time"
                       value={entry.close}
@@ -615,7 +615,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
                       onChange={(event) =>
                         patchDraft({ hours: { ...draft.hours, [day]: { ...entry, close: event.target.value } } })
                       }
-                      className="rounded-lg border border-stone-300 px-2 py-1 dark:border-stone-600 dark:bg-stone-800"
+                      className="rounded-lg border border-line-strong px-2 py-1 dark:border-ink-soft-2 dark:bg-ink"
                     />
                     {entry.open && !isValidTime(entry.open) ? (
                       <span className="text-xs text-red-600">Invalid time</span>
@@ -627,18 +627,18 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
           })}
         </div>
 
-        <div className="mt-4 border-t border-stone-100 pt-3 dark:border-stone-800">
+        <div className="mt-4 border-t border-wash-2 pt-3 dark:border-ink">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-stone-800 dark:text-stone-100">Special hours</h3>
+            <h3 className="text-sm font-semibold text-ink dark:text-wash-2">Special hours</h3>
             <Button variant="secondary" onClick={() => addSpecialDay()} disabled={busy}>
               Add date
             </Button>
           </div>
-          <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+          <p className="mt-1 text-xs text-ink-soft dark:text-ink-mute">
             One-off overrides for public holidays and occasions — they beat the regular week on their date.
           </p>
           {specialHours.length === 0 ? (
-            <p className="mt-2 text-xs text-stone-400">No special dates.</p>
+            <p className="mt-2 text-xs text-ink-mute">No special dates.</p>
           ) : (
             <ul className="mt-2 flex flex-col gap-2">
               {specialHours.map((row, index) => (
@@ -648,7 +648,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
                     value={row.date}
                     aria-label="Special date"
                     onChange={(event) => patchSpecialDay(index, { date: event.target.value })}
-                    className="rounded-lg border border-stone-300 px-2 py-1 dark:border-stone-600 dark:bg-stone-800"
+                    className="rounded-lg border border-line-strong px-2 py-1 dark:border-ink-soft-2 dark:bg-ink"
                   />
                   <select
                     value={row.status}
@@ -656,7 +656,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
                     onChange={(event) =>
                       patchSpecialDay(index, { status: event.target.value === "closed" ? "closed" : "open" })
                     }
-                    className="rounded-lg border border-stone-300 px-2 py-1 dark:border-stone-600 dark:bg-stone-800"
+                    className="rounded-lg border border-line-strong px-2 py-1 dark:border-ink-soft-2 dark:bg-ink"
                   >
                     <option value="open">Open</option>
                     <option value="closed">Closed</option>
@@ -668,15 +668,15 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
                         value={row.openTime ?? ""}
                         aria-label="Special opening time"
                         onChange={(event) => patchSpecialDay(index, { openTime: event.target.value })}
-                        className="rounded-lg border border-stone-300 px-2 py-1 dark:border-stone-600 dark:bg-stone-800"
+                        className="rounded-lg border border-line-strong px-2 py-1 dark:border-ink-soft-2 dark:bg-ink"
                       />
-                      <span className="text-stone-400">→</span>
+                      <span className="text-ink-mute">→</span>
                       <input
                         type="time"
                         value={row.closeTime ?? ""}
                         aria-label="Special closing time"
                         onChange={(event) => patchSpecialDay(index, { closeTime: event.target.value })}
-                        className="rounded-lg border border-stone-300 px-2 py-1 dark:border-stone-600 dark:bg-stone-800"
+                        className="rounded-lg border border-line-strong px-2 py-1 dark:border-ink-soft-2 dark:bg-ink"
                       />
                     </>
                   ) : null}
@@ -686,7 +686,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
                     aria-label="Special note"
                     maxLength={200}
                     onChange={(event) => patchSpecialDay(index, { note: event.target.value })}
-                    className="min-w-40 flex-1 rounded-lg border border-stone-300 px-2 py-1 dark:border-stone-600 dark:bg-stone-800"
+                    className="min-w-40 flex-1 rounded-lg border border-line-strong px-2 py-1 dark:border-ink-soft-2 dark:bg-ink"
                   />
                   <button
                     type="button"
@@ -718,8 +718,8 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
       </Card>
 
       {/* contact + socials */}
-      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Contact & socials</h2>
+      <Card className="mt-4 dark:border-ink dark:bg-ink">
+        <h2 className="text-base font-semibold text-ink dark:text-wash-2">Contact & socials</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {(
             [
@@ -731,11 +731,11 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
             ] as const
           ).map(([key, label]) => (
             <label key={key} className="text-sm">
-              <span className="text-stone-600 dark:text-stone-300">{label}</span>
+              <span className="text-ink-soft-2 dark:text-line-strong">{label}</span>
               <input
                 value={draft.contact[key]}
                 onChange={(event) => patchDraft({ contact: { ...draft.contact, [key]: event.target.value } })}
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
+                className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 dark:border-ink-soft-2 dark:bg-ink"
               />
             </label>
           ))}
@@ -746,8 +746,8 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
       </Card>
 
       {/* service toggles */}
-      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Service toggles</h2>
+      <Card className="mt-4 dark:border-ink dark:bg-ink">
+        <h2 className="text-base font-semibold text-ink dark:text-wash-2">Service toggles</h2>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <Toggle
             checked={draft.flags.deliveryEnabled}
@@ -782,11 +782,11 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
           />
           {draft.flags.deliveryEnabled ? (
             <label className="text-sm sm:col-span-2">
-              <span className="text-stone-600 dark:text-stone-300">Delivery route</span>
+              <span className="text-ink-soft-2 dark:text-line-strong">Delivery route</span>
               <select
                 value={draft.flags.deliveryMode || "uber_direct"}
                 onChange={(event) => patchDraft({ flags: { ...draft.flags, deliveryMode: event.target.value } })}
-                className="mt-1 w-full max-w-xs rounded-lg border border-stone-300 px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
+                className="mt-1 w-full max-w-xs rounded-lg border border-line-strong px-3 py-2 dark:border-ink-soft-2 dark:bg-ink"
               >
                 <option value="uber_direct">Uber Direct</option>
                 <option value="restaurant_courier">Restaurant courier</option>
@@ -798,26 +798,26 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
         <Button variant="secondary" className="mt-3" onClick={() => void saveFlags()} disabled={busy}>
           Save toggles
         </Button>
-        <p className="mt-1 text-xs text-stone-400">
+        <p className="mt-1 text-xs text-ink-mute">
           Restaurant status, slug and location are locked and not editable here.
         </p>
       </Card>
 
       {/* images */}
-      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Images</h2>
-        <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+      <Card className="mt-4 dark:border-ink dark:bg-ink">
+        <h2 className="text-base font-semibold text-ink dark:text-wash-2">Images</h2>
+        <p className="mt-1 text-xs text-ink-soft dark:text-ink-mute">
           Gallery {gallery.length}/{GALLERY_MAX_IMAGES} · every upload needs rights confirmation + alt text
           (10MB max).
         </p>
 
         <div className="mt-3 grid gap-2 sm:grid-cols-4">
           <label className="text-sm">
-            <span className="text-stone-600 dark:text-stone-300">Kind</span>
+            <span className="text-ink-soft-2 dark:text-line-strong">Kind</span>
             <select
               value={uploadKind}
               onChange={(event) => setUploadKind(event.target.value as "gallery" | "logo" | "cover")}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-2 py-2 dark:border-stone-600 dark:bg-stone-800"
+              className="mt-1 w-full rounded-lg border border-line-strong px-2 py-2 dark:border-ink-soft-2 dark:bg-ink"
             >
               <option value="gallery">Gallery</option>
               <option value="logo">Logo</option>
@@ -825,7 +825,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
             </select>
           </label>
           <label className="text-sm sm:col-span-2">
-            <span className="text-stone-600 dark:text-stone-300">File</span>
+            <span className="text-ink-soft-2 dark:text-line-strong">File</span>
             <input
               type="file"
               accept="image/*"
@@ -834,11 +834,11 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
             />
           </label>
           <label className="text-sm">
-            <span className="text-stone-600 dark:text-stone-300">Alt text (required)</span>
+            <span className="text-ink-soft-2 dark:text-line-strong">Alt text (required)</span>
             <input
               value={uploadAlt}
               onChange={(event) => setUploadAlt(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-2 py-2 dark:border-stone-600 dark:bg-stone-800"
+              className="mt-1 w-full rounded-lg border border-line-strong px-2 py-2 dark:border-ink-soft-2 dark:bg-ink"
             />
           </label>
         </div>
@@ -854,18 +854,18 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
         {media.length > 0 ? (
           <ul className="mt-4 grid gap-3 sm:grid-cols-3">
             {media.map((asset) => (
-              <li key={asset.id} className="rounded-lg border border-stone-200 p-2 dark:border-stone-700">
-                <span className="flex items-center justify-between text-xs font-medium uppercase tracking-wide text-stone-400">
+              <li key={asset.id} className="rounded-lg border border-line p-2 dark:border-ink-deep">
+                <span className="flex items-center justify-between text-xs font-medium uppercase tracking-wide text-ink-mute">
                   {asset.kind}
                   {asset.isAiGenerated ? <span className="text-[10px] text-indigo-500">AI</span> : null}
                 </span>
-                <p className="mt-1 truncate text-sm text-stone-800 dark:text-stone-100">{asset.altText || "(no alt text)"}</p>
-                <p className="text-xs text-stone-400">{Math.round(asset.sizeBytes / 1024)} KB</p>
+                <p className="mt-1 truncate text-sm text-ink dark:text-wash-2">{asset.altText || "(no alt text)"}</p>
+                <p className="text-xs text-ink-mute">{Math.round(asset.sizeBytes / 1024)} KB</p>
                 {/* Gap 5: moderation status is read-only for the owner —
                     hidden/removed assets stay visible here but are excluded
                     from every public surface. */}
                 {asset.moderationStatus === "hidden" || asset.moderationStatus === "removed" ? (
-                  <p className="mt-1 rounded bg-stone-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-stone-600 dark:bg-stone-700 dark:text-stone-300">
+                  <p className="mt-1 rounded bg-line px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-soft-2 dark:bg-ink-deep dark:text-line-strong">
                     Hidden by admin
                   </p>
                 ) : asset.moderationStatus === "reported" ? (
@@ -877,7 +877,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
                   <button
                     type="button"
                     disabled={busy}
-                    className="rounded-lg border border-stone-300 px-2 py-1 text-xs text-stone-600 disabled:opacity-50 dark:border-stone-600 dark:text-stone-300"
+                    className="rounded-lg border border-line-strong px-2 py-1 text-xs text-ink-soft-2 disabled:opacity-50 dark:border-ink-soft-2 dark:text-line-strong"
                     onClick={() => void toggleAssetAi(asset)}
                   >
                     {asset.isAiGenerated ? "Mark human-made" : "Mark AI-generated"}
@@ -898,7 +898,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
       </Card>
 
       {/* AI disclosure */}
-      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
+      <Card className="mt-4 dark:border-ink dark:bg-ink">
         <Toggle
           checked={draft.aiDisclosure}
           label="AI disclosure — show the public AI badge when AI imagery is used"
@@ -907,8 +907,8 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
       </Card>
 
       {/* theme tokens */}
-      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Theme</h2>
+      <Card className="mt-4 dark:border-ink dark:bg-ink">
+        <h2 className="text-base font-semibold text-ink dark:text-wash-2">Theme</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {(
             [
@@ -918,13 +918,13 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
             ] as const
           ).map(([key, label]) => (
             <label key={key} className="text-sm">
-              <span className="text-stone-600 dark:text-stone-300">{label}</span>
+              <span className="text-ink-soft-2 dark:text-line-strong">{label}</span>
               <select
                 value={draft.brandTokens[key] ?? ""}
                 onChange={(event) =>
                   patchDraft({ brandTokens: { ...draft.brandTokens, [key]: event.target.value || undefined } })
                 }
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
+                className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 dark:border-ink-soft-2 dark:bg-ink"
               >
                 <option value="">Default</option>
                 {brandTokenOptions.map((token) => (
@@ -936,11 +936,11 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
             </label>
           ))}
           <label className="text-sm">
-            <span className="text-stone-600 dark:text-stone-300">Typography</span>
+            <span className="text-ink-soft-2 dark:text-line-strong">Typography</span>
             <select
               value={draft.typographyPreset}
               onChange={(event) => patchDraft({ typographyPreset: event.target.value })}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
+              className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 dark:border-ink-soft-2 dark:bg-ink"
             >
               {data.typographyPresets.map((preset) => (
                 <option key={preset} value={preset}>
@@ -953,15 +953,15 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
       </Card>
 
       {/* publish */}
-      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
+      <Card className="mt-4 dark:border-ink dark:bg-ink">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Publish</h2>
-            <p className="text-xs text-stone-500 dark:text-stone-400">
+            <h2 className="text-base font-semibold text-ink dark:text-wash-2">Publish</h2>
+            <p className="text-xs text-ink-soft dark:text-ink-mute">
               Publish status: {publishStatus} · completeness {completeness ? `${completeness.score}/100` : "—"} ·{" "}
               {completeness?.indexable ? "indexable" : `noindex${completeness && completeness.missing.length ? ` (missing: ${completeness.missing.join(", ")})` : ""}`}
             </p>
-            <p className="mt-1 text-xs text-stone-400">
+            <p className="mt-1 text-xs text-ink-mute">
               Publishing covers the page content only — trading hours are saved live from the hours card above.
             </p>
           </div>
@@ -988,9 +988,9 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
       </Card>
 
       {/* preview */}
-      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
+      <Card className="mt-4 dark:border-ink dark:bg-ink">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Preview</h2>
+          <h2 className="text-base font-semibold text-ink dark:text-wash-2">Preview</h2>
           <div className="flex gap-1">
             {(["desktop", "mobile"] as const).map((mode) => (
               <button
@@ -1001,7 +1001,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
                   "rounded-full px-3 py-1 text-xs font-medium " +
                   (previewMode === mode
                     ? "bg-brand text-white"
-                    : "border border-stone-300 text-stone-600 dark:border-stone-600 dark:text-stone-300")
+                    : "border border-line-strong text-ink-soft-2 dark:border-ink-soft-2 dark:text-line-strong")
                 }
               >
                 {mode}
@@ -1009,7 +1009,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
             ))}
           </div>
         </div>
-        <div className={previewMode === "mobile" ? "mt-3 bg-stone-100 p-4 dark:bg-stone-950" : "mt-3 bg-stone-100 p-4 dark:bg-stone-950"}>
+        <div className={previewMode === "mobile" ? "mt-3 bg-wash-2 p-4 dark:bg-ink" : "mt-3 bg-wash-2 p-4 dark:bg-ink"}>
           <WebsitePreview
             preset={draft.layoutPreset}
             sectionOrder={draft.sectionOrder}
@@ -1021,17 +1021,17 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
       </Card>
 
       {/* version history */}
-      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Version history</h2>
+      <Card className="mt-4 dark:border-ink dark:bg-ink">
+        <h2 className="text-base font-semibold text-ink dark:text-wash-2">Version history</h2>
         {versions.length === 0 ? (
-          <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">No published versions yet.</p>
+          <p className="mt-2 text-sm text-ink-soft dark:text-ink-mute">No published versions yet.</p>
         ) : (
-          <ul className="mt-2 flex flex-col divide-y divide-stone-100 dark:divide-stone-800">
+          <ul className="mt-2 flex flex-col divide-y divide-wash-2 dark:divide-ink">
             {versions.map((version) => (
               <li key={version.id} className="flex items-center justify-between py-2">
-                <span className="text-sm text-stone-700 dark:text-stone-200">
+                <span className="text-sm text-ink-deep dark:text-line">
                   Version {version.version}
-                  <span className="ml-2 text-xs text-stone-400">
+                  <span className="ml-2 text-xs text-ink-mute">
                     {version.publishedAt ? `${version.publishedAt.slice(0, 10)} ${version.publishedAt.slice(11, 16)} UTC` : ""}
                   </span>
                 </span>
@@ -1042,7 +1042,7 @@ export function WebsiteScreen({ data }: { data: WebsiteDataDto | null }) {
             ))}
           </ul>
         )}
-        <p className="mt-2 text-xs text-stone-400">
+        <p className="mt-2 text-xs text-ink-mute">
           Rollback re-publishes a snapshot as a NEW version — history is never rewritten.
         </p>
       </Card>

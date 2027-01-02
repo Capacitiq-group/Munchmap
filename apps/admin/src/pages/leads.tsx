@@ -45,40 +45,40 @@ function LeadDetail({ row, onChanged }: { row: LeadRow; onChanged: () => void })
   const targets = LEAD_STATUSES.filter((s) => s !== row.status && canTransition(row.status as LeadStatus, s));
 
   return (
-    <div className="mt-3 rounded-lg border border-stone-200 bg-stone-50 p-4 text-sm" data-lead-detail={row.id}>
+    <div className="mt-3 rounded-lg border border-line bg-wash p-4 text-sm" data-lead-detail={row.id}>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Contact</h3>
-          <p className="mt-1 text-stone-800">{row.name}</p>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Contact</h3>
+          <p className="mt-1 text-ink">{row.name}</p>
           <p>
-            <a href={`mailto:${row.email}`} className="text-[#FF4000] hover:underline">
+            <a href={`mailto:${row.email}`} className="text-brand hover:underline">
               {row.email}
             </a>
-            {row.phone ? <span className="text-stone-600"> · {row.phone}</span> : null}
+            {row.phone ? <span className="text-ink-soft-2"> · {row.phone}</span> : null}
           </p>
-          <p className="mt-1 text-xs text-stone-500">source: {row.source || "—"} · {new Date(row.createdAt).toLocaleString()}</p>
+          <p className="mt-1 text-xs text-ink-soft">source: {row.source || "—"} · {new Date(row.createdAt).toLocaleString()}</p>
         </div>
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Details</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Details</h3>
           {row.type === "restaurant_application" ? (
-            <p className="mt-1 text-stone-800">
+            <p className="mt-1 text-ink">
               {row.restaurantName || "—"}
-              {row.area ? <span className="text-stone-600"> · {row.area}</span> : null}
+              {row.area ? <span className="text-ink-soft-2"> · {row.area}</span> : null}
             </p>
           ) : null}
           {row.type === "customer_waitlist" && row.area ? (
-            <p className="mt-1 text-stone-800">{row.area}</p>
+            <p className="mt-1 text-ink">{row.area}</p>
           ) : null}
           {row.cuisines.length > 0 ? (
-            <p className="mt-1 text-xs text-stone-600">cuisines: {row.cuisines.join(", ")}</p>
+            <p className="mt-1 text-xs text-ink-soft-2">cuisines: {row.cuisines.join(", ")}</p>
           ) : null}
-          <p className="mt-1 text-xs text-stone-500">consent: {row.consent ? "yes" : "NO"}</p>
+          <p className="mt-1 text-xs text-ink-soft">consent: {row.consent ? "yes" : "NO"}</p>
         </div>
       </div>
       {row.message ? (
         <div className="mt-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Message</h3>
-          <p className="mt-1 whitespace-pre-wrap text-stone-700">{row.message}</p>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Message</h3>
+          <p className="mt-1 whitespace-pre-wrap text-ink-deep">{row.message}</p>
         </div>
       ) : null}
       {targets.length > 0 ? (
@@ -135,8 +135,8 @@ export function LeadsPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Leads</h1>
-      <p className="mt-1 text-sm text-stone-500">
+      <h1 className="text-2xl font-bold text-ink">Leads</h1>
+      <p className="mt-1 text-sm text-ink-soft">
         Marketing-site intake: restaurant applications, customer waitlist sign-ups and contact
         messages. Created by the website's server functions only — this collection accepts no
         public writes. {queue ? `${queue.counts.new} new of ${queue.counts.total} shown.` : ""}
@@ -152,7 +152,7 @@ export function LeadsPage() {
               className={`rounded-full px-3 py-1.5 text-sm transition ${
                 typeFilter === f.value
                   ? "bg-brand text-white"
-                  : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
+                  : "border border-line-strong bg-white text-ink-deep hover:border-brand"
               }`}
             >
               {f.label}
@@ -168,7 +168,7 @@ export function LeadsPage() {
               className={`rounded-full px-3 py-1.5 text-sm transition ${
                 statusFilter === f.value
                   ? "bg-brand text-white"
-                  : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
+                  : "border border-line-strong bg-white text-ink-deep hover:border-brand"
               }`}
             >
               {f.label}
@@ -194,7 +194,7 @@ export function LeadsPage() {
         <Card className="mt-4 overflow-x-auto p-0">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-stone-200 text-left text-stone-500">
+              <tr className="border-b border-line text-left text-ink-soft">
                 <th className="px-4 py-3 font-medium">Lead</th>
                 <th className="px-4 py-3 font-medium">Type</th>
                 <th className="px-4 py-3 font-medium">Restaurant / area</th>
@@ -204,41 +204,41 @@ export function LeadsPage() {
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.id} className="border-b border-stone-100 last:border-0 align-top hover:bg-stone-50">
+                <tr key={row.id} className="border-b border-wash-2 last:border-0 align-top hover:bg-wash">
                   <td className="px-4 py-3">
                     <button
                       type="button"
                       onClick={() => setOpenId(openId === row.id ? null : row.id)}
-                      className="font-medium text-[#FF4000] hover:underline"
+                      className="font-medium text-brand hover:underline"
                     >
                       {row.name}
                     </button>
-                    <div className="text-xs text-stone-500">{row.email}</div>
-                    <div className="text-xs text-stone-400">
+                    <div className="text-xs text-ink-soft">{row.email}</div>
+                    <div className="text-xs text-ink-mute">
                       {openId === row.id ? "hide detail" : "view + triage"}
-                      {isNewLead(row.status, row.createdAt, now) ? <span className="ml-2 rounded-full bg-lime/40 px-2 py-0.5 text-[10px] font-semibold text-[#FF4000]">FRESH</span> : null}
+                      {isNewLead(row.status, row.createdAt, now) ? <span className="ml-2 rounded-full bg-lime/40 px-2 py-0.5 text-[10px] font-semibold text-brand">FRESH</span> : null}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-stone-600">
+                  <td className="px-4 py-3 text-ink-soft-2">
                     {LEAD_TYPE_LABELS[row.type as LeadType] ?? row.type}
-                    {row.source ? <div className="text-xs text-stone-400">{row.source}</div> : null}
+                    {row.source ? <div className="text-xs text-ink-mute">{row.source}</div> : null}
                   </td>
-                  <td className="px-4 py-3 text-stone-600">
+                  <td className="px-4 py-3 text-ink-soft-2">
                     {row.restaurantName || row.area || "—"}
                     {row.cuisines.length > 0 ? (
-                      <div className="text-xs text-stone-400">{row.cuisines.slice(0, 3).join(", ")}</div>
+                      <div className="text-xs text-ink-mute">{row.cuisines.slice(0, 3).join(", ")}</div>
                     ) : null}
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={row.status} />
                   </td>
-                  <td className="px-4 py-3 text-stone-500">{new Date(row.createdAt).toLocaleDateString()}</td>
+                  <td className="px-4 py-3 text-ink-soft">{new Date(row.createdAt).toLocaleDateString()}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           {openId && rows.find((r) => r.id === openId) ? (
-            <div className="border-t border-stone-200 px-4 py-3">
+            <div className="border-t border-line px-4 py-3">
               <LeadDetail row={rows.find((r) => r.id === openId)!} onChanged={() => void load()} />
             </div>
           ) : null}

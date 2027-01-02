@@ -1,3 +1,4 @@
+import { BRAND } from "@numo/ui";
 /**
  * CODE-BASED route tree for the marketing site — routes are declared here
  * with createRoute/createRootRoute and composed with addChildren; there is
@@ -32,8 +33,8 @@ function RouteError({ error }: { error: unknown }) {
     <main className="mx-auto max-w-2xl px-4 py-10">
       <div className="rounded-xl border border-red-200 bg-white p-5">
         <h1 className="font-semibold text-red-700">Something went wrong</h1>
-        <p className="mt-2 text-sm text-stone-600">{message}</p>
-        <Link to="/" className="mt-3 inline-block text-sm font-medium text-[#FF4000] hover:underline">
+        <p className="mt-2 text-sm text-ink-soft-2">{message}</p>
+        <Link to="/" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">
           Back home
         </Link>
       </div>
@@ -44,8 +45,8 @@ function RouteError({ error }: { error: unknown }) {
 function NotFound() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-16 text-center">
-      <h1 className="font-display text-5xl font-bold text-[#FF4000]">404</h1>
-      <p className="mt-3 text-sm text-stone-600">That page doesn't exist — the kitchen may have moved.</p>
+      <h1 className="font-display text-5xl font-bold text-brand">404</h1>
+      <p className="mt-3 text-sm text-ink-soft-2">That page doesn't exist — the kitchen may have moved.</p>
       <Link to="/" className="mt-4 inline-block rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-dark">
         Back home
       </Link>
@@ -59,10 +60,10 @@ function RootDocument() {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme_color" content="#0A1045" />
+        <meta name="theme_color" content={BRAND.colors.pennBlue} />
         <HeadContent />
       </head>
-      <body className="min-h-screen bg-cream text-stone-900">
+      <body className="min-h-screen bg-cream text-ink">
         <SiteHeader />
         <Outlet />
         <SiteFooter />

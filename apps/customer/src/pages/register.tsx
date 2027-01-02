@@ -45,8 +45,8 @@ export function RegisterPage() {
   return (
     <main className="mx-auto max-w-md px-4 py-12">
       <Card>
-        <h1 className="text-xl font-bold text-stone-800">Create your account</h1>
-        <p className="mt-1 text-sm text-stone-500">
+        <h1 className="text-xl font-bold text-ink">Create your account</h1>
+        <p className="mt-1 text-sm text-ink-soft">
           Have a referral code? Codes are permanent — enter it below and the referrer is tagged at
           signup (server-side rules decide the welcome credit).
         </p>
@@ -90,9 +90,9 @@ export function RegisterPage() {
             {busy ? "Creating account…" : "Register"}
           </Button>
         </form>
-        <p className="mt-4 text-sm text-stone-500">
+        <p className="mt-4 text-sm text-ink-soft">
           Already registered?{" "}
-          <a href="/sign-in" className="font-medium text-[#FF4000] hover:underline">
+          <a href="/sign-in" className="font-medium text-brand hover:underline">
             Sign in
           </a>
         </p>

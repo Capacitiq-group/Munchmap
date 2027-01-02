@@ -66,7 +66,7 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
   if (!overview) {
     return (
       <section>
-        <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Billing</h1>
+        <h1 className="text-xl font-semibold text-ink dark:text-wash-2">Billing</h1>
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
           Billing could not be loaded — refresh the page.
         </p>
@@ -112,8 +112,8 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
 
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Billing</h1>
-      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+      <h1 className="text-xl font-semibold text-ink dark:text-wash-2">Billing</h1>
+      <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">
         {overview.organisationName ? `Organisation: ${overview.organisationName}` : "Subscription for your organisation"} ·
         monthly in advance
       </p>
@@ -132,11 +132,11 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
 
       {/* Manual renewal (test) — owner-only, honest about being admin-side. */}
       {overview.role === "owner" ? (
-        <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
+        <Card className="mt-4 dark:border-ink dark:bg-ink">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Manual renewal</h2>
-              <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+              <h2 className="text-base font-semibold text-ink dark:text-wash-2">Manual renewal</h2>
+              <p className="mt-1 text-xs text-ink-soft dark:text-ink-mute">
                 Real renewals happen in the NUMO admin app while the pilot waiver is active.
               </p>
             </div>
@@ -158,7 +158,7 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
               </Button>
             </span>
           </div>
-          <p id="renewal-tooltip" className="mt-2 text-xs italic text-stone-400">
+          <p id="renewal-tooltip" className="mt-2 text-xs italic text-ink-mute">
             Admin-only during pilot
           </p>
           {renewalError ? (
@@ -179,13 +179,13 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
         </div>
       ) : null}
 
-      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
+      <Card className="mt-4 dark:border-ink dark:bg-ink">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-base font-semibold text-stone-900 dark:text-stone-100">
+            <p className="text-base font-semibold text-ink dark:text-wash-2">
               {currentPlan.name} — <Money cents={subscription?.priceCents ?? currentPlan.monthlyPriceCents} /> / month
             </p>
-            <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+            <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">
               Current period ends {formatDate(subscription?.currentPeriodEnd ?? null)}
             </p>
           </div>
@@ -206,7 +206,7 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
                 ? "bg-red-50 text-red-800 dark:bg-red-900/30 dark:text-red-200"
                 : state.tone === "warn"
                   ? "bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
-                  : "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300")
+                  : "bg-wash-2 text-ink-soft-2 dark:bg-ink dark:text-line-strong")
             }
           >
             {state.text}
@@ -216,45 +216,45 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
           </p>
         ) : null}
         {subscription?.cancelAtPeriodEnd ? (
-          <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">
+          <p className="mt-2 text-sm text-ink-soft dark:text-ink-mute">
             Cancellation scheduled for the end of the current period — historical orders stay readable.
           </p>
         ) : null}
       </Card>
 
-      <Card className="mt-4 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Payment method</h2>
-        <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+      <Card className="mt-4 dark:border-ink dark:bg-ink">
+        <h2 className="text-base font-semibold text-ink dark:text-wash-2">Payment method</h2>
+        <p className="mt-1 text-xs text-ink-soft dark:text-ink-mute">
           {paymentMethod
             ? `Saved card: ${paymentMethod.masked}`
             : "No card on file. Real Paystack vaulting is deferred — this form stores a mock marker only (nothing is charged)."}
         </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="text-sm">
-            <span className="text-stone-600 dark:text-stone-300">Cardholder name</span>
+            <span className="text-ink-soft-2 dark:text-line-strong">Cardholder name</span>
             <input
               value={cardholder}
               onChange={(event) => setCardholder(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
+              className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 dark:border-ink-soft-2 dark:bg-ink"
               placeholder="Name on card"
             />
           </label>
           <label className="text-sm">
-            <span className="text-stone-600 dark:text-stone-300">Card number (mock)</span>
+            <span className="text-ink-soft-2 dark:text-line-strong">Card number (mock)</span>
             <input
               value={cardNumber}
               onChange={(event) => setCardNumber(event.target.value)}
               inputMode="numeric"
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
+              className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 dark:border-ink-soft-2 dark:bg-ink"
               placeholder="4242 4242 4242 4242"
             />
           </label>
           <label className="text-sm">
-            <span className="text-stone-600 dark:text-stone-300">Expiry (MM/YY)</span>
+            <span className="text-ink-soft-2 dark:text-line-strong">Expiry (MM/YY)</span>
             <input
               value={expiry}
               onChange={(event) => setExpiry(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
+              className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 dark:border-ink-soft-2 dark:bg-ink"
               placeholder="12/29"
             />
           </label>
@@ -268,45 +268,45 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
         </Button>
       </Card>
 
-      <h2 className="mt-8 text-base font-semibold text-stone-900 dark:text-stone-100">Plans</h2>
+      <h2 className="mt-8 text-base font-semibold text-ink dark:text-wash-2">Plans</h2>
       <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Card className="border-2 border-[#FF4000] dark:border-emerald-600 dark:bg-stone-900">
+        <Card className="border-2 border-brand dark:border-emerald-600 dark:bg-ink">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">{currentPlan.name}</p>
+            <p className="text-sm font-semibold text-ink dark:text-wash-2">{currentPlan.name}</p>
             <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
               Current
             </span>
           </div>
-          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+          <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">
             <Money cents={currentPlan.monthlyPriceCents} /> / month
           </p>
-          <ul className="mt-2 flex flex-col gap-1 text-xs text-stone-600 dark:text-stone-300">
+          <ul className="mt-2 flex flex-col gap-1 text-xs text-ink-soft-2 dark:text-line-strong">
             {currentPlan.softwareFeatures.map((feature) => (
               <li key={feature}>· {feature}</li>
             ))}
           </ul>
         </Card>
         {comingPlans.map((plan) => (
-          <Card key={plan.id} className="opacity-70 dark:bg-stone-900">
+          <Card key={plan.id} className="opacity-70 dark:bg-ink">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">{plan.name}</p>
-              <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-stone-600 dark:bg-stone-800 dark:text-stone-300">
+              <p className="text-sm font-semibold text-ink dark:text-wash-2">{plan.name}</p>
+              <span className="rounded-full bg-line px-2 py-0.5 text-xs font-medium text-ink-soft-2 dark:bg-ink dark:text-line-strong">
                 Coming
               </span>
             </div>
-            <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+            <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">
               <Money cents={plan.monthlyPriceCents} /> / month — not purchasable yet
             </p>
-            <ul className="mt-2 flex flex-col gap-1 text-xs text-stone-500 dark:text-stone-400">
+            <ul className="mt-2 flex flex-col gap-1 text-xs text-ink-soft dark:text-ink-mute">
               {plan.softwareFeatures.map((feature) => (
                 <li key={feature}>· {feature}</li>
               ))}
             </ul>
-            <p className="mt-3 text-xs italic text-stone-400">Proposed plan — no purchase action.</p>
+            <p className="mt-3 text-xs italic text-ink-mute">Proposed plan — no purchase action.</p>
           </Card>
         ))}
       </div>
-      <p className="mt-4 text-xs text-stone-400">
+      <p className="mt-4 text-xs text-ink-mute">
         Plans differ by software features only — never by fees (commission is 0 on every plan). Enterprise
         pricing is handled by the NUMO sales team.
       </p>

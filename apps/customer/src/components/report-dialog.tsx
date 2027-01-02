@@ -82,19 +82,19 @@ export function ReportDialog({
       <Card className="w-full max-w-lg">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-stone-800">Report content</h2>
-            <p className="mt-1 text-sm text-stone-500">
+            <h2 className="text-lg font-semibold text-ink">Report content</h2>
+            <p className="mt-1 text-sm text-ink-soft">
               Flag something on {target.restaurantName} for moderation.
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close report dialog" className="text-stone-400 hover:text-stone-600">
+          <button type="button" onClick={onClose} aria-label="Close report dialog" className="text-ink-mute hover:text-ink-soft-2">
             Close
           </button>
         </div>
 
         {!token ? (
           <div className="mt-4 flex flex-col gap-3">
-            <p className="text-sm text-stone-600">Sign in to report content — reports are tied to your account.</p>
+            <p className="text-sm text-ink-soft-2">Sign in to report content — reports are tied to your account.</p>
             <div className="flex gap-2">
               <Link
                 to="/sign-in"
@@ -114,10 +114,10 @@ export function ReportDialog({
         ) : (
           <div className="mt-4 flex flex-col gap-3">
             <fieldset>
-              <legend className="mb-1 text-sm font-medium text-stone-700">Reason</legend>
+              <legend className="mb-1 text-sm font-medium text-ink-deep">Reason</legend>
               <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
                 {CONTENT_REPORT_REASONS.map((r) => (
-                  <label key={r} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-stone-700 hover:bg-stone-50">
+                  <label key={r} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-ink-deep hover:bg-wash">
                     <input
                       type="radio"
                       name="report-reason"
@@ -155,7 +155,7 @@ export function ReportButton({ onClick, label = "Report" }: { onClick: () => voi
     <button
       type="button"
       onClick={onClick}
-      className="rounded-lg border border-stone-300 bg-white/90 px-2.5 py-1 text-xs font-medium text-stone-600 hover:bg-white"
+      className="rounded-lg border border-line-strong bg-white/90 px-2.5 py-1 text-xs font-medium text-ink-soft-2 hover:bg-white"
     >
       {label}
     </button>

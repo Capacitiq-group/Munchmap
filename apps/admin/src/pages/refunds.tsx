@@ -138,13 +138,13 @@ export function RefundsPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Refunds</h1>
-      <p className="mt-1 text-sm text-stone-500">
+      <h1 className="text-2xl font-bold text-ink">Refunds</h1>
+      <p className="mt-1 text-sm text-ink-soft">
         Initiate a refund by order reference, work the pending-refund queue, and track chargebacks. Refunds start{" "}
         <span className="font-medium">pending</span> and complete via Paystack. There is no wallet on this platform —{" "}
         <a
           href="https://github.com/numo/numo/blob/main/docs/refund-dispute-policy.md"
-          className="text-[#FF4000] hover:underline"
+          className="text-brand hover:underline"
           target="_blank"
           rel="noreferrer"
         >
@@ -154,7 +154,7 @@ export function RefundsPage() {
       </p>
 
       <Card className="mt-5">
-        <h2 className="font-semibold text-stone-800">Initiate a refund</h2>
+        <h2 className="font-semibold text-ink">Initiate a refund</h2>
         <form className="mt-3 flex items-end gap-3" onSubmit={findOrder}>
           <Field label="Order reference">
             <Input
@@ -172,14 +172,14 @@ export function RefundsPage() {
         {lookupError ? <p className="mt-3 text-sm text-red-600">{lookupError}</p> : null}
 
         {lookup?.found ? (
-          <div className="mt-5 border-t border-stone-200 pt-4">
+          <div className="mt-5 border-t border-line pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="font-mono font-semibold text-[#FF4000]">{lookup.orderReference}</div>
-                <div className="text-sm text-stone-600">{lookup.restaurantName}</div>
+                <div className="font-mono font-semibold text-brand">{lookup.orderReference}</div>
+                <div className="text-sm text-ink-soft-2">{lookup.restaurantName}</div>
               </div>
               <div className="text-right text-sm">
-                <Money cents={lookup.orderTotalCents ?? 0} className="text-lg font-semibold text-stone-800" />
+                <Money cents={lookup.orderTotalCents ?? 0} className="text-lg font-semibold text-ink" />
                 <div className="mt-1 flex items-center gap-2">
                   <StatusBadge status={lookup.paymentStatus ?? ""} />
                   <StatusBadge status={lookup.status ?? ""} />
@@ -234,8 +234,8 @@ export function RefundsPage() {
       </Card>
 
       {/* ------------------------------------------------ refund queue */}
-      <h2 className="mt-8 text-xl font-bold text-stone-800">Refund queue</h2>
-      <p className="mt-1 text-sm text-stone-500">
+      <h2 className="mt-8 text-xl font-bold text-ink">Refund queue</h2>
+      <p className="mt-1 text-sm text-ink-soft">
         Every refunds row with its mechanism and status. Pending rows can be approved (runs the refund through the
         admin-service path) or rejected (recorded as failed with your note).
       </p>
@@ -244,7 +244,7 @@ export function RefundsPage() {
       <Card className="mt-4 overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-stone-200 text-left text-stone-500">
+            <tr className="border-b border-line text-left text-ink-soft">
               <th className="px-4 py-3 font-medium">Order</th>
               <th className="px-4 py-3 font-medium">Restaurant</th>
               <th className="px-4 py-3 font-medium">Amount</th>
@@ -258,44 +258,44 @@ export function RefundsPage() {
               const decision = refundDecision(row.mechanism, row.status);
               const expanded = expandedId === row.id;
               return (
-                <tr key={row.id} className="border-b border-stone-100 last:border-0 align-top hover:bg-stone-50">
+                <tr key={row.id} className="border-b border-wash-2 last:border-0 align-top hover:bg-wash">
                   <td className="px-4 py-3">
-                    <div className="font-mono font-medium text-stone-800">{row.orderReference || shortId(row.orderId)}</div>
+                    <div className="font-mono font-medium text-ink">{row.orderReference || shortId(row.orderId)}</div>
                     <button
                       type="button"
                       onClick={() => setExpandedId(expanded ? null : row.id)}
-                      className="mt-1 text-xs text-[#FF4000] hover:underline"
+                      className="mt-1 text-xs text-brand hover:underline"
                     >
                       {expanded ? "Hide" : "View"} adjustments ({row.adjustments.length})
                     </button>
                     {expanded ? (
-                      <div className="mt-2 rounded-lg border border-stone-200 bg-stone-50 p-2">
+                      <div className="mt-2 rounded-lg border border-line bg-wash p-2">
                         {row.adjustments.length === 0 ? (
-                          <p className="text-xs text-stone-500">No order_adjustments rows for this order.</p>
+                          <p className="text-xs text-ink-soft">No order_adjustments rows for this order.</p>
                         ) : (
                           row.adjustments.map((adj) => (
-                            <div key={adj.id} className="border-b border-stone-100 py-1.5 last:border-0">
+                            <div key={adj.id} className="border-b border-wash-2 py-1.5 last:border-0">
                               <div className="flex items-center justify-between gap-3 text-xs">
-                                <span className="font-medium capitalize text-stone-700">
+                                <span className="font-medium capitalize text-ink-deep">
                                   {adj.adjustmentType.replace(/_/g, " ")}
                                 </span>
-                                <Money cents={adj.amountCents} className="text-stone-800" />
+                                <Money cents={adj.amountCents} className="text-ink" />
                               </div>
-                              <div className="mt-0.5 text-xs text-stone-500">{adj.reason}</div>
+                              <div className="mt-0.5 text-xs text-ink-soft">{adj.reason}</div>
                             </div>
                           ))
                         )}
                       </div>
                     ) : null}
                   </td>
-                  <td className="px-4 py-3 text-stone-600">{row.restaurantName || "—"}</td>
+                  <td className="px-4 py-3 text-ink-soft-2">{row.restaurantName || "—"}</td>
                   <td className="px-4 py-3">
-                    <Money cents={row.amountCents} className="text-stone-800" />
+                    <Money cents={row.amountCents} className="text-ink" />
                   </td>
-                  <td className="px-4 py-3 text-stone-600">{humanizeRefundMechanism(row.mechanism)}</td>
+                  <td className="px-4 py-3 text-ink-soft-2">{humanizeRefundMechanism(row.mechanism)}</td>
                   <td className="px-4 py-3">
                     <StatusBadge status={row.status} />
-                    <div className="mt-1 text-xs text-stone-400">{humanizeRefundStatus(row.status)}</div>
+                    <div className="mt-1 text-xs text-ink-mute">{humanizeRefundStatus(row.status)}</div>
                   </td>
                   <td className="px-4 py-3">
                     {decision.canApprove ? (
@@ -313,7 +313,7 @@ export function RefundsPage() {
                             Reject
                           </Button>
                         </div>
-                        <p className="text-xs text-stone-400">{decision.hint}</p>
+                        <p className="text-xs text-ink-mute">{decision.hint}</p>
                         {(() => {
                           const rowResult = queueResults[row.id];
                           return rowResult && !rowResult.ok ? (
@@ -322,7 +322,7 @@ export function RefundsPage() {
                         })()}
                       </div>
                     ) : (
-                      <span className="text-xs text-stone-400">{decision.hint}</span>
+                      <span className="text-xs text-ink-mute">{decision.hint}</span>
                     )}
                   </td>
                 </tr>
@@ -330,7 +330,7 @@ export function RefundsPage() {
             })}
             {queue.length === 0 && !queueLoading && !queueError ? (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-stone-500">
+                <td colSpan={6} className="px-4 py-6 text-center text-ink-soft">
                   No refunds recorded yet.
                 </td>
               </tr>
@@ -338,11 +338,11 @@ export function RefundsPage() {
           </tbody>
         </table>
       </Card>
-      {queueLoading ? <p className="mt-3 text-xs text-stone-400">Loading queue…</p> : null}
+      {queueLoading ? <p className="mt-3 text-xs text-ink-mute">Loading queue…</p> : null}
 
       {/* ------------------------------------------------- chargebacks */}
-      <h2 className="mt-8 text-xl font-bold text-stone-800">Chargebacks</h2>
-      <p className="mt-1 text-sm text-stone-500">
+      <h2 className="mt-8 text-xl font-bold text-ink">Chargebacks</h2>
+      <p className="mt-1 text-sm text-ink-soft">
         Read-only tracking of Paystack disputes (status open | under_review | won | lost | resolved) with stage and
         evidence deadlines.
       </p>
@@ -351,7 +351,7 @@ export function RefundsPage() {
       <Card className="mt-4 overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-stone-200 text-left text-stone-500">
+            <tr className="border-b border-line text-left text-ink-soft">
               <th className="px-4 py-3 font-medium">Order</th>
               <th className="px-4 py-3 font-medium">Restaurant</th>
               <th className="px-4 py-3 font-medium">Amount</th>
@@ -363,25 +363,25 @@ export function RefundsPage() {
           </thead>
           <tbody>
             {chargebacks.map((cb) => (
-              <tr key={cb.id} className="border-b border-stone-100 last:border-0 hover:bg-stone-50">
-                <td className="px-4 py-3 font-mono text-stone-800">{cb.orderReference || shortId(cb.id)}</td>
-                <td className="px-4 py-3 text-stone-600">{cb.restaurantName || "—"}</td>
+              <tr key={cb.id} className="border-b border-wash-2 last:border-0 hover:bg-wash">
+                <td className="px-4 py-3 font-mono text-ink">{cb.orderReference || shortId(cb.id)}</td>
+                <td className="px-4 py-3 text-ink-soft-2">{cb.restaurantName || "—"}</td>
                 <td className="px-4 py-3">
-                  <Money cents={cb.amountCents} className="text-stone-800" />
+                  <Money cents={cb.amountCents} className="text-ink" />
                 </td>
                 <td className="px-4 py-3">
                   <StatusBadge status={cb.status} />
                 </td>
-                <td className="px-4 py-3 text-stone-600">{cb.stage ? cb.stage.replace(/_/g, " ") : "—"}</td>
-                <td className="px-4 py-3 text-stone-500">
+                <td className="px-4 py-3 text-ink-soft-2">{cb.stage ? cb.stage.replace(/_/g, " ") : "—"}</td>
+                <td className="px-4 py-3 text-ink-soft">
                   {cb.evidenceDueAt ? new Date(cb.evidenceDueAt).toLocaleDateString() : "—"}
                 </td>
-                <td className="px-4 py-3 text-stone-500">{cb.resolutionNote || "—"}</td>
+                <td className="px-4 py-3 text-ink-soft">{cb.resolutionNote || "—"}</td>
               </tr>
             ))}
             {chargebacks.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-6 text-center text-stone-500">
+                <td colSpan={7} className="px-4 py-6 text-center text-ink-soft">
                   No chargebacks recorded.
                 </td>
               </tr>

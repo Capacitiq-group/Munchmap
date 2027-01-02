@@ -91,10 +91,10 @@ function UserDetail({ row, onClose }: { row: UserRow; onClose: () => void }) {
   }
 
   return (
-    <Card className="border-[#FF4000]/40">
+    <Card className="border-brand/40">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-stone-800">
-          {data?.user.name || row.name || "—"} <span className="text-sm font-normal text-stone-500">{row.email}</span>
+        <h2 className="font-semibold text-ink">
+          {data?.user.name || row.name || "—"} <span className="text-sm font-normal text-ink-soft">{row.email}</span>
         </h2>
         <Button variant="ghost" onClick={onClose}>
           Close
@@ -108,58 +108,58 @@ function UserDetail({ row, onClose }: { row: UserRow; onClose: () => void }) {
       ) : (
         <>
           <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
-            <dt className="text-stone-500">Account type</dt>
-            <dd className="text-stone-800">{data.user.accountType}</dd>
-            <dt className="text-stone-500">Verified</dt>
-            <dd className="text-stone-800">{data.user.verified ? "Yes" : "No"}</dd>
-            <dt className="text-stone-500">Created</dt>
-            <dd className="text-stone-800">{fmtDateTime(data.user.createdAt)}</dd>
-            <dt className="text-stone-500">Email prefs</dt>
-            <dd className="text-stone-800">
+            <dt className="text-ink-soft">Account type</dt>
+            <dd className="text-ink">{data.user.accountType}</dd>
+            <dt className="text-ink-soft">Verified</dt>
+            <dd className="text-ink">{data.user.verified ? "Yes" : "No"}</dd>
+            <dt className="text-ink-soft">Created</dt>
+            <dd className="text-ink">{fmtDateTime(data.user.createdAt)}</dd>
+            <dt className="text-ink-soft">Email prefs</dt>
+            <dd className="text-ink">
               order updates {data.user.emailOrderUpdates ? "on" : "off"} · promotions{" "}
               {data.user.emailPromotions ? "on" : "off"}
             </dd>
-            <dt className="text-stone-500">Orders</dt>
-            <dd className="text-stone-800">{data.activity.ordersCount}</dd>
-            <dt className="text-stone-500">Reviews</dt>
-            <dd className="text-stone-800">{data.activity.reviewsCount}</dd>
-            <dt className="text-stone-500">Saved addresses</dt>
-            <dd className="text-stone-800">{data.activity.addressesCount}</dd>
-            <dt className="text-stone-500">Support tickets</dt>
-            <dd className="text-stone-800">{data.activity.ticketsCount}</dd>
+            <dt className="text-ink-soft">Orders</dt>
+            <dd className="text-ink">{data.activity.ordersCount}</dd>
+            <dt className="text-ink-soft">Reviews</dt>
+            <dd className="text-ink">{data.activity.reviewsCount}</dd>
+            <dt className="text-ink-soft">Saved addresses</dt>
+            <dd className="text-ink">{data.activity.addressesCount}</dd>
+            <dt className="text-ink-soft">Support tickets</dt>
+            <dd className="text-ink">{data.activity.ticketsCount}</dd>
           </dl>
 
-          <h3 className="mt-4 text-sm font-semibold text-stone-700">Restaurant memberships</h3>
+          <h3 className="mt-4 text-sm font-semibold text-ink-deep">Restaurant memberships</h3>
           {data.activity.memberships.length === 0 ? (
-            <p className="mt-1 text-xs text-stone-400">No restaurant_members rows.</p>
+            <p className="mt-1 text-xs text-ink-mute">No restaurant_members rows.</p>
           ) : (
             <ul className="mt-1 flex flex-col gap-1 text-sm">
               {data.activity.memberships.map((m, i) => (
-                <li key={i} className="text-stone-700">
+                <li key={i} className="text-ink-deep">
                   {m.restaurantName} — <span className="capitalize">{m.role}</span> (<StatusBadge status={m.status} />)
                 </li>
               ))}
             </ul>
           )}
 
-          <h3 className="mt-4 text-sm font-semibold text-stone-700">Suspension (audit-derived)</h3>
-          <p className="mt-1 text-xs text-stone-500">
+          <h3 className="mt-4 text-sm font-semibold text-ink-deep">Suspension (audit-derived)</h3>
+          <p className="mt-1 text-xs text-ink-soft">
             users has no suspended field — suspension is recorded in admin_audit_log only. Enforcement (login
             rejection) is deferred until a real field exists; the badge below is informational.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <SuspendedBadge suspended={data.suspension?.suspended ?? false} />
             {data.suspension ? (
-              <span className="text-xs text-stone-500">
+              <span className="text-xs text-ink-soft">
                 last action {humanizeAuditAction(data.suspension.lastAction)} at{" "}
                 {fmtDateTime(data.suspension.changedAt)}
               </span>
             ) : (
-              <span className="text-xs text-stone-500">no suspension history</span>
+              <span className="text-xs text-ink-soft">no suspension history</span>
             )}
           </div>
           {data.user.accountType === "staff" ? (
-            <p className="mt-2 text-xs text-stone-500">Staff accounts cannot be suspended from this console.</p>
+            <p className="mt-2 text-xs text-ink-soft">Staff accounts cannot be suspended from this console.</p>
           ) : (
             <div className="mt-3">
               <Field label="Reason (required — written to admin_audit_log)">
@@ -187,16 +187,16 @@ function UserDetail({ row, onClose }: { row: UserRow; onClose: () => void }) {
             </div>
           )}
 
-          <h3 className="mt-4 text-sm font-semibold text-stone-700">Audit trail for this user</h3>
+          <h3 className="mt-4 text-sm font-semibold text-ink-deep">Audit trail for this user</h3>
           {data.auditLog.length === 0 ? (
-            <p className="mt-1 text-xs text-stone-400">No audit entries target this user.</p>
+            <p className="mt-1 text-xs text-ink-mute">No audit entries target this user.</p>
           ) : (
             <ul className="mt-2 flex flex-col gap-2">
               {data.auditLog.map((entry) => (
-                <li key={entry.id} className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-xs">
-                  <span className="font-medium text-stone-700">{humanizeAuditAction(entry.action)}</span>
-                  <span className="text-stone-500"> — {fmtDateTime(entry.createdAt)} by {entry.actorEmail || "staff"}</span>
-                  <p className="mt-1 text-stone-700">{entry.reason}</p>
+                <li key={entry.id} className="rounded-lg border border-line bg-wash px-3 py-2 text-xs">
+                  <span className="font-medium text-ink-deep">{humanizeAuditAction(entry.action)}</span>
+                  <span className="text-ink-soft"> — {fmtDateTime(entry.createdAt)} by {entry.actorEmail || "staff"}</span>
+                  <p className="mt-1 text-ink-deep">{entry.reason}</p>
                 </li>
               ))}
             </ul>
@@ -242,8 +242,8 @@ export function UsersPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Users</h1>
-      <p className="mt-1 text-sm text-stone-500">
+      <h1 className="text-2xl font-bold text-ink">Users</h1>
+      <p className="mt-1 text-sm text-ink-soft">
         All accounts (customers, restaurant owners, staff) with email search and activity summaries. Suspension is
         audit-only — see the limitation note on each user: users has no suspended field, so there is no login
         enforcement yet.
@@ -299,7 +299,7 @@ export function UsersPage() {
         <Card className="mt-4 overflow-x-auto p-0">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-stone-200 text-left text-stone-500">
+              <tr className="border-b border-line text-left text-ink-soft">
                 <th className="px-4 py-3 font-medium">Email</th>
                 <th className="px-4 py-3 font-medium">Name</th>
                 <th className="px-4 py-3 font-medium">Type</th>
@@ -310,22 +310,22 @@ export function UsersPage() {
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.id} className="border-b border-stone-100 last:border-0 hover:bg-stone-50">
+                <tr key={row.id} className="border-b border-wash-2 last:border-0 hover:bg-wash">
                   <td className="px-4 py-3">
                     <button
                       type="button"
                       onClick={() => setOpenUserId(openUserId === row.id ? null : row.id)}
-                      className="text-left font-medium text-[#FF4000] hover:underline"
+                      className="text-left font-medium text-brand hover:underline"
                     >
                       {row.email || "(no email)"}
                     </button>
                   </td>
-                  <td className="px-4 py-3 text-stone-600">{row.name || "—"}</td>
+                  <td className="px-4 py-3 text-ink-soft-2">{row.name || "—"}</td>
                   <td className="px-4 py-3">
                     <StatusBadge status={row.accountType} />
                   </td>
-                  <td className="px-4 py-3 text-stone-600">{row.verified ? "Yes" : "No"}</td>
-                  <td className="px-4 py-3 text-stone-500">{fmtDateTime(row.createdAt)}</td>
+                  <td className="px-4 py-3 text-ink-soft-2">{row.verified ? "Yes" : "No"}</td>
+                  <td className="px-4 py-3 text-ink-soft">{fmtDateTime(row.createdAt)}</td>
                   <td className="px-4 py-3">
                     <SuspendedBadge suspended={row.suspension?.suspended ?? false} />
                   </td>

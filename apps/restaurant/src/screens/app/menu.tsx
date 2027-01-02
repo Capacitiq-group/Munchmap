@@ -280,8 +280,8 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Menu</h1>
-      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+      <h1 className="text-xl font-semibold text-ink dark:text-wash-2">Menu</h1>
+      <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">
         Categories, items, prices (entered in rands) and availability.
       </p>
 
@@ -297,15 +297,15 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
       ) : null}
 
       {/* categories */}
-      <Card className="mt-6 dark:border-stone-800 dark:bg-stone-900">
+      <Card className="mt-6 dark:border-ink dark:bg-ink">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Categories</h2>
+          <h2 className="text-base font-semibold text-ink dark:text-wash-2">Categories</h2>
           <div className="flex gap-2">
             <input
               value={newCategory}
               onChange={(event) => setNewCategory(event.target.value)}
               placeholder="New category name"
-              className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm dark:border-stone-600 dark:bg-stone-800"
+              className="rounded-lg border border-line-strong px-3 py-1.5 text-sm dark:border-ink-soft-2 dark:bg-ink"
               aria-label="New category name"
             />
             <Button variant="primary" onClick={() => void addCategory()} disabled={busy}>
@@ -313,9 +313,9 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
             </Button>
           </div>
         </div>
-        <ul className="mt-3 flex flex-col divide-y divide-stone-100 dark:divide-stone-800">
+        <ul className="mt-3 flex flex-col divide-y divide-wash-2 dark:divide-ink">
           {categories.length === 0 ? (
-            <li className="py-3 text-sm text-stone-500 dark:text-stone-400">
+            <li className="py-3 text-sm text-ink-soft dark:text-ink-mute">
               No categories yet — add your first one above.
             </li>
           ) : (
@@ -327,7 +327,7 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
                       type="button"
                       aria-label={`Move ${category.name} up`}
                       disabled={busy || index === 0}
-                      className="text-xs text-stone-400 hover:text-stone-700 disabled:opacity-30 dark:hover:text-stone-200"
+                      className="text-xs text-ink-mute hover:text-ink-deep disabled:opacity-30 dark:hover:text-line"
                       onClick={() => void reorderCategory(index, -1)}
                     >
                       ▲
@@ -336,20 +336,20 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
                       type="button"
                       aria-label={`Move ${category.name} down`}
                       disabled={busy || index === categories.length - 1}
-                      className="text-xs text-stone-400 hover:text-stone-700 disabled:opacity-30 dark:hover:text-stone-200"
+                      className="text-xs text-ink-mute hover:text-ink-deep disabled:opacity-30 dark:hover:text-line"
                       onClick={() => void reorderCategory(index, 1)}
                     >
                       ▼
                     </button>
                   </span>
-                  <span className="text-sm font-medium text-stone-800 dark:text-stone-100">{category.name}</span>
+                  <span className="text-sm font-medium text-ink dark:text-wash-2">{category.name}</span>
                   <StatusBadge status={category.isActive ? "active" : "inactive"} />
                 </div>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     disabled={busy}
-                    className="rounded-lg border border-stone-300 px-2 py-1 text-xs text-stone-600 disabled:opacity-50 dark:border-stone-600 dark:text-stone-300"
+                    className="rounded-lg border border-line-strong px-2 py-1 text-xs text-ink-soft-2 disabled:opacity-50 dark:border-ink-soft-2 dark:text-line-strong"
                     onClick={() => void toggleCategory(category)}
                   >
                     {category.isActive ? "Deactivate" : "Activate"}
@@ -371,7 +371,7 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
 
       {/* items */}
       <div className="mt-6 flex items-center justify-between">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Items</h2>
+        <h2 className="text-base font-semibold text-ink dark:text-wash-2">Items</h2>
         <Button
           variant="primary"
           disabled={busy || categories.length === 0}
@@ -388,15 +388,15 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
         const categoryItems = itemsByCategory.get(category.id) ?? [];
         return (
           <div key={category.id} className="mt-4">
-            <p className="text-sm font-medium text-stone-500 dark:text-stone-400">{category.name}</p>
+            <p className="text-sm font-medium text-ink-soft dark:text-ink-mute">{category.name}</p>
             {categoryItems.length === 0 ? (
-              <p className="mt-1 text-xs text-stone-400">No items in this category.</p>
+              <p className="mt-1 text-xs text-ink-mute">No items in this category.</p>
             ) : (
-              <ul className="mt-1 flex flex-col divide-y divide-stone-100 dark:divide-stone-800">
+              <ul className="mt-1 flex flex-col divide-y divide-wash-2 dark:divide-ink">
                 {categoryItems.map((item) => (
                   <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-stone-800 dark:text-stone-100">
+                      <p className="text-sm font-medium text-ink dark:text-wash-2">
                         {item.name}
                         {item.isFeatured ? (
                           <span className="ml-2 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
@@ -404,7 +404,7 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
                           </span>
                         ) : null}
                       </p>
-                      <p className="text-xs text-stone-500 dark:text-stone-400">
+                      <p className="text-xs text-ink-soft dark:text-ink-mute">
                         <Money cents={item.priceCents} className="font-medium" />
                         {item.dietaryTags.length > 0 ? ` · ${item.dietaryTags.join(", ")}` : ""}
                         {item.allergens.length > 0
@@ -421,7 +421,7 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
                       <button
                         type="button"
                         disabled={busy}
-                        className="rounded-lg border border-stone-300 px-2 py-1 text-xs text-stone-600 disabled:opacity-50 dark:border-stone-600 dark:text-stone-300"
+                        className="rounded-lg border border-line-strong px-2 py-1 text-xs text-ink-soft-2 disabled:opacity-50 dark:border-ink-soft-2 dark:text-line-strong"
                         onClick={() => void toggleItemAvailability(item)}
                       >
                         {item.isAvailable ? "Mark unavailable" : "Mark available"}
@@ -429,7 +429,7 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
                       <button
                         type="button"
                         disabled={busy}
-                        className="rounded-lg border border-stone-300 px-2 py-1 text-xs text-stone-600 disabled:opacity-50 dark:border-stone-600 dark:text-stone-300"
+                        className="rounded-lg border border-line-strong px-2 py-1 text-xs text-ink-soft-2 disabled:opacity-50 dark:border-ink-soft-2 dark:text-line-strong"
                         onClick={() => void toggleItemFeatured(item)}
                       >
                         {item.isFeatured ? "Unfeature" : "Feature"}
@@ -437,7 +437,7 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
                       <button
                         type="button"
                         disabled={busy}
-                        className="rounded-lg border border-stone-300 px-2 py-1 text-xs text-stone-600 disabled:opacity-50 dark:border-stone-600 dark:text-stone-300"
+                        className="rounded-lg border border-line-strong px-2 py-1 text-xs text-ink-soft-2 disabled:opacity-50 dark:border-ink-soft-2 dark:text-line-strong"
                         onClick={() => openEditForm(item)}
                       >
                         Edit
@@ -461,10 +461,10 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
 
       {/* item editor */}
       {itemForm ? (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-stone-900/40 p-4" role="dialog" aria-modal="true">
-          <Card className="max-h-[90vh] w-full max-w-xl overflow-y-auto dark:border-stone-800 dark:bg-stone-900">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/40 p-4" role="dialog" aria-modal="true">
+          <Card className="max-h-[90vh] w-full max-w-xl overflow-y-auto dark:border-ink dark:bg-ink">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
+              <h2 className="text-base font-semibold text-ink dark:text-wash-2">
                 {itemForm.id === null ? "New menu item" : "Edit menu item"}
               </h2>
               <Button variant="secondary" onClick={() => setItemForm(null)}>
@@ -474,21 +474,21 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
 
             <div className="mt-4 grid gap-3">
               <label className="text-sm">
-                <span className="text-stone-600 dark:text-stone-300">Name</span>
+                <span className="text-ink-soft-2 dark:text-line-strong">Name</span>
                 <input
                   value={itemForm.name}
                   onChange={(event) => setItemForm({ ...itemForm, name: event.target.value })}
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 dark:border-ink-soft-2 dark:bg-ink"
                 />
                 {formError?.name ? <span className="mt-1 block text-xs text-red-600">{formError.name}</span> : null}
               </label>
 
               <label className="text-sm">
-                <span className="text-stone-600 dark:text-stone-300">Category</span>
+                <span className="text-ink-soft-2 dark:text-line-strong">Category</span>
                 <select
                   value={itemForm.categoryId}
                   onChange={(event) => setItemForm({ ...itemForm, categoryId: event.target.value })}
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 dark:border-ink-soft-2 dark:bg-ink"
                 >
                   {categories.map((category) => (
                     <option key={category.id} value={category.id}>
@@ -499,13 +499,13 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
               </label>
 
               <label className="text-sm">
-                <span className="text-stone-600 dark:text-stone-300">Price (rands — stored as cents)</span>
+                <span className="text-ink-soft-2 dark:text-line-strong">Price (rands — stored as cents)</span>
                 <input
                   value={itemForm.priceRands}
                   onChange={(event) => setItemForm({ ...itemForm, priceRands: event.target.value })}
                   inputMode="decimal"
                   placeholder="65.50"
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 dark:border-ink-soft-2 dark:bg-ink"
                 />
                 {formError?.priceRands ? (
                   <span className="mt-1 block text-xs text-red-600">{formError.priceRands}</span>
@@ -513,17 +513,17 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
               </label>
 
               <label className="text-sm">
-                <span className="text-stone-600 dark:text-stone-300">Description</span>
+                <span className="text-ink-soft-2 dark:text-line-strong">Description</span>
                 <textarea
                   value={itemForm.description}
                   onChange={(event) => setItemForm({ ...itemForm, description: event.target.value })}
                   rows={3}
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 dark:border-ink-soft-2 dark:bg-ink"
                 />
               </label>
 
               <fieldset className="text-sm">
-                <legend className="text-stone-600 dark:text-stone-300">Allergens</legend>
+                <legend className="text-ink-soft-2 dark:text-line-strong">Allergens</legend>
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                   {ALLERGEN_OPTIONS.map((allergen) => (
                     <label key={allergen.id} className="flex items-center gap-1 text-xs">
@@ -570,7 +570,7 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
               </fieldset>
 
               <fieldset className="text-sm">
-                <legend className="text-stone-600 dark:text-stone-300">Dietary tags</legend>
+                <legend className="text-ink-soft-2 dark:text-line-strong">Dietary tags</legend>
                 <div className="mt-1 flex flex-wrap gap-2">
                   {DIETARY_TAG_OPTIONS.map((tag) => (
                     <label key={tag.id} className="flex items-center gap-1 text-xs">
@@ -612,7 +612,7 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
               </div>
 
               <label className="text-sm">
-                <span className="text-stone-600 dark:text-stone-300">
+                <span className="text-ink-soft-2 dark:text-line-strong">
                   Images (max {MENU_ITEM_MAX_IMAGES}, 10MB each)
                 </span>
                 <input
@@ -625,7 +625,7 @@ export function MenuScreen({ menu }: { menu: MenuAdminDto | null }) {
                   className="mt-1 w-full text-sm"
                 />
                 {formError?.images ? <span className="mt-1 block text-xs text-red-600">{formError.images}</span> : null}
-                <span className="mt-1 block text-xs text-stone-400">
+                <span className="mt-1 block text-xs text-ink-mute">
                   {itemForm.id !== null
                     ? "Uploading new images replaces the current set; leave empty to keep them."
                     : "JPG/PNG/WebP."}

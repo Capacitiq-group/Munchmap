@@ -8,7 +8,7 @@
  * address prefill, and the cart-restored toast.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Card, FeeLine, Field, Input, Money, formatZar } from "@numo/ui";
 import type { PublicRestaurantDto } from "@numo/types";
 import { createOrderFn, type CreateOrderOutcome } from "../server/create-order";
@@ -23,6 +23,7 @@ import { createGroupOrderDraftFn } from "../server/group-orders";
 import { PB_COLLECTIONS } from "@numo/types";
 import {
   addOrIncrementLine,
+  totalCartItemCount,
   cartItemCount,
   cartRestoreNotice,
   foodSubtotalCents,
@@ -58,6 +59,9 @@ import {
   type PresetContext,
 } from "../components/presets";
 import { ReportButton, ReportDialog, type ReportTarget } from "../components/report-dialog";
+import { CartDrawer } from "../components/cart-drawer";
+import { CartToast } from "../components/add-to-cart";
+import { ReviewGate } from "../components/review-gate";
 
 export interface RestaurantLoaderData extends PublicRestaurantPageData {}
 
@@ -94,6 +98,12 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
   const [creditsExpiry, setCreditsExpiry] = useState<string | null>(null);
   // Meal hearts for the preset menu lists (localStorage-backed; SSR-safe).
   const [favouritedItemIds, setFavouritedItemIds] = useState<ReadonlySet<string>>(new Set());
+  // Multi-restaurant cart (iteration-12 §4): the header badge counts items
+  // across ALL restaurant carts; the drawer checks out one at a time.
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+  const [globalCartCount, setGlobalCartCount] = useState(0);
+  const [cartPulse, setCartPulse] = useState(false);
+  const [addedToast, setAddedToast] = useState<string | null>(null);
 
   const isDeliveryRoute = Boolean(restaurant && restaurant.deliveryEnabled);
 
@@ -103,12 +113,23 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
   // toast announces it.
   useEffect(() => {
     if (!restaurant) return;
-    const restored = loadCart(window.sessionStorage, restaurant.id);
+    const restored = loadCart(window.localStorage, restaurant.id);
     setLines(restored);
     setCartLoaded(true);
     setCartRestoredToast(cartRestoreNotice(restored));
     setDelivery((d) => ({ ...d, city: restaurant.city || d.city }));
   }, [restaurant?.id]);
+
+  // ?checkout=1 — the cart drawer routed here to check THIS restaurant out.
+  useEffect(() => {
+    if (!restaurant || !cartLoaded) return;
+    if (useCheckoutParam()) {
+      setTimeout(() => {
+        document.getElementById("order-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 400);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restaurant?.id, cartLoaded]);
 
   const cartToast = cartRestoredToast;
   useEffect(() => {
@@ -172,10 +193,32 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
   const updateLines = useCallback(
     (next: CartLine[]) => {
       setLines(next);
-      if (cartLoaded && restaurant) saveCart(window.sessionStorage, restaurant.id, next);
+      if (cartLoaded && restaurant) saveCart(window.localStorage, restaurant.id, next);
     },
     [cartLoaded, restaurant?.id],
   );
+
+  // Global badge + pulse (any cart change, this restaurant or others).
+  useEffect(() => {
+    const next = totalCartItemCount(window.localStorage);
+    setGlobalCartCount((prev) => {
+      if (next > prev) {
+        setCartPulse(true);
+        setTimeout(() => setCartPulse(false), 400);
+      }
+      return next;
+    });
+  }, [lines, cartDrawerOpen]);
+
+  /** Reads ?checkout=1 from the current URL (drawer hand-off). */
+function useCheckoutParam(): boolean {
+  return typeof window !== "undefined" && new URLSearchParams(window.location.search).get("checkout") === "1";
+}
+
+function notifyAdded(itemName: string) {
+    setAddedToast(`Added to cart — ${itemName}`);
+    setTimeout(() => setAddedToast(null), 1800);
+  }
 
   const groups: MenuCategoryGroup[] = useMemo(() => {
     if (!restaurant) return [];
@@ -316,8 +359,8 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-10">
         <Card>
-          <h1 className="font-semibold text-stone-800">Restaurant not found</h1>
-          <p className="mt-1 text-sm text-stone-500">This restaurant does not exist or is not live.</p>
+          <h1 className="font-semibold text-ink">Restaurant not found</h1>
+          <p className="mt-1 text-sm text-ink-soft">This restaurant does not exist or is not live.</p>
         </Card>
       </main>
     );
@@ -332,17 +375,24 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
     restaurant,
     groups,
     closed: currentlyClosed,
+    cartCount: globalCartCount,
+    openCart: () => setCartDrawerOpen(true),
+    quantityFor: (menuItemId: string) =>
+      lines.filter((l) => l.menuItemId === menuItemId).reduce((s, l) => s + l.quantity, 0),
+    reviewGate: <ReviewGate restaurantId={restaurant.id} restaurantName={restaurant.name} />,
     hoursStatus,
     aiBadge,
     favouritedItemIds,
-    addItem: (item) =>
+    addItem: (item) => {
       updateLines(
         addOrIncrementLine(lines, {
           menuItemId: item.id,
           name: item.name,
           priceCents: item.priceCents,
         }),
-      ),
+      );
+      notifyAdded(item.name);
+    },
     openItem: openLightbox,
     openGalleryImage: (image) => setGalleryLightbox(image),
     toggleItemFavourite: (item) => {
@@ -387,30 +437,30 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
     <div id="order-panel" className="grid gap-6 lg:grid-cols-[1fr_360px]">
       <div className="flex flex-col gap-4">
         <Card>
-          <h2 className="font-serif text-xl font-bold text-stone-800">Your order</h2>
+          <h2 className="font-serif text-xl font-bold text-ink">Your order</h2>
           <SpecialTodayBanner message={specialToday} />
           {currentlyClosed ? (
-            <p className="mt-2 rounded-lg bg-stone-200 px-3 py-2 text-sm font-medium text-stone-700" data-closed-panel={true}>
+            <p className="mt-2 rounded-lg bg-line px-3 py-2 text-sm font-medium text-ink-deep" data-closed-panel={true}>
               Closed right now — ordering is disabled until the kitchen reopens{data.hours ? ` (hours below)` : ""}.
             </p>
           ) : null}
           <div className="mt-3 flex items-center justify-between">
-            <span className="text-sm text-stone-500">{cartItemCount(lines)} items</span>
+            <span className="text-sm text-ink-soft">{cartItemCount(lines)} items</span>
             {cartRestoredToast ? (
-              <span role="status" data-cart-restored={cartRestoredToast} className="rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-[#FF4000]">
+              <span role="status" data-cart-restored={cartRestoredToast} className="rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand">
                 {cartRestoredToast}
               </span>
             ) : null}
           </div>
           {lines.length === 0 ? (
-            <p className="mt-2 text-sm text-stone-500">Add items from the menu to start an order.</p>
+            <p className="mt-2 text-sm text-ink-soft">Add items from the menu to start an order.</p>
           ) : (
             <div className="mt-3 flex flex-col gap-2">
               {lines.map((line) => (
                 <div key={line.menuItemId} className="flex items-center justify-between gap-2 text-sm">
                   <div className="min-w-0">
-                    <div className="truncate font-medium text-stone-700">{line.name}</div>
-                    <div className="text-xs text-stone-400">
+                    <div className="truncate font-medium text-ink-deep">{line.name}</div>
+                    <div className="text-xs text-ink-mute">
                       <Money cents={line.priceCents} /> each
                     </div>
                   </div>
@@ -419,7 +469,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                       type="button"
                       aria-label={`Decrease ${line.name}`}
                       onClick={() => updateLines(setLineQuantity(lines, line.menuItemId, line.quantity - 1))}
-                      className="rounded border border-stone-300 px-2 py-0.5 hover:bg-stone-50"
+                      className="rounded border border-line-strong px-2 py-0.5 hover:bg-wash"
                     >
                       −
                     </button>
@@ -428,7 +478,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                       type="button"
                       aria-label={`Increase ${line.name}`}
                       onClick={() => updateLines(setLineQuantity(lines, line.menuItemId, line.quantity + 1))}
-                      className="rounded border border-stone-300 px-2 py-0.5 hover:bg-stone-50"
+                      className="rounded border border-line-strong px-2 py-0.5 hover:bg-wash"
                     >
                       +
                     </button>
@@ -437,7 +487,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                       type="button"
                       aria-label={`Remove ${line.name}`}
                       onClick={() => updateLines(removeLine(lines, line.menuItemId))}
-                      className="ml-1 text-stone-400 hover:text-red-600"
+                      className="ml-1 text-ink-mute hover:text-red-600"
                     >
                       ×
                     </button>
@@ -447,14 +497,14 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
             </div>
           )}
 
-          <div className="mt-4 border-t border-stone-200 pt-3">
+          <div className="mt-4 border-t border-line pt-3">
             {/* Display-only subtotal of menu prices; fees are never computed here. */}
             <FeeLine label="Food subtotal (display only)" cents={subtotal} muted />
-            <p className="mt-2 text-xs text-stone-500">{FEE_NOTE}</p>
+            <p className="mt-2 text-xs text-ink-soft">{FEE_NOTE}</p>
             {fulfillment === "delivery" && quote?.ok && quote.quote ? (
               <>
                 <FeeLine label="Delivery (Uber Direct quote)" cents={quote.quote.fee_cents} muted />
-                <p className="text-xs text-stone-400">
+                <p className="text-xs text-ink-mute">
                   ETA ~{quote.quote.eta_minutes} min · quote held {quoteMinutesLeft(quote.quote)} min
                 </p>
               </>
@@ -466,7 +516,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
 
           {isDeliveryRoute && restaurant.collectionEnabled ? (
             <div className="mt-4">
-              <div className="flex rounded-lg border border-stone-300 p-1 text-sm">
+              <div className="flex rounded-lg border border-line-strong p-1 text-sm">
                 {(["delivery", "collection"] as const).map((mode) => (
                   <button
                     key={mode}
@@ -476,7 +526,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                       setQuote(null);
                     }}
                     className={`flex-1 rounded-md px-3 py-1.5 capitalize transition ${
-                      fulfillment === mode ? "bg-brand text-white" : "text-stone-600 hover:bg-stone-100"
+                      fulfillment === mode ? "bg-brand text-white" : "text-ink-soft-2 hover:bg-wash-2"
                     }`}
                   >
                     {mode}
@@ -500,7 +550,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                       setQuote(null);
                       setTimeout(() => void checkQuote(), 0);
                     }}
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045]"
+                    className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand-dark"
                   >
                     <option value="">Choose a saved address…</option>
                     {savedAddresses.map((a) => (
@@ -548,7 +598,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                 type="button"
                 onClick={() => void checkQuote()}
                 disabled={quoteLoading || !delivery.addressLine1.trim() || !delivery.city.trim()}
-                className="rounded-lg border border-[#FF4000] px-3 py-1.5 text-sm font-medium text-[#FF4000] hover:bg-brand-soft disabled:opacity-50"
+                className="rounded-lg border border-brand px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand-soft disabled:opacity-50"
               >
                 {quoteLoading ? "Getting quote…" : quote?.ok ? "Refresh delivery quote" : "Check delivery availability"}
               </button>
@@ -580,7 +630,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                       setCodeInput(p.code);
                       setDiscount(applyDiscountSelection(discount, { source: "code", code: p.code }));
                     }}
-                    className="rounded-full border border-[#FF4000] px-3 py-1 text-xs font-medium text-[#0A1045] hover:bg-[#FF4000]/20 disabled:opacity-40"
+                    className="rounded-full border border-brand px-3 py-1 text-xs font-medium text-brand-dark hover:bg-brand/20 disabled:opacity-40"
                   >
                     {p.code} — {p.label}
                   </button>
@@ -588,7 +638,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
               </div>
             ) : null}
             {currentCustomerToken() ? (
-              <label className="mt-3 flex items-center gap-2 text-sm text-stone-700">
+              <label className="mt-3 flex items-center gap-2 text-sm text-ink-deep">
                 <input
                   type="checkbox"
                   checked={discount.source === "credits"}
@@ -602,12 +652,12 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
                 />
                 Use Numo Credits
                 {creditsBalance !== null ? (
-                  <span className="text-stone-500">
+                  <span className="text-ink-soft">
                     ({formatZar(creditsBalance)}
                     {creditsExpiry ? `, next batch expires ${new Date(creditsExpiry).toLocaleDateString()}` : ""})
                   </span>
                 ) : (
-                  <span className="text-stone-400">(loading balance…)</span>
+                  <span className="text-ink-mute">(loading balance…)</span>
                 )}
               </label>
             ) : null}
@@ -624,15 +674,15 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
           {!deliveryReady ? (
             <p className="mt-2 text-xs text-red-600">Complete the delivery address to check out.</p>
           ) : currentlyClosed ? (
-            <p className="mt-2 text-xs text-stone-600">
+            <p className="mt-2 text-xs text-ink-soft-2">
               Currently closed — ordering opens during trading hours{specialToday ? ` (${specialToday.toLowerCase()})` : ""}.
             </p>
           ) : fulfillment === "delivery" && !quote?.ok ? (
-            <p className="mt-2 text-xs text-stone-500">
+            <p className="mt-2 text-xs text-ink-soft">
               Get a delivery quote first — if delivery is unavailable, switch to collection.
             </p>
           ) : null}
-          <p className="mt-2 text-xs text-stone-400">
+          <p className="mt-2 text-xs text-ink-mute">
             Items are priced server-side at checkout; you only submit item ids and quantities.
           </p>
         </Card>
@@ -653,14 +703,14 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
         {data.hours ? (
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold text-stone-800">Hours</h2>
+              <h2 className="text-lg font-semibold text-ink">Hours</h2>
               {(() => {
                 const badge = openBadge(hoursStatus!);
                 return (
                   <span
                     title={data.hours!.openReason}
                     className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                      badge.grey ? "bg-stone-200 text-stone-600" : "bg-[#FF4000] text-[#0A1045]"
+                      badge.grey ? "bg-line text-ink-soft-2" : "bg-brand text-brand-dark"
                     }`}
                   >
                     {badge.label}
@@ -672,22 +722,22 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
               const rows = hoursRows(data.hours!.days, data.hours!.specialDays);
               return (
                 <div className="mt-2">
-                  <ul className="flex flex-col divide-y divide-stone-100 text-sm">
+                  <ul className="flex flex-col divide-y divide-wash-2 text-sm">
                     {rows.regular.map((row) => (
                       <li key={row.day} className="flex items-center justify-between py-1.5">
-                        <span className="text-stone-700">{row.day}</span>
-                        <span className={row.closed ? "text-stone-400" : "text-stone-600"}>{row.window}</span>
+                        <span className="text-ink-deep">{row.day}</span>
+                        <span className={row.closed ? "text-ink-mute" : "text-ink-soft-2"}>{row.window}</span>
                       </li>
                     ))}
                   </ul>
                   {rows.special.length > 0 ? (
                     <div className="mt-3">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">Special hours</p>
-                      <ul className="mt-1 flex flex-col divide-y divide-stone-100 text-sm">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-ink-mute">Special hours</p>
+                      <ul className="mt-1 flex flex-col divide-y divide-wash-2 text-sm">
                         {rows.special.map((row) => (
                           <li key={`${row.day}-${row.window}`} className="flex items-center justify-between py-1.5">
-                            <span className="text-stone-700">{row.day}</span>
-                            <span className={row.closed ? "text-stone-500" : "text-stone-600"}>{row.window}</span>
+                            <span className="text-ink-deep">{row.day}</span>
+                            <span className={row.closed ? "text-ink-soft" : "text-ink-soft-2"}>{row.window}</span>
                           </li>
                         ))}
                       </ul>
@@ -708,13 +758,35 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
         <div className="pointer-events-none fixed inset-x-0 top-16 z-40 flex justify-center px-4">
           <span
             role="status"
-            className="rounded-full bg-[#0A1045] px-4 py-2 text-sm font-medium text-white shadow-lg"
+            className="rounded-full bg-brand-dark px-4 py-2 text-sm font-medium text-white shadow-lg"
           >
             {cartRestoredToast}
           </span>
         </div>
       ) : null}
       <PresetRestaurantRenderer preset={preset} ctx={ctx} orderPanel={orderPanel} />
+
+      {/* Multi-restaurant cart drawer (iteration-12 §4) — checkout targets
+          exactly one restaurant; other carts stay saved for later. */}
+      <CartDrawer
+        open={cartDrawerOpen}
+        onClose={() => setCartDrawerOpen(false)}
+        onChange={() => setGlobalCartCount(totalCartItemCount(window.localStorage))}
+        onCheckout={(restaurantId) => {
+          setCartDrawerOpen(false);
+          if (restaurantId === restaurant.id) {
+            document.getElementById("order-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else {
+            // Another restaurant's cart — route to its listing with checkout open.
+            void (async () => {
+              const pb = getPb();
+              const rec = await pb.collection("restaurants").getOne(restaurantId, { fields: "slug" }).catch(() => null);
+              if (rec?.slug) window.location.assign(`/restaurant/${String(rec.slug)}?checkout=1`);
+            })();
+          }
+        }}
+      />
+      <CartToast message={addedToast} />
 
       {/* Image lightbox (menu item detail) */}
       {lightboxItem ? (
@@ -777,7 +849,7 @@ function CheckoutResult({
     return (
       <Card className="border-red-200">
         <h3 className="font-semibold text-red-700">Order could not be placed</h3>
-        <p className="mt-1 text-sm text-stone-600">{result.message ?? result.code}</p>
+        <p className="mt-1 text-sm text-ink-soft-2">{result.message ?? result.code}</p>
         {result.fieldErrors ? (
           <ul className="mt-2 list-disc pl-5 text-xs text-red-600">
             {Object.entries(result.fieldErrors).map(([field, message]) => (
@@ -796,16 +868,16 @@ function CheckoutResult({
       {result.mockPayment ? (
         <>
           <h3 className="font-semibold text-green-700">Mock payment: order created</h3>
-          <p className="mt-1 text-sm text-stone-600">
+          <p className="mt-1 text-sm text-ink-soft-2">
             Paystack is in mock mode — no live charge was made. Your order reference:
           </p>
         </>
       ) : (
         <>
-          <h3 className="font-semibold text-stone-800">Order created — payment required</h3>
+          <h3 className="font-semibold text-ink">Order created — payment required</h3>
         </>
       )}
-      <p className="mt-1 font-mono text-lg font-bold text-[#FF4000]">{result.orderReference}</p>
+      <p className="mt-1 font-mono text-lg font-bold text-brand">{result.orderReference}</p>
       {/* Gap 1: what the server actually applied — kind badge + saving. */}
       {result.appliedDiscount ? (
         <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
@@ -813,19 +885,19 @@ function CheckoutResult({
             className={`rounded-full px-2 py-0.5 text-xs font-bold ${
               result.appliedDiscount.kind === "voucher"
                 ? "bg-indigo-100 text-indigo-800"
-                : "bg-[#FF4000]/30 text-[#0A1045]"
+                : "bg-brand/30 text-brand-dark"
             }`}
           >
             {result.appliedDiscount.kind === "voucher" ? "Voucher" : "Promotion"}
           </span>
-          <span className="font-mono font-semibold text-stone-700">{result.appliedDiscount.code}</span>
+          <span className="font-mono font-semibold text-ink-deep">{result.appliedDiscount.code}</span>
           <span className="text-green-700">
             saved {formatZar(result.appliedDiscount.totalDiscountCents)}
           </span>
         </p>
       ) : null}
       {result.collectionReference ? (
-        <p className="mt-2 text-sm text-stone-600">
+        <p className="mt-2 text-sm text-ink-soft-2">
           Show this collection reference at the counter:{" "}
           <span className="font-mono font-semibold">{result.collectionReference}</span>
         </p>
@@ -841,16 +913,16 @@ function CheckoutResult({
             {paying ? "Charging (mock)…" : "Pay now — card via Paystack (mock)"}
           </button>
         ) : (
-          <p className="mt-3 rounded-lg bg-stone-100 px-3 py-2 text-sm text-stone-600">
+          <p className="mt-3 rounded-lg bg-wash-2 px-3 py-2 text-sm text-ink-soft-2">
             Sign in to pay — guest orders are charged after sign-in (card via Paystack).
           </p>
         )
       ) : (
-        <p className="mt-2 text-xs text-stone-500">{result.payRedirectNote}</p>
+        <p className="mt-2 text-xs text-ink-soft">{result.payRedirectNote}</p>
       )}
 
-      <div className="mt-4 border-t border-stone-200 pt-3">
-        <h4 className="mb-1 text-sm font-semibold text-stone-700">Server-computed totals</h4>
+      <div className="mt-4 border-t border-line pt-3">
+        <h4 className="mb-1 text-sm font-semibold text-ink-deep">Server-computed totals</h4>
         {result.totals ? (
           <>
             <FeeLine label="Food subtotal" cents={result.totals.foodSubtotalPreDiscountCents} />
@@ -863,18 +935,18 @@ function CheckoutResult({
             {result.totals.deliveryProcessingFeeCents > 0 && result.passThrough ? (
               <>
                 <FeeLine label={result.passThrough.checkoutLineLabel} cents={result.totals.deliveryProcessingFeeCents} />
-                <p className="mt-1 text-xs text-stone-500">{result.passThrough.disclosureText}</p>
+                <p className="mt-1 text-xs text-ink-soft">{result.passThrough.disclosureText}</p>
               </>
             ) : null}
             {result.totals.creditsAppliedCents > 0 ? (
               <FeeLine label="Numo Credits applied" cents={-result.totals.creditsAppliedCents} />
             ) : null}
-            <div className="mt-2 flex items-center justify-between border-t border-stone-200 pt-2 font-semibold">
+            <div className="mt-2 flex items-center justify-between border-t border-line pt-2 font-semibold">
               <span>Total</span>
-              <Money cents={result.totals.orderTotalCents} className="text-[#FF4000]" />
+              <Money cents={result.totals.orderTotalCents} className="text-brand" />
             </div>
             {result.paystackSplit ? (
-              <p className="mt-2 text-xs text-stone-400">
+              <p className="mt-2 text-xs text-ink-mute">
                 Paystack split — restaurant {formatZar(result.paystackSplit.subaccountAmountCents)}, platform{" "}
                 {formatZar(result.paystackSplit.mainAccountAmountCents)}, processing{" "}
                 {formatZar(result.paystackSplit.chargeCents)}.
@@ -896,7 +968,7 @@ function PaymentResultCard({
     return (
       <Card className="border-red-200">
         <h3 className="font-semibold text-red-700">Payment failed</h3>
-        <p className="mt-1 text-sm text-stone-600">{result.message ?? "Could not initialize the charge."}</p>
+        <p className="mt-1 text-sm text-ink-soft-2">{result.message ?? "Could not initialize the charge."}</p>
       </Card>
     );
   }
@@ -904,17 +976,17 @@ function PaymentResultCard({
     return (
       <Card className="border-green-200">
         <h3 className="font-semibold text-green-700">Paid (Paystack mock)</h3>
-        <p className="mt-1 text-sm text-stone-600">
+        <p className="mt-1 text-sm text-ink-soft-2">
           The mock charge.success webhook ran through the same pipeline as production — the order is marked paid.
         </p>
       </Card>
     );
   }
   return (
-    <Card className="border-stone-200">
-      <h3 className="font-semibold text-stone-800">Redirecting to Paystack…</h3>
+    <Card className="border-line">
+      <h3 className="font-semibold text-ink">Redirecting to Paystack…</h3>
       {result.authorizationUrl ? (
-        <a href={result.authorizationUrl} className="mt-1 block break-all text-sm text-[#FF4000] underline">
+        <a href={result.authorizationUrl} className="mt-1 block break-all text-sm text-brand underline">
           {result.authorizationUrl}
         </a>
       ) : null}

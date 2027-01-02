@@ -54,13 +54,13 @@ function DecisionForm({ row, onDone }: { row: ChargebackRow; onDone: () => void 
   }
 
   return (
-    <div className="mt-3 rounded-lg border border-stone-200 bg-stone-50 p-3">
+    <div className="mt-3 rounded-lg border border-line bg-wash p-3">
       <div className="flex flex-wrap items-end gap-3">
         <Field label="Decision">
           <select
             value={decision}
             onChange={(e) => setDecision(e.target.value as "won" | "lost" | "resolved")}
-            className="w-40 rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#0A1045] focus:ring-1 focus:ring-[#0A1045]"
+            className="w-40 rounded-lg border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand-dark focus:ring-1 focus:ring-brand-dark"
           >
             <option value="won">Won</option>
             <option value="lost">Lost</option>
@@ -92,54 +92,54 @@ function DecisionForm({ row, onDone }: { row: ChargebackRow; onDone: () => void 
 
 function ChargebackDetail({ row, onChanged }: { row: ChargebackRow; onChanged: () => void }) {
   return (
-    <div className="mt-3 rounded-lg border border-stone-200 bg-stone-50 p-3 text-sm">
+    <div className="mt-3 rounded-lg border border-line bg-wash p-3 text-sm">
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Linked order</h3>
-          <p className="mt-1 font-mono text-stone-800">{row.orderReference || row.orderId || "—"}</p>
-          <p className="text-stone-600">{row.restaurantName || "—"}</p>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Linked order</h3>
+          <p className="mt-1 font-mono text-ink">{row.orderReference || row.orderId || "—"}</p>
+          <p className="text-ink-soft-2">{row.restaurantName || "—"}</p>
           <Link
             to="/restaurants/$id"
             params={{ id: row.restaurantId }}
-            className="text-xs font-medium text-[#FF4000] hover:underline"
+            className="text-xs font-medium text-brand hover:underline"
           >
             Open restaurant
           </Link>
         </div>
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Payment</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Payment</h3>
           {row.payment ? (
-            <div className="mt-1 text-stone-700">
+            <div className="mt-1 text-ink-deep">
               <div className="font-mono text-xs">{row.payment.reference || "—"}</div>
               <div>
                 provider {row.payment.provider || "—"} · <StatusBadge status={row.payment.status} /> ·{" "}
                 <Money cents={row.payment.amountCents} />
               </div>
-              <div className="text-xs text-stone-500">paid at {fmtDateTime(row.payment.paidAt)}</div>
+              <div className="text-xs text-ink-soft">paid at {fmtDateTime(row.payment.paidAt)}</div>
             </div>
           ) : (
-            <p className="mt-1 text-stone-500">No payment row linked.</p>
+            <p className="mt-1 text-ink-soft">No payment row linked.</p>
           )}
         </div>
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Refunds on this order</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Refunds on this order</h3>
           {row.refunds.length === 0 ? (
-            <p className="mt-1 text-stone-500">
+            <p className="mt-1 text-ink-soft">
               None.{" "}
-              <Link to="/refunds" className="font-medium text-[#FF4000] hover:underline">
+              <Link to="/refunds" className="font-medium text-brand hover:underline">
                 Open refund queue →
               </Link>
             </p>
           ) : (
-            <ul className="mt-1 flex flex-col gap-1 text-stone-700">
+            <ul className="mt-1 flex flex-col gap-1 text-ink-deep">
               {row.refunds.map((rf) => (
                 <li key={rf.id}>
                   <Money cents={rf.amountCents} /> — {humanizeRefundStatus(rf.status)}
-                  {rf.reason ? <span className="text-xs text-stone-500"> · {rf.reason}</span> : null}
+                  {rf.reason ? <span className="text-xs text-ink-soft"> · {rf.reason}</span> : null}
                 </li>
               ))}
               <li>
-                <Link to="/refunds" className="text-xs font-medium text-[#FF4000] hover:underline">
+                <Link to="/refunds" className="text-xs font-medium text-brand hover:underline">
                   Refund queue →
                 </Link>
               </li>
@@ -148,10 +148,10 @@ function ChargebackDetail({ row, onChanged }: { row: ChargebackRow; onChanged: (
         </div>
       </div>
       {row.paystackDisputeId ? (
-        <p className="mt-2 text-xs text-stone-500">Paystack dispute: <span className="font-mono">{row.paystackDisputeId}</span></p>
+        <p className="mt-2 text-xs text-ink-soft">Paystack dispute: <span className="font-mono">{row.paystackDisputeId}</span></p>
       ) : null}
       {row.resolutionNote ? (
-        <p className="mt-2 text-xs text-stone-600">Resolution note: {row.resolutionNote}</p>
+        <p className="mt-2 text-xs text-ink-soft-2">Resolution note: {row.resolutionNote}</p>
       ) : null}
       {OPEN_STATUSES.includes(row.status) ? <DecisionForm row={row} onDone={onChanged} /> : null}
     </div>
@@ -194,12 +194,12 @@ export function DisputesPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Disputes &amp; chargebacks</h1>
-      <p className="mt-1 text-sm text-stone-500">
+      <h1 className="text-2xl font-bold text-ink">Disputes &amp; chargebacks</h1>
+      <p className="mt-1 text-sm text-ink-soft">
         Paystack disputes with the linked order, payment and refunds. Record a decision (won | lost | resolved) with a
         required note — the decision is stored on the chargebacks row (the audit log covers manual overrides only).
         Refund initiation lives in the{" "}
-        <Link to="/refunds" className="font-medium text-[#FF4000] hover:underline">
+        <Link to="/refunds" className="font-medium text-brand hover:underline">
           refund queue
         </Link>
         .
@@ -214,7 +214,7 @@ export function DisputesPage() {
             className={`rounded-full px-3 py-1.5 text-sm transition ${
               statusFilter === value
                 ? "bg-brand text-white"
-                : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
+                : "border border-line-strong bg-white text-ink-deep hover:border-brand"
             }`}
           >
             {value === "all" ? "All" : "Open / under review"}
@@ -239,7 +239,7 @@ export function DisputesPage() {
         <Card className="mt-4 overflow-x-auto p-0">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-stone-200 text-left text-stone-500">
+              <tr className="border-b border-line text-left text-ink-soft">
                 <th className="px-4 py-3 font-medium">Order</th>
                 <th className="px-4 py-3 font-medium">Restaurant</th>
                 <th className="px-4 py-3 font-medium">Amount</th>
@@ -250,32 +250,32 @@ export function DisputesPage() {
             </thead>
             <tbody>
               {visible.map((row) => (
-                <tr key={row.id} className="border-b border-stone-100 last:border-0 align-top hover:bg-stone-50">
+                <tr key={row.id} className="border-b border-wash-2 last:border-0 align-top hover:bg-wash">
                   <td className="px-4 py-3">
                     <button
                       type="button"
                       onClick={() => setOpenId(openId === row.id ? null : row.id)}
-                      className="font-mono font-medium text-[#FF4000] hover:underline"
+                      className="font-mono font-medium text-brand hover:underline"
                     >
                       {row.orderReference || row.orderId || "—"}
                     </button>
-                    <div className="text-xs text-stone-400">{openId === row.id ? "hide detail" : "view order + payment + refunds"}</div>
+                    <div className="text-xs text-ink-mute">{openId === row.id ? "hide detail" : "view order + payment + refunds"}</div>
                   </td>
-                  <td className="px-4 py-3 text-stone-600">{row.restaurantName || "—"}</td>
+                  <td className="px-4 py-3 text-ink-soft-2">{row.restaurantName || "—"}</td>
                   <td className="px-4 py-3">
-                    <Money cents={row.amountCents} className="text-stone-800" />
+                    <Money cents={row.amountCents} className="text-ink" />
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={row.status} />
                   </td>
-                  <td className="px-4 py-3 text-stone-600">{row.stage ? row.stage.replace(/_/g, " ") : "—"}</td>
-                  <td className="px-4 py-3 text-stone-500">{row.evidenceDueAt ? fmtDateTime(row.evidenceDueAt) : "—"}</td>
+                  <td className="px-4 py-3 text-ink-soft-2">{row.stage ? row.stage.replace(/_/g, " ") : "—"}</td>
+                  <td className="px-4 py-3 text-ink-soft">{row.evidenceDueAt ? fmtDateTime(row.evidenceDueAt) : "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           {openId ? (
-            <div className="border-t border-stone-200 px-4 py-3">
+            <div className="border-t border-line px-4 py-3">
               <ChargebackDetail row={rows.find((r) => r.id === openId)!} onChanged={() => void load()} />
             </div>
           ) : null}

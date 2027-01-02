@@ -80,12 +80,13 @@ export interface BrandTokenOption {
 
 /** Approved colour tokens — restaurants pick from these, never raw hex. */
 export const APPROVED_BRAND_TOKENS: BrandTokenOption[] = [
+  // Brand-only palette (iteration-12 §2.1): Penn Blue / Off-White /
+  // Coquelicot. The legacy munch-* token names stay as stored identifiers;
+  // selectable accents).
   { token: "munch-green", hex: "#0A1045" },
   { token: "munch-cream", hex: "#F5F5F0" },
-  { token: "munch-charcoal", hex: "#050822" },
-  { token: "munch-sun", hex: "#F5B700" },
+  { token: "munch-charcoal", hex: "#0A1045" },
   { token: "munch-tomato", hex: "#FF4000" },
-  { token: "munch-sky", hex: "#3A4272" },
 ];
 
 /** Typography presets: serif display + sans body; tabular numerals for prices. */

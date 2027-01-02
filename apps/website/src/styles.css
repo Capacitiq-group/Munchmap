@@ -1,5 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,400..700;1,400..700&display=swap");
 @import "tailwindcss";
 /* Shared NUMO colour system (navy + coquelicot + off-white, Montserrat /
    Bebas Neue). One source for all four apps: packages/ui/src/theme.css. */
 @import "../../../packages/ui/src/theme.css";
+/* Self-hosted brand fonts (iteration-12 §2.1) — no Google Fonts dependency. */
+@import "../../../packages/ui/src/fonts.css";

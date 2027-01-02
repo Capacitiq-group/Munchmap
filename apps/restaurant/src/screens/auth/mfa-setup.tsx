@@ -89,7 +89,7 @@ export function MfaSetupScreen() {
   if (step === "starting") {
     return (
       <AuthShell title="Two-factor setup" subtitle="Preparing your authenticator enrolment…">
-        <p className="text-sm text-stone-500 dark:text-amber-700">Loading…</p>
+        <p className="text-sm text-ink-soft dark:text-amber-700">Loading…</p>
       </AuthShell>
     );
   }
@@ -147,12 +147,12 @@ export function MfaSetupScreen() {
       {setup ? (
         <div className="flex flex-col gap-4">
           <div className="flex flex-col items-center gap-2">
-            <img src={setup.qrDataUrl} alt="Authenticator QR code" width={240} height={240} className="rounded-lg border border-stone-200 dark:border-stone-700" />
+            <img src={setup.qrDataUrl} alt="Authenticator QR code" width={240} height={240} className="rounded-lg border border-line dark:border-ink-deep" />
             {setup.replacing ? <StatusBadge status="replacing" /> : null}
           </div>
-          <div className="rounded-lg border border-stone-200 bg-stone-50 p-3 text-center dark:border-stone-700 dark:bg-stone-800">
-            <p className="text-xs font-medium uppercase tracking-wide text-stone-500 dark:text-stone-400">Manual key</p>
-            <code className="mt-1 block break-all font-mono text-sm text-stone-800 dark:text-stone-200">
+          <div className="rounded-lg border border-line bg-wash p-3 text-center dark:border-ink-deep dark:bg-ink">
+            <p className="text-xs font-medium uppercase tracking-wide text-ink-soft dark:text-ink-mute">Manual key</p>
+            <code className="mt-1 block break-all font-mono text-sm text-ink dark:text-line">
               {formatSecret(setup.secret)}
             </code>
           </div>
@@ -176,7 +176,7 @@ export function MfaSetupScreen() {
           </form>
         </div>
       ) : (
-        <p className="text-sm text-stone-500 dark:text-amber-700">Loading…</p>
+        <p className="text-sm text-ink-soft dark:text-amber-700">Loading…</p>
       )}
     </AuthShell>
   );

@@ -27,7 +27,23 @@
   --color-stone-800: #0A1045;
   --color-stone-900: #0A1045;
   --color-stone-950: #0A1045;
-  --color-neutral-400: var(--color-stone-400);
+
+  /* Semantic brand surfaces + text (iteration-12 §2.1). Same computed values
+     as the stone mixes above — these are the ONLY names app code uses. */
+  --color-canvas: #F5F5F0;
+  --color-wash: color-mix(in srgb, #0A1045 3%, #F5F5F0);
+  --color-wash-2: color-mix(in srgb, #0A1045 7%, #F5F5F0);
+  --color-line: color-mix(in srgb, #0A1045 14%, #F5F5F0);
+  --color-line-strong: color-mix(in srgb, #0A1045 24%, #F5F5F0);
+  --color-ink-mute: color-mix(in srgb, #0A1045 60%, #F5F5F0);
+  --color-ink-soft: color-mix(in srgb, #0A1045 72%, #F5F5F0);
+  --color-ink-soft-2: color-mix(in srgb, #0A1045 82%, #F5F5F0);
+  --color-ink-deep: color-mix(in srgb, #0A1045 90%, #F5F5F0);
+  --color-ink: #0A1045;
+  /* Gradient midpoint used by hero/photo headers (navy leaning toward the
+     coquelicot blend) — defined here so no app carries raw hex. */
+  --color-navy-mid: #1B2470;
+  --color-neutral-400: var(--color-ink-mute);
 
   /* success: green */
   --color-green-50: #E8F6EE;
@@ -52,15 +68,15 @@
   --color-emerald-800: #0D5132;
   --color-emerald-900: #0A3F27;
   --color-emerald-950: #062618;
-  --color-blue-100: var(--color-stone-100);
+  --color-blue-100: var(--color-wash-2);
   --color-blue-800: #0A1045;
-  --color-sky-50: var(--color-stone-50);
-  --color-sky-100: var(--color-stone-100);
-  --color-sky-200: var(--color-stone-200);
+  --color-sky-50: var(--color-wash);
+  --color-sky-100: var(--color-wash-2);
+  --color-sky-200: var(--color-line);
   --color-sky-800: #0A1045;
   --color-sky-900: #0A1045;
-  --color-indigo-100: var(--color-stone-100);
-  --color-indigo-200: var(--color-stone-200);
+  --color-indigo-100: var(--color-wash-2);
+  --color-indigo-200: var(--color-line);
   --color-indigo-500: #0A1045;
   --color-indigo-800: #0A1045;
   --color-indigo-900: #0A1045;

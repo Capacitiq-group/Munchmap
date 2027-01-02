@@ -70,15 +70,15 @@ export function DiscoverPage({ data }: { data: DiscoverLoaderData }) {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Discover</h1>
-      <p className="mt-1 text-sm text-stone-500">
+      <h1 className="text-2xl font-bold text-ink">Discover</h1>
+      <p className="mt-1 text-sm text-ink-soft">
         Editorial picks across South Africa — filter by area, cuisine, price and fulfilment.
       </p>
 
       {/* Exclude allergens (iteration 6 §B2): multi-select of the 13 locked
           values; the server drops restaurants whose menu carries any of them. */}
-      <details className="mt-4 rounded-xl border border-stone-200 bg-white p-3" data-allergen-filter={true}>
-        <summary className="cursor-pointer text-sm font-medium text-stone-700">
+      <details className="mt-4 rounded-xl border border-line bg-white p-3" data-allergen-filter={true}>
+        <summary className="cursor-pointer text-sm font-medium text-ink-deep">
           Exclude allergens{current.excludeAllergens ? ` (${current.excludeAllergens.split(",").filter(Boolean).length} selected)` : ""}
         </summary>
         <div className="mt-2 grid grid-cols-2 gap-1 sm:grid-cols-4 lg:grid-cols-7">
@@ -86,7 +86,7 @@ export function DiscoverPage({ data }: { data: DiscoverLoaderData }) {
             const selected: AllergenValue[] = (current.excludeAllergens ?? "").split(",").filter(Boolean) as AllergenValue[];
             const checked = selected.includes(a);
             return (
-              <label key={a} className="flex items-center gap-2 rounded-lg px-2 py-1 text-sm text-stone-700 hover:bg-stone-50">
+              <label key={a} className="flex items-center gap-2 rounded-lg px-2 py-1 text-sm text-ink-deep hover:bg-wash">
                 <input
                   type="checkbox"
                   checked={checked}
@@ -100,7 +100,7 @@ export function DiscoverPage({ data }: { data: DiscoverLoaderData }) {
             );
           })}
         </div>
-        <p className="mt-2 text-xs text-stone-400">
+        <p className="mt-2 text-xs text-ink-mute">
           Kitchens whose menu lists any selected allergen are hidden entirely.
         </p>
       </details>
@@ -163,18 +163,18 @@ export function DiscoverPage({ data }: { data: DiscoverLoaderData }) {
           textPlaceholder="Restaurant name…"
         />
         <div className="flex flex-col justify-end gap-1 text-sm">
-          <label className="flex items-center gap-2 text-stone-700">
+          <label className="flex items-center gap-2 text-ink-deep">
             <input type="checkbox" checked={Boolean(current.dealsOnly)} onChange={(e) => setFilter({ dealsOnly: e.target.checked })} />
             Deals only
           </label>
-          <label className="flex items-center gap-2 text-stone-700">
+          <label className="flex items-center gap-2 text-ink-deep">
             <input type="checkbox" checked={Boolean(current.availableOnly)} onChange={(e) => setFilter({ availableOnly: e.target.checked })} />
             Available now
           </label>
         </div>
       </div>
 
-      <p className="mt-4 text-xs text-stone-400" role="status">
+      <p className="mt-4 text-xs text-ink-mute" role="status">
         {loading ? "Loading…" : `${result.restaurants.length} kitchen${result.restaurants.length === 1 ? "" : "s"}`}
       </p>
 
@@ -208,7 +208,7 @@ function FilterSelect({
   textPlaceholder?: string;
 }) {
   return (
-    <label className="block text-xs font-medium text-stone-500">
+    <label className="block text-xs font-medium text-ink-soft">
       {label}
       {asText ? (
         <input
@@ -216,13 +216,13 @@ function FilterSelect({
           value={value}
           placeholder={textPlaceholder}
           onChange={(e) => onChange(e.target.value)}
-          className="mt-1 w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm text-stone-800 outline-none focus:border-[#0A1045]"
+          className="mt-1 w-full rounded-lg border border-line-strong px-2 py-1.5 text-sm text-ink outline-none focus:border-brand-dark"
         />
       ) : (
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="mt-1 w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm text-stone-800 outline-none focus:border-[#0A1045]"
+          className="mt-1 w-full rounded-lg border border-line-strong px-2 py-1.5 text-sm text-ink outline-none focus:border-brand-dark"
         >
           {options.map((o) => (
             <option key={o.value} value={o.value}>

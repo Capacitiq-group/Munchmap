@@ -41,17 +41,17 @@ export function PricingPage() {
     <main>
       <section className="bg-cream py-14">
         <div className="mx-auto max-w-4xl px-4 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-[#FF4000]">Pricing</p>
-          <h1 className="mt-3 font-display text-4xl font-bold text-[#FF4000] sm:text-5xl">
+          <p className="text-sm font-semibold uppercase tracking-widest text-brand">Pricing</p>
+          <h1 className="mt-3 font-display text-4xl font-bold text-brand sm:text-5xl">
             One subscription. Zero commission.
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-stone-600">
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-ink-soft-2">
             Plans differ by software features only. Every plan keeps food commission at 0% and
             leaves the customer's in-store prices untouched.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             {LOCKED_PLAN_ASSURANCES.map((a) => (
-              <span key={a} className="rounded-full bg-brand-soft px-4 py-1.5 text-xs font-medium text-[#FF4000]">
+              <span key={a} className="rounded-full bg-brand-soft px-4 py-1.5 text-xs font-medium text-brand">
                 {a}
               </span>
             ))}
@@ -65,19 +65,19 @@ export function PricingPage() {
             <PlanCard key={p.id} plan={p} />
           ))}
         </div>
-        <p className="mt-4 text-xs text-stone-500">
+        <p className="mt-4 text-xs text-ink-soft">
           All prices exclude VAT · monthly in advance · 14-day trial · 7-day grace · cancel any time.
         </p>
       </section>
 
       <section className="bg-white py-14">
         <div className="mx-auto max-w-3xl px-4">
-          <h2 className="font-display text-3xl font-bold text-[#FF4000]">Frequently asked</h2>
+          <h2 className="font-display text-3xl font-bold text-brand">Frequently asked</h2>
           <div className="mt-6 space-y-4">
             {FAQ.map((item) => (
-              <details key={item.q} className="rounded-xl border border-stone-200 p-5">
-                <summary className="cursor-pointer font-semibold text-stone-800">{item.q}</summary>
-                <p className="mt-2 text-sm text-stone-600">{item.a}</p>
+              <details key={item.q} className="rounded-xl border border-line p-5">
+                <summary className="cursor-pointer font-semibold text-ink">{item.q}</summary>
+                <p className="mt-2 text-sm text-ink-soft-2">{item.a}</p>
               </details>
             ))}
           </div>
@@ -85,7 +85,7 @@ export function PricingPage() {
             <h3 className="font-display text-2xl font-bold text-white">Ready to list your kitchen?</h3>
             <Link
               to="/for-restaurants"
-              className="mt-4 inline-block rounded-lg bg-lime px-6 py-3 text-sm font-semibold text-[#FF4000] hover:brightness-105"
+              className="mt-4 inline-block rounded-lg bg-lime px-6 py-3 text-sm font-semibold text-brand hover:brightness-105"
             >
               Apply now — Starter is available
             </Link>

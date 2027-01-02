@@ -1,3 +1,4 @@
+import { BRAND } from "@numo/ui";
 /**
  * Table QR generation (iteration-7 §3). Renders the table's dine-in URL as a
  * scannable SVG data URL. URL shape: {NUMO_CUSTOMER_URL|app origin}/table/{tableId}
@@ -23,7 +24,7 @@ export const tableQrFn = createServerFn({ method: "POST" })
         type: "image/png",
         width: 320,
         margin: 2,
-        color: { dark: "#0A1045", light: "#FFFFFF" },
+        color: { dark: BRAND.colors.pennBlue, light: BRAND.colors.offWhite },
       });
       return { ok: true, dataUrl, targetUrl };
     } catch (error) {
@@ -50,7 +51,7 @@ export const tableQrSheetFn = createServerFn({ method: "POST" })
         out.push({
           id: t.id,
           label: String(t.label),
-          dataUrl: await QRCode.toDataURL(targetUrl, { type: "image/png", width: 320, margin: 2, color: { dark: "#0A1045", light: "#FFFFFF" } }),
+          dataUrl: await QRCode.toDataURL(targetUrl, { type: "image/png", width: 320, margin: 2, color: { dark: BRAND.colors.pennBlue, light: BRAND.colors.offWhite } }),
         });
       }
       return { ok: true, tables: out };

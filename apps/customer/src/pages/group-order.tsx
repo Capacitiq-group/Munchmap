@@ -110,7 +110,7 @@ export function GroupOrderPage({ orderId }: { orderId: string }) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-10">
         <Card>
-          <p className="text-sm text-stone-500">Loading group order…</p>
+          <p className="text-sm text-ink-soft">Loading group order…</p>
         </Card>
       </main>
     );
@@ -119,8 +119,8 @@ export function GroupOrderPage({ orderId }: { orderId: string }) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-10">
         <Card>
-          <h1 className="font-semibold text-stone-800">Group order unavailable</h1>
-          <p className="mt-1 text-sm text-stone-500">{state.message ?? state.code}</p>
+          <h1 className="font-semibold text-ink">Group order unavailable</h1>
+          <p className="mt-1 text-sm text-ink-soft">{state.message ?? state.code}</p>
         </Card>
       </main>
     );
@@ -152,15 +152,15 @@ export function GroupOrderPage({ orderId }: { orderId: string }) {
             </Field>
             {categories.map((categoryName) => (
               <div key={categoryName} className="mt-4">
-                <h2 className="mb-2 font-semibold text-stone-700">{categoryName}</h2>
+                <h2 className="mb-2 font-semibold text-ink-deep">{categoryName}</h2>
                 <div className="flex flex-col gap-2">
                   {state.menu
                     .filter((m) => m.categoryName === categoryName)
                     .map((m) => (
-                      <div key={m.id} className="flex items-center justify-between gap-3 rounded-lg border border-stone-100 px-3 py-2">
+                      <div key={m.id} className="flex items-center justify-between gap-3 rounded-lg border border-wash-2 px-3 py-2">
                         <div>
-                          <p className="text-sm font-medium text-stone-800">{m.name}</p>
-                          <Money cents={m.priceCents} className="text-xs text-stone-400" />
+                          <p className="text-sm font-medium text-ink">{m.name}</p>
+                          <Money cents={m.priceCents} className="text-xs text-ink-mute" />
                         </div>
                         <Button onClick={() => void addItem(m.id)} disabled={!displayName.trim()}>
                           Add
@@ -175,42 +175,42 @@ export function GroupOrderPage({ orderId }: { orderId: string }) {
 
         <aside className="flex flex-col gap-4">
           <Card>
-            <h2 className="text-lg font-semibold text-stone-800">Participants</h2>
+            <h2 className="text-lg font-semibold text-ink">Participants</h2>
             <div className="mt-3 flex flex-col gap-3">
               {state.participants.map((p) => (
                 <div
                   key={p.participantId}
                   className={`rounded-lg border p-3 text-sm ${
-                    myParticipant?.participantId === p.participantId ? "border-[#FF4000] bg-[#FF4000]/10" : "border-stone-200"
+                    myParticipant?.participantId === p.participantId ? "border-brand bg-brand/10" : "border-line"
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-stone-800">{p.displayName}</span>
-                    <Money cents={p.runningTotalCents} className="font-semibold text-[#FF4000]" />
+                    <span className="font-medium text-ink">{p.displayName}</span>
+                    <Money cents={p.runningTotalCents} className="font-semibold text-brand" />
                   </div>
-                  <p className="mt-1 text-xs text-stone-500">
+                  <p className="mt-1 text-xs text-ink-soft">
                     {p.items.map((i) => `${i.quantity} × ${i.name}`).join(", ") || "Nothing yet"}
                   </p>
                 </div>
               ))}
             </div>
             {myParticipant ? (
-              <p className="mt-3 rounded-lg bg-brand-soft px-3 py-2 text-sm text-[#FF4000]">
+              <p className="mt-3 rounded-lg bg-brand-soft px-3 py-2 text-sm text-brand">
                 Your running total: <Money cents={myParticipant.runningTotalCents} className="font-bold" />
               </p>
             ) : null}
           </Card>
 
           <Card>
-            <h2 className="text-lg font-semibold text-stone-800">Submit the order</h2>
-            <div className="mt-3 flex rounded-lg border border-stone-300 p-1 text-sm">
+            <h2 className="text-lg font-semibold text-ink">Submit the order</h2>
+            <div className="mt-3 flex rounded-lg border border-line-strong p-1 text-sm">
               {(["collection", "delivery"] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => setFulfillment(mode)}
                   className={`flex-1 rounded-md px-3 py-1.5 capitalize ${
-                    fulfillment === mode ? "bg-brand text-white" : "text-stone-600 hover:bg-stone-100"
+                    fulfillment === mode ? "bg-brand text-white" : "text-ink-soft-2 hover:bg-wash-2"
                   }`}
                 >
                   {mode}
@@ -251,7 +251,7 @@ export function GroupOrderPage({ orderId }: { orderId: string }) {
               <Card className="border-green-200">
                 <h3 className="font-semibold text-green-700">Group order placed — {submitResult.orderReference}</h3>
                 <div className="mt-3">
-                  <h4 className="text-sm font-semibold text-stone-700">Each person's share</h4>
+                  <h4 className="text-sm font-semibold text-ink-deep">Each person's share</h4>
                   {(submitResult.shares ?? []).map((s) => (
                     <FeeLine key={s.displayName} label={s.displayName} cents={s.participantTotalCents} />
                   ))}

@@ -167,7 +167,7 @@ export function KdsScreen({ bootstrap }: { bootstrap: KdsBootstrapDto | null }) 
   if (!bootstrap) {
     return (
       <section>
-        <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Kitchen</h1>
+        <h1 className="text-xl font-semibold text-ink dark:text-wash-2">Kitchen</h1>
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
           The KDS board could not be loaded — refresh the page.
         </p>
@@ -179,20 +179,20 @@ export function KdsScreen({ bootstrap }: { bootstrap: KdsBootstrapDto | null }) 
     <section>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Kitchen</h1>
-          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+          <h1 className="text-xl font-semibold text-ink dark:text-wash-2">Kitchen</h1>
+          <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">
             Live ticket queue — tap a ticket to advance it.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-stone-400">
+          <span className="text-xs text-ink-mute">
             {connected ? "Live" : "Connecting…"}
           </span>
           <button
             type="button"
             onClick={() => void refresh()}
             disabled={refreshing}
-            className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-100 disabled:opacity-50 dark:border-stone-600 dark:text-stone-300 dark:hover:bg-stone-800"
+            className="rounded-lg border border-line-strong px-3 py-1.5 text-xs font-medium text-ink-soft-2 hover:bg-wash-2 disabled:opacity-50 dark:border-ink-soft-2 dark:text-line-strong dark:hover:bg-ink"
           >
             {refreshing ? "Refreshing…" : "Refresh"}
           </button>
@@ -211,14 +211,14 @@ export function KdsScreen({ bootstrap }: { bootstrap: KdsBootstrapDto | null }) 
           return (
             <div key={column.id} className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-stone-700 dark:text-stone-200">{column.label}</h2>
+                <h2 className="text-sm font-semibold text-ink-deep dark:text-line">{column.label}</h2>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${column.accent}`}>
                   {columnTickets.length}
                 </span>
               </div>
               {columnTickets.length === 0 ? (
-                <Card className="dark:border-stone-800 dark:bg-stone-900">
-                  <p className="py-4 text-center text-xs text-stone-400">—</p>
+                <Card className="dark:border-ink dark:bg-ink">
+                  <p className="py-4 text-center text-xs text-ink-mute">—</p>
                 </Card>
               ) : (
                 columnTickets.map((ticket) => {
@@ -231,33 +231,33 @@ export function KdsScreen({ bootstrap }: { bootstrap: KdsBootstrapDto | null }) 
                       onClick={() => void advance(ticket)}
                       disabled={!canAdvance || advancingId !== null}
                       className={
-                        "rounded-xl border border-stone-200 bg-white p-3 text-left shadow-sm transition dark:border-stone-700 dark:bg-stone-900 " +
+                        "rounded-xl border border-line bg-white p-3 text-left shadow-sm transition dark:border-ink-deep dark:bg-ink " +
                         (canAdvance
-                          ? "hover:border-[#FF4000] hover:shadow-md dark:hover:border-emerald-500"
+                          ? "hover:border-brand hover:shadow-md dark:hover:border-emerald-500"
                           : "opacity-70")
                       }
                     >
-                      <p className="text-xs uppercase tracking-wide text-stone-400">
+                      <p className="text-xs uppercase tracking-wide text-ink-mute">
                         {ticket.createdAt.slice(11, 16)} UTC
                         {next ? ` · tap → ${next.replace(/_/g, " ")}` : " · done"}
                       </p>
                       <ul className="mt-1 flex flex-col">
                         {ticket.items.map((item, index) => (
-                          <li key={`${ticket.id}-${index}`} className="text-sm text-stone-800 dark:text-stone-100">
+                          <li key={`${ticket.id}-${index}`} className="text-sm text-ink dark:text-wash-2">
                             <span className="font-medium">
                               {item.quantity}× {item.name}
                             </span>
                             {item.participant ? (
-                              <span className="text-xs text-stone-400"> · {item.participant}</span>
+                              <span className="text-xs text-ink-mute"> · {item.participant}</span>
                             ) : null}
                             {item.notes ? (
-                              <span className="block text-xs italic text-stone-400">“{item.notes}”</span>
+                              <span className="block text-xs italic text-ink-mute">“{item.notes}”</span>
                             ) : null}
                           </li>
                         ))}
                       </ul>
                       {advancingId === ticket.id ? (
-                        <p className="mt-1 text-xs text-stone-400">Advancing…</p>
+                        <p className="mt-1 text-xs text-ink-mute">Advancing…</p>
                       ) : null}
                     </button>
                   );
@@ -268,7 +268,7 @@ export function KdsScreen({ bootstrap }: { bootstrap: KdsBootstrapDto | null }) 
         })}
       </div>
 
-      <p className="mt-6 text-xs text-stone-400">
+      <p className="mt-6 text-xs text-ink-mute">
         Voided tickets are removed from the board. Tickets are created automatically by counter and
         waiter orders.
       </p>

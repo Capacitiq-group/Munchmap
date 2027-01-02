@@ -1,6 +1,8 @@
 /**
- * Per-restaurant cart, keyed in sessionStorage (ported from the source
- * system's pattern — no global store; switching restaurants switches carts).
+ * Multi-restaurant cart (iteration-12 §4). Items from ANY number of
+ * restaurants coexist in localStorage; each restaurant's group is keyed
+ * separately (`numo-cart:<restaurantId>`) so orders can never mix — checkout
+ * always targets exactly one restaurant's group.
  *
  * DATA RULES:
  *  - Item prices shown in the cart come from menu_items.price_cents and are
@@ -10,6 +12,8 @@
  *    the restaurant's listed delivery price, and only when the fulfilment
  *    toggle is Delivery. Low-order/coordination fees are never computed
  *    here — checkout totals come back from the server.
+ *  - One checkout at a time: checking out restaurant A leaves restaurant
+ *    B's items untouched ("saved for later — checkout separately").
  */
 
 export interface CartLine {
@@ -22,9 +26,50 @@ export interface CartLine {
 
 export type Fulfillment = "delivery" | "collection";
 
-/** sessionStorage key is per restaurant so carts never mix. */
+/** Storage key prefix — one key per restaurant so carts never mix. */
+export const CART_KEY_PREFIX = "numo-cart:";
+
 export function makeCartKey(restaurantId: string): string {
-  return `numo-cart:${restaurantId}`;
+  return `${CART_KEY_PREFIX}${restaurantId}`;
+}
+
+/** Extracts the restaurant id from a cart key (or null if not a cart key). */
+export function restaurantIdFromKey(key: string): string | null {
+  return key.startsWith(CART_KEY_PREFIX) ? key.slice(CART_KEY_PREFIX.length) : null;
+}
+
+/** All restaurant ids that currently hold items in the given storage. */
+export function listCartRestaurantIds(storage: Storage): string[] {
+  const ids: string[] = [];
+  for (let i = 0; i < storage.length; i++) {
+    const key = storage.key(i);
+    if (!key) continue;
+    const id = restaurantIdFromKey(key);
+    if (id) ids.push(id);
+  }
+  return ids.sort();
+}
+
+/** Every non-empty cart group, keyed by restaurant id. */
+export function loadAllCarts(storage: Storage): Record<string, CartLine[]> {
+  const out: Record<string, CartLine[]> = {};
+  for (const id of listCartRestaurantIds(storage)) {
+    const lines = loadCart(storage, id);
+    if (lines.length > 0) out[id] = lines;
+  }
+  return out;
+}
+
+/** Total item count across ALL restaurant carts (header badge value). */
+export function totalCartItemCount(storage: Storage): number {
+  return Object.values(loadAllCarts(storage)).reduce((sum, lines) => sum + cartItemCount(lines), 0);
+}
+
+/** Removes every restaurant cart ("Clear all"). */
+export function clearAllCarts(storage: Storage): void {
+  for (const id of listCartRestaurantIds(storage)) {
+    storage.removeItem(makeCartKey(id));
+  }
 }
 
 function sanitizeLines(raw: unknown): CartLine[] {

@@ -18,7 +18,7 @@ export function WaiterScreen({
   if (!menu) {
     return (
       <section>
-        <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Waiter</h1>
+        <h1 className="text-xl font-semibold text-ink dark:text-wash-2">Waiter</h1>
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
           The floor menu could not be loaded — refresh the page.
         </p>
@@ -38,8 +38,8 @@ export function WaiterScreen({
 
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Waiter</h1>
-      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+      <h1 className="text-xl font-semibold text-ink dark:text-wash-2">Waiter</h1>
+      <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">
         Table service — {menu.restaurantName}. Pick the table, build the ticket, charge at the till.
       </p>
       <TicketEntryForm

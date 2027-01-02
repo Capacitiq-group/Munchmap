@@ -18,7 +18,7 @@ function Flag({ on, label }: { on: boolean; label: string }) {
   return (
     <span
       className={`inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium ${
-        on ? "bg-green-100 text-green-800" : "bg-stone-100 text-stone-400 line-through"
+        on ? "bg-green-100 text-green-800" : "bg-wash-2 text-ink-mute line-through"
       }`}
     >
       {label}
@@ -58,9 +58,9 @@ export function DashboardPage() {
     return (
       <main className="mx-auto max-w-3xl px-4 py-10">
         <Card className="text-center">
-          <h1 className="text-xl font-semibold text-stone-800">NUMO staff console</h1>
-          <p className="mt-2 text-sm text-stone-500">Sign in to work the verification queue.</p>
-          <Link to="/login" className="mt-4 inline-block text-sm font-medium text-[#FF4000] hover:underline">
+          <h1 className="text-xl font-semibold text-ink">NUMO staff console</h1>
+          <p className="mt-2 text-sm text-ink-soft">Sign in to work the verification queue.</p>
+          <Link to="/login" className="mt-4 inline-block text-sm font-medium text-brand hover:underline">
             Go to sign-in
           </Link>
         </Card>
@@ -70,7 +70,7 @@ export function DashboardPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Verification queue</h1>
+      <h1 className="text-2xl font-bold text-ink">Verification queue</h1>
       <div className="mt-4 flex flex-wrap gap-2">
         {STATUS_TABS.map((tab) => (
           <button
@@ -80,7 +80,7 @@ export function DashboardPage() {
             className={`rounded-full px-3 py-1.5 text-sm transition ${
               status === tab.value
                 ? "bg-brand text-white"
-                : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
+                : "border border-line-strong bg-white text-ink-deep hover:border-brand"
             }`}
           >
             {tab.label}
@@ -93,7 +93,7 @@ export function DashboardPage() {
       <Card className="mt-5 overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-stone-200 text-left text-stone-500">
+            <tr className="border-b border-line text-left text-ink-soft">
               <th className="px-4 py-3 font-medium">Restaurant</th>
               <th className="px-4 py-3 font-medium">City</th>
               <th className="px-4 py-3 font-medium">Status</th>
@@ -105,17 +105,17 @@ export function DashboardPage() {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.id} className="border-b border-stone-100 last:border-0 hover:bg-stone-50">
+              <tr key={row.id} className="border-b border-wash-2 last:border-0 hover:bg-wash">
                 <td className="px-4 py-3">
                   <Link
                     to="/restaurants/$id"
                     params={{ id: row.id }}
-                    className="font-medium text-[#FF4000] hover:underline"
+                    className="font-medium text-brand hover:underline"
                   >
                     {row.name}
                   </Link>
                 </td>
-                <td className="px-4 py-3 text-stone-600">{row.city || "—"}</td>
+                <td className="px-4 py-3 text-ink-soft-2">{row.city || "—"}</td>
                 <td className="px-4 py-3">
                   <StatusBadge status={row.status} />
                 </td>
@@ -128,15 +128,15 @@ export function DashboardPage() {
                     <Flag on={row.collectionEnabled} label="Collection" />
                   </div>
                 </td>
-                <td className="px-4 py-3 text-stone-600">{row.cuisineCount}</td>
-                <td className="px-4 py-3 text-stone-500">
+                <td className="px-4 py-3 text-ink-soft-2">{row.cuisineCount}</td>
+                <td className="px-4 py-3 text-ink-soft">
                   {row.submittedAt ? new Date(row.submittedAt).toLocaleDateString() : "—"}
                 </td>
               </tr>
             ))}
             {rows.length === 0 && !loading ? (
               <tr>
-                <td colSpan={7} className="px-4 py-6 text-center text-stone-500">
+                <td colSpan={7} className="px-4 py-6 text-center text-ink-soft">
                   No restaurants with this status.
                 </td>
               </tr>

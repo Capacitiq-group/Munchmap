@@ -113,32 +113,32 @@ export function StaffScreen({ initial }: { initial: StaffListDto | null }) {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Staff</h1>
-      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+      <h1 className="text-xl font-semibold text-ink dark:text-wash-2">Staff</h1>
+      <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">
         {initial?.restaurantName ? `${initial.restaurantName} team` : "Team"} — owners manage everything, managers
         run service, staff work the floor.
       </p>
 
       {/* invite */}
-      <Card className="mt-6 dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Invite a team member</h2>
+      <Card className="mt-6 dark:border-ink dark:bg-ink">
+        <h2 className="text-base font-semibold text-ink dark:text-wash-2">Invite a team member</h2>
         <form onSubmit={(event) => void handleInvite(event)} className="mt-3 flex flex-wrap items-end gap-3">
           <label className="text-sm">
-            <span className="mb-1 block font-medium text-stone-600 dark:text-stone-300">Email</span>
+            <span className="mb-1 block font-medium text-ink-soft-2 dark:text-line-strong">Email</span>
             <input
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="chef@restaurant.co.za"
-              className="w-64 rounded-lg border border-stone-300 px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800"
+              className="w-64 rounded-lg border border-line-strong px-3 py-2 text-sm dark:border-ink-soft-2 dark:bg-ink"
             />
           </label>
           <label className="text-sm">
-            <span className="mb-1 block font-medium text-stone-600 dark:text-stone-300">Starts as</span>
+            <span className="mb-1 block font-medium text-ink-soft-2 dark:text-line-strong">Starts as</span>
             <select
               value={inviteRole}
               onChange={(event) => setInviteRole(event.target.value === "manager" ? "manager" : "staff")}
-              className="rounded-lg border border-stone-300 px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800"
+              className="rounded-lg border border-line-strong px-3 py-2 text-sm dark:border-ink-soft-2 dark:bg-ink"
             >
               <option value="staff">Staff</option>
               <option value="manager">Manager</option>
@@ -148,7 +148,7 @@ export function StaffScreen({ initial }: { initial: StaffListDto | null }) {
             {inviting ? "Inviting…" : "Invite"}
           </Button>
         </form>
-        <p className="mt-2 text-xs text-stone-400">
+        <p className="mt-2 text-xs text-ink-mute">
           New members start as staff or manager — owner is granted by promoting an existing member. The invite email
           is deferred (Resend-ready): the account is created unverified and no email goes out in this build.
         </p>
@@ -172,15 +172,15 @@ export function StaffScreen({ initial }: { initial: StaffListDto | null }) {
       ) : null}
 
       {/* roster */}
-      <Card className="mt-4 overflow-x-auto dark:border-stone-800 dark:bg-stone-900">
+      <Card className="mt-4 overflow-x-auto dark:border-ink dark:bg-ink">
         {members.length === 0 ? (
-          <p className="py-6 text-center text-sm text-stone-500 dark:text-stone-400">
+          <p className="py-6 text-center text-sm text-ink-soft dark:text-ink-mute">
             No team members yet — invite the first one above.
           </p>
         ) : (
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-stone-200 text-xs uppercase tracking-wide text-stone-500 dark:border-stone-700 dark:text-stone-400">
+              <tr className="border-b border-line text-xs uppercase tracking-wide text-ink-soft dark:border-ink-deep dark:text-ink-mute">
                 <th className="py-2 pr-4 font-medium">Member</th>
                 <th className="py-2 pr-4 font-medium">Role</th>
                 <th className="py-2 pr-4 font-medium">Status</th>
@@ -189,17 +189,17 @@ export function StaffScreen({ initial }: { initial: StaffListDto | null }) {
             </thead>
             <tbody>
               {members.map((member) => (
-                <tr key={member.id} className="border-b border-stone-100 last:border-0 dark:border-stone-800">
+                <tr key={member.id} className="border-b border-wash-2 last:border-0 dark:border-ink">
                   <td className="py-2 pr-4">
-                    <p className="text-stone-800 dark:text-stone-100">
+                    <p className="text-ink dark:text-wash-2">
                       {member.name || member.email.split("@")[0] || "—"}
                       {member.id === selfMemberId ? (
-                        <span className="ml-2 rounded-full bg-stone-200 px-1.5 py-0.5 text-[10px] font-medium uppercase text-stone-600 dark:bg-stone-700 dark:text-stone-300">
+                        <span className="ml-2 rounded-full bg-line px-1.5 py-0.5 text-[10px] font-medium uppercase text-ink-soft-2 dark:bg-ink-deep dark:text-line-strong">
                           you
                         </span>
                       ) : null}
                     </p>
-                    <p className="text-xs text-stone-400">{member.email}</p>
+                    <p className="text-xs text-ink-mute">{member.email}</p>
                     {!member.verified ? (
                       <p className="text-[10px] uppercase tracking-wide text-amber-600">email not verified</p>
                     ) : null}
@@ -210,7 +210,7 @@ export function StaffScreen({ initial }: { initial: StaffListDto | null }) {
                       aria-label={`Role for ${member.email}`}
                       disabled={busyMemberId !== null}
                       onChange={(event) => void handleRoleChange(member.id, event.target.value)}
-                      className="rounded-lg border border-stone-300 px-2 py-1 text-sm dark:border-stone-600 dark:bg-stone-800"
+                      className="rounded-lg border border-line-strong px-2 py-1 text-sm dark:border-ink-soft-2 dark:bg-ink"
                     >
                       {ROLE_OPTIONS.map((role) => (
                         <option key={role} value={role}>
@@ -224,7 +224,7 @@ export function StaffScreen({ initial }: { initial: StaffListDto | null }) {
                   </td>
                   <td className="py-2">
                     {member.status === "revoked" ? (
-                      <span className="text-xs text-stone-400">Revoked — access removed</span>
+                      <span className="text-xs text-ink-mute">Revoked — access removed</span>
                     ) : confirmRemoveId === member.id ? (
                       <span className="flex items-center gap-2">
                         <button
@@ -237,7 +237,7 @@ export function StaffScreen({ initial }: { initial: StaffListDto | null }) {
                         </button>
                         <button
                           type="button"
-                          className="rounded-lg px-2 py-1 text-xs text-stone-500 underline decoration-dotted"
+                          className="rounded-lg px-2 py-1 text-xs text-ink-soft underline decoration-dotted"
                           onClick={() => setConfirmRemoveId(null)}
                         >
                           Keep
@@ -247,7 +247,7 @@ export function StaffScreen({ initial }: { initial: StaffListDto | null }) {
                       <button
                         type="button"
                         disabled={busyMemberId !== null}
-                        className="rounded-lg border border-stone-300 px-2 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-50 dark:border-stone-600 dark:text-stone-200 dark:hover:bg-stone-800"
+                        className="rounded-lg border border-line-strong px-2 py-1 text-xs font-medium text-ink-deep hover:bg-wash-2 disabled:opacity-50 dark:border-ink-soft-2 dark:text-line dark:hover:bg-ink"
                         onClick={() => setConfirmRemoveId(member.id)}
                       >
                         Remove
@@ -259,7 +259,7 @@ export function StaffScreen({ initial }: { initial: StaffListDto | null }) {
             </tbody>
           </table>
         )}
-        <p className="mt-3 text-xs text-stone-400">
+        <p className="mt-3 text-xs text-ink-mute">
           Owner-only actions are enforced server-side. The last active owner can't be demoted or removed — promote
           another owner first. Removal revokes access; the history is kept.
         </p>
@@ -271,7 +271,7 @@ export function StaffScreen({ initial }: { initial: StaffListDto | null }) {
 export function StaffScreenFallback() {
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Staff</h1>
+      <h1 className="text-xl font-semibold text-ink dark:text-wash-2">Staff</h1>
       <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">
         The team list could not be loaded — refresh the page.
       </p>

@@ -1,3 +1,4 @@
+import { BRAND } from "@numo/ui";
 /**
  * Code-based route tree (TanStack Router, no file-based codegen).
  *
@@ -144,11 +145,11 @@ function NotFoundScreen() {
   // (which itself redirects to the right place for signed-out visitors).
   const copy = notFoundCopy();
   return (
-    <main className="flex min-h-screen items-center justify-center bg-stone-100 p-4 dark:bg-stone-950">
-      <div className="w-full max-w-md rounded-xl border border-stone-200 bg-white p-8 text-center shadow-sm dark:border-stone-800 dark:bg-stone-900">
-        <p className="text-sm font-bold uppercase tracking-widest text-stone-400">{copy.code}</p>
-        <h1 className="mt-2 text-xl font-semibold text-stone-900 dark:text-stone-100">{copy.title}</h1>
-        <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">{copy.message}</p>
+    <main className="flex min-h-screen items-center justify-center bg-wash-2 p-4 dark:bg-ink">
+      <div className="w-full max-w-md rounded-xl border border-line bg-white p-8 text-center shadow-sm dark:border-ink dark:bg-ink">
+        <p className="text-sm font-bold uppercase tracking-widest text-ink-mute">{copy.code}</p>
+        <h1 className="mt-2 text-xl font-semibold text-ink dark:text-wash-2">{copy.title}</h1>
+        <p className="mt-2 text-sm text-ink-soft dark:text-ink-mute">{copy.message}</p>
         <a
           href="/app/dashboard"
           className="mt-5 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark dark:bg-emerald-600 dark:hover:bg-emerald-500"
@@ -168,7 +169,7 @@ function RootDocument() {
         <head>
           <HeadContent />
         </head>
-        <body className="min-h-screen bg-stone-100 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
+        <body className="min-h-screen bg-wash-2 text-ink antialiased dark:bg-ink dark:text-wash-2">
           <Outlet />
           <PwaBoot />
           <Scripts />
@@ -190,7 +191,7 @@ export const rootRoute = createRootRoute({
       },
       // PWA (iteration-9): manifest + iOS home-screen meta. The service
       // worker and push require HTTPS in production (localhost is exempt).
-      { name: "theme_color", content: "#0A1045" },
+      { name: "theme_color", content: BRAND.colors.pennBlue },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },

@@ -37,15 +37,15 @@ export function SignInPage() {
   return (
     <main className="mx-auto max-w-md px-4 py-12">
       <Card>
-        <h1 className="text-xl font-bold text-stone-800">Sign in</h1>
-        <p className="mt-1 text-sm text-stone-500">Customer accounts only — no social login at launch.</p>
+        <h1 className="text-xl font-bold text-ink">Sign in</h1>
+        <p className="mt-1 text-sm text-ink-soft">Customer accounts only — no social login at launch.</p>
         {expired ? (
           <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800" role="alert" data-session-expired={true}>
             Your session expired — sign in again to continue.
           </p>
         ) : null}
         {returnTo !== "/" ? (
-          <p className="mt-3 text-xs text-stone-400">
+          <p className="mt-3 text-xs text-ink-mute">
             You will be returned to <span className="font-mono">{returnTo}</span> after signing in.
           </p>
         ) : null}
@@ -67,9 +67,9 @@ export function SignInPage() {
             {busy ? "Signing in…" : "Sign in"}
           </Button>
         </form>
-        <p className="mt-4 text-sm text-stone-500">
+        <p className="mt-4 text-sm text-ink-soft">
           New here?{" "}
-          <a href="/register" className="font-medium text-[#FF4000] hover:underline">
+          <a href="/register" className="font-medium text-brand hover:underline">
             Create an account
           </a>
         </p>

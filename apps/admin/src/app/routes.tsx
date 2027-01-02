@@ -1,4 +1,4 @@
-import { BrandFooter } from "@numo/ui";
+import { BRAND, BrandFooter } from "@numo/ui";
 /**
  * CODE-BASED route tree for the staff console (no file-routing codegen in
  * the data path). All privileged data flows through server functions that
@@ -31,8 +31,8 @@ function RouteError({ error }: { error: unknown }) {
     <main className="mx-auto max-w-2xl px-4 py-10">
       <Card className="border-red-200">
         <h1 className="font-semibold text-red-700">Something went wrong</h1>
-        <p className="mt-2 text-sm text-stone-600">{message}</p>
-        <Link to="/" className="mt-3 inline-block text-sm font-medium text-[#FF4000] hover:underline">
+        <p className="mt-2 text-sm text-ink-soft-2">{message}</p>
+        <Link to="/" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">
           Back to queue
         </Link>
       </Card>
@@ -49,7 +49,7 @@ function RootDocument() {
         <title>NUMO Staff Console</title>
         {/* PWA (iteration-9): manifest + iOS home-screen meta. The service
             worker and push require HTTPS in production (localhost is exempt). */}
-        <meta name="theme_color" content="#0A1045" />
+        <meta name="theme_color" content={BRAND.colors.pennBlue} />
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/icons/icon-192.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -57,7 +57,7 @@ function RootDocument() {
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="NUMO Admin" />
       </head>
-      <body className="min-h-screen bg-stone-50 text-stone-900">
+      <body className="min-h-screen bg-wash text-ink">
         <SiteHeader />
         <Outlet />
         <BrandFooter note="NUMO staff console — every operation is re-authorised server-side." />
@@ -74,8 +74,8 @@ export const rootRoute = createRootRoute({
   notFoundComponent: () => (
     <main className="mx-auto max-w-2xl px-4 py-10">
       <Card>
-        <h1 className="font-semibold text-stone-800">Page not found</h1>
-        <Link to="/" className="mt-2 inline-block text-sm font-medium text-[#FF4000] hover:underline">
+        <h1 className="font-semibold text-ink">Page not found</h1>
+        <Link to="/" className="mt-2 inline-block text-sm font-medium text-brand hover:underline">
           Back to queue
         </Link>
       </Card>

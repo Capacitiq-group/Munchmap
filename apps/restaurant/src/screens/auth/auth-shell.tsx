@@ -16,22 +16,22 @@ export function AuthShell({
   footer?: ReactNode;
 }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-stone-100 p-4 dark:bg-stone-950">
+    <main className="flex min-h-screen items-center justify-center bg-wash-2 p-4 dark:bg-ink">
       <div className="w-full max-w-md">
         <div className="mb-6 text-center">
-          <Link to="/" className="text-2xl font-bold tracking-tight text-[#FF4000] dark:text-emerald-300">
+          <Link to="/" className="text-2xl font-bold tracking-tight text-brand dark:text-emerald-300">
             NUMO
           </Link>
-          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">Restaurant portal</p>
+          <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">Restaurant portal</p>
         </div>
-        <Card className="dark:border-stone-800 dark:bg-stone-900">
-          <h1 className="text-lg font-semibold text-stone-900 dark:text-stone-100">{title}</h1>
+        <Card className="dark:border-ink dark:bg-ink">
+          <h1 className="text-lg font-semibold text-ink dark:text-wash-2">{title}</h1>
           {subtitle ? (
-            <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{subtitle}</p>
+            <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">{subtitle}</p>
           ) : null}
           <div className="mt-5">{children}</div>
         </Card>
-        {footer ? <div className="mt-4 text-center text-sm text-stone-500 dark:text-stone-400">{footer}</div> : null}
+        {footer ? <div className="mt-4 text-center text-sm text-ink-soft dark:text-ink-mute">{footer}</div> : null}
       </div>
     </main>
   );

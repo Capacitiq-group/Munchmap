@@ -39,9 +39,9 @@ export function PwaBoot() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-stone-200 bg-white px-4 py-3 shadow-lg dark:border-stone-700 dark:bg-stone-900"
+      className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-line bg-white px-4 py-3 shadow-lg dark:border-ink-deep dark:bg-ink"
     >
-      <p className="text-sm text-stone-700 dark:text-stone-200">
+      <p className="text-sm text-ink-deep dark:text-line">
         A new version of the portal is available.
       </p>
       <div className="flex items-center gap-2">
@@ -59,7 +59,7 @@ export function PwaBoot() {
         </button>
         <button
           type="button"
-          className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm text-stone-600 hover:bg-stone-50 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+          className="rounded-lg border border-line-strong px-3 py-1.5 text-sm text-ink-soft-2 hover:bg-wash dark:border-ink-deep dark:text-line-strong dark:hover:bg-ink"
           onClick={() => setUpdateDismissed(true)}
         >
           Later
@@ -80,11 +80,11 @@ export function PushOptInButton() {
 
   return (
     <span className="flex items-center gap-2" data-push-optin={true}>
-      {outcome ? <span className="text-xs text-stone-500 dark:text-stone-400">{outcome}</span> : null}
+      {outcome ? <span className="text-xs text-ink-soft dark:text-ink-mute">{outcome}</span> : null}
       <button
         type="button"
         disabled={busy}
-        className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-50 disabled:opacity-50 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+        className="rounded-lg border border-line-strong px-3 py-1.5 text-xs font-medium text-ink-soft-2 hover:bg-wash disabled:opacity-50 dark:border-ink-deep dark:text-line-strong dark:hover:bg-ink"
         onClick={() => {
           setBusy(true);
           void enablePush()

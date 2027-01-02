@@ -1,4 +1,4 @@
-import { BrandFooter } from "@numo/ui";
+import { BRAND, BrandFooter } from "@numo/ui";
 /**
  * CODE-BASED route tree — routes are declared here with createRoute/
  * createRootRoute and composed with addChildren; there is no file-routing
@@ -57,7 +57,7 @@ function RouteError({ error }: { error: unknown }) {
         <h1 className="font-semibold text-red-700">Something went wrong</h1>
         {expiredHref ? (
           <>
-            <p className="mt-2 text-sm text-stone-600">Your session expired — sign in again to continue.</p>
+            <p className="mt-2 text-sm text-ink-soft-2">Your session expired — sign in again to continue.</p>
             <a
               href={expiredHref}
               className="mt-3 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark"
@@ -67,13 +67,13 @@ function RouteError({ error }: { error: unknown }) {
           </>
         ) : (
           <>
-            <p className="mt-2 text-sm text-stone-600">{message}</p>
-            <p className="mt-2 text-xs text-stone-400">
+            <p className="mt-2 text-sm text-ink-soft-2">{message}</p>
+            <p className="mt-2 text-xs text-ink-mute">
               Is PocketBase running at VITE_POCKETBASE_URL? Public screens read it directly.
             </p>
           </>
         )}
-        <Link to="/" className="mt-3 inline-block text-sm font-medium text-[#FF4000] hover:underline">
+        <Link to="/" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">
           Back home
         </Link>
       </Card>
@@ -91,7 +91,7 @@ function RootDocument() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* PWA (iteration-9): manifest + iOS home-screen meta. Push and the
             service worker require HTTPS in production (localhost is exempt). */}
-        <meta name="theme_color" content="#0A1045" />
+        <meta name="theme_color" content={BRAND.colors.pennBlue} />
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/icons/icon-192.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -100,7 +100,7 @@ function RootDocument() {
         <meta name="apple-mobile-web-app-title" content="NUMO" />
         <HeadContentTags />
       </head>
-      <body className="min-h-screen bg-stone-50 text-stone-900">
+      <body className="min-h-screen bg-wash text-ink">
         <SiteHeader />
         <Outlet />
         <BrandFooter note="NUMO customer portal — fees and totals are computed server-side." />
@@ -424,6 +424,11 @@ const foodRoute = createRoute({
 const restaurantRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/restaurant/$slug",
+  // ?checkout=1 (iteration-12 §4): the cart drawer routes here to open the
+  // checkout panel for this restaurant directly.
+  validateSearch: (search: Record<string, unknown>): { checkout?: string } => ({
+    ...(search.checkout === "1" ? { checkout: "1" } : {}),
+  }),
   loader: async ({ params }): Promise<RestaurantLoaderData> => {
     const slug = decodeURIComponent(params.slug);
     const data = await fetchPublicRestaurantFn({ data: { slug } });

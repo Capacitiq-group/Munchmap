@@ -34,31 +34,31 @@ function TodayStrip() {
   });
 
   return (
-    <Card className="dark:border-stone-800 dark:bg-stone-900">
+    <Card className="dark:border-ink dark:bg-ink">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Today</h2>
-          <p className="mt-0.5 text-sm text-stone-500 dark:text-stone-400">{date}</p>
+          <h2 className="text-base font-semibold text-ink dark:text-wash-2">Today</h2>
+          <p className="mt-0.5 text-sm text-ink-soft dark:text-ink-mute">{date}</p>
         </div>
         {query.isPending ? (
-          <span className="text-sm text-stone-400">Checking special hours…</span>
+          <span className="text-sm text-ink-mute">Checking special hours…</span>
         ) : query.isError || !query.data ? (
-          <span className="text-sm text-stone-400">Special hours unavailable</span>
+          <span className="text-sm text-ink-mute">Special hours unavailable</span>
         ) : query.data.special ? (
           <div className="flex flex-wrap items-center gap-3">
             <StatusBadge status={query.data.special.status === "closed" ? "cancelled" : "active"} />
-            <span className="text-sm font-medium text-stone-700 dark:text-stone-200">
+            <span className="text-sm font-medium text-ink-deep dark:text-line">
               Special hours:{" "}
               {query.data.special.status === "closed"
                 ? "Closed"
                 : `Open ${query.data.special.openTime ?? "—"} – ${query.data.special.closeTime ?? "—"}`}
             </span>
             {query.data.special.note ? (
-              <span className="text-sm italic text-stone-500 dark:text-stone-400">“{query.data.special.note}”</span>
+              <span className="text-sm italic text-ink-soft dark:text-ink-mute">“{query.data.special.note}”</span>
             ) : null}
           </div>
         ) : (
-          <span className="text-sm text-stone-500 dark:text-stone-400">
+          <span className="text-sm text-ink-soft dark:text-ink-mute">
             No special-hours override today — the regular week applies.
           </span>
         )}
@@ -76,19 +76,19 @@ export function DashboardScreen({
 }) {
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">
+      <h1 className="text-xl font-semibold text-ink dark:text-wash-2">
         {restaurant ? restaurant.name : "Dashboard"}
       </h1>
-      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+      <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">
         {restaurant
           ? `Welcome back${user?.name ? `, ${user.name}` : ""} — here is where your restaurant's day starts.`
           : "Welcome back."}
       </p>
       {restaurant ? (
-        <Card className="mt-6 dark:border-stone-800 dark:bg-stone-900">
+        <Card className="mt-6 dark:border-ink dark:bg-ink">
           <div className="flex flex-wrap items-center gap-3">
             <StatusBadge status={restaurant.status} />
-            <span className="text-sm text-stone-600 dark:text-stone-300">
+            <span className="text-sm text-ink-soft-2 dark:text-line-strong">
               Role: {restaurant.role} · /{restaurant.slug}
             </span>
           </div>

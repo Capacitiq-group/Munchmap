@@ -61,8 +61,8 @@ export function AbuseAppealsPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Abuse appeals</h1>
-      <p className="mt-1 text-sm text-stone-500">
+      <h1 className="text-2xl font-bold text-ink">Abuse appeals</h1>
+      <p className="mt-1 text-sm text-ink-soft">
         Appeals from users flagged by abuse checks (welcome credit / referral abuse). Fingerprints stay sealed; only
         key versions and reason codes are shown. Uphold confirms the flag, rejecting it restores the user's credits
         path.
@@ -76,10 +76,10 @@ export function AbuseAppealsPage() {
             <Card key={row.id}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="font-medium capitalize text-stone-800">
+                  <div className="font-medium capitalize text-ink">
                     {row.subjectType.replace(/_/g, " ")} flag — appeal {row.appealStatus.replace(/_/g, " ")}
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-500">
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
                     <StatusBadge status={row.decision} />
                     <span>reason: <span className="font-mono">{row.reasonCode || "—"}</span></span>
                     <span>hmac key v{row.hmacKeyVersion}</span>
@@ -117,7 +117,7 @@ export function AbuseAppealsPage() {
         })}
         {rows.length === 0 && !loading && !error ? (
           <Card>
-            <p className="text-sm text-stone-500">No appeals waiting for review.</p>
+            <p className="text-sm text-ink-soft">No appeals waiting for review.</p>
           </Card>
         ) : null}
       </div>

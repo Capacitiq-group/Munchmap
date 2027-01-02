@@ -35,12 +35,12 @@ function formatUtc(value: string): string {
 function ThemePicker() {
   const { theme, setTheme } = useTheme();
   return (
-    <Card className="dark:border-stone-800 dark:bg-stone-900">
-      <h2 className="text-sm font-semibold text-stone-900 dark:text-stone-100">Appearance</h2>
-      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+    <Card className="dark:border-ink dark:bg-ink">
+      <h2 className="text-sm font-semibold text-ink dark:text-wash-2">Appearance</h2>
+      <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">
         Choose how the portal looks on this device.
       </p>
-      <div className="mt-4 inline-flex rounded-lg border border-stone-300 p-1 dark:border-stone-700" role="group" aria-label="Theme">
+      <div className="mt-4 inline-flex rounded-lg border border-line-strong p-1 dark:border-ink-deep" role="group" aria-label="Theme">
         {THEME_OPTIONS.map((option) => (
           <button
             key={option.value}
@@ -50,7 +50,7 @@ function ThemePicker() {
             className={`rounded-md px-4 py-1.5 text-sm font-medium transition ${
               theme === option.value
                 ? "bg-brand text-white"
-                : "text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
+                : "text-ink-soft-2 hover:bg-wash-2 dark:text-line-strong dark:hover:bg-ink"
             }`}
           >
             {option.label}
@@ -77,17 +77,17 @@ function SecurityPanel({ initial }: { initial: SecurityOverviewDto | null }) {
 
   if (query.isPending) {
     return (
-      <Card className="dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-sm font-semibold text-stone-900 dark:text-stone-100">Security</h2>
-        <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">Loading security overview…</p>
+      <Card className="dark:border-ink dark:bg-ink">
+        <h2 className="text-sm font-semibold text-ink dark:text-wash-2">Security</h2>
+        <p className="mt-2 text-sm text-ink-soft dark:text-ink-mute">Loading security overview…</p>
       </Card>
     );
   }
 
   if (query.isError || !query.data) {
     return (
-      <Card className="dark:border-stone-800 dark:bg-stone-900">
-        <h2 className="text-sm font-semibold text-stone-900 dark:text-stone-100">Security</h2>
+      <Card className="dark:border-ink dark:bg-ink">
+        <h2 className="text-sm font-semibold text-ink dark:text-wash-2">Security</h2>
         <p className="mt-2 text-sm text-red-600 dark:text-red-300">
           {query.error instanceof Error ? query.error.message : "Could not load the security overview."}
         </p>
@@ -101,45 +101,45 @@ function SecurityPanel({ initial }: { initial: SecurityOverviewDto | null }) {
   const overview = query.data;
 
   return (
-    <Card className="dark:border-stone-800 dark:bg-stone-900">
+    <Card className="dark:border-ink dark:bg-ink">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-stone-900 dark:text-stone-100">Security</h2>
-          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+          <h2 className="text-sm font-semibold text-ink dark:text-wash-2">Security</h2>
+          <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">
             {overview.user.name || overview.user.email} · {overview.user.email}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <StatusBadge status={overview.mfaEnabled ? "active" : "pending"} />
-          <span className="text-sm text-stone-600 dark:text-stone-300">
+          <span className="text-sm text-ink-soft-2 dark:text-line-strong">
             {overview.mfaEnabled ? "Authenticator active" : "No authenticator enrolled"}
           </span>
         </div>
       </div>
 
       {overview.membership ? (
-        <p className="mt-3 text-sm text-stone-600 dark:text-stone-300">
+        <p className="mt-3 text-sm text-ink-soft-2 dark:text-line-strong">
           Restaurant: <span className="font-medium">{overview.membership.restaurant.name}</span> (
           {overview.membership.restaurant.role})
         </p>
       ) : (
-        <p className="mt-3 text-sm text-stone-600 dark:text-stone-300">No restaurant linked to this account yet.</p>
+        <p className="mt-3 text-sm text-ink-soft-2 dark:text-line-strong">No restaurant linked to this account yet.</p>
       )}
 
-      <h3 className="mt-6 text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+      <h3 className="mt-6 text-xs font-semibold uppercase tracking-wide text-ink-soft dark:text-ink-mute">
         Recent activity
       </h3>
       {overview.activity.length === 0 ? (
-        <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">No security activity recorded yet.</p>
+        <p className="mt-2 text-sm text-ink-soft dark:text-ink-mute">No security activity recorded yet.</p>
       ) : (
-        <ul className="mt-2 divide-y divide-stone-100 dark:divide-stone-800">
+        <ul className="mt-2 divide-y divide-wash-2 dark:divide-ink">
           {overview.activity.map((entry) => (
             <li key={entry.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
-              <span className="font-medium text-stone-800 dark:text-stone-200">
+              <span className="font-medium text-ink dark:text-line">
                 {EVENT_LABELS[entry.event] ?? entry.event}
               </span>
               {entry.unfamiliar ? <StatusBadge status="suspended" /> : null}
-              <span className="text-stone-500 dark:text-stone-400">
+              <span className="text-ink-soft dark:text-ink-mute">
                 {entry.deviceSummary || "Unknown device"} · {entry.approximateLocation || "Location not known"} ·{" "}
                 {entry.createdAt ? formatUtc(entry.createdAt) : "—"}
               </span>
@@ -148,7 +148,7 @@ function SecurityPanel({ initial }: { initial: SecurityOverviewDto | null }) {
         </ul>
       )}
       {overview.mfaConfirmedAt ? (
-        <p className="mt-4 text-xs text-stone-500 dark:text-stone-400">
+        <p className="mt-4 text-xs text-ink-soft dark:text-ink-mute">
           Authenticator confirmed {formatUtc(overview.mfaConfirmedAt)}.
         </p>
       ) : null}
@@ -159,8 +159,8 @@ function SecurityPanel({ initial }: { initial: SecurityOverviewDto | null }) {
 export function SettingsScreen({ initialSecurity }: { initialSecurity: SecurityOverviewDto | null }) {
   return (
     <section>
-      <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100">Settings</h1>
-      <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+      <h1 className="text-xl font-semibold text-ink dark:text-wash-2">Settings</h1>
+      <p className="mt-1 text-sm text-ink-soft dark:text-ink-mute">
         Appearance and account security.
       </p>
       <div className="mt-6 flex flex-col gap-6">

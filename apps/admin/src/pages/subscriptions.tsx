@@ -34,8 +34,8 @@ export function SubscriptionsPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">Subscriptions</h1>
-      <p className="mt-1 text-sm text-stone-500">
+      <h1 className="text-2xl font-bold text-ink">Subscriptions</h1>
+      <p className="mt-1 text-sm text-ink-soft">
         One subscription per organisation (monthly in advance). Trial → active → past_due → grace; after grace new
         orders are disabled until payment succeeds. Cancellation keeps access until the paid period ends.
       </p>
@@ -44,7 +44,7 @@ export function SubscriptionsPage() {
       <Card className="mt-5 overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-stone-200 text-left text-stone-500">
+            <tr className="border-b border-line text-left text-ink-soft">
               <th className="px-4 py-3 font-medium">Organisation</th>
               <th className="px-4 py-3 font-medium">Restaurant</th>
               <th className="px-4 py-3 font-medium">Plan</th>
@@ -56,17 +56,17 @@ export function SubscriptionsPage() {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.id} className="border-b border-stone-100 last:border-0 hover:bg-stone-50">
-                <td className="px-4 py-3 font-medium text-stone-800">{row.organisationName}</td>
-                <td className="px-4 py-3 text-stone-600">{row.restaurantName || "—"}</td>
-                <td className="px-4 py-3 capitalize text-stone-700">{row.planId}</td>
+              <tr key={row.id} className="border-b border-wash-2 last:border-0 hover:bg-wash">
+                <td className="px-4 py-3 font-medium text-ink">{row.organisationName}</td>
+                <td className="px-4 py-3 text-ink-soft-2">{row.restaurantName || "—"}</td>
+                <td className="px-4 py-3 capitalize text-ink-deep">{row.planId}</td>
                 <td className="px-4 py-3">
                   <StatusBadge status={row.status} />
                 </td>
                 <td className="px-4 py-3">
-                  <Money cents={row.priceCents} className="text-stone-800" />
+                  <Money cents={row.priceCents} className="text-ink" />
                 </td>
-                <td className="px-4 py-3 text-stone-500">
+                <td className="px-4 py-3 text-ink-soft">
                   {row.currentPeriodEnd ? new Date(row.currentPeriodEnd).toLocaleDateString() : "—"}
                 </td>
                 <td className="px-4 py-3">
@@ -82,7 +82,7 @@ export function SubscriptionsPage() {
                       </span>
                     ) : null}
                     {!row.ordersDisabled && !row.cancelAtPeriodEnd ? (
-                      <span className="text-xs text-stone-400">—</span>
+                      <span className="text-xs text-ink-mute">—</span>
                     ) : null}
                   </div>
                 </td>
@@ -90,7 +90,7 @@ export function SubscriptionsPage() {
             ))}
             {rows.length === 0 && !loading && !error ? (
               <tr>
-                <td colSpan={7} className="px-4 py-6 text-center text-stone-500">
+                <td colSpan={7} className="px-4 py-6 text-center text-ink-soft">
                   No subscriptions recorded.
                 </td>
               </tr>

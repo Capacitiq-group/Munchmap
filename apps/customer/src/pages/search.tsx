@@ -57,10 +57,10 @@ export function SearchPage({ data }: { data: SearchLoaderData }) {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-stone-800">
+      <h1 className="text-2xl font-bold text-ink">
         Restaurants {data.city !== "all" ? `in ${data.city}` : "near you"}
       </h1>
-      <p className="mt-1 text-sm text-stone-500">
+      <p className="mt-1 text-sm text-ink-soft">
         {page.restaurants.length} shown{page.total > page.restaurants.length ? ` of ${page.total}` : ""}
       </p>
 
@@ -73,7 +73,7 @@ export function SearchPage({ data }: { data: SearchLoaderData }) {
               className={`rounded-full px-3 py-1.5 text-sm transition ${
                 c.name === data.filters.cuisine
                   ? "bg-brand text-white"
-                  : "border border-stone-300 bg-white text-stone-700 hover:border-[#FF4000]"
+                  : "border border-line-strong bg-white text-ink-deep hover:border-brand"
               }`}
             >
               {c.name}
@@ -83,15 +83,15 @@ export function SearchPage({ data }: { data: SearchLoaderData }) {
 
         {/* Exclude allergens (iteration 6 §B2) — GET form, repeated params;
             the route loader resolves the exclusion server-side. */}
-        <details className="rounded-xl border border-stone-200 bg-white p-3" data-allergen-filter={true}>
-          <summary className="cursor-pointer text-sm font-medium text-stone-700">
+        <details className="rounded-xl border border-line bg-white p-3" data-allergen-filter={true}>
+          <summary className="cursor-pointer text-sm font-medium text-ink-deep">
             Exclude allergens{data.excludeAllergens ? ` (${data.excludeAllergens.split(",").filter(Boolean).length} selected)` : ""}
           </summary>
           <div className="mt-2 grid grid-cols-2 gap-1 sm:grid-cols-4 lg:grid-cols-7">
             {ALLERGEN_VALUES.map((a: AllergenValue) => {
               const selected = data.excludeAllergens.split(",").filter(Boolean) as AllergenValue[];
               return (
-                <label key={a} className="flex items-center gap-2 text-sm text-stone-700">
+                <label key={a} className="flex items-center gap-2 text-sm text-ink-deep">
                   <input
                     type="checkbox"
                     name="excludeAllergens"
@@ -113,12 +113,12 @@ export function SearchPage({ data }: { data: SearchLoaderData }) {
             name="q"
             defaultValue={data.filters.q ?? ""}
             placeholder="Search by name…"
-            className="w-full max-w-xs rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-[#FF4000]"
+            className="w-full max-w-xs rounded-lg border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand"
           />
           <select
             name="sort"
             defaultValue={data.filters.sort}
-            className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-line-strong px-3 py-2 text-sm"
           >
             {SORT_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
@@ -149,7 +149,7 @@ export function SearchPage({ data }: { data: SearchLoaderData }) {
             type="button"
             onClick={loadMore}
             disabled={loadingMore}
-            className="rounded-lg border border-stone-300 bg-white px-6 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50"
+            className="rounded-lg border border-line-strong bg-white px-6 py-2 text-sm font-medium text-ink-deep hover:bg-wash disabled:opacity-50"
           >
             {loadingMore ? "Loading…" : "Load more"}
           </button>

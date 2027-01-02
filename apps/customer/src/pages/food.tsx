@@ -11,8 +11,8 @@ export function FoodPage({ data }: { data: FoodPageData }) {
     <main className="mx-auto max-w-5xl px-4 py-8">
       {data.hasSupply ? (
         <>
-          <header className="rounded-2xl bg-gradient-to-br from-[#0A1045] to-[#1B2470] px-6 py-10 text-white">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#FF4000]">
+          <header className="rounded-2xl bg-gradient-to-br from-brand-dark to-navy-mid px-6 py-10 text-white">
+            <p className="text-xs font-semibold uppercase tracking-widest text-brand">
               {data.cuisineName} in {data.area}
             </p>
             <h1 className="mt-1 text-3xl font-bold">
@@ -31,16 +31,16 @@ export function FoodPage({ data }: { data: FoodPageData }) {
           </section>
         </>
       ) : (
-        <div className="rounded-2xl border border-dashed border-stone-300 p-10 text-center">
-          <h1 className="text-xl font-semibold text-stone-800">
+        <div className="rounded-2xl border border-dashed border-line-strong p-10 text-center">
+          <h1 className="text-xl font-semibold text-ink">
             {data.cuisineName} in {data.area}
           </h1>
-          <p className="mt-2 text-sm text-stone-500">
+          <p className="mt-2 text-sm text-ink-soft">
             {data.validArea
               ? "Nothing here yet — no live kitchens for this cuisine in this area."
               : "Nothing here yet — that combination isn't on the map."}
           </p>
-          <Link to="/discover" className="mt-3 inline-block text-sm font-medium text-[#FF4000] hover:underline">
+          <Link to="/discover" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">
             Browse Discover
           </Link>
         </div>
