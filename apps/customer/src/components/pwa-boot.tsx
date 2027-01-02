@@ -58,7 +58,7 @@ export function PwaBoot() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-line bg-white px-4 py-3 shadow-lg"
+      className="fixed inset-x-0 bottom-16 z-50 md:bottom-4 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-line bg-white px-4 py-3 shadow-lg"
     >
       <p className="text-sm text-ink-deep">A new version of NUMO is available.</p>
       <div className="flex items-center gap-2">
@@ -113,7 +113,7 @@ export function InstallBanner() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-brand-soft bg-white px-4 py-3 shadow-lg"
+      className="fixed inset-x-0 bottom-16 z-50 md:bottom-4 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-brand-soft bg-white px-4 py-3 shadow-lg"
     >
       <div>
         <p className="text-sm font-medium text-ink">Install NUMO</p>

@@ -24,6 +24,7 @@ Audit: NO food icons/emoji are used to represent food anywhere in the customer a
 - **All gradients removed** from the customer app (5 sites → solid Penn Blue surfaces / translucent overlays). `grep bg-gradient apps/customer/src` = 0.
 - `prefers-reduced-motion: reduce` block added to `theme.css` (global): animations/transitions collapse to 0.01ms.
 - Restrained interactions kept: drawer slide, badge pulse, stepper, accordion, lightbox, toasts.
+- The PWA install/update bars are lifted above the bottom nav (`bottom-16 md:bottom-4`) so neither banner can ever cover navigation or checkout controls.
 
 ### §39 Accessibility
 Statuses always carry readable text (StatusBadge + delivery status pills — never colour alone). The new controls ship with `aria-label`s (bell, cart, area input, bottom nav `aria-current`), keyboard-reachable inputs, visible focus rings from the token system, and touch-friendly ≥36px targets. Image alt text present on cards/cover/menu imagery.
