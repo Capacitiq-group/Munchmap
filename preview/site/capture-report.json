@@ -74,119 +74,119 @@
     "name": "home",
     "ok": true,
     "note": "busy banner: demo-kitchen busy_mode=true",
-    "bytes": 16350
+    "bytes": 20190
   },
   {
     "app": "customer",
     "name": "discover",
     "ok": true,
     "note": "",
-    "bytes": 16705
+    "bytes": 20331
   },
   {
     "app": "customer",
     "name": "discover-collection",
     "ok": true,
     "note": "",
-    "bytes": 12045
+    "bytes": 15639
   },
   {
     "app": "customer",
     "name": "search-cape-town",
     "ok": true,
     "note": "",
-    "bytes": 9839
+    "bytes": 13651
   },
   {
     "app": "customer",
     "name": "restaurant-contemporary",
     "ok": true,
     "note": "layout_preset=contemporary + busy banner",
-    "bytes": 27223
+    "bytes": 31390
   },
   {
     "app": "customer",
     "name": "restaurant-editorial",
     "ok": true,
     "note": "layout_preset=editorial",
-    "bytes": 24529
+    "bytes": 27443
   },
   {
     "app": "customer",
     "name": "restaurant-menu-first",
     "ok": true,
     "note": "layout_preset=menu_first",
-    "bytes": 23835
+    "bytes": 26749
   },
   {
     "app": "customer",
     "name": "restaurant-gallery",
     "ok": true,
     "note": "layout_preset=gallery",
-    "bytes": 23832
+    "bytes": 26746
   },
   {
     "app": "customer",
     "name": "sign-in",
     "ok": true,
     "note": "",
-    "bytes": 7572
+    "bytes": 11375
   },
   {
     "app": "customer",
     "name": "register",
     "ok": true,
     "note": "",
-    "bytes": 8617
+    "bytes": 12409
   },
   {
     "app": "customer",
     "name": "support",
     "ok": true,
     "note": "",
-    "bytes": 7695
+    "bytes": 11498
   },
   {
     "app": "customer",
     "name": "credits",
     "ok": true,
     "note": "auth: customer@numo.demo via UI login",
-    "bytes": 7688
+    "bytes": 11511
   },
   {
     "app": "customer",
     "name": "account",
     "ok": true,
     "note": "auth",
-    "bytes": 10110
+    "bytes": 13945
   },
   {
     "app": "customer",
     "name": "order-status",
     "ok": true,
     "note": "auth: 6 seeded orders",
-    "bytes": 37723
+    "bytes": 41576
   },
   {
     "app": "customer",
     "name": "favourites",
     "ok": true,
     "note": "auth",
-    "bytes": 7842
+    "bytes": 11665
   },
   {
     "app": "customer",
     "name": "collect-order",
     "ok": true,
     "note": "auth: collection code 1041 for NM-1041",
-    "bytes": 7322
+    "bytes": 11134
   },
   {
     "app": "customer",
     "name": "group-order",
     "ok": true,
     "note": "auth: live draft group order GRP-3001",
-    "bytes": 10521
+    "bytes": 14333
   },
   {
     "app": "restaurant",
@@ -277,7 +277,7 @@
     "name": "dashboard",
     "ok": true,
     "note": "auth: staff@numo.demo via UI login",
-    "bytes": 8208
+    "bytes": 8153
   },
   {
     "app": "admin",
@@ -298,7 +298,7 @@
     "name": "users",
     "ok": true,
     "note": "",
-    "bytes": 10317
+    "bytes": 10389
   },
   {
     "app": "admin",
@@ -326,7 +326,7 @@
     "name": "restaurants-detail",
     "ok": true,
     "note": "demo-kitchen detail",
-    "bytes": 14292
+    "bytes": 14293
   },
   {
     "app": "admin",
@@ -347,7 +347,7 @@
     "name": "disputes",
     "ok": true,
     "note": "",
-    "bytes": 10309
+    "bytes": 7452
   },
   {
     "app": "admin",
@@ -361,7 +361,7 @@
     "name": "support",
     "ok": true,
     "note": "",
-    "bytes": 7596
+    "bytes": 10056
   },
   {
     "app": "admin",
