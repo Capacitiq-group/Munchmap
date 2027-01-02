@@ -369,5 +369,29 @@
     "ok": true,
     "note": "",
     "bytes": 8036
+  },
+  {
+    "app": "restaurant",
+    "name": "earnings",
+    "ok": true,
+    "note": "auth: owner@numo.demo (iteration-15)"
+  },
+  {
+    "app": "restaurant",
+    "name": "analytics",
+    "ok": true,
+    "note": "auth: owner@numo.demo (iteration-15)"
+  },
+  {
+    "app": "restaurant",
+    "name": "meet",
+    "ok": true,
+    "note": "auth: owner@numo.demo (iteration-15)"
+  },
+  {
+    "app": "restaurant",
+    "name": "founding",
+    "ok": true,
+    "note": "auth: owner@numo.demo (iteration-15)"
   }
 ]
