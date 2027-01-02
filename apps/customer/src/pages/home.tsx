@@ -22,6 +22,22 @@ export function HomePage({ data: ssrData }: { data: HomeData }) {
     });
   }
 
+  // §36: debounced search — typing auto-runs discovery after a short pause;
+  // Enter/submit still navigates immediately.
+  useEffect(() => {
+    const q = city.trim();
+    if (q.length < 3) return undefined;
+    const t = setTimeout(() => {
+      void navigate({
+        to: "/search/$city",
+        params: { city: q },
+        search: cuisine ? { cuisine } : {},
+      });
+    }, 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [city]);
+
   // The SSR loader renders the guest view (auth lives in localStorage), so
   // once signed in re-fetch the dashboard WITH the token to swap in the
   // active-order / order-again top block.

@@ -61,8 +61,12 @@ export function CartDrawer({ open, onClose, onChange, onCheckout, closedIds }: C
       if (!cancelled) setGroups(views);
     }
     void load();
+    // Same-tab cart writes (restaurant pages, steppers) bypass the storage
+    // event — refresh while open so the drawer never shows a stale cart.
+    const t = setInterval(load, 1000);
     return () => {
       cancelled = true;
+      clearInterval(t);
     };
   }, [open]);
 

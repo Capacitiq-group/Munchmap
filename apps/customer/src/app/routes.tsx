@@ -15,9 +15,13 @@ import { z } from "zod";
 import { createRootRoute, createRoute, Link, Outlet, Scripts, redirect } from "@tanstack/react-router";
 import { Card } from "@numo/ui";
 import { SiteHeader } from "../components/site-header";
+import { BottomNav } from "../components/bottom-nav";
+import { CartDrawer } from "../components/cart-drawer";
+import { RootChrome } from "../components/root-chrome";
 import { NotFoundPage } from "../components/not-found";
 import { PwaBoot, InstallBanner } from "../components/pwa-boot";
 import { SupportPage } from "../pages/support";
+import { NotificationsPage } from "../pages/notifications";
 import { HomePage } from "../pages/home";
 import { SearchPage, type SearchLoaderData } from "../pages/search";
 import { RestaurantPage, type RestaurantLoaderData } from "../pages/restaurant";
@@ -100,10 +104,14 @@ function RootDocument() {
         <meta name="apple-mobile-web-app-title" content="NUMO" />
         <HeadContentTags />
       </head>
-      <body className="min-h-screen bg-wash text-ink">
+      <body className="min-h-screen bg-wash pb-16 text-ink md:pb-0">
         <SiteHeader />
         <Outlet />
         <BrandFooter note="NUMO customer portal — fees and totals are computed server-side." />
+        {/* Persistent mobile bottom nav (§34) + the ONE global cart drawer
+            (§33/§35) + environment-gated analytics (§40). */}
+        <BottomNav />
+        <RootChrome />
         <PwaBoot />
         <InstallBanner />
         <Scripts />
@@ -570,6 +578,16 @@ const supportRoute = createRoute({
   errorComponent: RouteError,
 });
 
+const notificationsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/notifications",
+  head: () => ({
+    meta: [{ title: "Notifications — NUMO" }, { name: "robots", content: "noindex" }],
+  }),
+  component: NotificationsPage,
+  errorComponent: RouteError,
+});
+
 const registerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/register",
@@ -598,4 +616,5 @@ export const routeTree = rootRoute.addChildren([
   signInRoute,
   registerRoute,
   supportRoute,
+      notificationsRoute,
 ]);

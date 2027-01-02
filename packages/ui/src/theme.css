@@ -122,6 +122,17 @@
 .font-display { font-family: var(--font-display); font-synthesis: none; }
 .tabular { font-variant-numeric: tabular-nums; }
 
+/* §38: respect reduced-motion accessibility settings — all transitions and
+   animations collapse to instant state changes. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Navy-led colour: "ink" is navy on light surfaces and off-white on navy ones. */
 :where(.dark), :where(.bg-brand-dark) > * { --color-ink: #F5F5F0; --color-ink-contrast: #0A1045; }
 :where(.bg-white:not(.dark *)) { --color-ink: #0A1045; --color-ink-contrast: #F5F5F0; }

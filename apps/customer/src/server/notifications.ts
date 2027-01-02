@@ -11,7 +11,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { PB_COLLECTIONS, createUserClient } from "@numo/types";
+import { PB_COLLECTIONS, createUserClient, getSuperuserClient } from "@numo/types";
 import { getPocketbaseEnv } from "@numo/api";
 
 const schema = z.object({
@@ -62,3 +62,57 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
   emailOrderUpdates: true,
   emailPromotions: false,
 };
+
+// ---------------------------------------------------------------------------
+// Notifications centre (iteration-13 §33/§D34): the user's push history,
+// read server-side through the superuser client (notification_log has no
+// client rules — the caller's token is verified first, exactly like
+// myReviewsFn).
+// ---------------------------------------------------------------------------
+
+const listSchema = z.object({ token: z.string().min(1) });
+
+export interface NotificationRow {
+  id: string;
+  type: string;
+  summary: string;
+  sentAt: string;
+  deliveryStatus: string;
+}
+
+export interface NotificationListOutcome {
+  ok: boolean;
+  code?: string;
+  message?: string;
+  notifications: NotificationRow[];
+}
+
+export const listNotificationsFn = createServerFn({ method: "GET" })
+  .validator((input: unknown) => listSchema.parse(input))
+  .handler(async ({ data }): Promise<NotificationListOutcome> => {
+    const env = getPocketbaseEnv();
+    const userPb = createUserClient(env, data.token);
+    const auth = await userPb.collection(PB_COLLECTIONS.users).authRefresh().catch(() => null);
+    if (!auth) {
+      return { ok: false, code: "not_authenticated", message: "Sign in to see your notifications.", notifications: [] };
+    }
+    const pb = await getSuperuserClient(env);
+    const rows = await pb
+      .collection(PB_COLLECTIONS.notificationLog)
+      .getFullList({
+        filter: `user = "${auth.record.id.replace(/"/g, "")}"`,
+        sort: "-sent_at",
+        requestKey: null,
+      })
+      .catch(() => []);
+    return {
+      ok: true,
+      notifications: rows.map((r) => ({
+        id: String(r.id),
+        type: String(r.type ?? ""),
+        summary: String(r.payload_summary ?? ""),
+        sentAt: String(r.sent_at ?? ""),
+        deliveryStatus: String(r.delivery_status ?? ""),
+      })),
+    };
+  });

@@ -11,7 +11,7 @@ export function FoodPage({ data }: { data: FoodPageData }) {
     <main className="mx-auto max-w-5xl px-4 py-8">
       {data.hasSupply ? (
         <>
-          <header className="rounded-2xl bg-gradient-to-br from-brand-dark to-navy-mid px-6 py-10 text-white">
+          <header className="rounded-2xl bg-brand-dark px-6 py-10 text-white">
             <p className="text-xs font-semibold uppercase tracking-widest text-brand">
               {data.cuisineName} in {data.area}
             </p>

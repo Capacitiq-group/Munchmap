@@ -37,6 +37,7 @@ import {
   type DeliveryDetails,
   type Fulfillment,
 } from "../lib/cart";
+import { openCartDrawer } from "../lib/cart-drawer-store";
 import { applyDiscountSelection, toOrderDiscountInputs, type DiscountSelection } from "../lib/discounts";
 import { hoursRows, openBadge, orderingDisabled, type HoursStatusLike } from "../lib/hours";
 import { showAiBadge } from "../lib/ai-badge";
@@ -59,7 +60,6 @@ import {
   type PresetContext,
 } from "../components/presets";
 import { ReportButton, ReportDialog, type ReportTarget } from "../components/report-dialog";
-import { CartDrawer } from "../components/cart-drawer";
 import { CartToast } from "../components/add-to-cart";
 import { ReviewGate } from "../components/review-gate";
 
@@ -100,7 +100,6 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
   const [favouritedItemIds, setFavouritedItemIds] = useState<ReadonlySet<string>>(new Set());
   // Multi-restaurant cart (iteration-12 §4): the header badge counts items
   // across ALL restaurant carts; the drawer checks out one at a time.
-  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [globalCartCount, setGlobalCartCount] = useState(0);
   const [cartPulse, setCartPulse] = useState(false);
   const [addedToast, setAddedToast] = useState<string | null>(null);
@@ -208,7 +207,7 @@ export function RestaurantPage({ data }: { data: RestaurantLoaderData }) {
       }
       return next;
     });
-  }, [lines, cartDrawerOpen]);
+  }, [lines]);
 
   /** Reads ?checkout=1 from the current URL (drawer hand-off). */
 function useCheckoutParam(): boolean {
@@ -376,7 +375,7 @@ function notifyAdded(itemName: string) {
     groups,
     closed: currentlyClosed,
     cartCount: globalCartCount,
-    openCart: () => setCartDrawerOpen(true),
+    openCart: () => openCartDrawer(),
     quantityFor: (menuItemId: string) =>
       lines.filter((l) => l.menuItemId === menuItemId).reduce((s, l) => s + l.quantity, 0),
     reviewGate: <ReviewGate restaurantId={restaurant.id} restaurantName={restaurant.name} />,
@@ -766,26 +765,8 @@ function notifyAdded(itemName: string) {
       ) : null}
       <PresetRestaurantRenderer preset={preset} ctx={ctx} orderPanel={orderPanel} />
 
-      {/* Multi-restaurant cart drawer (iteration-12 §4) — checkout targets
-          exactly one restaurant; other carts stay saved for later. */}
-      <CartDrawer
-        open={cartDrawerOpen}
-        onClose={() => setCartDrawerOpen(false)}
-        onChange={() => setGlobalCartCount(totalCartItemCount(window.localStorage))}
-        onCheckout={(restaurantId) => {
-          setCartDrawerOpen(false);
-          if (restaurantId === restaurant.id) {
-            document.getElementById("order-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
-          } else {
-            // Another restaurant's cart — route to its listing with checkout open.
-            void (async () => {
-              const pb = getPb();
-              const rec = await pb.collection("restaurants").getOne(restaurantId, { fields: "slug" }).catch(() => null);
-              if (rec?.slug) window.location.assign(`/restaurant/${String(rec.slug)}?checkout=1`);
-            })();
-          }
-        }}
-      />
+      {/* The cart drawer is GLOBAL (root chrome, iteration-13) — opened via
+          the cart-drawer store from the header pill or ctx.openCart. */}
       <CartToast message={addedToast} />
 
       {/* Image lightbox (menu item detail) */}

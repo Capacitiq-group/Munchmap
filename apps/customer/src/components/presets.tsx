@@ -621,7 +621,7 @@ export function EditorialPreset({ ctx, orderPanel }: { ctx: PresetContext; order
               {collage[0] ? (
                 <img src={collage[0]!} alt={`${r.name} cover`} className="h-72 w-full object-cover md:h-full md:min-h-[420px]" />
               ) : (
-                <div className="flex h-72 items-center justify-center bg-gradient-to-br from-brand-dark to-brand/50 text-4xl font-serif text-white md:h-full">
+                <div className="flex h-72 items-center justify-center bg-brand-dark text-4xl font-serif text-white md:h-full">
                   {r.name}
                 </div>
               )}
@@ -1213,7 +1213,7 @@ export function ContemporaryPreset({ ctx, orderPanel }: { ctx: PresetContext; or
             {r.coverImageUrl ? (
               <img src={r.coverImageUrl} alt={r.name} className="absolute inset-0 h-full w-full object-cover opacity-40" />
             ) : null}
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/60 to-transparent" />
+            <div className="absolute inset-0 bg-brand-dark/55" />
             <div className="relative flex min-h-[420px] flex-col justify-end px-6 py-10 sm:px-10">
               <div className="flex flex-wrap items-center gap-2">
                 <OpenBadgeChip status={ctx.hoursStatus} dark={true} />
