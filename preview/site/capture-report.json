@@ -4,398 +4,370 @@
     "name": "home",
     "ok": true,
     "note": "",
-    "bytes": 12156
+    "bytes": 12466
   },
   {
     "app": "website",
     "name": "for-restaurants",
     "ok": true,
     "note": "",
-    "bytes": 17520
+    "bytes": 17219
   },
   {
     "app": "website",
     "name": "pricing",
     "ok": true,
     "note": "",
-    "bytes": 13059
+    "bytes": 12790
   },
   {
     "app": "website",
     "name": "how-it-works",
     "ok": true,
     "note": "",
-    "bytes": 10774
+    "bytes": 10600
   },
   {
     "app": "website",
     "name": "contact",
     "ok": true,
     "note": "",
-    "bytes": 8056
+    "bytes": 7997
   },
   {
     "app": "website",
     "name": "waitlist",
     "ok": true,
     "note": "",
-    "bytes": 6800
+    "bytes": 6755
   },
   {
     "app": "website",
     "name": "legal-terms",
     "ok": true,
     "note": "",
-    "bytes": 10055
+    "bytes": 9964
   },
   {
     "app": "website",
     "name": "legal-privacy",
     "ok": true,
     "note": "",
-    "bytes": 8627
+    "bytes": 8536
   },
   {
     "app": "website",
     "name": "legal-paia",
     "ok": true,
     "note": "",
-    "bytes": 12895
+    "bytes": 12804
   },
   {
     "app": "website",
     "name": "legal-refund",
     "ok": true,
     "note": "",
-    "bytes": 10817
+    "bytes": 10726
   },
   {
     "app": "customer",
     "name": "home",
     "ok": true,
     "note": "busy banner: demo-kitchen busy_mode=true",
-    "bytes": 15886
+    "bytes": 16350
   },
   {
     "app": "customer",
     "name": "discover",
     "ok": true,
     "note": "",
-    "bytes": 15905
+    "bytes": 16705
   },
   {
     "app": "customer",
     "name": "discover-collection",
     "ok": true,
     "note": "",
-    "bytes": 11105
+    "bytes": 12045
   },
   {
     "app": "customer",
     "name": "search-cape-town",
     "ok": true,
     "note": "",
-    "bytes": 9805
+    "bytes": 9839
   },
   {
     "app": "customer",
     "name": "restaurant-contemporary",
     "ok": true,
     "note": "layout_preset=contemporary + busy banner",
-    "bytes": 24147
+    "bytes": 27223
   },
   {
     "app": "customer",
     "name": "restaurant-editorial",
     "ok": true,
     "note": "layout_preset=editorial",
-    "bytes": 16088
+    "bytes": 24529
   },
   {
     "app": "customer",
     "name": "restaurant-menu-first",
     "ok": true,
     "note": "layout_preset=menu_first",
-    "bytes": 16080
+    "bytes": 23835
   },
   {
     "app": "customer",
     "name": "restaurant-gallery",
     "ok": true,
     "note": "layout_preset=gallery",
-    "bytes": 16057
+    "bytes": 23832
   },
   {
     "app": "customer",
     "name": "sign-in",
     "ok": true,
     "note": "",
-    "bytes": 7524
+    "bytes": 7572
   },
   {
     "app": "customer",
     "name": "register",
     "ok": true,
     "note": "",
-    "bytes": 8566
+    "bytes": 8617
   },
   {
     "app": "customer",
     "name": "support",
     "ok": true,
     "note": "",
-    "bytes": 7648
+    "bytes": 7695
   },
   {
     "app": "customer",
     "name": "credits",
     "ok": true,
     "note": "auth: customer@numo.demo via UI login",
-    "bytes": 7652
+    "bytes": 7688
   },
   {
     "app": "customer",
     "name": "account",
     "ok": true,
     "note": "auth",
-    "bytes": 10153
+    "bytes": 10110
   },
   {
     "app": "customer",
     "name": "order-status",
     "ok": true,
     "note": "auth: 6 seeded orders",
-    "bytes": 54390
+    "bytes": 37723
   },
   {
     "app": "customer",
     "name": "favourites",
     "ok": true,
     "note": "auth",
-    "bytes": 7799
+    "bytes": 7842
   },
   {
     "app": "customer",
     "name": "collect-order",
     "ok": true,
     "note": "auth: collection code 1041 for NM-1041",
-    "bytes": 7284
+    "bytes": 7322
   },
   {
     "app": "customer",
     "name": "group-order",
     "ok": true,
     "note": "auth: live draft group order GRP-3001",
-    "bytes": 10559
-  },
-  {
-    "app": "admin",
-    "name": "login",
-    "ok": true,
-    "note": "",
-    "bytes": 7354
-  },
-  {
-    "app": "admin",
-    "name": "dashboard",
-    "ok": true,
-    "note": "auth: staff@numo.demo via UI login",
-    "bytes": 8307
-  },
-  {
-    "app": "admin",
-    "name": "leads",
-    "ok": true,
-    "note": "3 seeded website leads",
-    "bytes": 10805
-  },
-  {
-    "app": "admin",
-    "name": "refunds",
-    "ok": true,
-    "note": "",
-    "bytes": 9748
-  },
-  {
-    "app": "admin",
-    "name": "users",
-    "ok": true,
-    "note": "",
-    "bytes": 10807
-  },
-  {
-    "app": "admin",
-    "name": "fee-report",
-    "ok": true,
-    "note": "",
-    "bytes": 8716
-  },
-  {
-    "app": "admin",
-    "name": "reports",
-    "ok": true,
-    "note": "",
-    "bytes": 7961
-  },
-  {
-    "app": "admin",
-    "name": "subscriptions",
-    "ok": true,
-    "note": "",
-    "bytes": 7442
-  },
-  {
-    "app": "admin",
-    "name": "restaurants-detail",
-    "ok": true,
-    "note": "demo-kitchen detail",
-    "bytes": 14811
-  },
-  {
-    "app": "admin",
-    "name": "vouchers-promotions",
-    "ok": true,
-    "note": "",
-    "bytes": 8071
-  },
-  {
-    "app": "admin",
-    "name": "credits-dashboard",
-    "ok": true,
-    "note": "",
-    "bytes": 9097
-  },
-  {
-    "app": "admin",
-    "name": "disputes",
-    "ok": true,
-    "note": "",
-    "bytes": 7545
-  },
-  {
-    "app": "admin",
-    "name": "abuse-appeals",
-    "ok": true,
-    "note": "",
-    "bytes": 6985
-  },
-  {
-    "app": "admin",
-    "name": "support",
-    "ok": true,
-    "note": "",
-    "bytes": 10234
-  },
-  {
-    "app": "admin",
-    "name": "champion-credits",
-    "ok": true,
-    "note": "",
-    "bytes": 8198
-  },
-  {
-    "app": "admin",
-    "name": "templates",
-    "ok": true,
-    "note": "",
-    "bytes": 9064
+    "bytes": 10521
   },
   {
     "app": "restaurant",
     "name": "dashboard",
     "ok": true,
     "note": "auth: owner@numo.demo via UI login",
-    "bytes": 10202
+    "bytes": 10434
   },
   {
     "app": "restaurant",
     "name": "orders",
     "ok": true,
     "note": "",
-    "bytes": 11923
+    "bytes": 12154
   },
   {
     "app": "restaurant",
     "name": "kds",
     "ok": true,
     "note": "6 live orders in KDS states",
-    "bytes": 11015
+    "bytes": 11155
   },
   {
     "app": "restaurant",
     "name": "menu",
     "ok": true,
     "note": "",
-    "bytes": 14204
+    "bytes": 14456
   },
   {
     "app": "restaurant",
     "name": "website-editor",
     "ok": true,
     "note": "",
-    "bytes": 38162
+    "bytes": 36125
   },
   {
     "app": "restaurant",
     "name": "settings",
     "ok": true,
     "note": "",
-    "bytes": 12644
+    "bytes": 12168
   },
   {
     "app": "restaurant",
     "name": "billing-subscription",
     "ok": true,
     "note": "",
-    "bytes": 14616
+    "bytes": 14446
   },
   {
     "app": "restaurant",
     "name": "promotions",
     "ok": true,
     "note": "",
-    "bytes": 12180
+    "bytes": 12416
   },
   {
     "app": "restaurant",
     "name": "reviews",
     "ok": true,
     "note": "",
-    "bytes": 9386
+    "bytes": 9666
   },
   {
     "app": "restaurant",
     "name": "counter",
     "ok": true,
     "note": "",
-    "bytes": 12049
+    "bytes": 12126
   },
   {
     "app": "restaurant",
     "name": "staff",
     "ok": true,
     "note": "",
-    "bytes": 11753
+    "bytes": 11959
   },
   {
-    "app": "restaurant",
-    "name": "tables",
+    "app": "admin",
+    "name": "login",
     "ok": true,
     "note": "",
-    "bytes": 10693
+    "bytes": 7074
   },
   {
-    "app": "restaurant",
-    "name": "waiter",
+    "app": "admin",
+    "name": "dashboard",
     "ok": true,
-    "note": "",
-    "bytes": 12478
+    "note": "auth: staff@numo.demo via UI login",
+    "bytes": 8208
   },
   {
-    "app": "restaurant",
-    "name": "marketing-templates",
+    "app": "admin",
+    "name": "leads",
+    "ok": true,
+    "note": "3 seeded website leads",
+    "bytes": 10603
+  },
+  {
+    "app": "admin",
+    "name": "refunds",
     "ok": true,
     "note": "",
-    "bytes": 8647
+    "bytes": 9328
+  },
+  {
+    "app": "admin",
+    "name": "users",
+    "ok": true,
+    "note": "",
+    "bytes": 10317
+  },
+  {
+    "app": "admin",
+    "name": "fee-report",
+    "ok": true,
+    "note": "",
+    "bytes": 8556
+  },
+  {
+    "app": "admin",
+    "name": "reports",
+    "ok": true,
+    "note": "",
+    "bytes": 7808
+  },
+  {
+    "app": "admin",
+    "name": "subscriptions",
+    "ok": true,
+    "note": "",
+    "bytes": 7273
+  },
+  {
+    "app": "admin",
+    "name": "restaurants-detail",
+    "ok": true,
+    "note": "demo-kitchen detail",
+    "bytes": 14292
+  },
+  {
+    "app": "admin",
+    "name": "vouchers-promotions",
+    "ok": true,
+    "note": "",
+    "bytes": 7874
+  },
+  {
+    "app": "admin",
+    "name": "credits-dashboard",
+    "ok": true,
+    "note": "",
+    "bytes": 8850
+  },
+  {
+    "app": "admin",
+    "name": "disputes",
+    "ok": true,
+    "note": "",
+    "bytes": 10309
+  },
+  {
+    "app": "admin",
+    "name": "abuse-appeals",
+    "ok": true,
+    "note": "",
+    "bytes": 6822
+  },
+  {
+    "app": "admin",
+    "name": "support",
+    "ok": true,
+    "note": "",
+    "bytes": 7596
+  },
+  {
+    "app": "admin",
+    "name": "champion-credits",
+    "ok": true,
+    "note": "",
+    "bytes": 8036
   }
 ]
