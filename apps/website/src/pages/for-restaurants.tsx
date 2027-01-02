@@ -84,6 +84,31 @@ export function ForRestaurantsPage() {
         </div>
       </section>
 
+      {/* --------------------------------------------- Founding 30 (iteration-14 §3) */}
+      <section className="mx-auto max-w-6xl px-4 py-14">
+        <h2 className="font-display text-3xl font-bold text-brand">Founding 30</h2>
+        <p className="mt-2 max-w-3xl text-sm text-ink-soft-2">
+          Every new restaurant already gets a full 30-day Starter trial. Founding 30 participants
+          get <strong>full Starter access for those 30 days, plus</strong>: personalised onboarding,
+          the Canva marketing toolkit, social media spotlight, launch campaign inclusion, early
+          access to new features, direct founder communication, a 12-month price lock, and the
+          Founding badge on their storefront.
+        </p>
+        <ul className="mt-4 grid gap-2 text-sm text-ink-soft-2 sm:grid-cols-2">
+          <li>Personalised onboarding with the NUMO team</li>
+          <li>Canva marketing toolkit</li>
+          <li>Social media spotlight</li>
+          <li>Launch campaign inclusion</li>
+          <li>Early access to features</li>
+          <li>Direct founder communication</li>
+          <li>12-month price lock</li>
+          <li>Founding badge on your storefront</li>
+        </ul>
+        <p className="mt-3 text-xs text-ink-mute">
+          Founding participation is invitation-based and limited to 30 restaurants.
+        </p>
+      </section>
+
       {/* ------------------------------------------------- pricing cards */}
       <section className="bg-white py-14">
         <div className="mx-auto max-w-6xl px-4">
@@ -101,7 +126,7 @@ export function ForRestaurantsPage() {
             ))}
           </div>
           <p className="mt-4 text-xs text-ink-soft">
-            All prices exclude VAT. 14-day trial, then monthly in advance. Cancel any time — after
+            All prices exclude VAT. 30-day trial, then monthly in advance. Cancel any time — after
             a 7-day grace period orders pause; your history stays available read-only.
           </p>
         </div>

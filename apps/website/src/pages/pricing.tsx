@@ -12,7 +12,7 @@ const FAQ = [
   },
   {
     q: "Is there a trial?",
-    a: "Every new restaurant gets a 14-day trial on Starter before the first monthly charge. No setup fee, no lock-in.",
+    a: "Every new restaurant gets a 30-day trial on Starter before the first monthly charge. No setup fee, no lock-in.",
   },
   {
     q: "What is the 7-day grace period?",
@@ -66,7 +66,7 @@ export function PricingPage() {
           ))}
         </div>
         <p className="mt-4 text-xs text-ink-soft">
-          All prices exclude VAT · monthly in advance · 14-day trial · 7-day grace · cancel any time.
+          All prices exclude VAT · monthly in advance · 30-day trial · 7-day grace · cancel any time.
         </p>
       </section>
 

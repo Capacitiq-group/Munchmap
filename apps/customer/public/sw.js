@@ -60,7 +60,12 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-  if (event.data === "SKIP_WAITING") self.skipWaiting();
+  if (event.data === "SKIP_WAITING") {
+    self.skipWaiting();
+    self.addEventListener("activate", () => {
+      self.clients.matchAll().then((cs) => cs.forEach((c) => c.postMessage({ type: "SW_UPDATED" })));
+    });
+  }
 });
 
 self.addEventListener("fetch", (event) => {

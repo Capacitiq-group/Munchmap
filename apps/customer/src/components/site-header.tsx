@@ -50,7 +50,7 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-3 py-2">
         {/* Left — official NUMO logo, opens the homepage */}
         <Link to="/" aria-label="NUMO home" className="flex shrink-0 items-center">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand p-1">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-dark p-1">
             <img src={BRAND.assets.logo} alt="NUMO" className="h-full w-full object-contain" />
           </span>
         </Link>

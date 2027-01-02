@@ -94,7 +94,7 @@ export const ZA_MARKET_CONFIG: MarketConfig = {
     cap_at_fees: true,
   },
   credit_budget_cap_pct_of_mrr: 0.05,
-  subscriptions: { starter_minor: 39900, growth_minor: 79900, business_minor: 149900, trial_days: 14, grace_days: 7 },
+  subscriptions: { starter_minor: 39900, growth_minor: 79900, business_minor: 149900, trial_days: 30, grace_days: 7 },
   catering_lead_unlock_minor: 7900,
   order_accept_timeout_seconds: 300,
   order_accept_warn_seconds: 120,

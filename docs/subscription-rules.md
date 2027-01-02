@@ -33,7 +33,7 @@ fee, and no plan-based fee variation anywhere in the platform.
 ## Billing lifecycle
 
 - **Monthly in advance.**
-- **14-day trial** from signup (`trial`).
+- **30-day trial** from subscription activation (`trial`) — Founding 30 participants are excluded from the trial (they already receive their own 30-day founding period).
 - Failed renewal → `past_due` → **7-day grace** (`grace`) with new orders still
   allowed.
 - **New orders disabled after grace** (`expired`): `subscriptions.orders_disabled`

@@ -9,6 +9,7 @@
  *  - payment methods: display-only card UI with the vaulting honesty line —
  *    no card data is stored by NUMO, and no vault exists yet.
  */
+import { Link } from "@tanstack/react-router";
 import { savedCardsFn, removeSavedCardFn, setDefaultCardFn } from "../server/payment-methods.js";
 import { useEffect, useState } from "react";
 import { Card, Field, Input, Button } from "@numo/ui";
@@ -247,6 +248,13 @@ export function AccountPage() {
       </Card>
 
       <Card className="mt-4">
+        <div className="flex flex-wrap gap-3 text-sm">
+          <Link to="/account/security" className="font-medium text-brand hover:underline">Account security (2-factor)</Link>
+          <Link to="/vouchers" className="font-medium text-brand hover:underline">Vouchers</Link>
+          <Link to="/my-reviews" className="font-medium text-brand hover:underline">My reviews</Link>
+          <Link to="/messages" className="font-medium text-brand hover:underline">Messages</Link>
+          <Link to="/support-requests" className="font-medium text-brand hover:underline">My support requests</Link>
+        </div>
         <h2 className="text-lg font-semibold text-ink">Notification preferences</h2>
         <div className="mt-3 flex flex-col gap-2">
           <label className="flex items-center gap-2 text-sm text-ink-deep" data-pref="email_order_updates">

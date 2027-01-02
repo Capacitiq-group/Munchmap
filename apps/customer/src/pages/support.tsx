@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Card, Field, Input, StatusBadge } from "@numo/ui";
 import { useCustomerAuth, currentCustomerToken } from "../lib/auth";
+import { Link } from "@tanstack/react-router";
 import { AuthGate } from "../components/auth-gate";
 import { EmptySupportRequests } from "../components/empty-state";
 import { SkeletonLine } from "../components/skeletons";
@@ -161,6 +162,9 @@ export function SupportPage() {
         ) : (
           tickets.map((t) => (
             <Card key={t.id} className="flex flex-col gap-2">
+              <Link to="/support-requests/$id" params={{ id: t.id }} className="text-xs font-semibold text-brand hover:underline" data-testid={`ticket-link-${t.id}`}>
+                View detail →
+              </Link>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <StatusBadge status={t.status} />

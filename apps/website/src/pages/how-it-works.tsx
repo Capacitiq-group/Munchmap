@@ -13,7 +13,7 @@ const CUSTOMER_JOURNEY = [
 ];
 
 const RESTAURANT_JOURNEY = [
-  "Apply on this site — approved kitchens get a 14-day Starter trial.",
+  "Apply on this site — approved kitchens get a 30-day Starter trial.",
   "Build the menu, hours and collection areas in the portal.",
   "Orders land on the live queue and the kitchen display at once.",
   "Counter and QR table orders use the same menu and the same system.",

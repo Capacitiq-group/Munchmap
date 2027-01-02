@@ -1903,6 +1903,8 @@
           "awaiting_payment_at_till",
           "paid_at_till",
           "collected",
+          "delivered",
+          "served",
           "completed",
           "cancelled",
           "refunded",

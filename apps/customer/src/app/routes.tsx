@@ -19,9 +19,19 @@ import { BottomNav } from "../components/bottom-nav";
 import { CartDrawer } from "../components/cart-drawer";
 import { RootChrome } from "../components/root-chrome";
 import { NotFoundPage } from "../components/not-found";
-import { PwaBoot, InstallBanner } from "../components/pwa-boot";
+import { PwaBoot, InstallBanner, UpdatePrompt } from "../components/pwa-boot";
 import { SupportPage } from "../pages/support";
 import { NotificationsPage } from "../pages/notifications";
+import { MessagesPage } from "../pages/messages";
+import { MessageDetailPage } from "../pages/message-detail";
+import { SupportRequestsPage } from "../pages/support-requests";
+import { SupportRequestDetailPage } from "../pages/support-request-detail";
+import { ForgotPasswordPage } from "../pages/forgot-password";
+import { ResetPasswordPage } from "../pages/reset-password";
+import { AccountSecurityPage } from "../pages/account-security";
+import { VouchersPage } from "../pages/vouchers";
+import { MyReviewsPage } from "../pages/my-reviews";
+import { VerifyEmailPage } from "../pages/verify-email";
 import { HomePage } from "../pages/home";
 import { SearchPage, type SearchLoaderData } from "../pages/search";
 import { RestaurantPage, type RestaurantLoaderData } from "../pages/restaurant";
@@ -114,6 +124,7 @@ function RootDocument() {
         <RootChrome />
         <PwaBoot />
         <InstallBanner />
+        <UpdatePrompt />
         <Scripts />
       </body>
     </html>
@@ -588,6 +599,92 @@ const notificationsRoute = createRoute({
   errorComponent: RouteError,
 });
 
+const messagesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/messages",
+  head: () => ({ meta: [{ title: "Messages — NUMO" }, { name: "robots", content: "noindex" }] }),
+  component: MessagesPage,
+  errorComponent: RouteError,
+});
+
+const messageDetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/messages/$id",
+  head: () => ({ meta: [{ title: "Message — NUMO" }, { name: "robots", content: "noindex" }] }),
+  component: MessageDetailPage,
+  errorComponent: RouteError,
+});
+
+const supportRequestsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/support-requests",
+  head: () => ({ meta: [{ title: "My support requests — NUMO" }, { name: "robots", content: "noindex" }] }),
+  component: SupportRequestsPage,
+  errorComponent: RouteError,
+});
+
+const supportRequestDetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/support-requests/$id",
+  head: () => ({ meta: [{ title: "Support request — NUMO" }, { name: "robots", content: "noindex" }] }),
+  component: SupportRequestDetailPage,
+  errorComponent: RouteError,
+});
+
+const forgotPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/forgot-password",
+  head: () => ({ meta: [{ title: "Forgot password — NUMO" }] }),
+  component: ForgotPasswordPage,
+  errorComponent: RouteError,
+});
+
+const resetPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/reset-password",
+  validateSearch: (search: Record<string, unknown>): { token?: string } => ({
+    ...(typeof search.token === "string" ? { token: String(search.token) } : {}),
+  }),
+  head: () => ({ meta: [{ title: "Reset password — NUMO" }] }),
+  component: ResetPasswordPage,
+  errorComponent: RouteError,
+});
+
+const accountSecurityRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/account/security",
+  head: () => ({ meta: [{ title: "Account security — NUMO" }, { name: "robots", content: "noindex" }] }),
+  component: AccountSecurityPage,
+  errorComponent: RouteError,
+});
+
+const vouchersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vouchers",
+  head: () => ({ meta: [{ title: "Vouchers — NUMO" }, { name: "robots", content: "noindex" }] }),
+  component: VouchersPage,
+  errorComponent: RouteError,
+});
+
+const myReviewsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/my-reviews",
+  head: () => ({ meta: [{ title: "My reviews — NUMO" }, { name: "robots", content: "noindex" }] }),
+  component: MyReviewsPage,
+  errorComponent: RouteError,
+});
+
+const verifyEmailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/verify-email",
+  validateSearch: (search: Record<string, unknown>): { token?: string } => ({
+    ...(typeof search.token === "string" ? { token: String(search.token) } : {}),
+  }),
+  head: () => ({ meta: [{ title: "Verify email — NUMO" }] }),
+  component: VerifyEmailPage,
+  errorComponent: RouteError,
+});
+
 const registerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/register",
@@ -617,4 +714,14 @@ export const routeTree = rootRoute.addChildren([
   registerRoute,
   supportRoute,
       notificationsRoute,
+      messagesRoute,
+      messageDetailRoute,
+      supportRequestsRoute,
+      supportRequestDetailRoute,
+      forgotPasswordRoute,
+      resetPasswordRoute,
+      accountSecurityRoute,
+      vouchersRoute,
+      myReviewsRoute,
+      verifyEmailRoute,
 ]);

@@ -761,7 +761,12 @@ export const collections = [
       ),
       select(
         "status",
-        ["draft", "submitted", "confirmed", "preparing", "ready_for_delivery", "out_for_delivery", "ready_for_collection", "awaiting_payment_at_till", "paid_at_till", "collected", "completed", "cancelled", "refunded", "disputed"],
+        // Iteration-14 canonical reconciliation (locked register §2):
+        //   delivery terminal = delivered; collection terminal = collected;
+        //   in-restaurant (QR/dine-in/waiter/counter) terminal = served.
+        // `completed` is a legacy/reporting alias for collected+delivered —
+        // kept so historical records never need rewriting.
+        ["draft", "submitted", "confirmed", "preparing", "ready_for_delivery", "out_for_delivery", "ready_for_collection", "awaiting_payment_at_till", "paid_at_till", "collected", "delivered", "served", "completed", "cancelled", "refunded", "disputed"],
         { required: true },
       ),
       select("payment_status", ["unpaid", "paid", "partially_refunded", "refunded", "not_required"], { required: true }),

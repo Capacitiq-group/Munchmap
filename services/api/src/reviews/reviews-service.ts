@@ -18,7 +18,7 @@ export class ReviewError extends Error {
 }
 
 /** Orders whose status qualifies for a review (locked: completed experiences). */
-export const REVIEWABLE_STATUSES = ["completed", "delivered", "collected"] as const;
+export const REVIEWABLE_STATUSES = ["completed", "delivered", "collected", "served"] as const;
 
 // Iteration-11 §4.1: edit window comes from marketConfig.review_edit_window_hours.
 // The function signature accepts the window in ms — callers fetch from marketConfig.

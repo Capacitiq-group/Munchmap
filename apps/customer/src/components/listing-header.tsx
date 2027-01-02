@@ -25,7 +25,7 @@ export function ListingHeader({
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
         <div className="flex min-w-0 items-center gap-2">
           {logoUrl ? (
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand p-1">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-dark p-1">
               <img src={logoUrl} alt={`${restaurantName} logo`} className="h-full w-full object-contain" />
             </span>
           ) : (
@@ -74,7 +74,7 @@ export function ListingFooter({
     <footer className="mt-8 bg-brand-dark text-white" data-testid="listing-footer">
       <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 sm:grid-cols-3">
         <div>
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-brand p-1">
+          <span className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-brand-dark p-1">
             <span className="font-display text-sm text-white">{restaurantName.slice(0, 10)}</span>
           </span>
           <p className="mt-2 text-sm text-white/80">{area}</p>

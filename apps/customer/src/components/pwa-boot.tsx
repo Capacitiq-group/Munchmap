@@ -11,6 +11,7 @@
  *
  * SSR-safe: everything runs inside useEffect.
  */
+import { Button } from "@numo/ui";
 import { useEffect, useState } from "react";
 import {
   activateWaitingServiceWorker,
@@ -87,6 +88,49 @@ export function PwaBoot() {
 }
 
 /** Customer-only install banner (beforeinstallprompt + 30-day dismissal). */
+/**
+ * Update prompt (iteration-14 §52): when the service worker finishes
+ * installing a new version, offer a refresh. Never interrupts an active
+ * order action silently — the bar waits until dismissed or accepted.
+ */
+export function UpdatePrompt() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    let reg: ServiceWorkerRegistration | null = null;
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type === "SW_UPDATED") setReady(true);
+    };
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    navigator.serviceWorker.ready.then((r) => {
+      reg = r;
+      if (reg.waiting) setReady(true);
+      reg.addEventListener("updatefound", () => {
+        const nw = reg!.installing;
+        nw?.addEventListener("statechange", () => {
+          if (nw.state === "installed" && navigator.serviceWorker.controller) setReady(true);
+        });
+      });
+    });
+    return () => navigator.serviceWorker.removeEventListener("message", onMessage);
+  }, []);
+  if (!ready) return null;
+  return (
+    <div className="fixed inset-x-0 bottom-16 z-50 md:bottom-4 mx-auto flex max-w-md items-center justify-between gap-3 rounded-t-xl border border-line bg-white px-4 py-3 shadow-lg" data-testid="sw-update-prompt">
+      <p className="text-sm font-semibold text-ink">New version available</p>
+      <Button
+        onClick={() => {
+          const mw = navigator.serviceWorker.controller;
+          mw?.postMessage({ type: "SKIP_WAITING" });
+          window.location.reload();
+        }}
+      >
+        Refresh
+      </Button>
+    </div>
+  );
+}
+
 export function InstallBanner() {
   const [event, setEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [visible, setVisible] = useState(false);
