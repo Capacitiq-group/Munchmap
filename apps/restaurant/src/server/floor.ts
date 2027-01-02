@@ -11,9 +11,9 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { PB_COLLECTIONS } from "@numo/types";
-import { PushService, pushSenderFromEnv } from "@numo/api";
+import { PermissionError, can, PushService, pushSenderFromEnv } from "@numo/api";
 import type PocketBase from "pocketbase";
-import { GuardError, fnError, fnOk, num, parseJson, requireMembership, str, toFnError } from "./fn-kit.js";
+import { requireCapability, GuardError, fnError, fnOk, num, parseJson, requireMembership, str, toFnError } from "./fn-kit.js";
 import { buildOrderStatusPushPayload } from "../lib/push-payload.js";
 
 const ORDER_STATUS_TRANSITIONS: Record<string, string[]> = {
@@ -219,6 +219,12 @@ export const updateOrderStatusFn = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<import("../lib/api-types.js").FnResult<import("../lib/api-types.js").UpdateOrderStatusDto>> => {
     try {
       const guard = await requireMembership();
+      // Iteration-16 §1: manual `delivered` fallback and order cancellation
+      // are owner/manager only (locked register §2). All other transitions
+      // are available to every portal role.
+      if ((data.status === "delivered" || data.status === "cancelled") && !can(guard.role, "orders_fallback")) {
+        throw new PermissionError("orders_fallback");
+      }
       const order = await guard.suPb
         .collection(PB_COLLECTIONS.orders)
         .getFirstListItem(`id = "${data.orderId}" && restaurant = "${guard.restaurantId}"`, {

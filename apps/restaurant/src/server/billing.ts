@@ -15,7 +15,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { PB_COLLECTIONS, SUBSCRIPTION_PLANS } from "@numo/types";
 import type { BillingOverviewDto, FnResult, SavePaymentMethodDto } from "../lib/api-types.js";
-import { GuardError, fnError, fnOk, requireMembership, str, toFnError } from "./fn-kit.js";
+import { requireCapability, GuardError, fnError, fnOk, requireMembership, str, toFnError } from "./fn-kit.js";
 
 const MOCK_PAYMENT_CODE_PREFIX = "pcu_mock_";
 
@@ -28,7 +28,7 @@ function parseMockPaymentCode(code: string): string | null {
 export const billingOverviewFn = createServerFn({ method: "GET" }).handler(
   async (): Promise<import("../lib/api-types.js").FnResult<BillingOverviewDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("subscription");
       const restaurant = await guard.suPb
         .collection(PB_COLLECTIONS.restaurants)
         .getOne(guard.restaurantId, { requestKey: null });
@@ -86,7 +86,7 @@ export const savePaymentMethodFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<FnResult<SavePaymentMethodDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("subscription");
       const last4 = str(data as unknown as Record<string, unknown>, "last4").trim();
       if (!/^\d{4}$/.test(last4)) {
         return fnError("invalid_input", { last4: "Enter the card's last four digits." });
@@ -140,7 +140,7 @@ export const billingPlansFn = createServerFn({ method: "GET" }).handler(async ()
 export const requestManualRenewalFn = createServerFn({ method: "POST" }).handler(
   async (): Promise<FnResult<{ acknowledged: false; action: "admin_app" }>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("subscription");
       if (guard.membership.role !== "owner") {
         return fnError("forbidden", { renewal: "Only owners can request a manual renewal." });
       }

@@ -48,8 +48,7 @@ import type {
   OperatingHoursRowDto,
   SpecialHoursRowDto,
 } from "../lib/api-types.js";
-import {
-  GuardError,
+import { requireCapability, GuardError,
   bool,
   fnError,
   fnOk,
@@ -57,8 +56,7 @@ import {
   parseJson,
   requireMembership,
   str,
-  toFnError,
-} from "./fn-kit.js";
+  toFnError, } from "./fn-kit.js";
 
 const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 const MEDIA_KINDS = new Set(["gallery", "logo", "cover"]);
@@ -181,7 +179,7 @@ async function loadPublishContext(
 export const websiteDataFn = createServerFn({ method: "GET" }).handler(
   async (): Promise<FnResult<WebsiteDataDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("website");
       const ctx = await loadPublishContext(guard);
       const r = ctx.restaurantRecord;
       const browserUrl = guard.deps.api.getBrowserPocketbaseUrl();
@@ -358,7 +356,7 @@ export const uploadMediaAssetFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<FnResult<MediaAssetDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("website");
       const kind = str(data as unknown as Record<string, unknown>, "kind");
       if (!MEDIA_KINDS.has(kind)) {
         return fnError("invalid_input", { kind: "Unsupported asset kind." });
@@ -417,7 +415,7 @@ export const updateMediaAssetFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<FnResult<{ updated: true }>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("website");
       const update: Record<string, unknown> = {};
       if (typeof data.altText === "string") {
         const altText = data.altText.trim();
@@ -440,7 +438,7 @@ export const deleteMediaAssetFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as { id: string })
   .handler(async ({ data }): Promise<FnResult<{ deleted: true }>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("website");
       await guard.suPb.collection(PB_COLLECTIONS.mediaAssets).delete(data.id);
       return fnOk({ deleted: true });
     } catch (error) {
@@ -467,7 +465,7 @@ export const saveServiceFlagsFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<FnResult<SaveServiceFlagsDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("website");
       const deliveryMode = ["uber_direct", "restaurant_courier", "both"].includes(data.deliveryMode)
         ? data.deliveryMode
         : "";
@@ -498,7 +496,7 @@ export const saveContactFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<FnResult<{ saved: true }>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("website");
       const cleanUrl = (value: string): string => {
         const trimmed = value.trim().slice(0, 400);
         return trimmed && /^https?:\/\//i.test(trimmed) ? trimmed : trimmed;
@@ -584,7 +582,7 @@ export const saveHoursFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<FnResult<SaveHoursDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("website");
 
       // --- validate the week ---
       if (!Array.isArray(data.days)) {
@@ -817,7 +815,7 @@ export const publishProfileFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as PublishPayload)
   .handler(async ({ data }): Promise<FnResult<PublishProfileResultDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("website");
       const ctx = await loadPublishContext(guard);
       const r = ctx.restaurantRecord;
 
@@ -919,7 +917,7 @@ export const rollbackProfileFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as { version: number })
   .handler(async ({ data }): Promise<FnResult<RollbackResultDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("website");
       const ctx = await loadPublishContext(guard);
 
       const versionRows = await guard.suPb

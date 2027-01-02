@@ -1,11 +1,11 @@
 /** Published marketing templates for signed-in restaurant members. */
 import { createServerFn } from "@tanstack/react-start";
 import { PB_COLLECTIONS, type MarketingTemplate } from "@numo/types";
-import { fnOk, requireMembership, str, toFnError } from "./fn-kit.js";
+import { requireCapability, fnOk, requireMembership, str, toFnError } from "./fn-kit.js";
 
 export const marketingTemplatesFn = createServerFn({ method: "GET" }).handler(async () => {
   try {
-    const guard = await requireMembership();
+    const guard = await requireCapability("meet");
     const records = await guard.suPb
       .collection(PB_COLLECTIONS.marketingTemplates)
       .getFullList({ filter: "active = true", requestKey: null });

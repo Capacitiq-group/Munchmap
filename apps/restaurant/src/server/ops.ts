@@ -29,7 +29,7 @@ import type {
   SessionOrderDto,
   TablesOverviewDto,
 } from "../lib/api-types.js";
-import { GuardError, bool, fnError, fnOk, num, parseJson, requireMembership, str, toFnError } from "./fn-kit.js";
+import { requireCapability, GuardError, bool, fnError, fnOk, num, parseJson, requireMembership, str, toFnError } from "./fn-kit.js";
 import { sessionStateFromStatus, tableSessionTransition, tableUrl } from "../lib/table-sessions.js";
 
 // ---------------------------------------------------------------------------
@@ -114,7 +114,7 @@ export const saveTableFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as { tableId?: string; label: string; seats: number })
   .handler(async ({ data }): Promise<import("../lib/api-types.js").FnResult<SaveTableDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("tables_edit");
       const label = str(data as unknown as Record<string, unknown>, "label").trim();
       const seats = Number(data.seats);
       if (!label || label.length > TABLE_LABEL_MAX) {

@@ -57,3 +57,63 @@ export const meetQueueFn = createServerFn({ method: "GET" })
       sent: sent.map((s: Record<string, unknown>) => ({ id: String(s.id), customer: String(s.customer ?? ""), sentAt: String(s.sent_at ?? "") })),
     };
   });
+
+/** Dashboard summary (iteration-16 §2): alerts, completeness, Meet prompt. */
+export const dashboardSummaryFn = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const session = await readPortalSession();
+    if (!session?.restaurantId) throw new PermissionError("orders");
+    const role = session.role ?? "owner";
+    if (!can(role, "orders")) throw new PermissionError("orders");
+    const restaurantId = session.restaurantId;
+    const env = getPocketbaseEnv();
+    const pb = await getSuperuserClient(env);
+
+    // Alerts: submitted orders inside the 2-minute pre-auto-cancel window
+    const cutoff = new Date(Date.now() - 3 * 60 * 1000).toISOString(); // accepted window 5 min; warn with <2 min left
+    const submitted = await pb
+      .collection(PB_COLLECTIONS.orders)
+      .getFullList({ filter: `restaurant = "${restaurantId}" && status = "submitted" && submitted_at <= "${cutoff}"`, requestKey: null })
+      .catch(() => []);
+    const alerts = submitted.map((o) => ({
+      kind: "auto_cancel",
+      label: `Order ${String(o.order_reference ?? "")} must be accepted soon`,
+      href: "/app/orders",
+    }));
+    const disputes = await pb
+      .collection(PB_COLLECTIONS.orders)
+      .getFullList({ filter: `restaurant = "${restaurantId}" && status = "disputed"`, requestKey: null })
+      .catch(() => []);
+    if (disputes.length > 0) {
+      alerts.push({ kind: "disputes", label: `${disputes.length} unresolved dispute(s)`, href: "/app/orders" });
+    }
+
+    // Meet to Connect queue count (eligible this week)
+    const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const queue = await pb
+      .collection(PB_COLLECTIONS.meetToConnectQueue)
+      .getFullList({ filter: `restaurant = "${restaurantId}" && created >= "${since}"`, requestKey: null })
+      .catch(() => []);
+
+    // Storefront completeness checklist (§2) — same validation publish uses.
+    const restaurant = await pb.collection(PB_COLLECTIONS.restaurants).getOne(restaurantId, { requestKey: null }).catch(() => null);
+    const categories = await pb.collection(PB_COLLECTIONS.menuCategories).getFullList({ filter: `restaurant = "${restaurantId}"`, requestKey: null }).catch(() => []);
+    const items = await pb.collection(PB_COLLECTIONS.menuItems).getFullList({ filter: `restaurant = "${restaurantId}" && price_cents > 0`, requestKey: null }).catch(() => []);
+    const hours = await pb.collection(PB_COLLECTIONS.operatingHours).getFullList({ filter: `restaurant = "${restaurantId}"`, requestKey: null }).catch(() => []);
+    const checks: Array<{ label: string; done: boolean; href: string }> = [
+      { label: "Logo uploaded", done: Boolean(restaurant?.logo), href: "/app/website" },
+      { label: "Cover image", done: Boolean(restaurant?.cover_image), href: "/app/website" },
+      { label: "Description written", done: Boolean(restaurant?.description && String(restaurant.description).length > 20), href: "/app/website" },
+      { label: "Menu category with priced items", done: categories.length > 0 && items.length > 0, href: "/app/menu" },
+      { label: "Operating hours set", done: hours.length > 0, href: "/app/settings" },
+      { label: "Contact details", done: Boolean(restaurant?.phone || restaurant?.contact_email), href: "/app/settings" },
+      { label: "Service toggles configured", done: Boolean(restaurant?.collection_enabled || restaurant?.delivery_enabled), href: "/app/settings" },
+    ];
+    const doneCount = checks.filter((c) => c.done).length;
+
+    return {
+      alerts,
+      meetQueueCount: queue.filter((q) => q.eligible !== false).length,
+      completeness: { checks, done: doneCount, total: checks.length },
+    };
+  });

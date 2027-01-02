@@ -23,7 +23,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { PB_COLLECTIONS } from "@numo/types";
-import { GuardError, fnError, fnOk, num, requireMembership, str, toFnError } from "./fn-kit.js";
+import { requireCapability, GuardError, fnError, fnOk, num, requireMembership, str, toFnError } from "./fn-kit.js";
 import { buildPromotionPayload, PROMOTION_STATUSES, type PromotionInput } from "../lib/promotions-logic.js";
 import type { FnResult, PromotionDto, PromotionsListDto, SavePromotionDto } from "../lib/api-types.js";
 
@@ -48,7 +48,7 @@ function toDto(row: Record<string, unknown>, id: string): PromotionDto {
 export const promotionsListFn = createServerFn({ method: "GET" }).handler(
   async (): Promise<FnResult<PromotionsListDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("promotions");
       const rows = await guard.suPb
         .collection(PB_COLLECTIONS.promotions)
         .getFullList({
@@ -68,7 +68,7 @@ export const savePromotionFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as ({ promotionId?: string } & PromotionInput))
   .handler(async ({ data }): Promise<FnResult<SavePromotionDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("promotions");
       const built = buildPromotionPayload(data);
       if (!built.ok) {
         return fnError("invalid_input", { promotion: built.error });
@@ -99,7 +99,7 @@ export const setPromotionStatusFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as { promotionId: string; status: string })
   .handler(async ({ data }): Promise<FnResult<SavePromotionDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("promotions");
       const status = str(data as unknown as Record<string, unknown>, "status");
       if (!(PROMOTION_STATUSES as readonly string[]).includes(status)) {
         return fnError("invalid_input", { status: "Status must be active, paused or ended." });

@@ -1,6 +1,7 @@
 import { BRAND } from "@numo/ui";
 import { canView } from "../../lib/permissions";
 import type { PortalRole } from "../../lib/permissions";
+import { MobileNav } from "../../components/mobile-nav";
 /**
  * Protected /app chrome: sidebar navigation + top bar with sign-out. The
  * layout route guards the session before this renders.
@@ -84,7 +85,7 @@ export function AppShell({
   }
 
   return (
-    <div className="flex min-h-screen bg-wash-2 dark:bg-ink">
+    <div className="flex min-h-screen bg-wash-2 pb-14 dark:bg-ink md:pb-0 dark:bg-ink">
       <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-white px-4 py-6 dark:border-ink dark:bg-ink md:flex">
         <Link to="/" className="inline-flex items-center gap-2 px-2 text-lg font-bold tracking-tight text-brand dark:text-emerald-300">
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-dark p-1">
@@ -171,7 +172,8 @@ export function AppShell({
             </Button>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-8">{children}</main>
+        <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-8">{children}
+      <MobileNav role={role} /></main>
       </div>
     </div>
   );

@@ -22,7 +22,7 @@ import { PB_COLLECTIONS } from "@numo/types";
 import { allergenDisclosureError, cleanAllergens } from "../lib/allergens.js";
 import type { AllergenValue } from "../lib/allergens.js";
 import type { MenuAdminDto, MenuItemImageInput } from "../lib/api-types.js";
-import { GuardError, fnError, fnOk, num, requireMembership, str, toFnError } from "./fn-kit.js";
+import { requireCapability, GuardError, fnError, fnOk, num, requireMembership, str, toFnError } from "./fn-kit.js";
 
 const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 const ITEM_MAX_IMAGES = 4;
@@ -138,7 +138,7 @@ function buildItemFormData(
 export const menuAdminFn = createServerFn({ method: "GET" }).handler(
   async (): Promise<import("../lib/api-types.js").FnResult<MenuAdminDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("menu");
       const categoryRows = await guard.userPb
         .collection(PB_COLLECTIONS.menuCategories)
         .getFullList({
@@ -200,7 +200,7 @@ export const menuCategoryCreateFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as { name: string })
   .handler(async ({ data }): Promise<import("../lib/api-types.js").FnResult<{ id: string }>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("menu");
       const name = data.name.trim().slice(0, 120);
       if (!name) return fnError("invalid_input", { name: "Category name is required." });
       const existing = await guard.userPb
@@ -224,7 +224,7 @@ export const menuCategoryUpdateFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as { id: string; name?: string; isActive?: boolean })
   .handler(async ({ data }): Promise<import("../lib/api-types.js").FnResult<{ updated: true }>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("menu");
       const update: Record<string, unknown> = {};
       if (typeof data.name === "string") {
         const name = data.name.trim().slice(0, 120);
@@ -246,7 +246,7 @@ export const menuCategoryReorderFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as { orderedIds: string[] })
   .handler(async ({ data }): Promise<import("../lib/api-types.js").FnResult<{ updated: true }>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("menu");
       if (!Array.isArray(data.orderedIds) || data.orderedIds.length === 0) {
         return fnError("invalid_input", { orderedIds: "Nothing to reorder." });
       }
@@ -267,7 +267,7 @@ export const menuCategoryDeleteFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as { id: string })
   .handler(async ({ data }): Promise<import("../lib/api-types.js").FnResult<{ deleted: true }>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("menu");
       await guard.userPb.collection(PB_COLLECTIONS.menuCategories).delete(data.id);
       return fnOk({ deleted: true });
     } catch (error) {
@@ -290,7 +290,7 @@ export const menuItemCreateFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<import("../lib/api-types.js").FnResult<{ id: string }>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("menu");
       const name = str(data.fields as Record<string, unknown>, "name").trim();
       if (!name) return fnError("invalid_input", { name: "Item name is required." });
       if (!data.categoryId) return fnError("invalid_input", { categoryId: "Pick a category." });
@@ -320,7 +320,7 @@ export const menuItemUpdateFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<import("../lib/api-types.js").FnResult<{ updated: true }>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("menu");
       const update: Record<string, unknown> = {};
       const fields = data.fields as Record<string, unknown>;
       if (typeof fields.name === "string") {
@@ -377,7 +377,7 @@ export const menuItemDeleteFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as { id: string })
   .handler(async ({ data }): Promise<import("../lib/api-types.js").FnResult<{ deleted: true }>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("menu");
       await guard.userPb.collection(PB_COLLECTIONS.menuItems).delete(data.id);
       return fnOk({ deleted: true });
     } catch (error) {

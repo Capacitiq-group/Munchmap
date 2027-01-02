@@ -15,8 +15,8 @@ export const tableQrFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as { tableId: string })
   .handler(async ({ data }): Promise<QrResult> => {
     try {
-      const { requireMembership } = await import("./fn-kit");
-      const guard = await requireMembership();
+      const { requireCapability } = await import("./fn-kit");
+      const guard = await requireCapability("tables");
       const table = await guard.suPb.collection("tables").getOne(data.tableId, { requestKey: null });
       const origin = process.env.NUMO_CUSTOMER_URL ?? "http://localhost:3000";
       const targetUrl = `${origin.replace(/\/$/, "")}/table/${table.id}`;
@@ -37,8 +37,8 @@ export const tableQrSheetFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as Record<string, never>)
   .handler(async (): Promise<{ ok: boolean; tables?: Array<{ id: string; label: string; dataUrl: string }>; code?: string; message?: string }> => {
     try {
-      const { requireMembership } = await import("./fn-kit");
-      const guard = await requireMembership();
+      const { requireCapability } = await import("./fn-kit");
+      const guard = await requireCapability("tables");
       const tables = await guard.suPb.collection("tables").getFullList({
         filter: `restaurant = "${guard.restaurantId}" && is_active = true`,
         sort: "label",

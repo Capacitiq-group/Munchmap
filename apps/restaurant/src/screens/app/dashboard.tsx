@@ -5,6 +5,7 @@
  * local date so the strip matches the owner's calendar).
  */
 
+import { DashboardBlocks } from "./dashboard-blocks";
 import { useQuery } from "@tanstack/react-query";
 import { Card, StatusBadge } from "@numo/ui";
 import type { AuthSessionRestaurant, AuthSessionUser } from "@numo/api";
@@ -95,6 +96,7 @@ export function DashboardScreen({
         </Card>
       ) : null}
       <div className="mt-6 flex flex-col gap-4">
+        <DashboardBlocks />
         <TodayStrip />
         <PlaceholderScreen
           title="Today"

@@ -15,7 +15,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { publicReviews } from "@numo/api";
 import { PB_COLLECTIONS } from "@numo/types";
-import { GuardError, fnError, fnOk, num, requireMembership, str, toFnError } from "./fn-kit.js";
+import { requireCapability, GuardError, fnError, fnOk, num, requireMembership, str, toFnError } from "./fn-kit.js";
 import type { FnResult, ReportReviewDto, ReviewsListDto } from "../lib/api-types.js";
 
 export const reviewsListFn = createServerFn({ method: "GET" }).handler(
@@ -51,7 +51,7 @@ export const reportReviewFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as { reviewId: string; reason: string; note?: string })
   .handler(async ({ data }): Promise<FnResult<ReportReviewDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("reviews_report");
       const REVIEW_REASONS = new Set([
         "misleading_image",
         "ai_misrepresentation",

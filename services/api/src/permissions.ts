@@ -9,13 +9,16 @@ export type RestaurantRole = "owner" | "manager" | "staff";
 export type Capability =
   | "orders" // orders + KDS
   | "counter" // counter/waiter orders and till payments
-  | "tables" // tables + QR sessions
+  | "tables" // tables + QR sessions (view, open/close, print)
+  | "tables_edit" // create/edit/delete tables
+  | "orders_fallback" // manual delivered fallback + order cancel (owner/manager)
   | "busy" // toggle Busy Mode (operational control)
   | "menu" // menu management
   | "website" // website + profile
   | "promotions" // promotions
   | "meet" // Meet to Connect
-  | "reviews" // reviews (manager/owner manage; staff view)
+  | "reviews" // reviews view (all roles)
+  | "reviews_report" // report/hide a customer review
   | "earnings" // earnings + settlements
   | "analytics" // analytics
   | "subscription" // subscription + billing
@@ -30,12 +33,15 @@ export const PERMISSION_MATRIX: Record<Capability, Record<RestaurantRole, "full"
   orders: { owner: "full", manager: "full", staff: "full" },
   counter: { owner: "full", manager: "full", staff: "full" },
   tables: { owner: "full", manager: "full", staff: "full" },
+  tables_edit: { owner: "full", manager: "full", staff: "none" },
+  orders_fallback: { owner: "full", manager: "full", staff: "none" },
   busy: { owner: "full", manager: "full", staff: "full" },
   menu: { owner: "full", manager: "full", staff: "none" },
   website: { owner: "full", manager: "full", staff: "none" },
   promotions: { owner: "full", manager: "full", staff: "none" },
   meet: { owner: "full", manager: "full", staff: "none" },
   reviews: { owner: "full", manager: "full", staff: "view" },
+  reviews_report: { owner: "full", manager: "full", staff: "none" },
   earnings: { owner: "full", manager: "view", staff: "none" },
   analytics: { owner: "full", manager: "full", staff: "none" },
   subscription: { owner: "full", manager: "none", staff: "none" },

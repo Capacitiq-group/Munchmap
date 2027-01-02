@@ -22,7 +22,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { PB_COLLECTIONS } from "@numo/types";
-import { GuardError, fnError, fnOk, requireMembership, str, toFnError } from "./fn-kit.js";
+import { requireCapability, GuardError, fnError, fnOk, requireMembership, str, toFnError } from "./fn-kit.js";
 import {
   buildInvitePayload,
   canDemoteMember,
@@ -78,7 +78,7 @@ async function loadMembers(guard: Awaited<ReturnType<typeof requireMembership>>)
 export const staffListFn = createServerFn({ method: "GET" }).handler(
   async (): Promise<FnResult<StaffListDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("staff");
       const members = await loadMembers(guard);
       // The signed-in member's own row (for "you" marking in the UI).
       const self = await guard.suPb
@@ -110,7 +110,7 @@ export const inviteMemberFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as { email: string; role: string })
   .handler(async ({ data }): Promise<FnResult<InviteMemberDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("staff");
       const denied = ownerGuard(guard);
       if (denied) return denied;
 
@@ -200,7 +200,7 @@ export const changeMemberRoleFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as { memberId: string; role: string })
   .handler(async ({ data }): Promise<FnResult<ChangeMemberRoleDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("staff");
       const denied = ownerGuard(guard);
       if (denied) return denied;
 
@@ -245,7 +245,7 @@ export const removeMemberFn = createServerFn({ method: "POST" })
   .validator((input: unknown) => input as { memberId: string })
   .handler(async ({ data }): Promise<FnResult<RemoveMemberDto>> => {
     try {
-      const guard = await requireMembership();
+      const guard = await requireCapability("staff");
       const denied = ownerGuard(guard);
       if (denied) return denied;
 

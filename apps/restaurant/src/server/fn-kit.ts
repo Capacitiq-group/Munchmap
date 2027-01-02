@@ -17,6 +17,7 @@
 
 import type PocketBase from "pocketbase";
 import type { FnError } from "../lib/api-types.js";
+import { PermissionError, can } from "@numo/api";
 import type { AuthSessionRestaurant } from "@numo/api";
 import type { PortalSessionPayload } from "../lib/session-core.js";
 
@@ -56,6 +57,8 @@ export interface GuardedContext {
   userId: string;
   restaurantId: string;
   membership: AuthSessionRestaurant;
+  /** Member role for capability checks (iteration-16 §1). */
+  role: "owner" | "manager" | "staff";
 }
 
 /**
@@ -81,7 +84,24 @@ export async function requireMembership(): Promise<GuardedContext> {
     userId: session.userId,
     restaurantId: membership.restaurant.id,
     membership: membership.restaurant,
+    role: (membership.role ?? "owner") as "owner" | "manager" | "staff",
   };
+}
+
+/**
+ * Capability gate (iteration-16 §1): requireMembership + the locked
+ * permission matrix. Throws PermissionError when the signed-in member's
+ * role may not perform the capability — server-side enforcement, never
+ * UI-only.
+ */
+export async function requireCapability(
+  capability: import("@numo/api").Capability,
+): Promise<GuardedContext> {
+  const ctx = await requireMembership();
+  if (!can(ctx.role, capability)) {
+    throw new PermissionError(capability);
+  }
+  return ctx;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
