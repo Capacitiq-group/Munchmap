@@ -16,3 +16,12 @@
   .receipt-print .receipt-band { background: var(--color-brand-dark) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   html, body { background: var(--color-canvas) !important; }
 }
+
+/* Portal screens: one spacing rhythm and comfortable touch targets for busy kitchens. */
+@layer base {
+  .portal-main input:not([type="checkbox"], [type="radio"]), .portal-main select, .portal-main textarea, .portal-main button { min-height: 2.75rem; }
+  @media (max-width: 639px) { .portal-main :is(input, select, textarea) { font-size: 1rem; } }
+  .portal-main table { width: 100%; }
+  .portal-main th, .portal-main td { padding: 0.75rem; }
+  .portal-main div:has(> table) { overflow-x: auto; }
+}

@@ -66,6 +66,7 @@ import { ReviewsScreen } from "./screens/app/reviews.js";
 import { BillingScreen } from "./screens/app/billing.js";
 import { SettingsScreen } from "./screens/app/settings.js";
 import { StaffScreen } from "./screens/app/staff.js";
+import { MarketingTemplatesScreen } from "./screens/app/marketing-templates.js";
 import { PromotionsScreen } from "./screens/app/promotions.js";
 import { KdsSkeleton, MenuSkeleton, OrdersSkeleton } from "./screens/app/skeletons.js";
 import { PwaBoot } from "./components/pwa-boot.js";
@@ -152,7 +153,7 @@ function NotFoundScreen() {
         <p className="mt-2 text-sm text-ink-soft dark:text-ink-mute">{copy.message}</p>
         <a
           href="/app/dashboard"
-          className="mt-5 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark dark:bg-emerald-600 dark:hover:bg-emerald-500"
+          className="mt-5 inline-block rounded-lg bg-ink px-4 py-2 text-sm font-medium text-ink-contrast hover:opacity-90 dark:bg-emerald-600 dark:hover:bg-emerald-500"
         >
           Back to dashboard
         </a>
@@ -535,6 +536,12 @@ export const settingsRoute = createRoute({
 // tree
 // ---------------------------------------------------------------------------
 
+export const marketingTemplatesRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "templates",
+  component: MarketingTemplatesScreen,
+});
+
 export const routeTree = rootRoute.addChildren([
   indexRoute,
   authLayoutRoute.addChildren([
@@ -559,6 +566,7 @@ export const routeTree = rootRoute.addChildren([
     billingRoute,
     settingsRoute,
     staffRoute,
+    marketingTemplatesRoute,
     promotionsRoute,
   ]),
 ]);

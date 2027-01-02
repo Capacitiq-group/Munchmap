@@ -47,7 +47,7 @@ export function ResetPasswordScreen({ token }: { token: string }) {
         <FormActions>
           <a
             href="/auth/login"
-            className="inline-flex w-full items-center justify-center rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-dark"
+            className="inline-flex w-full items-center justify-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-ink-contrast transition hover:opacity-90"
           >
             Go to sign-in
           </a>

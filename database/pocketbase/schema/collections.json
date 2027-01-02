@@ -2849,6 +2849,62 @@
     "id": "fei7d973fgr62mm"
   },
   {
+    "name": "marketing_templates",
+    "type": "base",
+    "listRule": "@request.auth.id != \"\" && active = true",
+    "viewRule": "@request.auth.id != \"\" && active = true",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "type": "text",
+        "name": "title",
+        "required": true,
+        "max": 80
+      },
+      {
+        "type": "text",
+        "name": "description",
+        "required": true,
+        "max": 300
+      },
+      {
+        "type": "text",
+        "name": "category",
+        "required": true,
+        "max": 40
+      },
+      {
+        "type": "url",
+        "name": "canva_url",
+        "required": true
+      },
+      {
+        "type": "url",
+        "name": "thumbnail_url",
+        "required": true
+      },
+      {
+        "type": "bool",
+        "name": "active"
+      },
+      {
+        "type": "autodate",
+        "name": "created",
+        "onCreate": true
+      },
+      {
+        "type": "autodate",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true
+      }
+    ],
+    "indexes": [],
+    "id": "y9gljlla4uh1qob"
+  },
+  {
     "name": "meet_to_connect_templates",
     "type": "base",
     "listRule": "@request.auth.id != \"\" && @collection.restaurant_members:o.restaurant ?= restaurant && @collection.restaurant_members:o.user ?= @request.auth.id",
