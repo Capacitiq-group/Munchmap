@@ -32,6 +32,8 @@ export interface LoginOutcome {
   /** Portal status computed right after the session cookie was written. */
   status?: PortalStatus;
   user?: AuthSessionUser;
+  /** Member role (iteration-15 permission matrix). */
+  role?: "owner" | "manager" | "staff";
   /** Present only while next === "mfa_required". */
   email?: string;
 }

@@ -83,6 +83,8 @@ export interface PortalSessionState {
   secondsLeft?: number;
   user?: AuthSessionUser;
   restaurant?: AuthSessionRestaurant;
+  /** The signed-in member's restaurant role (iteration-15 permission matrix). */
+  role?: "owner" | "manager" | "staff";
 }
 
 export interface MfaSetupStart {
@@ -557,7 +559,7 @@ export async function securityOverview(
   user: AuthSessionUser;
   mfaEnabled: boolean;
   mfaConfirmedAt: string | null;
-  membership: { restaurant: AuthSessionRestaurant } | null;
+  membership: { restaurant: AuthSessionRestaurant; role?: "owner" | "manager" | "staff" } | null;
   activity: Awaited<ReturnType<typeof listSecurityActivity>>;
 }> {
   const userPb = new (pb.constructor as new (url: string) => PocketBase)(pb.baseUrl);
@@ -581,7 +583,7 @@ export async function securityOverview(
     },
     mfaEnabled: isMfaEnabled(mfa),
     mfaConfirmedAt: mfa?.confirmedAt ?? null,
-    membership: membership ? { restaurant: membership.restaurant } : null,
+    membership: membership ? { restaurant: membership.restaurant, role: membership.role } : null,
     activity: await listSecurityActivity(pb, user.id, 10),
   };
 }
@@ -589,7 +591,7 @@ export async function securityOverview(
 export async function loadMembership(
   pb: PocketBase,
   userId: string,
-): Promise<{ restaurant: AuthSessionRestaurant } | null> {
+): Promise<{ restaurant: AuthSessionRestaurant; role?: "owner" | "manager" | "staff" } | null> {
   try {
     const record = await pb
       .collection(PB_COLLECTIONS.restaurantMembers)
@@ -633,6 +635,7 @@ export async function currentSession(pb: PocketBase, token: string | null): Prom
 
   const mfa = await findMfa(pb, authUser.id);
   const membership = await loadMembership(pb, authUser.id);
+  const memberRole = membership?.role as "owner" | "manager" | "staff" | undefined;
   const user: AuthSessionUser = {
     id: authUser.id,
     email: String(authUser.email),
@@ -643,8 +646,10 @@ export async function currentSession(pb: PocketBase, token: string | null): Prom
   if (!user.verified) return { status: "unverified", user };
   if (!isMfaEnabled(mfa)) return { status: "mfa_setup_required", user };
   if (!membership) return { status: "no_restaurant_access", user };
-  if (membership.restaurant.status === "suspended") return { status: "suspended", user, restaurant: membership.restaurant };
-  return { status: "active", user, restaurant: membership.restaurant };
+  if (membership.restaurant.status === "suspended") {
+    return { status: "suspended", user, restaurant: membership.restaurant, role: memberRole };
+  }
+  return { status: "active", user, restaurant: membership.restaurant, role: memberRole };
 }
 
 export type { AuthErrorCode };

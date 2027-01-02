@@ -78,9 +78,13 @@ function pendingSessionConfig() {
 // main session (signed in)
 // ---------------------------------------------------------------------------
 
-export async function writePortalSession(token: string, userId: string): Promise<void> {
+export async function writePortalSession(
+  token: string,
+  userId: string,
+  extra?: { role?: "owner" | "manager" | "staff"; restaurantId?: string },
+): Promise<void> {
   const session = await useSession<PortalSessionData>(portalSessionConfig());
-  await session.update(createPortalSessionPayload(token, userId, Date.now()));
+  await session.update(createPortalSessionPayload(token, userId, Date.now(), extra));
 }
 
 export async function readPortalSession(): Promise<PortalSessionPayload | null> {

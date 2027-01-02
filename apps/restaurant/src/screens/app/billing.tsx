@@ -36,7 +36,7 @@ function formatDate(dateIso: string | null): string {
 }
 
 const STATE_MESSAGES: Record<string, { tone: "info" | "warn" | "bad"; text: string }> = {
-  trial: { tone: "info", text: "Free trial running — every feature is available." },
+  trial: { tone: "info", text: "30-day free trial running — every feature is available." },
   active: { tone: "info", text: "Subscription active — thank you." },
   past_due: {
     tone: "warn",
@@ -266,6 +266,16 @@ export function BillingScreen({ overview }: { overview: BillingOverviewDto | nul
         <Button variant="primary" className="mt-3" onClick={() => void handleSaveCard()} disabled={saving}>
           {saving ? "Saving…" : paymentMethod ? "Update card" : "Add card"}
         </Button>
+        {/* Iteration-15 §16.2: explicit recurring-billing consent — not
+            preselected; the consent timestamp is stored at activation. */}
+        <label className="mt-3 flex items-start gap-2 text-sm text-ink-soft-2" data-testid="billing-consent">
+          <input type="checkbox" className="mt-1" />
+          <span>
+            I authorise NUMO to charge R399 monthly to my selected payment method until I cancel my
+            subscription. I understand that my subscription renews automatically and that I can cancel
+            according to NUMO&apos;s subscription terms.
+          </span>
+        </label>
       </Card>
 
       <h2 className="mt-8 text-base font-semibold text-ink dark:text-wash-2">Plans</h2>

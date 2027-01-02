@@ -10,6 +10,7 @@ export * from "./auth/rate-limit.server.js";
 export * from "./auth/request-signals.server.js";
 export * from "./auth/login-events.server.js";
 export * from "./auth/mfa.server.js";
+export * from "./permissions.js";
 export * from "./auth/errors.js";
 export * from "./auth/validation.js";
 export * from "./auth/service.js";

@@ -25,6 +25,9 @@ export const SESSION_TTL_MS = SESSION_MAX_AGE_SECONDS * 1000;
 export const PENDING_MFA_TTL_MS = 5 * 60 * 1000;
 
 export interface PortalSessionPayload {
+  /** Member role (iteration-15 permission matrix). */
+  role?: "owner" | "manager" | "staff";
+  restaurantId?: string;
   token: string;
   userId: string;
   /** Absolute epoch-ms expiry (checked on every read, not just cookie age). */
@@ -46,8 +49,15 @@ export function createPortalSessionPayload(
   token: string,
   userId: string,
   now: number = Date.now(),
+  extra?: { role?: "owner" | "manager" | "staff"; restaurantId?: string },
 ): PortalSessionPayload {
-  return { token, userId, expiresAt: now + SESSION_TTL_MS };
+  return {
+    token,
+    userId,
+    expiresAt: now + SESSION_TTL_MS,
+    ...(extra?.role ? { role: extra.role } : {}),
+    ...(extra?.restaurantId ? { restaurantId: extra.restaurantId } : {}),
+  };
 }
 
 export function createPendingMfaPayload(

@@ -53,6 +53,11 @@ import { MfaSetupScreen } from "./screens/auth/mfa-setup.js";
 import { ForgotPasswordScreen } from "./screens/auth/forgot-password.js";
 import { ResetPasswordScreen } from "./screens/auth/reset-password.js";
 import { AppShell, SuspendedScreen } from "./screens/app/app-shell.js";
+import { EarningsScreen } from "./screens/app/earnings.js";
+import { AnalyticsScreen } from "./screens/app/analytics.js";
+import { MeetScreen } from "./screens/app/meet.js";
+import { FoundingScreen } from "./screens/app/founding.js";
+import { busyToggleFn } from "./server/insights-ui.js";
 import { DashboardScreen } from "./screens/app/dashboard.js";
 import { OnboardingScreen } from "./screens/app/onboarding.js";
 import { MenuScreen } from "./screens/app/menu.js";
@@ -320,6 +325,11 @@ function AppLayoutRouteComponent() {
     <AppShell
       user={portal.user}
       restaurant={portal.restaurant ?? null}
+      role={portal.role ?? "owner"}
+      onToggleBusy={() => {
+        void busyToggleFn({ data: { on: true } }).then(() => window.location.reload());
+      }}
+      onToggleOpen={() => undefined}
     >
       <Outlet />
     </AppShell>
@@ -542,6 +552,44 @@ export const marketingTemplatesRoute = createRoute({
   component: MarketingTemplatesScreen,
 });
 
+const earningsRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "earnings",
+  head: () => ({ meta: [{ title: "Earnings — NUMO" }] }),
+  component: function EarningsRoute() {
+    return <EarningsScreen />;
+  },
+});
+
+const analyticsRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "analytics",
+  head: () => ({ meta: [{ title: "Analytics — NUMO" }] }),
+  component: function AnalyticsRoute() {
+    return <AnalyticsScreen />;
+  },
+});
+
+const meetRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "meet",
+  head: () => ({ meta: [{ title: "Meet to Connect — NUMO" }] }),
+  component: function MeetRoute() {
+    return <MeetScreen />;
+  },
+});
+
+const foundingRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: "founding",
+  head: () => ({ meta: [{ title: "Founding 30 — NUMO" }] }),
+  component: function FoundingRoute() {
+    const portal = appLayoutRoute.useLoaderData();
+    const r = (portal.restaurant ?? null) as unknown as { founding_status?: string; founding_slot_number?: number; founding_phase?: number; founding_price_locked_until?: string } | null;
+    return <FoundingScreen founding={{ slot: r?.founding_slot_number, status: r?.founding_status, phase: r?.founding_phase, priceLockedUntil: r?.founding_price_locked_until }} />;
+  },
+});
+
 export const routeTree = rootRoute.addChildren([
   indexRoute,
   authLayoutRoute.addChildren([
@@ -563,6 +611,10 @@ export const routeTree = rootRoute.addChildren([
     kdsRoute,
     websiteRoute,
     reviewsRoute,
+    earningsRoute,
+    analyticsRoute,
+    meetRoute,
+    foundingRoute,
     billingRoute,
     settingsRoute,
     staffRoute,

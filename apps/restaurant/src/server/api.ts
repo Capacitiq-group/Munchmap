@@ -96,10 +96,15 @@ export const loginFn = createServerFn({ method: "POST" })
         return { ok: true, data: { next: "mfa_required", email: result.email } };
       }
 
-      await deps.session.writePortalSession(result.token, result.user.id);
       await deps.session.clearPendingMfa();
       const state = await deps.api.currentSession(pb, result.token);
-      return { ok: true, data: { next: result.next, status: state.status, user: result.user } };
+      // Carry the member role + restaurant into the session (iteration-15
+      // permission matrix — server functions re-check per call).
+      await deps.session.writePortalSession(result.token, result.user.id, {
+        role: state.role,
+        restaurantId: state.restaurant?.id,
+      });
+      return { ok: true, data: { next: result.next, status: state.status, user: result.user, role: state.role } };
     } catch (error) {
       return await toApiError(error);
     }
@@ -124,10 +129,15 @@ export const verifyMfaFn = createServerFn({ method: "POST" })
         return { ok: true, data: { next: "mfa_required", email: pending.email } };
       }
 
-      await deps.session.writePortalSession(result.token, result.user.id);
       await deps.session.clearPendingMfa();
       const state = await deps.api.currentSession(pb, result.token);
-      return { ok: true, data: { next: result.next, status: state.status, user: result.user } };
+      // Carry the member role + restaurant into the session (iteration-15
+      // permission matrix — server functions re-check per call).
+      await deps.session.writePortalSession(result.token, result.user.id, {
+        role: state.role,
+        restaurantId: state.restaurant?.id,
+      });
+      return { ok: true, data: { next: result.next, status: state.status, user: result.user, role: state.role } };
     } catch (error) {
       return await toApiError(error);
     }

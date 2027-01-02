@@ -1,4 +1,6 @@
 import { BRAND } from "@numo/ui";
+import { canView } from "../../lib/permissions";
+import type { PortalRole } from "../../lib/permissions";
 /**
  * Protected /app chrome: sidebar navigation + top bar with sign-out. The
  * layout route guards the session before this renders.
@@ -19,30 +21,50 @@ export interface AppShellRestaurant {
   role: string;
 }
 
-const NAV_ITEMS = [
-  { to: "/app/dashboard", label: "Dashboard" },
-  { to: "/app/onboarding", label: "Set up restaurant" },
-  { to: "/app/orders", label: "Orders" },
-  { to: "/app/counter", label: "Counter" },
-  { to: "/app/waiter", label: "Waiter" },
-  { to: "/app/tables", label: "Tables" },
-  { to: "/app/kds", label: "Kitchen" },
-  { to: "/app/menu", label: "Menu" },
-  { to: "/app/website", label: "Website" },
-  { to: "/app/promotions", label: "Promotions" },
-  { to: "/app/reviews", label: "Reviews" },
-  { to: "/app/staff", label: "Staff" },
-  { to: "/app/billing", label: "Billing" },
-  { to: "/app/settings", label: "Settings" },
-] as const;
+/**
+ * Sidebar destinations (iteration-15 §3.1) with their permission capability
+ * from the locked register — visibility is role-filtered (server functions
+ * re-enforce every protected action).
+ */
+const NAV_ITEMS: Array<{ to: string; label: string; capability: string }> = [
+  { to: "/app/dashboard", label: "Dashboard", capability: "orders" },
+  { to: "/app/onboarding", label: "Set up restaurant", capability: "settings" },
+  { to: "/app/orders", label: "Orders", capability: "orders" },
+  { to: "/app/kds", label: "Kitchen", capability: "orders" },
+  { to: "/app/counter", label: "Counter", capability: "counter" },
+  { to: "/app/waiter", label: "Waiter", capability: "counter" },
+  { to: "/app/tables", label: "Tables", capability: "tables" },
+  { to: "/app/menu", label: "Menu", capability: "menu" },
+  { to: "/app/website", label: "Website", capability: "website" },
+  { to: "/app/promotions", label: "Promotions", capability: "promotions" },
+  { to: "/app/meet", label: "Meet to Connect", capability: "meet" },
+  { to: "/app/earnings", label: "Earnings", capability: "earnings" },
+  { to: "/app/analytics", label: "Analytics", capability: "analytics" },
+  { to: "/app/founding", label: "Founding 30", capability: "founding" },
+  { to: "/app/reviews", label: "Reviews", capability: "reviews" },
+  { to: "/app/billing", label: "Subscription", capability: "subscription" },
+  { to: "/app/staff", label: "Staff", capability: "staff" },
+  { to: "/app/settings", label: "Settings", capability: "settings" },
+];
 
 export function AppShell({
   user,
   restaurant,
+  role = "owner",
+  busyMode = false,
+  openStatus = true,
+  onToggleBusy,
+  onToggleOpen,
   children,
 }: {
   user?: AuthSessionUser;
   restaurant: AppShellRestaurant | null;
+  /** Member role from the portal session — drives nav visibility. */
+  role?: PortalRole;
+  busyMode?: boolean;
+  openStatus?: boolean;
+  onToggleBusy?: () => void;
+  onToggleOpen?: () => void;
   children: React.ReactNode;
 }) {
   const navigate = useNavigate();
@@ -64,14 +86,38 @@ export function AppShell({
   return (
     <div className="flex min-h-screen bg-wash-2 dark:bg-ink">
       <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-white px-4 py-6 dark:border-ink dark:bg-ink md:flex">
-        <Link to="/" className="px-2 text-lg font-bold tracking-tight text-brand dark:text-emerald-300">
+        <Link to="/" className="inline-flex items-center gap-2 px-2 text-lg font-bold tracking-tight text-brand dark:text-emerald-300">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-dark p-1">
+            <img src={BRAND.assets.logo} alt="NUMO" className="h-full w-full object-contain" />
+          </span>
           NUMO
         </Link>
-        <p className="mb-6 px-2 text-xs uppercase tracking-wide text-ink-mute dark:text-ink-soft">
+        <p className="px-2 text-xs uppercase tracking-wide text-ink-mute dark:text-ink-soft">
           Restaurant portal
         </p>
+        {/* §3.3 Restaurant availability + Busy Mode — staff may toggle
+            (locked register §1); advisory only, orders stay accepted. */}
+        <div className="mb-4 mt-3 flex flex-col gap-2 px-2" data-testid="status-controls">
+          <button
+            type="button"
+            onClick={onToggleOpen}
+            className={`rounded-lg px-3 py-2 text-sm font-semibold ${openStatus ? "bg-green-500 text-white" : "bg-amber-500 text-white"}`}
+            title="Toggle storefront open/closed"
+          >
+            {openStatus ? "Storefront: Open" : "Storefront: Closed"}
+          </button>
+          <button
+            type="button"
+            onClick={onToggleBusy}
+            className={`rounded-lg px-3 py-2 text-sm font-semibold ${busyMode ? "bg-brand text-white" : "border border-line bg-white text-ink-soft"}`}
+            title="Busy Mode is advisory: orders stay accepted, the storefront shows an extra wait"
+            data-testid="busy-toggle"
+          >
+            {busyMode ? "Busy Mode: ON" : "Busy Mode: off"}
+          </button>
+        </div>
         <nav className="flex flex-1 flex-col gap-1" aria-label="Portal navigation">
-          {NAV_ITEMS.map((item) => (
+          {NAV_ITEMS.filter((item) => canView(role, item.capability)).map((item) => (
             <Link
               key={item.to}
               to={item.to}
@@ -101,7 +147,7 @@ export function AppShell({
             </Link>
           </div>
           <nav className="flex flex-wrap gap-2 md:hidden" aria-label="Portal navigation">
-            {NAV_ITEMS.map((item) => (
+            {NAV_ITEMS.filter((item) => canView(role, item.capability)).map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
