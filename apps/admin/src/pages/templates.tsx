@@ -57,17 +57,17 @@ export function TemplatesPage() {
 
   return (
     <main className="page admin-page">
-      <h1 className="page-title text-stone-800">Marketing templates</h1>
+      <h1 className="page-title text-ink">Marketing templates</h1>
       {message ? <p role="status" className="mt-4 text-sm font-medium text-ink">{message}</p> : null}
 
       <Card className="mt-6">
-        <h2 className="panel-title text-stone-800">{form.id ? "Edit template" : "Add a template"}</h2>
+        <h2 className="panel-title text-ink">{form.id ? "Edit template" : "Add a template"}</h2>
         <form onSubmit={save} className="mt-4 grid gap-4 md:grid-cols-2">
           <Field label="Title">
             <Input required maxLength={80} value={form.title} onChange={(e) => set({ title: e.target.value })} />
           </Field>
           <Field label="Category">
-            <select className="w-full rounded-xl border border-stone-300 bg-white px-4" value={form.category} onChange={(e) => set({ category: e.target.value as Category })}>
+            <select className="w-full rounded-xl border border-line-strong bg-white px-4" value={form.category} onChange={(e) => set({ category: e.target.value as Category })}>
               {TEMPLATE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
             </select>
           </Field>
@@ -95,9 +95,9 @@ export function TemplatesPage() {
         {rows.map((t) => (
           <li key={t.id}>
             <Card className="flex h-full flex-col gap-3">
-              <img src={t.thumbnailUrl} alt="" loading="lazy" className="aspect-[4/5] w-full rounded-xl bg-stone-100 object-contain" />
-              <h2 className="panel-title text-stone-800">{t.title}</h2>
-              <p className="flex-1 text-sm text-stone-500">
+              <img src={t.thumbnailUrl} alt="" loading="lazy" className="aspect-[4/5] w-full rounded-xl bg-wash-2 object-contain" />
+              <h2 className="panel-title text-ink">{t.title}</h2>
+              <p className="flex-1 text-sm text-ink-soft">
                 {t.category}, {t.active ? "visible" : "hidden"}
               </p>
               <div className="flex gap-2">
