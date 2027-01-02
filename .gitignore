@@ -38,3 +38,4 @@ coverage/
 
 # input archives must never be committed
 *.zip
+core
